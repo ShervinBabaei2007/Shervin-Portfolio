@@ -21,7 +21,9 @@ function preloadFonts(): Plugin {
       // The Geist body, Bricolage Grotesque display and JetBrains Mono fonts, whatever hash Vite gave their file names.
       const preloads = Object.keys(bundle)
         .filter((name) =>
-          /(geist-latin-wght|bricolage-grotesque-latin-opsz|jetbrains-mono-latin-wght)-normal.*\.woff2$/.test(name),
+          /(geist-latin-wght|bricolage-grotesque-latin-opsz-wght|jetbrains-mono-latin-wght)-[\d-]+-.*\.woff2$/.test(
+            name,
+          ),
         )
         .map((name) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${name}">`)
         .join('\n    ')

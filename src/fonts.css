@@ -1,26 +1,25 @@
-/* Self-hosted fonts (Latin subset only, woff2 only, font-display: swap). */
+/* Self-hosted fonts (Latin subset only, woff2 only, font-display: swap), trimmed to the weights the site uses by
+   scripts/fonts.py. */
 @font-face {
   font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  src: url('./assets/fonts/geist-latin-wght-400-700.woff2') format('woff2-variations');
 }
 
 @font-face {
   font-family: 'Bricolage Grotesque Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2')
-    format('woff2-variations');
+  font-weight: 500 700;
+  src: url('./assets/fonts/bricolage-grotesque-latin-opsz-wght-500-700.woff2') format('woff2-variations');
 }
 
 @font-face {
   font-family: 'JetBrains Mono Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 800;
-  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
-    format('woff2-variations');
+  font-weight: 400 700;
+  src: url('./assets/fonts/jetbrains-mono-latin-wght-400-700.woff2') format('woff2-variations');
 }

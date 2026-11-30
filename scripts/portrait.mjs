@@ -79,6 +79,20 @@ const photos = [
   },
 ]
 
+// The photo picker's buttons draw each photo about 130px wide, so a 240px copy covers 2x screens.
+const THUMB = 240
+
+/** Writes the picker thumbnail of one photo as AVIF and WebP. */
+async function writeThumbnail(name, image) {
+  const base = () => image.clone().resize({ width: THUMB, height: Math.round(THUMB * 1.25), kernel: 'lanczos3' })
+  await base()
+    .avif({ quality: 60, effort: 6 })
+    .toFile(resolve(out, `${name}-${THUMB}.avif`))
+  await base()
+    .webp({ quality: 82 })
+    .toFile(resolve(out, `${name}-${THUMB}.webp`))
+}
+
 for (const { name, file, widths, ratio, crop, skin } of photos) {
   // Raw RGB pixels (rotated upright from the camera's EXIF) so the skin pass can edit them directly.
   const { data, info } = await sharp(resolve(root, file))
@@ -109,5 +123,6 @@ for (const { name, file, widths, ratio, crop, skin } of photos) {
       .jpeg({ quality: 90, mozjpeg: true })
       .toFile(resolve(out, `${name}-${width}.jpg`))
   }
+  await writeThumbnail(name, sharp(source))
 }
 console.log('Wrote public/about/portrait-{a,b,c}-*.{avif,webp,jpg}')
