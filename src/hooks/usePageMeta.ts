@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 import { site } from '../data/site'
 
 // Updates the content of an existing <meta> tag, if the page has it.

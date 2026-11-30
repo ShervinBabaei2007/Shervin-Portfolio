@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
+import { Link } from 'react-router'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import StatusCard from '@/components/home/StatusCard'
 import { site } from '@/data/site'
+import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
@@ -19,7 +20,9 @@ const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
 /** The top of the home page: who I am, one line on what I do, the two main actions, and a short status card. */
 function Hero() {
-  const [inspecting, setInspecting] = useState(false)
+  // In the UI store, so another page (How this site is built) can send a visitor here with inspect mode already on.
+  const inspecting = useUiStore((state) => state.inspecting)
+  const setInspecting = useUiStore((state) => state.setInspecting)
 
   // Press I to toggle inspect mode (not while typing, and not with a modifier), Esc to leave it. Inspect mode is a
   // mouse feature (it reads what is under the pointer), so touch screens get neither the shortcut nor the button.
@@ -34,7 +37,10 @@ function Hero() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [setInspecting])
+
+  // Leaving the home page ends inspect mode, so it is off when the visitor comes back.
+  useEffect(() => () => setInspecting(false), [setInspecting])
 
   return (
     <section
@@ -107,7 +113,7 @@ function Hero() {
           </div>
         </div>
         <div data-calm style={rise(200)} className="rise mt-[0.12em] min-w-0 flex-[5_1_340px] self-start">
-          <StatusCard inspecting={inspecting} onToggleInspect={() => setInspecting((on) => !on)} />
+          <StatusCard />
         </div>
       </div>
 

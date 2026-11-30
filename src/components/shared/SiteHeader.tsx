@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Github, Linkedin, Mail, Menu, Moon, Sun } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import CommandPalette from '@/components/shared/CommandPalette'
 import LazyBoundary from '@/components/shared/LazyBoundary'
@@ -8,16 +8,9 @@ import PendingFlag from '@/components/shared/PendingFlag'
 import { Spinner } from '@/components/ui/spinner'
 import ScrollProgress from '@/components/shared/ScrollProgress'
 import { useActiveSection } from '@/hooks/useActiveSection'
-import type { Preference, Scheme } from '@/hooks/useTheme'
 import { site } from '@/data/site'
 import { hitArea } from '@/lib/hitArea'
-
-type SiteHeaderProps = {
-  scheme: Scheme
-  onToggleTheme: () => void
-  preference: Preference
-  onPreferenceChange: (preference: Preference) => void
-}
+import { useUiStore } from '@/stores/ui'
 
 // Started early (focus, touch) so the menu is usually ready by the time it is opened.
 const loadMobileNav = () => import('./MobileNavSheet')
@@ -54,9 +47,12 @@ const socials = [
 ]
 
 /** The sticky header: wordmark, links, search, the Settings menu, the resume and, on phones, the menu button. */
-function SiteHeader({ scheme, onToggleTheme, preference, onPreferenceChange }: SiteHeaderProps) {
+function SiteHeader() {
   const { pathname } = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const scheme = useUiStore((state) => state.scheme)
+  const toggleScheme = useUiStore((state) => state.toggleScheme)
+  const menuOpen = useUiStore((state) => state.menuOpen)
+  const setMenuOpen = useUiStore((state) => state.setMenuOpen)
   const [menuEverOpened, setMenuEverOpened] = useState(false)
   const [menuLoading, setMenuLoading] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -115,7 +111,7 @@ function SiteHeader({ scheme, onToggleTheme, preference, onPreferenceChange }: S
           aria-label={scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           title={scheme === 'dark' ? 'Dark theme (switch to light)' : 'Light theme (switch to dark)'}
           className={`${hitArea} cursor-pointer rounded-full text-muted-foreground hover:text-foreground max-[959px]:hidden`}
-          onClick={onToggleTheme}
+          onClick={toggleScheme}
         >
           {scheme === 'dark' ? <Moon /> : <Sun />}
         </Button>
@@ -163,8 +159,6 @@ function SiteHeader({ scheme, onToggleTheme, preference, onPreferenceChange }: S
                   current: currentFor(link),
                 }))}
                 socials={socials}
-                preference={preference}
-                onPreferenceChange={onPreferenceChange}
                 onClosed={() => menuButton.current?.focus()}
               />
             </Suspense>

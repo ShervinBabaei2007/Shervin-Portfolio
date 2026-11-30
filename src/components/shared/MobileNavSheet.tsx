@@ -1,7 +1,7 @@
 import { ArrowRight, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import type { Preference } from '@/hooks/useTheme'
+import { Link } from 'react-router'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { useUiStore } from '@/stores/ui'
 
 /** A page link in the menu; `current` becomes its aria-current. */
 export type MobileNavLink = { to: string; label: string; current: 'page' | 'location' | undefined }
@@ -20,22 +20,14 @@ type MobileNavSheetProps = {
   onOpenChange: (open: boolean) => void
   links: MobileNavLink[]
   socials: MobileNavSocial[]
-  preference: Preference
-  onPreferenceChange: (preference: Preference) => void
   /** Called when the sheet has closed, so focus can go back to the button that opened it. */
   onClosed: () => void
 }
 
 /** The phone menu. Loaded on the first tap of the menu button (see SiteHeader), so the dialog code is not in every page. */
-function MobileNavSheet({
-  open,
-  onOpenChange,
-  links,
-  socials,
-  preference,
-  onPreferenceChange,
-  onClosed,
-}: MobileNavSheetProps) {
+function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: MobileNavSheetProps) {
+  const preference = useUiStore((state) => state.preference)
+  const setPreference = useUiStore((state) => state.setPreference)
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -86,7 +78,7 @@ function MobileNavSheet({
                   type="button"
                   aria-pressed={preference === value}
                   className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-foreground/25 bg-transparent px-4 text-[15px] text-foreground transition-colors aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
-                  onClick={() => onPreferenceChange(value)}
+                  onClick={() => setPreference(value)}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                   {label}

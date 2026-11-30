@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { data, Link, useParams, type LoaderFunctionArgs } from 'react-router'
 import ArticleLayout from '@/components/shared/ArticleLayout'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import PageBreadcrumb from '@/components/shared/PageBreadcrumb'
@@ -11,19 +11,22 @@ import WriteupAside from '@/components/shared/WriteupAside'
 import { findNote, formatDate, notes } from '../data/notes'
 import { findProject } from '../data/projects'
 import { headingId } from '@/lib/utils'
+import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
 import { site } from '../data/site'
-import NotFoundPage from './NotFoundPage'
 
 const footerLink =
   'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
 const footerLabel = 'inline-flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground'
 const footerTitle = 'font-display text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.025em]'
 
-/** One writeup at /writeups/:slug, or the 404 page when the slug is unknown. */
+/** One writeup at /writeups/:slug. An unknown slug never gets here: its loader throws a 404. */
 function WriteupPage() {
   const { slug } = useParams()
-  const note = findNote(slug)
-  if (!note) return <NotFoundPage />
+  // The loader has already turned an unknown slug into the 404 page.
+  const note = findNote(slug)!
+  const readWriteup = useVisitsStore((state) => state.readWriteup)
+  // Marks it "Read" on the writeup lists.
+  useEffect(() => afterVisitsLoad(() => readWriteup(note.slug)), [note.slug, readWriteup])
 
   const project = findProject(note.project)
   // The same ids NoteBody gives each h2, so the contents links and the scroll-spy find their sections.
@@ -119,6 +122,12 @@ function WriteupPage() {
       </div>
     </article>
   )
+}
+
+/** An unknown slug is a 404, shown by the page error boundary in routes.ts. */
+export function loader({ params }: LoaderFunctionArgs) {
+  if (!findNote(params.slug)) throw data(null, { status: 404 })
+  return null
 }
 
 export default WriteupPage

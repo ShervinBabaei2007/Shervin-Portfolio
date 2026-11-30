@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { site } from '@/data/site'
+import { useUiStore } from '@/stores/ui'
 
 // Whole months from now until graduation, worded for the card. Computed after mount so the server render matches.
 function untilGraduation(now: Date) {
@@ -22,10 +23,10 @@ function Row({ label, value, detail }: { label: string; value: ReactNode; detail
   )
 }
 
-type StatusCardProps = { inspecting: boolean; onToggleInspect: () => void }
-
 /** The dark ~/status card in the hero: availability, place, graduation, and the inspect-mode switch. */
-function StatusCard({ inspecting, onToggleInspect }: StatusCardProps) {
+function StatusCard() {
+  const inspecting = useUiStore((state) => state.inspecting)
+  const toggleInspect = useUiStore((state) => state.setInspecting)
   const [graduation, setGraduation] = useState<string | null>(null)
   useEffect(() => setGraduation(untilGraduation(new Date())), [])
 
@@ -59,7 +60,7 @@ function StatusCard({ inspecting, onToggleInspect }: StatusCardProps) {
       <button
         type="button"
         aria-pressed={inspecting}
-        onClick={onToggleInspect}
+        onClick={() => toggleInspect((on) => !on)}
         className="hidden w-full cursor-pointer items-center justify-between gap-3 border-0 border-t border-foreground/10 bg-primary-fill p-[18px] text-left font-mono text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary-fill-hover max-[380px]:p-3.5 desktop:flex"
       >
         <span className="flex items-center gap-2.5">

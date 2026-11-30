@@ -1606,3 +1606,75 @@ test('with reduced motion the selected work is visible at once', async ({ browse
   await expect(page.locator('#work h3').first()).toBeVisible()
   await context.close()
 })
+
+test('an unknown case study or writeup shows the 404 page inside the site shell', async ({ page }) => {
+  for (const path of ['/work/no-such-project', '/writeups/no-such-writeup']) {
+    await page.goto(path)
+    await hydrated(page)
+    await expect(page.getByRole('navigation', { name: 'Where to go instead' })).toBeVisible()
+    await expect(page.getByRole('banner')).toBeVisible()
+  }
+})
+
+test('Back returns to where you were on the previous page', async ({ page }) => {
+  await page.goto('/projects')
+  await hydrated(page)
+  const link = page.locator('main').getByRole('link', { name: 'Tic-Tac-Toe Minimax AI', exact: true })
+  await link.scrollIntoViewIfNeeded()
+  const before = await page.evaluate(() => window.scrollY)
+  expect(before).toBeGreaterThan(400)
+  await link.click()
+  await expect(page).toHaveURL(/\/work\/tic-tac-toe-minimax$/)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 50)
+})
+
+// What this browser has saved about its visits (the persisted Zustand store), written once the page has loaded.
+const visits = (page: Page) => page.evaluate(() => localStorage.getItem('visits') ?? '')
+
+test('the projects filter is remembered between visits', async ({ page }) => {
+  await page.goto('/projects')
+  await hydrated(page)
+  await page.getByRole('button', { name: /^Hackathon/ }).click()
+  await expect.poll(() => visits(page)).toContain('"projectFilter":"Hackathon"')
+  await page.reload()
+  await hydrated(page)
+  await expect(page.getByRole('button', { name: /^Hackathon/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('search lists recently viewed case studies before you type', async ({ page }) => {
+  for (const slug of ['gitscribe', 'skillmatch']) {
+    await page.goto(`/work/${slug}`)
+    await expect.poll(() => visits(page)).toContain(`"${slug}"`)
+  }
+  await page.keyboard.press('Control+k')
+  const recent = page.getByRole('group', { name: 'Recently viewed' })
+  await expect(recent.getByRole('option')).toHaveText([/SkillMatch/, /GitScribe/])
+  await page.getByRole('combobox', { name: 'Search projects, writeups and pages' }).fill('gitscribe')
+  await expect(recent).toHaveCount(0)
+})
+
+test('a writeup you have opened is marked Read on the writeup lists', async ({ page }) => {
+  await page.goto('/writeups')
+  await hydrated(page)
+  await expect(page.locator('[data-read-tag]')).toHaveCount(0)
+  await page.goto('/writeups/one-blocking-call-froze-my-bot')
+  await expect.poll(() => visits(page)).toContain('one-blocking-call-froze-my-bot')
+  await page.goto('/writeups')
+  await hydrated(page)
+  const card = page.getByRole('link', { name: /How one blocking call froze my Discord bot/ })
+  await expect(card.locator('[data-read-tag]')).toHaveText(/Read/)
+  await expect(page.locator('[data-read-tag]')).toHaveCount(1)
+})
+
+test('How this site is built can open the home page in inspect mode', async ({ page }) => {
+  await page.goto('/how-its-built')
+  await hydrated(page)
+  await page.getByRole('button', { name: 'Inspect the home page' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
+})

@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { root } from './lib.mjs'
 
-const BUDGET_KB = 125 // lowered from 250 (2026-11): measured 108 KB, so a heavy import now fails CI instead of slipping in
+const BUDGET_KB = 135 // raised from 125 (2026-11): React Router 8's data router adds ~20 KB; measured 127 KB after moving sonner out
 const assets = resolve(root, 'dist/assets')
 // The entry chunk is the index-*.js file that calls createRoot (other index-*.js chunks may exist).
 const entry = readdirSync(assets).find(

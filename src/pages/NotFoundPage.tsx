@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 
 const onward = [
