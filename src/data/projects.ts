@@ -81,6 +81,13 @@ export type Project = {
   github?: string
   teamRepo?: string
   live?: string
+  /**
+   * What a visitor needs before the live app's main workflow works: nothing (`open`), a no-account guest route
+   * (`guest`), or an account (`account`). `note` is shown beside the live link; `cta` replaces its "Live app" label.
+   */
+  access?: { kind: 'open' | 'guest' | 'account'; note: string; cta?: string }
+  /** For apps behind a sign-in: the main workflow in steps, each optionally pointing at a screenshot by index. */
+  walkthrough?: { step: string; shot?: number }[]
   screenshots?: Screenshot[]
   illustration?: Illustration
   snippet?: Snippet
@@ -166,7 +173,7 @@ export const projects: Project[] = [
       'Wrote the claim comparison: it picks sentences with figures, quotes or attributed statements, matches them across outlets by wording, and marks two outlets’ figures as disputed when they differ by more than 5%.',
       'Built private workspaces with signed, stateless tokens, per-visitor limits, and an SSRF guard (a check that stops the server fetching private addresses) on every feed a stranger adds.',
       'Added pipeline observability: run history, per-feed failures, p50 and p95 latency, and the page-read rate.',
-      'Built the React 19, Tailwind and shadcn/ui dashboard, wrote 229 backend and 81 frontend tests with fakes for the network and the model, and set up Docker and GitHub Actions CI.',
+      'Built the React 19, Tailwind and shadcn/ui dashboard, wrote 229 backend and 81 frontend tests with fakes for the network and the model (they check, for example, that a source score is withheld when the evidence is thin, and that one visitor’s workspace feeds stay invisible to another), and set up Docker and GitHub Actions CI.',
     ],
     outcome:
       'A live app on Vercel that anyone can open, with a one-click tour of the shared data and a private workspace for their own feeds.',
@@ -199,16 +206,17 @@ export const projects: Project[] = [
     mainStack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Docker'],
     github: 'https://github.com/ShervinBabaei2007/SignalDesk',
     live: 'https://signaldesk-lemon.vercel.app',
+    access: { kind: 'guest', cta: 'Try the demo', note: 'No sign-up needed: choose “Browse read-only”' },
     screenshots: [
-      {
-        src: '/projects/signaldesk-dashboard.webp',
-        alt: 'SignalDesk dashboard with article totals, a sentiment trend, a daily brief and a feed of grouped stories.',
-        caption: 'Dashboard',
-      },
       {
         src: '/projects/signaldesk-story.webp',
         alt: 'A story page about a Microsoft outage with a brief, what outlets agree on, and a claim-by-claim list.',
         caption: 'One story, compared across outlets',
+      },
+      {
+        src: '/projects/signaldesk-dashboard.webp',
+        alt: 'SignalDesk dashboard with article totals, a sentiment trend, a daily brief and a feed of grouped stories.',
+        caption: 'Dashboard',
       },
       {
         src: '/projects/signaldesk-reader.webp',
@@ -259,7 +267,7 @@ export const projects: Project[] = [
     flagship: true,
     date: 'Oct 2026 – Current',
     subtitle: 'A networking and job-search workspace that only counts what actually happened.',
-    tagline: 'Grow your professional network and run your job search in one honest place.',
+    tagline: 'Track outreach and applications, with source-backed contact discovery and verified job links.',
     nonTechnicalSummary:
       'Networking tools often flatter you with vanity numbers or send messages on your behalf. This one keeps track of who to contact and which jobs you applied for, and only counts an invitation once someone accepts.',
     summary:
@@ -355,6 +363,17 @@ export const projects: Project[] = [
     mainStack: ['Next.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Playwright'],
     github: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance',
     live: 'https://linkedin-network-growth-assistance.vercel.app',
+    access: { kind: 'account', note: 'Sign-up required' },
+    walkthrough: [
+      { step: 'The overview counts connections only once someone accepts, against the goal you set.', shot: 0 },
+      {
+        step: 'Paste a search results page and Quick capture turns it into rows with school and program filled in.',
+        shot: 1,
+      },
+      { step: 'Discover lists only people it could verify, with the reasons each one matches.', shot: 2 },
+      { step: 'Jobs come from company career pages, each with a fit score and the matching requirements.', shot: 3 },
+      { step: 'The applications board follows each job from saved to closed.', shot: 5 },
+    ],
     screenshots: [
       {
         src: '/projects/nga-overview.webp',
@@ -434,13 +453,15 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     summary:
       'A MERN marketplace for short skill workshops. I built the attend, review, and host-a-workshop flows and was the most active committer on a three-person team.',
     role: 'Backend & DevOps lead, 3-person team',
-    team: `BCIT team project with Clayton Liang and Ky Thai. I wrote ${commitsLine} and merged ${mergedPrsLine.replace(' merged PRs', '')} pull requests in the team repo.`,
+    team: `BCIT team project with Clayton Liang and Ky Thai. I owned registration, reviews and workshop publishing, and wrote ${commitsLine} and merged ${mergedPrsLine.replace(' merged PRs', '')} pull requests in the team repo.`,
     highlight: `${mergedPrsLine}, ${commitsLine}`,
-    result: `I made ${facts.skillmatch.myCommits} of the team’s ${facts.skillmatch.teamCommits} commits`,
-    cardProof: `${facts.skillmatch.myCommits} of the team’s ${facts.skillmatch.teamCommits} commits`,
+    result:
+      'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace',
+    cardProof: 'Owned registration, reviews and workshop publishing',
     signal: {
-      ownership: 'Attend, review, and host flows across React, Express, JWT, and MongoDB.',
-      decision: 'Treat workshop capacity as a server invariant, not just a disabled-button concern.',
+      ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
+      decision:
+        'Protect every write route (attend, review, host) with JWT middleware, and keep MongoDB warm with a keepalive ping so the first request of the day is less likely to stall.',
       evidence: 'A live app, the team repository history, and the exact route source shown below.',
     },
     overview: [
@@ -507,6 +528,13 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     github: 'https://github.com/ShervinBabaei2007/SkillMatch',
     teamRepo: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD',
     live: 'https://skillmatch-web.vercel.app/',
+    access: { kind: 'account', note: 'Sign-up required' },
+    walkthrough: [
+      { step: 'Browse workshops by topic from the dashboard.', shot: 0 },
+      { step: 'Open a workshop to see its schedule, location, who is attending, and past reviews.', shot: 1 },
+      { step: 'Register to get a reference number and a QR code receipt.', shot: 2 },
+      { step: 'After attending, the star-rating review form opens for that workshop.' },
+    ],
     screenshots: [
       {
         src: '/projects/skillmatch-dashboard.webp',
@@ -620,6 +648,13 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     mainStack: ['React', 'TypeScript', 'Auth0', 'GitHub OAuth', 'Figma'],
     github: 'https://github.com/adriencyr/GitScribe',
     live: 'https://git-scribe-aybm.vercel.app/',
+    access: { kind: 'account', note: 'GitHub sign-in required' },
+    walkthrough: [
+      { step: '“Continue with GitHub” goes straight to GitHub, with no provider-selection screen.', shot: 0 },
+      { step: 'Upload the old version of a file, then the new version.' },
+      { step: 'Choose how many suggestions you want.' },
+      { step: 'The suggested commit messages appear below, each with a copy button.' },
+    ],
     screenshots: [
       {
         src: '/projects/gitscribe-sign-in.webp',

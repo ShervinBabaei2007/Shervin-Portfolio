@@ -25,6 +25,7 @@ export const resume = {
   name: site.name,
   title: 'Full-Stack Software Developer',
   links: [
+    { label: site.email, href: `mailto:${site.email}` },
     { label: 'Portfolio', href: site.url },
     { label: 'GitHub', href: site.github },
     { label: 'LinkedIn', href: site.linkedin },
@@ -92,7 +93,7 @@ export const resume = {
         { label: 'Team Repo', href: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD' },
         { label: 'Case Study', href: `${site.url}/work/skillmatch` },
       ],
-      date: 'Apr 2025 – May 2025',
+      date: 'Mar 2026 – May 2026',
       stack: 'React, TypeScript, Node.js, Express, MongoDB, Mongoose, JWT',
       role: 'Backend & DevOps Lead',
       bullets: [

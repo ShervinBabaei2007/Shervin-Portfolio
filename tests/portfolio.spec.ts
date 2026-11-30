@@ -37,7 +37,7 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   await expect(tagline).toContainText('the stack.')
   await expect(page.locator('#home')).toContainText('$ whoami')
   await expect(page.locator('#home')).toContainText('Open to work')
-  await expect(page.locator('#home').getByRole('link', { name: /See selected work/ })).toHaveAttribute('href', '/#work')
+  await expect(page.locator('#home').getByRole('link', { name: /Selected work/ })).toHaveAttribute('href', '/#work')
   await expect(page.locator('#home')).not.toContainText('shervinb22')
   await expect(page.locator('#home').getByRole('link', { name: 'Download resume (PDF)' })).toHaveAttribute(
     'href',
@@ -48,24 +48,32 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeHidden()
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeVisible()
-  await expect(page.locator('#home > dl dd')).toHaveText([String(projects.length), 'Top 6 of 36', '1,564'])
+  // The first screen is name, tagline, actions and a short status card, so the selected work starts right after it.
+  await expect(page.locator('#home > dl')).toHaveCount(0)
+  await expect(page.locator('#home')).not.toContainText('49.2827')
 })
 
-test('the status card shows the live Vancouver time after load, and I toggles inspect mode', async ({ page }) => {
+test('I toggles inspect mode on the home page, and How this site is built explains it', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
-  await expect(page.locator('#home time')).toHaveText(/^\d{2}:\d{2}:\d{2}$/)
-  const button = page.locator('#home button[aria-pressed]')
-  await expect(button).toHaveAttribute('aria-pressed', 'false')
-  await page.keyboard.press('i')
-  await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toBeVisible()
+  const inspecting = page.getByRole('status').filter({ hasText: 'Inspect mode' })
+  // The shortcut is attached in an effect just after hydration, so retry the first press until it lands.
+  await expect(async () => {
+    if (!(await inspecting.count())) await page.keyboard.press('i')
+    await expect(inspecting).toBeVisible({ timeout: 1000 })
+  }).toPass()
   await page.locator('#hero-title').hover()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
+  await expect(inspecting).toHaveCount(0)
+  const button = page.locator('#home button[aria-pressed]')
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
   await button.click()
   await expect(button).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Exit · Esc' }).click()
   await expect(button).toHaveAttribute('aria-pressed', 'false')
+
+  await page.goto('/how-its-built')
+  await expect(page.locator('main')).toContainText('to inspect how each part of it is built')
 })
 
 test('pages are prerendered with content, metadata, and a PNG share image', async ({ request }) => {
@@ -156,9 +164,6 @@ test('on a touch phone the desktop-only features are gone and long pages start w
   // The custom cursor is for a mouse only, so the phone never loads it.
   await page.waitForTimeout(1600)
   await expect(page.locator('[data-custom-cursor]')).toHaveCount(0)
-  // The three numbers under the hero sit on one row each, label beside the number.
-  const stat = (await page.locator('#home > dl > div').first().boundingBox())!
-  expect(stat.height).toBeLessThan(70)
 
   await page.goto('/writeups/fetching-links-you-dont-trust')
   await hydrated(page)
@@ -217,7 +222,7 @@ test('old /notes links redirect to /writeups in the Vercel config', async () => 
 
 test('case study is a shareable page with team context, code, and trade-off', async ({ page }) => {
   await page.goto('/')
-  await page.locator('#work a[href="/work/skillmatch"]').click()
+  await page.locator('#work').getByRole('link', { name: 'SkillMatch', exact: true }).click()
   await expect(page).toHaveURL(/\/work\/skillmatch$/)
   await expect(page).toHaveTitle('SkillMatch case study | Shervin Babaei')
   await expect(page.getByRole('heading', { level: 1, name: 'SkillMatch' })).toBeVisible()
@@ -242,7 +247,7 @@ test('the lab is its own page and linked from home', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: /Open the full lab/ }).click()
   await expect(page).toHaveURL(/\/lab$/)
-  await expect(page.getByRole('heading', { level: 1, name: /Break the assumption/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Rate-limiter lab' })).toBeVisible()
   await expect(page.locator('[data-limiter-demo]')).toBeVisible()
 })
 
@@ -728,10 +733,12 @@ test('theme is light by default and remembers a manual choice', async ({ browser
 })
 
 test('layout stays within phone, tablet, and desktop viewports', async ({ page }) => {
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of [
       '/',
+      '/work/signaldesk',
+      '/work/network-growth-assistant',
       '/work/skillmatch',
       '/work/thinkboard',
       '/resume',
@@ -918,7 +925,7 @@ test('every case study lists a table-of-contents entry for each of its sections,
 test('the writeup button spans the same row as the live project button on wide screens', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/work/signaldesk')
-  const live = (await page.getByRole('link', { name: /Live project/ }).boundingBox())!
+  const live = (await page.getByRole('link', { name: /Try the demo/ }).boundingBox())!
   const writeup = (await page.getByRole('link', { name: /Read the writeup/ }).boundingBox())!
   expect(Math.abs(writeup.width - live.width)).toBeLessThan(2)
 })
@@ -1158,12 +1165,12 @@ test('the contact form checks a field when you leave it, but stays quiet about e
   await expect(page.locator('#contact-email-error')).toHaveCount(0)
 })
 
-test('a case study leads with its outcome, then its scope', async ({ page }) => {
+test('a case study leads with why it mattered, what I owned, and what shipped', async ({ page }) => {
   await page.goto('/work/signaldesk')
   const facts = page.getByLabel('At a glance')
   const labels = await facts.locator('dt').allInnerTexts()
-  expect(labels.slice(0, 2)).toEqual(['OUTCOME', 'SCOPE'])
-  await expect(facts.locator('dd').first()).toContainText('Built solo in nine days')
+  expect(labels.slice(0, 3)).toEqual(['WHY IT MATTERED', 'WHAT I OWNED', 'WHAT SHIPPED'])
+  await expect(facts.locator('dd').nth(2)).toContainText('Built solo in nine days')
 })
 
 test('the 404 page and the resume page offer a way onward', async ({ page }) => {
@@ -1179,7 +1186,7 @@ test('the 404 page and the resume page offer a way onward', async ({ page }) => 
 test('a case study states its key result in plain words', async ({ page }) => {
   await page.goto('/work/skillmatch')
   const glance = page.getByLabel('At a glance')
-  await expect(glance).toContainText('I made 105 of the team’s 199 commits')
+  await expect(glance).toContainText('Shipped registration, reviews and workshop publishing')
 })
 
 test('Work is marked as the current page on the projects page and on a case study', async ({ page }) => {
@@ -1385,7 +1392,7 @@ test('on a phone every project card on the projects page fits inside the screen'
 })
 
 test('the commit history card shows merged PRs and active days, with no streak', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/about')
   const card = page.locator('[data-github]')
   await expect(card.getByText('PRs merged', { exact: true })).toBeVisible()
   await expect(card.getByText('Active days', { exact: true })).toBeVisible()
@@ -1406,7 +1413,7 @@ test('GitHub activity shows live recent commits, and hides itself when nothing i
   await page.route('https://api.github.com/**', (route) =>
     route.fulfill({ json: searchResult('feat: live commit from the mock', recent) }),
   )
-  await page.goto('/')
+  await page.goto('/about')
   const activity = page.locator('[data-github]')
   await expect(activity).toContainText('feat: live commit from the mock')
   await expect(activity).toContainText('2 days ago')
@@ -1420,7 +1427,7 @@ test('GitHub activity shows live recent commits, and hides itself when nothing i
   await stale.route('https://api.github.com/**', (route) =>
     route.fulfill({ json: searchResult('chore: old commit', '2025-01-01T00:00:00Z') }),
   )
-  await stale.goto('/')
+  await stale.goto('/about')
   await stale.waitForLoadState('networkidle')
   if (!(await stale.locator('[data-github]').count())) return // stale snapshot and stale live data: hidden
   await expect(stale.locator('[data-github]')).not.toContainText('old commit')
@@ -1434,7 +1441,7 @@ test('the recent work list skips commits to this site, but the day view still sh
       json: searchResult('chore: site-only commit', recent, 100, 'ShervinBabaei2007/Shervin-Portfolio'),
     }),
   )
-  await page.goto('/')
+  await page.goto('/about')
   await page.waitForLoadState('networkidle')
   const activity = page.locator('[data-github]')
   await expect(activity).toContainText('Live from GitHub')
@@ -1452,7 +1459,7 @@ test('commit history keeps the full-year totals when the live request adds the n
   await page.route('https://api.github.com/**', (route) =>
     route.fulfill({ json: searchResult('feat: mock', recent, 100) }),
   )
-  await page.goto('/')
+  await page.goto('/about')
   const activity = page.locator('[data-github]')
   await expect(activity).toContainText('Live from GitHub')
   const commits = activity.locator('dl > div').first().locator('dd')
@@ -1464,7 +1471,7 @@ test('commit history: select a day to list its commits, then go back to the late
   await page.route('https://api.github.com/**', (route) =>
     route.fulfill({ json: searchResult('feat: mock', recent, 100) }),
   )
-  await page.goto('/')
+  await page.goto('/about')
   await page.waitForLoadState('networkidle')
   const activity = page.locator('[data-github]')
   await expect(activity.getByRole('heading', { name: 'Recent work' })).toBeVisible()
@@ -1552,4 +1559,50 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
   await expect(layer).toBeAttached()
   await page.locator('[data-project-card] a[data-cursor="view"]').first().hover()
   await expect(layer).toHaveAttribute('data-state', 'view')
+})
+
+test('project cards name the case study, and say what the live app needs before you open it', async ({ page }) => {
+  await page.goto('/')
+  const work = page.locator('#work')
+  await expect(work.getByRole('link', { name: 'SignalDesk case study' })).toHaveAttribute('href', '/work/signaldesk')
+  const demo = work.getByRole('link', { name: /Open the SignalDesk live app/ })
+  await expect(demo).toHaveText(/Try the demo/)
+  await expect(work).toContainText('No sign-up needed: choose “Browse read-only”')
+  await expect(work).toContainText('GitHub sign-in required')
+})
+
+test('a case study behind a sign-in shows its main workflow without an account', async ({ page }) => {
+  await page.goto('/work/network-growth-assistant')
+  await expect(page.getByRole('heading', { name: 'See it without an account' })).toBeVisible()
+  await expect(page.locator('main header')).toContainText('Sign-up required')
+})
+
+test('the search box has a name, and an exact project name ranks first', async ({ page }) => {
+  await page.goto('/')
+  await hydrated(page)
+  await page.keyboard.press('Control+k')
+  const input = page.getByRole('combobox', { name: 'Search projects, writeups and pages' })
+  await expect(input).toBeFocused()
+  await input.fill('signaldesk')
+  await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
+})
+
+test('the resume lists an email address you can click', async ({ page }) => {
+  await page.goto('/resume')
+  await expect(page.locator('main header').getByRole('link', { name: 'shervinb22@gmail.com' })).toHaveAttribute(
+    'href',
+    'mailto:shervinb22@gmail.com',
+  )
+})
+
+test('with reduced motion the selected work is visible at once', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto('/')
+  await hydrated(page)
+  // Nothing in the work grid waits for a scroll-in animation.
+  await expect(page.locator('#work [data-reveal]')).toHaveCount(0)
+  await page.locator('#work').scrollIntoViewIfNeeded()
+  await expect(page.locator('#work h3').first()).toBeVisible()
+  await context.close()
 })

@@ -9,6 +9,7 @@ import {
   TestTubeDiagonal,
   type LucideIcon,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import { Button } from '@/components/ui/button'
@@ -63,6 +64,17 @@ function BuiltPage() {
         title="How this site is built"
         lead="A portfolio is a project too, so I built and tested this one the way I would a product."
       >
+        <p className="mt-4 mb-0 max-w-[560px] text-[15px] leading-[1.55] text-muted-foreground">
+          With a mouse, press{' '}
+          <kbd className="rounded-[4px] border border-foreground/20 px-1.5 font-mono text-[13px] text-foreground">
+            I
+          </kbd>{' '}
+          on the{' '}
+          <Link className="text-foreground underline underline-offset-[3px] hover:text-primary" to="/">
+            home page
+          </Link>{' '}
+          to inspect how each part of it is built. Esc leaves inspect mode.
+        </p>
         <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0" aria-label="Main tools">
           {tools.map((tool) => (
             <li key={tool} className="rounded-full bg-surface-hover px-3 py-1.5 text-[14px] text-foreground">

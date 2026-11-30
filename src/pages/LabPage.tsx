@@ -13,8 +13,8 @@ function LabPage() {
       <PageHero
         id="lab-title"
         command="cd ./lab"
-        title="Break the assumption"
-        lead="I learn fastest when a system disagrees with me. So here's one mistake you can reproduce yourself."
+        title="Rate-limiter lab"
+        lead="Break the assumption. I learn fastest when a system disagrees with me, so here's one mistake you can reproduce yourself."
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)] print:hidden" aria-label="The experiment">
         {/* The story in two columns, each under a rule, like the facts rows elsewhere on the site. */}

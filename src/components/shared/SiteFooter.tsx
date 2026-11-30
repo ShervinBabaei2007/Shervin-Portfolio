@@ -70,6 +70,12 @@ function SiteFooter() {
                 >
                   Send a message <span aria-hidden="true">→</span>
                 </Link>
+                <a
+                  href={`mailto:${site.email}`}
+                  className="inline-flex h-12 items-center rounded-full border border-foreground/25 px-5 font-mono text-[13px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+                >
+                  Email me
+                </a>
                 <CopyEmail />
               </div>
             </div>

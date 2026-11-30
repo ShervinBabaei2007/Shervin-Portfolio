@@ -54,7 +54,7 @@ export function getPageMeta(pathname: string): PageMeta {
 
   if (path === '/') {
     return {
-      title: `${site.name} - Portfolio`,
+      title: `${site.name} · Full-Stack Developer in Vancouver`,
       description: `${site.name} is a full-stack developer and BCIT student in Vancouver building React, Node, and Python apps. Top 6 of 36 at Hack the Break 2026.`,
       path,
       image: image('home'),
@@ -109,7 +109,7 @@ export function getPageMeta(pathname: string): PageMeta {
 
   if (path === '/lab') {
     return {
-      title: `The lab: break the assumption | ${site.name}`,
+      title: `Rate-limiter lab | ${site.name}`,
       description:
         'An interactive rate-limiter demo that reproduces a real bug from my ThinkBoard project: one shared key lets one visitor use up the whole request budget.',
       path,

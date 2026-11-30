@@ -15,7 +15,7 @@ import { caseStudySections, type CaseStudySection, type SectionId } from '@/lib/
 import { screenshotShape } from '@/lib/images'
 import { cn } from '@/lib/utils'
 import { notesForProject } from '../data/notes'
-import { findProject, projects } from '../data/projects'
+import { findProject, projects, type Project } from '../data/projects'
 import { site } from '../data/site'
 import NotFoundPage from './NotFoundPage'
 
@@ -52,6 +52,46 @@ function StepList({ steps }: { steps: string[] }) {
   )
 }
 
+/** For apps behind a sign-in: the main workflow in steps, with the screenshot of each step where there is one. */
+function Walkthrough({ project }: { project: Project }) {
+  return (
+    <section className={`mb-[clamp(40px,5vw,64px)] ${card}`} aria-labelledby="walkthrough-title">
+      <h2 id="walkthrough-title" className={h2Class}>
+        See it without an account
+      </h2>
+      <p className="mt-3 mb-0 max-w-[62ch] text-base leading-[1.6] text-text-body">
+        The live app asks you to sign in first, so here is its main workflow, step by step.
+      </p>
+      <ol className="mt-6 mb-0 grid list-none gap-x-[clamp(20px,2.4vw,32px)] gap-y-8 p-0 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-3">
+        {project.walkthrough?.map(({ step, shot }, index) => {
+          const image = shot === undefined ? undefined : project.screenshots?.[shot]
+          return (
+            <li key={step} className="flex min-w-0 flex-col gap-3">
+              {image && (
+                // The step says what the picture shows, and the full description is in the gallery below.
+                <div
+                  aria-hidden="true"
+                  className="aspect-[16/10] overflow-hidden rounded-md bg-stage-1 [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
+                >
+                  <ResponsiveImage
+                    src={image.src}
+                    alt=""
+                    sizes="(min-width: 1100px) 380px, (min-width: 760px) 46vw, 92vw"
+                  />
+                </div>
+              )}
+              <p className="m-0 flex gap-3 text-[15px] leading-normal text-text-body">
+                <span className="font-mono text-[13px] text-primary">{String(index + 1).padStart(2, '0')}</span>
+                {step}
+              </p>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 /** One project's case study page at /work/:slug, or the 404 page when the slug is unknown. */
 function CaseStudyPage() {
   const { slug } = useParams()
@@ -67,10 +107,12 @@ function CaseStudyPage() {
   // One writeup opens directly; several open the writeups list filtered to this project.
   const writeupHref =
     relatedNotes.length === 1 ? `/writeups/${relatedNotes[0].slug}` : `/writeups?project=${project.slug}`
-  // The summary card under the title; the decision and evidence rows only appear for projects that have them.
+  // The short version for a skimming reader: why it mattered, then what I owned and what shipped. The decision and
+  // evidence rows only appear for projects that have them.
   const glance: [string, string][] = [
-    ['OUTCOME', project.result],
-    ['SCOPE', project.role],
+    ['WHY IT MATTERED', project.nonTechnicalSummary],
+    ['WHAT I OWNED', project.signal?.ownership ?? project.role],
+    ['WHAT SHIPPED', project.result],
     ...(project.signal
       ? ([
           ['DECISION', project.signal.decision],
@@ -238,7 +280,7 @@ function CaseStudyPage() {
 
           {/* Title block on the left, actions on the right (below the wide layout they wrap under the title). */}
           <header className="mt-[clamp(28px,4vw,48px)]">
-            <div className="grid gap-8 min-[1024px]:grid-cols-[minmax(0,1fr)_20rem] min-[1024px]:items-end min-[1024px]:gap-16">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-8 min-[1024px]:grid-cols-[minmax(0,1fr)_20rem] min-[1024px]:items-end min-[1024px]:gap-16">
               <div data-calm>
                 <p className="rise m-0 truncate font-mono text-[13px] text-muted-foreground">
                   <span className="text-primary">~</span> $ cat work/{project.slug}.md
@@ -270,8 +312,13 @@ function CaseStudyPage() {
               <div data-calm className="flex flex-wrap items-center gap-2.5 min-[1024px]:flex-col">
                 {project.live && (
                   <a href={project.live} target="_blank" rel="noreferrer" className={inkPill}>
-                    Live project <ArrowUpRight size={16} aria-hidden="true" />
+                    {project.access?.cta ?? 'Live project'} <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
+                )}
+                {project.live && project.access && (
+                  <p className="m-0 font-mono text-[13px] text-muted-foreground min-[1024px]:max-w-[22ch] min-[1024px]:text-center">
+                    {project.access.note}
+                  </p>
                 )}
                 {project.github && (
                   <a href={project.github} target="_blank" rel="noreferrer" className={outlinePill}>
@@ -303,19 +350,22 @@ function CaseStudyPage() {
               </div>
             </div>
 
-            {/* The facts sit in columns with a rule above each, like the numbers under the home hero. */}
+            {/* The facts sit in columns with a rule above each. */}
             <dl
               className="mt-[clamp(40px,5vw,64px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2 min-[1100px]:grid-cols-4"
               aria-label="At a glance"
             >
               {glance.map(([label, value], index) => (
-                // The outcome leads: it reads bigger than the facts beside it.
-                <div key={label} className="min-w-0 border-t border-foreground/15 py-[18px]">
+                // Why it mattered leads, across the full width and bigger than the facts under it.
+                <div
+                  key={label}
+                  className={cn('min-w-0 border-t border-foreground/15 py-[18px]', index === 0 && 'col-span-full')}
+                >
                   <dt className={factDt}>{label}</dt>
                   <dd
                     className={
                       index === 0
-                        ? 'mt-2 mb-0 font-display text-[1.25rem] leading-snug font-semibold tracking-[-0.02em] text-foreground'
+                        ? 'mt-2 mb-0 max-w-[70ch] font-display text-[1.25rem] leading-snug font-semibold tracking-[-0.02em] text-foreground'
                         : factDd
                     }
                   >
@@ -354,6 +404,7 @@ function CaseStudyPage() {
       </div>
 
       <div className="section-wrap pb-[clamp(56px,7vw,96px)]">
+        {project.walkthrough && <Walkthrough project={project} />}
         <div className="grid gap-[clamp(40px,5vw,64px)]">{render('intro')}</div>
         <section className={`mt-[clamp(40px,5vw,64px)] ${card}`} aria-labelledby="architecture-title">
           <h2 id="architecture-title" className={h2Class}>

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import GitHubActivity from '@/components/about/GitHubActivity'
 import QuickAnswers from '@/components/about/QuickAnswers'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
@@ -42,9 +43,12 @@ const stories: { title: string; paragraphs: ReactNode[] }[] = [
       'My Discord bot once went silent for everyone while the model was thinking: one HTTP request inside an async function was blocking the event loop.',
       <>
         A worker thread fixed it, and taught me code can look async and still not be. So I read what the layers
-        underneath actually do, then publish a{' '}
-        <Link className="text-foreground underline underline-offset-[3px] hover:text-primary" to="/writeups">
-          writeup
+        underneath actually do, and{' '}
+        <Link
+          className="text-foreground underline underline-offset-[3px] hover:text-primary"
+          to="/writeups/one-blocking-call-froze-my-bot"
+        >
+          I wrote up how I found it
         </Link>
         .
       </>,
@@ -183,6 +187,7 @@ function AboutPage() {
             ))}
           </dl>
         </Reveal>
+        <GitHubActivity className="mt-[clamp(56px,6vw,88px)]" />
       </section>
 
       <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="tools" aria-labelledby="tools-title">

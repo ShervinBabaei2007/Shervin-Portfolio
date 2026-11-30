@@ -19,7 +19,7 @@ try {
   // Use the print stylesheet in light colours, the same look as printing from a browser.
   await page.emulateMedia({ media: 'print', colorScheme: 'light' })
   const target = resolve(root, 'public/Shervin-Babaei-Resume.pdf')
-  await page.pdf({ path: target, format: 'Letter', printBackground: false, preferCSSPageSize: true })
+  await page.pdf({ path: target, format: 'Letter', printBackground: false, preferCSSPageSize: true, tagged: true })
   // Also update the built copy, so a deploy of the current dist/ serves the new PDF.
   copyFileSync(target, resolve(root, 'dist/Shervin-Babaei-Resume.pdf'))
   console.log('Wrote public/Shervin-Babaei-Resume.pdf')

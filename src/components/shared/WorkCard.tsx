@@ -59,8 +59,8 @@ const actionPill =
 
 /**
  * The picture card used on the home page and the Work page: a tinted stage with the category and date, the
- * screenshot (or a code preview when there is none) offset to the bottom right, then the name, one line, the proof,
- * the main tools, and one-click links to the live app and the code.
+ * screenshot (or a code preview when there is none) offset to the bottom right, then the name, one line, what I owned,
+ * the main tools, and links to the case study, the live app (with what it needs to try) and the code.
  *
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
@@ -111,7 +111,14 @@ function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
           </Link>
         </Heading>
         <p className="m-0 max-w-[52ch] text-base leading-normal text-text-body">{project.tagline}</p>
-        <span className="font-mono text-[13px] text-primary">{project.cardProof ?? project.result}</span>
+        {project.signal ? (
+          <p className="m-0 font-mono text-[13px] leading-normal text-primary">
+            <span className="text-muted-foreground">My part · </span>
+            {project.signal.ownership}
+          </p>
+        ) : (
+          <span className="font-mono text-[13px] text-primary">{project.cardProof ?? project.result}</span>
+        )}
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${project.name} main tools`}>
@@ -121,33 +128,44 @@ function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
             </li>
           ))}
         </ul>
-        {(project.live || source) && (
-          <div className="flex flex-wrap gap-2">
-            {project.live && (
-              <a
-                href={project.live}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open the ${project.name} live app`}
-                className={actionPill}
-              >
-                Live app <span aria-hidden="true">↗</span>
-              </a>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to={`/work/${project.slug}`}
+            aria-label={`${project.name} case study`}
+            className={cn(
+              actionPill,
+              'border-foreground bg-foreground text-background hover:bg-primary-fill hover:text-primary-foreground',
             )}
-            {source && (
-              <a
-                href={source}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${project.name} source code on GitHub`}
-                className={actionPill}
-              >
-                Code <span aria-hidden="true">↗</span>
-              </a>
-            )}
-          </div>
-        )}
+          >
+            Case study <span aria-hidden="true">→</span>
+          </Link>
+          {project.live && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
+              className={actionPill}
+            >
+              {project.access?.cta ?? 'Live app'} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {source && (
+            <a
+              href={source}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.name} source code on GitHub`}
+              className={actionPill}
+            >
+              Code <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
       </div>
+      {project.live && project.access && (
+        <p className="-mt-2 mb-0 font-mono text-[13px] text-muted-foreground">{project.access.note}</p>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Copy, Download, FileText, FolderGit2, FlaskConical, Home, Mail, NotebookPen, Wrench } from 'lucide-react'
+import { defaultFilter } from 'cmdk'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -17,6 +18,16 @@ import { site } from '@/data/site'
 import { projectsUsing, skillTabs } from '@/data/skills'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
+
+// Items whose name (passed as their first keyword) matches the search exactly, or starts with it, rank above items that
+// only mention the words somewhere in their description.
+function rankNamesFirst(value: string, search: string, keywords?: string[]) {
+  const query = search.trim().toLowerCase()
+  const name = keywords?.[0]?.toLowerCase()
+  if (query && name === query) return 1
+  if (query && name?.startsWith(query)) return 0.9
+  return defaultFilter(value, search, keywords) * 0.5
+}
 
 /** The palette's dialog and its items. Loaded the first time the palette opens. */
 function CommandPaletteDialog({ open, onOpenChange }: Props) {
@@ -51,8 +62,14 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
       onOpenChange={close}
       title="Search portfolio"
       description="Jump to a project, writeup, page, skill, or contact action."
+      filter={rankNamesFirst}
     >
-      <CommandInput placeholder="Search projects, writeups, skills, pages…" value={query} onValueChange={setQuery} />
+      <CommandInput
+        aria-label="Search projects, writeups and pages"
+        placeholder="Search projects, writeups, skills, pages…"
+        value={query}
+        onValueChange={setQuery}
+      />
       <CommandList>
         <CommandEmpty>
           <p className="font-medium text-foreground">Nothing matches that.</p>
@@ -65,6 +82,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
             <CommandItem
               key={project.slug}
               value={`${project.name} ${project.category} ${project.subtitle}`}
+              keywords={[project.name]}
               onSelect={() => run(() => navigate(`/work/${project.slug}`))}
             >
               <FileText /> {project.name}
@@ -78,6 +96,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
             <CommandItem
               key={note.slug}
               value={`${note.title} ${note.summary} writeup`}
+              keywords={[note.title]}
               onSelect={() => run(() => navigate(`/writeups/${note.slug}`))}
             >
               <NotebookPen /> {note.title}
@@ -97,6 +116,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
                   <CommandItem
                     key={skill}
                     value={`${skill} skill`}
+                    keywords={[skill]}
                     onSelect={() => run(() => navigate(`/work/${using[0].slug}`))}
                   >
                     <Wrench /> {skill}

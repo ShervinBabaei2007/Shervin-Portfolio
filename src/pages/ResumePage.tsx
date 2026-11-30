@@ -61,7 +61,12 @@ function ResumePage() {
           </p>
           <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[1rem] print:mt-[4pt] print:text-[10.5pt]">
             {resume.links.map((item) => (
-              <a className={link} key={item.href} href={item.href} target="_blank" rel="noreferrer">
+              <a
+                className={link}
+                key={item.href}
+                href={item.href}
+                {...(item.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
+              >
                 {item.label}
               </a>
             ))}
