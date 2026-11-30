@@ -98,7 +98,8 @@ const toolGroups = skillTabs
 function PortraitPicker() {
   const [active, setActive] = useState(0)
   const photo = photos[active]
-  const sizes = '(min-width: 900px) 400px, 90vw'
+  // The figure is at most 400px wide, and the page width minus its gutters on a phone.
+  const sizes = '(min-width: 900px) 400px, min(400px, calc(100vw - 32px))'
   return (
     <figure className="m-0 max-w-[400px] min-w-0 flex-[4_1_260px]">
       <picture key={photo.name}>
@@ -125,13 +126,19 @@ function PortraitPicker() {
             onClick={() => setActive(index)}
             className="h-14 flex-1 cursor-pointer overflow-hidden rounded-[4px] border-2 border-transparent bg-surface-hover p-0 aria-pressed:border-foreground"
           >
-            <img
-              src={`/about/${thumb.name}-${thumb.widths[0]}.jpg`}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="block size-full object-cover"
-            />
+            {/* A 240px copy: the buttons draw each photo about 130px wide. */}
+            <picture className="block size-full">
+              <source type="image/avif" srcSet={`/about/${thumb.name}-240.avif`} />
+              <img
+                src={`/about/${thumb.name}-240.webp`}
+                alt=""
+                width={240}
+                height={300}
+                loading="lazy"
+                decoding="async"
+                className="block size-full object-cover"
+              />
+            </picture>
           </button>
         ))}
       </div>

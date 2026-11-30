@@ -2,7 +2,7 @@
 
 Personal portfolio for Shervin Babaei (https://shervin-babaei.me). A Vite + React 19 + TypeScript app that is prerendered to static HTML at build time and hydrated in the browser. Hosted on Vercel. There is no database: content lives in typed TS modules and generated JSON snapshots.
 
-Stack: React Router 8 (data mode), Zustand 5, Tailwind CSS 4, shadcn/ui (new-york, zinc) + Radix, cmdk, Sonner, Lenis (wheel smoothing) and GSAP (scroll reveals; see `src/lib/motion.ts`). Fonts: Geist, Bricolage Grotesque, JetBrains Mono (self-hosted, `src/fonts.css`). Playwright + axe for tests, ESLint (jsx-a11y, react-hooks), Prettier (no semicolons, single quotes, width 120, Tailwind class sorting). Dev machine is Windows.
+Stack: React Router 8 (data mode), Zustand 5, Tailwind CSS 4, shadcn/ui (new-york, zinc) + Radix, cmdk, Sonner, Lenis (wheel smoothing) and GSAP (scroll reveals; see `src/lib/motion.ts`). Fonts: Geist, Bricolage Grotesque, JetBrains Mono (self-hosted in `src/assets/fonts`, trimmed to the weights in use by `python -I scripts/fonts.py`; loaded by `src/fonts.css`). Playwright + axe for tests, ESLint (jsx-a11y, react-hooks), Prettier (no semicolons, single quotes, width 120, Tailwind class sorting). Dev machine is Windows.
 
 ## Commands
 
@@ -11,7 +11,7 @@ Stack: React Router 8 (data mode), Zustand 5, Tailwind CSS 4, shadcn/ui (new-yor
 - `npm run test:e2e` / `npm run test:visual`: Playwright, split by the `@visual` tag. Tests rebuild the site and serve `dist` with `vite preview` on port 4174, so they exercise the prerendered output. Visual snapshots are gitignored.
 - `npm run lint`, `npm run format` / `format:check`.
 - `npm run check:bundle`: fails if the entry chunk exceeds its budget (`BUDGET_KB` in `scripts/check-bundle-size.mjs`, 135 KB gzip) (run after build). `npm run analyze` shows a treemap.
-- Asset scripts (rarely needed): `og:images`, `resume:pdf`, `favicons`, `screenshots`, `images`, `repos`, `rank`, `record`.
+- Asset scripts (rarely needed): `og:images`, `resume:pdf`, `favicons`, `screenshots`, `images` (480/960px or 240px copies plus AVIF for `public/projects`, recorded in `src/data/images.json`), `repos`, `rank`, `record`.
 
 ## Architecture
 

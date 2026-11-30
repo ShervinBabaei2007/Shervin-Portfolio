@@ -3,216 +3,316 @@
     "width": 1248,
     "height": 500,
     "avif": true,
-    "small": {
-      "src": "/projects/gitscribe-sign-in-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/gitscribe-sign-in-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/gitscribe-sign-in-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/jicnic-voting.webp": {
     "width": 1600,
     "height": 622,
     "avif": true,
-    "small": {
-      "src": "/projects/jicnic-voting-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/jicnic-voting-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/jicnic-voting-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/jinterest-board.webp": {
     "width": 1600,
     "height": 622,
     "avif": true,
-    "small": {
-      "src": "/projects/jinterest-board-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/jinterest-board-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/jinterest-board-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/linklocker-sign-in.webp": {
     "width": 1000,
     "height": 340,
     "avif": true,
-    "small": {
-      "src": "/projects/linklocker-sign-in-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/linklocker-sign-in-480.webp",
+        "width": 480
+      }
+    ]
   },
   "/projects/nga-applications.webp": {
     "width": 1600,
     "height": 1067,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-applications-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-applications-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-applications-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/nga-candidates.webp": {
     "width": 1600,
     "height": 1067,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-candidates-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-candidates-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-candidates-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/nga-discover.webp": {
     "width": 1600,
     "height": 1075,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-discover-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-discover-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-discover-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/nga-jobs.webp": {
     "width": 1600,
     "height": 1280,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-jobs-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-jobs-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-jobs-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/nga-mobile-applications.webp": {
     "width": 600,
     "height": 1239,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-mobile-applications-240.webp",
-      "width": 240
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-mobile-applications-240.webp",
+        "width": 240
+      }
+    ]
   },
   "/projects/nga-mobile-overview.webp": {
     "width": 600,
     "height": 1239,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-mobile-overview-240.webp",
-      "width": 240
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-mobile-overview-240.webp",
+        "width": 240
+      }
+    ]
   },
   "/projects/nga-overview.webp": {
     "width": 1600,
     "height": 1067,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-overview-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-overview-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-overview-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/nga-quick-capture.webp": {
     "width": 1600,
     "height": 1075,
     "avif": true,
-    "small": {
-      "src": "/projects/nga-quick-capture-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/nga-quick-capture-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-quick-capture-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/signaldesk-dashboard.webp": {
     "width": 1228,
     "height": 778,
     "avif": true,
-    "small": {
-      "src": "/projects/signaldesk-dashboard-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/signaldesk-dashboard-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/signaldesk-dashboard-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/signaldesk-landing.webp": {
     "width": 1552,
     "height": 778,
     "avif": true,
-    "small": {
-      "src": "/projects/signaldesk-landing-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/signaldesk-landing-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/signaldesk-landing-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/signaldesk-mobile.webp": {
     "width": 600,
     "height": 1298,
     "avif": true,
-    "small": {
-      "src": "/projects/signaldesk-mobile-240.webp",
-      "width": 240
-    }
+    "variants": [
+      {
+        "src": "/projects/signaldesk-mobile-240.webp",
+        "width": 240
+      }
+    ]
   },
   "/projects/signaldesk-reader.webp": {
     "width": 1552,
     "height": 778,
     "avif": true,
-    "small": {
-      "src": "/projects/signaldesk-reader-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/signaldesk-reader-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/signaldesk-reader-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/signaldesk-story.webp": {
     "width": 1552,
     "height": 778,
     "avif": true,
-    "small": {
-      "src": "/projects/signaldesk-story-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/signaldesk-story-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/signaldesk-story-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/skillmatch-dashboard.webp": {
     "width": 477,
     "height": 1287,
     "avif": true,
-    "small": {
-      "src": "/projects/skillmatch-dashboard-240.webp",
-      "width": 240
-    }
+    "variants": [
+      {
+        "src": "/projects/skillmatch-dashboard-240.webp",
+        "width": 240
+      }
+    ]
   },
   "/projects/skillmatch-registration.webp": {
     "width": 304,
     "height": 503,
     "avif": true,
-    "small": {
-      "src": "/projects/skillmatch-registration-240.webp",
-      "width": 240
-    }
+    "variants": [
+      {
+        "src": "/projects/skillmatch-registration-240.webp",
+        "width": 240
+      }
+    ]
   },
   "/projects/skillmatch-workshop-details.webp": {
     "width": 403,
     "height": 1169,
     "avif": true,
-    "small": {
-      "src": "/projects/skillmatch-workshop-details-240.webp",
-      "width": 240
-    }
+    "variants": [
+      {
+        "src": "/projects/skillmatch-workshop-details-240.webp",
+        "width": 240
+      }
+    ]
   },
   "/projects/thinkboard-screen-1.webp": {
     "width": 1000,
     "height": 524,
     "avif": true,
-    "small": {
-      "src": "/projects/thinkboard-screen-1-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/thinkboard-screen-1-480.webp",
+        "width": 480
+      }
+    ]
   },
   "/projects/thinkboard-screen-2.webp": {
     "width": 1000,
     "height": 522,
     "avif": true,
-    "small": {
-      "src": "/projects/thinkboard-screen-2-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/thinkboard-screen-2-480.webp",
+        "width": 480
+      }
+    ]
   },
   "/projects/thinkboard-screen-3.webp": {
     "width": 1000,
     "height": 652,
     "avif": true,
-    "small": {
-      "src": "/projects/thinkboard-screen-3-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/thinkboard-screen-3-480.webp",
+        "width": 480
+      }
+    ]
   },
   "/projects/thinkboard-screen-4.webp": {
     "width": 1000,
     "height": 275,
     "avif": true,
-    "small": {
-      "src": "/projects/thinkboard-screen-4-480.webp",
-      "width": 480
-    }
+    "variants": [
+      {
+        "src": "/projects/thinkboard-screen-4-480.webp",
+        "width": 480
+      }
+    ]
   }
 }

@@ -1,6 +1,6 @@
 import images from '@/data/images.json'
 
-type ImageInfo = { width: number; height: number; avif?: boolean; small?: { src: string; width: number } }
+type ImageInfo = { width: number; height: number; avif?: boolean; variants: { src: string; width: number }[] }
 // Size and variant info for every image, keyed by its path.
 const catalog = images as Record<string, ImageInfo>
 
@@ -19,33 +19,28 @@ const toAvif = (path: string) => path.replace(/\.webp$/, '.avif')
 
 /**
  * Screenshot with intrinsic width/height (no layout shift), an AVIF source for
- * browsers that support it, and, when a 480px copy exists, a srcset so phones
- * download the smaller file. File info comes from src/data/images.json,
- * written by `npm run images`.
+ * browsers that support it, and a srcset of the smaller copies (480px and
+ * 960px, or 240px for phone shots) so each screen downloads the smallest file
+ * that is sharp enough. File info comes from src/data/images.json, written by
+ * `npm run images`.
  */
 function ResponsiveImage({ src, alt, sizes, priority = false, className }: ResponsiveImageProps) {
   const info = catalog[src]
-  const srcSet = info?.small ? `${info.small.src} ${info.small.width}w, ${src} ${info.width}w` : undefined
+  const files = info?.variants.length ? [...info.variants, { src, width: info.width }] : []
+  const srcSetFor = (toFormat: (path: string) => string) =>
+    files.length ? files.map((file) => `${toFormat(file.src)} ${file.width}w`).join(', ') : undefined
   // `sizes` only matters when there is a choice of files.
-  const sizesAttr = info?.small ? sizes : undefined
+  const sizesAttr = files.length ? sizes : undefined
   return (
     // display: contents keeps the <picture> wrapper from affecting layout; the <img> stays the layout box.
     <picture className="contents">
-      {info?.avif && (
-        <source
-          type="image/avif"
-          srcSet={
-            info.small ? `${toAvif(info.small.src)} ${info.small.width}w, ${toAvif(src)} ${info.width}w` : toAvif(src)
-          }
-          sizes={sizesAttr}
-        />
-      )}
+      {info?.avif && <source type="image/avif" srcSet={srcSetFor(toAvif) ?? toAvif(src)} sizes={sizesAttr} />}
       <img
         src={src}
         alt={alt}
         width={info?.width}
         height={info?.height}
-        srcSet={srcSet}
+        srcSet={srcSetFor((path) => path)}
         sizes={sizesAttr}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
