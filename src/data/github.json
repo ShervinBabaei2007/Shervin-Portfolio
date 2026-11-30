@@ -1,9 +1,10 @@
 {
-  "fetchedAt": "2026-11-22T02:37:06.488Z",
+  "fetchedAt": "2026-11-30T00:50:02.734Z",
   "mergedPrs": 67,
   "capped": false,
   "days": {
-    "2026-11-21": 12,
+    "2026-11-29": 1,
+    "2026-11-21": 14,
     "2026-11-20": 2,
     "2026-11-16": 41,
     "2026-11-15": 10,
@@ -38,7 +39,7 @@
     "2026-10-04": 1,
     "2026-10-03": 16,
     "2026-10-02": 8,
-    "2026-10-01": 5,
+    "2026-10-01": 6,
     "2026-08-06": 1,
     "2026-08-01": 1,
     "2026-07-31": 2,
@@ -109,6 +110,24 @@
   },
   "commits": [
     {
+      "sha": "bad968f",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat(home): put the work first, label demo access, and fix audit findings",
+      "date": "2026-11-29T17:15:02.000-07:00"
+    },
+    {
+      "sha": "a132ec5",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat(cursor): add a terracotta dot-and-ring cursor for mouse users",
+      "date": "2026-11-21T20:19:35.000-07:00"
+    },
+    {
+      "sha": "57dee8e",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "chore(projects): follow renamed GitHub repos",
+      "date": "2026-11-21T19:40:26.000-07:00"
+    },
+    {
       "sha": "bd7bcbb",
       "repo": "ShervinBabaei2007/ShervinBabaei2007",
       "message": "Update README.md",
@@ -137,18 +156,6 @@
       "repo": "ShervinBabaei2007/ShervinBabaei2007",
       "message": "Bring back the typed header at the top",
       "date": "2026-11-21T19:18:09.000-07:00"
-    },
-    {
-      "sha": "2fd0f38",
-      "repo": "ShervinBabaei2007/Shervin-Portfolio",
-      "message": "Point project links at the renamed repos",
-      "date": "2026-11-21T19:08:17.000-07:00"
-    },
-    {
-      "sha": "40f629f",
-      "repo": "ShervinBabaei2007/Shervin-Portfolio",
-      "message": "Add an MIT license",
-      "date": "2026-11-21T19:07:44.000-07:00"
     },
     {
       "sha": "886eeec",

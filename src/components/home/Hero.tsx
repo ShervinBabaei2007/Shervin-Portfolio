@@ -107,7 +107,7 @@ function Hero() {
                 aria-label="Download resume (PDF)"
                 className="inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
               >
-                Résumé <span aria-hidden="true">&nbsp;↗</span>
+                Resume <span aria-hidden="true">&nbsp;↗</span>
               </a>
             </div>
           </div>

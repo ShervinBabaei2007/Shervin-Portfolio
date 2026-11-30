@@ -1580,6 +1580,8 @@ test('a case study behind a sign-in shows its main workflow without an account',
 test('the search box has a name, and an exact project name ranks first', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
+  // The Ctrl+K listener is attached after hydration, as in the other palette tests.
+  await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
   const input = page.getByRole('combobox', { name: 'Search projects, writeups and pages' })
   await expect(input).toBeFocused()
@@ -1649,6 +1651,7 @@ test('search lists recently viewed case studies before you type', async ({ page 
     await page.goto(`/work/${slug}`)
     await expect.poll(() => visits(page)).toContain(`"${slug}"`)
   }
+  await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
   const recent = page.getByRole('group', { name: 'Recently viewed' })
   await expect(recent.getByRole('option')).toHaveText([/SkillMatch/, /GitScribe/])
