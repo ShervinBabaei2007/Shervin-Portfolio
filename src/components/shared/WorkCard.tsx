@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import type { Project } from '@/data/projects'
 import { cn } from '@/lib/utils'

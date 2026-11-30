@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
+import ReadTag from '@/components/shared/ReadTag'
 import { formatDay, formatMonth, notes, type Note } from '@/data/notes'
 import { findProject } from '@/data/projects'
 
@@ -34,7 +35,10 @@ function WriteupCard({ note }: { note: Note }) {
       <span className="flex flex-col gap-3.5">
         <span className="flex justify-between gap-3 font-mono text-[13px] text-muted-foreground">
           <span>{projectName(note.project)}</span>
-          {note.featured && <span className="text-primary">Featured</span>}
+          <span className="flex gap-3">
+            <ReadTag slug={note.slug} />
+            {note.featured && <span className="text-primary">Featured</span>}
+          </span>
         </span>
         <span className="font-display text-[clamp(1.3125rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
           {note.title}

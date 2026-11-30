@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import RateLimiterDemo from '@/components/shared/RateLimiterDemo'
 import { outlinePill } from '@/lib/surfaces'

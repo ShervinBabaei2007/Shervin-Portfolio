@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
+import ReadTag from '@/components/shared/ReadTag'
 import { notes } from '@/data/notes'
 import { findProject } from '@/data/projects'
 import { outlinePill } from '@/lib/surfaces'
@@ -35,8 +36,9 @@ function WriteupsSection() {
                 className="flex w-full flex-col justify-between gap-10 rounded-md bg-surface-hover p-[clamp(22px,2.2vw,28px)] text-foreground no-underline transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)]"
               >
                 <span className="flex flex-col gap-3.5">
-                  <span className="font-mono text-[13px] text-muted-foreground">
-                    {findProject(note.project)?.name ?? 'Writeup'}
+                  <span className="flex justify-between gap-3 font-mono text-[13px] text-muted-foreground">
+                    <span>{findProject(note.project)?.name ?? 'Writeup'}</span>
+                    <ReadTag slug={note.slug} />
                   </span>
                   <span className="font-display text-[clamp(1.3125rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
                     {note.title}

@@ -1,5 +1,5 @@
-import { Link, useLocation } from 'react-router-dom'
-import { toast } from 'sonner'
+import { Link, useLocation } from 'react-router'
+import { toast } from '@/lib/toast'
 import { useCopy } from '@/hooks/useCopy'
 import { useVancouverClock } from '@/hooks/useVancouverClock'
 import { availabilityLine, site } from '@/data/site'

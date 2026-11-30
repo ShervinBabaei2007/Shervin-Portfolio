@@ -1,5 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { pageLoadStore } from '@/lazyPage'
+import { useEffect, useState } from 'react'
+import { useNavigation } from 'react-router'
 
 /**
  * A thin bar across the top of the window while the next page's code is downloading. Navigations keep the
@@ -7,7 +7,8 @@ import { pageLoadStore } from '@/lazyPage'
  * It waits 150 ms before appearing, so fast loads never flash it. It renders nothing on the server.
  */
 function NavigationProgress() {
-  const waiting = useSyncExternalStore(pageLoadStore.subscribe, pageLoadStore.isWaiting, () => false)
+  // 'loading' while the router fetches the next page's code (and runs its loader) before showing it.
+  const waiting = useNavigation().state !== 'idle'
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {

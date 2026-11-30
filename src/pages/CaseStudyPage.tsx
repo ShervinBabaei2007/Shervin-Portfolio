@@ -2,8 +2,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Github, Link2, NotebookPen,
 import ArticleLayout from '@/components/shared/ArticleLayout'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import TableOfContents from '@/components/shared/TableOfContents'
-import type { CSSProperties, ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { data, Link, useParams, type LoaderFunctionArgs } from 'react-router'
 import PageBreadcrumb from '@/components/shared/PageBreadcrumb'
 import CodeBlock from '@/components/shared/CodeBlock'
 import RateLimiterDemo from '@/components/shared/RateLimiterDemo'
@@ -14,10 +14,10 @@ import { useCopy } from '@/hooks/useCopy'
 import { caseStudySections, type CaseStudySection, type SectionId } from '@/lib/caseStudySections'
 import { screenshotShape } from '@/lib/images'
 import { cn } from '@/lib/utils'
+import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
 import { notesForProject } from '../data/notes'
 import { findProject, projects, type Project } from '../data/projects'
 import { site } from '../data/site'
-import NotFoundPage from './NotFoundPage'
 
 const h2Class = 'm-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.1] tracking-[-0.03em]'
 // Sections are flat on the page, divided by a rule, like the sections of the home page.
@@ -92,12 +92,15 @@ function Walkthrough({ project }: { project: Project }) {
   )
 }
 
-/** One project's case study page at /work/:slug, or the 404 page when the slug is unknown. */
+/** One project's case study page at /work/:slug. An unknown slug never gets here: its loader throws a 404. */
 function CaseStudyPage() {
   const { slug } = useParams()
-  const project = findProject(slug)
+  // The loader has already turned an unknown slug into the 404 page.
+  const project = findProject(slug)!
   const { copied, failed, copy } = useCopy()
-  if (!project) return <NotFoundPage />
+  const viewProject = useVisitsStore((state) => state.viewProject)
+  // Listed under "Recently viewed" in the search palette.
+  useEffect(() => afterVisitsLoad(() => viewProject(project.slug)), [project.slug, viewProject])
 
   const index = projects.indexOf(project)
   // No wrap-around: the first project has no previous one and the last has no next one, so those slots go back to the work list.
@@ -479,6 +482,12 @@ function CaseStudyPage() {
       </div>
     </article>
   )
+}
+
+/** An unknown slug is a 404, shown by the page error boundary in routes.ts. */
+export function loader({ params }: LoaderFunctionArgs) {
+  if (!findProject(params.slug)) throw data(null, { status: 404 })
+  return null
 }
 
 export default CaseStudyPage

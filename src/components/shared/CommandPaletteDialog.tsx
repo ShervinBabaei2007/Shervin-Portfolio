@@ -1,7 +1,18 @@
 import { useState } from 'react'
-import { Copy, Download, FileText, FolderGit2, FlaskConical, Home, Mail, NotebookPen, Wrench } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  FileText,
+  FolderGit2,
+  FlaskConical,
+  History,
+  Home,
+  Mail,
+  NotebookPen,
+  Wrench,
+} from 'lucide-react'
 import { defaultFilter } from 'cmdk'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import {
   CommandDialog,
@@ -13,9 +24,10 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { notes } from '@/data/notes'
-import { projects } from '@/data/projects'
+import { findProject, projects } from '@/data/projects'
 import { site } from '@/data/site'
 import { projectsUsing, skillTabs } from '@/data/skills'
+import { useVisitsStore } from '@/stores/visits'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 
@@ -34,6 +46,8 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const allSkills = skillTabs.flatMap((tab) => tab.skills.map((skill) => skill.name))
+  const recentSlugs = useVisitsStore((state) => state.recentProjects)
+  const recent = recentSlugs.flatMap((slug) => findProject(slug) ?? [])
 
   // Clears the search box whenever the dialog closes.
   const close = (next: boolean) => {
@@ -77,6 +91,24 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
             Try a project name, a skill like &quot;React&quot;, or &quot;resume&quot;.
           </p>
         </CommandEmpty>
+        {/* Case studies this browser opened lately, before anything is typed; the search below covers them once it is. */}
+        {!query.trim() && recent.length > 0 && (
+          <>
+            <CommandGroup heading="Recently viewed">
+              {recent.map((project) => (
+                <CommandItem
+                  key={project.slug}
+                  value={`recent ${project.name}`}
+                  onSelect={() => run(() => navigate(`/work/${project.slug}`))}
+                >
+                  <History /> {project.name}
+                  <span className="ml-auto text-label text-muted-foreground">{project.category}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
         <CommandGroup heading="Projects">
           {projects.map((project) => (
             <CommandItem

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import GitHubActivity from '@/components/about/GitHubActivity'
 import QuickAnswers from '@/components/about/QuickAnswers'
 import PageHero from '@/components/shared/PageHero'

@@ -9,11 +9,12 @@ import {
   TestTubeDiagonal,
   type LucideIcon,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import { Button } from '@/components/ui/button'
 import { raised } from '@/lib/surfaces'
+import { useUiStore } from '@/stores/ui'
 import { site } from '../data/site'
 
 // The main tools named in the text below, as chips under the heading.
@@ -55,6 +56,14 @@ const sections: { title: string; icon: LucideIcon; body: string }[] = [
 
 /** The "How this site is built" page at /how-its-built. */
 function BuiltPage() {
+  const navigate = useNavigate()
+  const setInspecting = useUiStore((state) => state.setInspecting)
+  // Opens the home page with inspect mode already on.
+  const inspectHome = () => {
+    setInspecting(true)
+    void navigate('/')
+  }
+
   return (
     <article aria-labelledby="built-title">
       {/* The same entrance as the other pages (ASCII field, prompt, big title); the cards below keep this page's own look. */}
@@ -75,6 +84,17 @@ function BuiltPage() {
           </Link>{' '}
           to inspect how each part of it is built. Esc leaves inspect mode.
         </p>
+        {/* Inspect mode reads what is under a mouse pointer, so the button only shows for mouse users. */}
+        <button
+          type="button"
+          onClick={inspectHome}
+          className="mt-5 hidden h-11 cursor-pointer items-center gap-2.5 rounded-full border-0 bg-primary-fill px-5 font-mono text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary-fill-hover desktop:inline-flex"
+        >
+          <span aria-hidden="true" className="text-base">
+            ⌖
+          </span>
+          Inspect the home page
+        </button>
         <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0" aria-label="Main tools">
           {tools.map((tool) => (
             <li key={tool} className="rounded-full bg-surface-hover px-3 py-1.5 text-[14px] text-foreground">

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import WorkCard from '@/components/shared/WorkCard'
@@ -6,6 +5,7 @@ import { projects, spotlightProjects } from '@/data/projects'
 import { site } from '@/data/site'
 import { outlinePill } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
+import { useVisitsStore } from '@/stores/visits'
 
 const categoryOrder: string[] = ['Full-stack', 'Hackathon', 'AI tools', 'Systems']
 
@@ -27,7 +27,10 @@ const count = (name: string) =>
 
 /** The Work page: every project as a picture card, filterable by type. */
 function ProjectsPage() {
-  const [filter, setFilter] = useState('All')
+  // Remembered between visits. It starts at 'All' (as prerendered) and switches to the saved choice after mount.
+  const saved = useVisitsStore((state) => state.projectFilter)
+  const setFilter = useVisitsStore((state) => state.setProjectFilter)
+  const filter = filters.includes(saved) ? saved : 'All'
   const shown = filter === 'All' ? ordered : ordered.filter((project) => project.category === filter)
 
   return (
