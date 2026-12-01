@@ -33,7 +33,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-overlay backdrop-blur-[3px] ease-[cubic-bezier(.32,.72,0,1)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[380ms] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[560ms]",
+        "fixed inset-0 z-50 bg-overlay backdrop-blur-[3px] ease-[cubic-bezier(.32,.72,0,1)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[480ms] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[760ms]",
         className
       )}
       {...props}
@@ -57,7 +57,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg will-change-transform data-[state=closed]:animate-out data-[state=closed]:duration-[380ms] data-[state=closed]:ease-[cubic-bezier(.4,0,.2,1)] data-[state=open]:animate-in data-[state=open]:duration-[560ms] data-[state=open]:ease-[cubic-bezier(.32,.72,0,1)]",
+          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg will-change-transform data-[state=closed]:animate-out data-[state=closed]:duration-[480ms] data-[state=closed]:ease-[cubic-bezier(.4,0,.2,1)] data-[state=open]:animate-in data-[state=open]:duration-[760ms] data-[state=open]:ease-[cubic-bezier(.32,.72,0,1)]",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
@@ -72,7 +72,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-[calc((var(--header-height)-44px)/2)] right-[calc(var(--gutter)-12px)] grid size-11 animate-in place-items-center rounded-full text-foreground delay-200 duration-500 ease-[cubic-bezier(.32,.72,0,1)] fade-in-0 spin-in-90 [animation-fill-mode:both] ring-offset-background transition-colors hover:bg-surface-hover focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+          <SheetPrimitive.Close className="absolute top-[calc((var(--header-height)-44px)/2)] right-[calc(var(--gutter)-12px)] grid size-11 animate-in place-items-center rounded-full text-foreground delay-300 duration-700 ease-[cubic-bezier(.32,.72,0,1)] fade-in-0 spin-in-90 [animation-fill-mode:both] ring-offset-background transition-colors hover:bg-surface-hover focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
             <XIcon className="size-5" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
