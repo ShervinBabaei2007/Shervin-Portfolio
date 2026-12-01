@@ -7,6 +7,7 @@ import {
   FlaskConical,
   History,
   Home,
+  LocateFixed,
   Mail,
   NotebookPen,
   Wrench,
@@ -27,17 +28,23 @@ import { notes } from '@/data/notes'
 import { findProject, projects } from '@/data/projects'
 import { site } from '@/data/site'
 import { projectsUsing, skillTabs } from '@/data/skills'
+import { useUiStore } from '@/stores/ui'
 import { useVisitsStore } from '@/stores/visits'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 
-// Items whose name (passed as their first keyword) matches the search exactly, or starts with it, rank above items that
-// only mention the words somewhere in their description.
+// Items whose name (passed as their first keyword) matches the search exactly, starts with it, or contains it, rank
+// above items that only mention the words in their description. Every typed word must appear somewhere in the item:
+// cmdk's own letter-by-letter matching lets a long description match almost any query, and cmdk keeps the groups in
+// their written order, so a loose project match would sit above an exact writeup title.
 function rankNamesFirst(value: string, search: string, keywords?: string[]) {
   const query = search.trim().toLowerCase()
   const name = keywords?.[0]?.toLowerCase()
   if (query && name === query) return 1
   if (query && name?.startsWith(query)) return 0.9
+  if (query && name?.includes(query)) return 0.8
+  const text = `${value} ${keywords?.join(' ') ?? ''}`.toLowerCase()
+  if (!query.split(/\s+/).every((word) => text.includes(word))) return 0
   return defaultFilter(value, search, keywords) * 0.5
 }
 
@@ -48,6 +55,10 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const allSkills = skillTabs.flatMap((tab) => tab.skills.map((skill) => skill.name))
   const recentSlugs = useVisitsStore((state) => state.recentProjects)
   const recent = recentSlugs.flatMap((slug) => findProject(slug) ?? [])
+  const setInspecting = useUiStore((state) => state.setInspecting)
+  // Inspect mode reads what is under a mouse pointer. This dialog only renders in the browser, so reading the media
+  // query here cannot cause a hydration mismatch.
+  const canInspect = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
   // Clears the search box whenever the dialog closes.
   const close = (next: boolean) => {
@@ -197,6 +208,18 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
           >
             <Mail /> Send an email
           </CommandItem>
+          {canInspect && (
+            <CommandItem
+              onSelect={() =>
+                run(() => {
+                  setInspecting(true)
+                  navigate('/')
+                })
+              }
+            >
+              <LocateFixed /> Inspect how the home page is built
+            </CommandItem>
+          )}
         </CommandGroup>
       </CommandList>
     </CommandDialog>
