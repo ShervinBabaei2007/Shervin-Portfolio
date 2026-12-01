@@ -1,9 +1,11 @@
 {
-  "fetchedAt": "2026-11-22T02:37:06.488Z",
-  "mergedPrs": 67,
+  "fetchedAt": "2026-12-01T10:00:46.216Z",
+  "mergedPrs": 69,
   "capped": false,
   "days": {
-    "2026-11-21": 12,
+    "2026-11-30": 1,
+    "2026-11-29": 3,
+    "2026-11-21": 14,
     "2026-11-20": 2,
     "2026-11-16": 41,
     "2026-11-15": 10,
@@ -38,7 +40,7 @@
     "2026-10-04": 1,
     "2026-10-03": 16,
     "2026-10-02": 8,
-    "2026-10-01": 5,
+    "2026-10-01": 6,
     "2026-08-06": 1,
     "2026-08-01": 1,
     "2026-07-31": 2,
@@ -109,6 +111,42 @@
   },
   "commits": [
     {
+      "sha": "578a701",
+      "repo": "ShervinBabaei2007/linklocker",
+      "message": "add diagram MStone1",
+      "date": "2026-11-30T16:18:18.000-07:00"
+    },
+    {
+      "sha": "94f5e90",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "perf: smaller images and fonts for faster loads (#23)",
+      "date": "2026-11-29T18:11:23.000-07:00"
+    },
+    {
+      "sha": "ff7af20",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat: move to React Router 8 data mode and add Zustand stores (#21)",
+      "date": "2026-11-29T17:55:56.000-07:00"
+    },
+    {
+      "sha": "bad968f",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat(home): put the work first, label demo access, and fix audit findings",
+      "date": "2026-11-29T17:15:02.000-07:00"
+    },
+    {
+      "sha": "a132ec5",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat(cursor): add a terracotta dot-and-ring cursor for mouse users",
+      "date": "2026-11-21T20:19:35.000-07:00"
+    },
+    {
+      "sha": "57dee8e",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "chore(projects): follow renamed GitHub repos",
+      "date": "2026-11-21T19:40:26.000-07:00"
+    },
+    {
       "sha": "bd7bcbb",
       "repo": "ShervinBabaei2007/ShervinBabaei2007",
       "message": "Update README.md",
@@ -121,52 +159,46 @@
       "date": "2026-11-21T19:27:43.000-07:00"
     },
     {
-      "sha": "994e4fd",
-      "repo": "ShervinBabaei2007/ShervinBabaei2007",
-      "message": "Tighten the profile README: drop the repeated link row, pitch lines and per-project badge walls, restyle the numbers as a stat bar and add section links.",
-      "date": "2026-11-21T19:26:24.000-07:00"
-    },
-    {
-      "sha": "4e7d0dd",
-      "repo": "ShervinBabaei2007/ShervinBabaei2007",
-      "message": "Tighten the profile README: drop the repeated link row, pitch lines and per-project badge walls, restyle the numbers as a stat bar and add section links.",
-      "date": "2026-11-21T19:26:22.000-07:00"
-    },
-    {
-      "sha": "5991bfd",
-      "repo": "ShervinBabaei2007/ShervinBabaei2007",
-      "message": "Bring back the typed header at the top",
-      "date": "2026-11-21T19:18:09.000-07:00"
-    },
-    {
-      "sha": "2fd0f38",
-      "repo": "ShervinBabaei2007/Shervin-Portfolio",
-      "message": "Point project links at the renamed repos",
-      "date": "2026-11-21T19:08:17.000-07:00"
-    },
-    {
-      "sha": "40f629f",
-      "repo": "ShervinBabaei2007/Shervin-Portfolio",
-      "message": "Add an MIT license",
-      "date": "2026-11-21T19:07:44.000-07:00"
-    },
-    {
       "sha": "886eeec",
       "repo": "ShervinBabaei2007/Network-Growth-Assistance",
       "message": "Add an MIT license",
       "date": "2026-11-21T19:07:42.000-07:00"
     },
     {
-      "sha": "b075350",
-      "repo": "ShervinBabaei2007/ShervinBabaei2007",
-      "message": "Lead with the role and keep the numbers current",
-      "date": "2026-11-21T19:05:54.000-07:00"
+      "sha": "4ff939d",
+      "repo": "ShervinBabaei2007/comp1350-lab9-site",
+      "message": "initial",
+      "date": "2026-11-20T09:55:56.000-07:00"
     },
     {
-      "sha": "a1f1ab3",
-      "repo": "ShervinBabaei2007/ShervinBabaei2007",
-      "message": "Sharpen the project screenshots and size them for mobile",
-      "date": "2026-11-21T18:51:50.000-07:00"
+      "sha": "277f939",
+      "repo": "ShervinBabaei2007/comp1350-lab9-site",
+      "message": "Initial commit",
+      "date": "2026-11-20T09:55:08.000-07:00"
+    },
+    {
+      "sha": "7720c10",
+      "repo": "Tinabcit/IDSP-3380-Group-6",
+      "message": "Merge pull request #49 from Tinabcit/features/event-form-fields",
+      "date": "2026-11-16T21:48:41.000-07:00"
+    },
+    {
+      "sha": "f64dc17",
+      "repo": "Tinabcit/IDSP-3380-Group-6",
+      "message": "Add full field list to the Add Event page and edit pop-up",
+      "date": "2026-11-16T21:48:28.000-07:00"
+    },
+    {
+      "sha": "f4be6f3",
+      "repo": "Tinabcit/IDSP-3380-Group-6",
+      "message": "Merge pull request #48 from Tinabcit/chore/untrack-png-images",
+      "date": "2026-11-16T19:19:41.000-07:00"
+    },
+    {
+      "sha": "531f465",
+      "repo": "Tinabcit/IDSP-3380-Group-6",
+      "message": "Stop tracking design screenshot PNGs in docs (kept on disk, ignored)",
+      "date": "2026-11-16T19:17:59.000-07:00"
     }
   ]
 }
