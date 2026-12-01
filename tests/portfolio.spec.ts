@@ -1725,12 +1725,21 @@ test('the search box has a name, and an exact project name ranks first', async (
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
 })
 
-test('the resume lists an email address you can click', async ({ page }) => {
+test('the resume header links are short labels that open the email, portfolio, GitHub and LinkedIn', async ({
+  page,
+}) => {
   await page.goto('/resume')
-  await expect(page.locator('main header').getByRole('link', { name: 'shervinb22@gmail.com' })).toHaveAttribute(
+  const header = page.locator('main header')
+  await expect(header.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
     'href',
     'mailto:shervinb22@gmail.com',
   )
+  await expect(header.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute(
+    'href',
+    'https://shervin-babaei.me',
+  )
+  await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /github\.com/)
+  await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', /linkedin\.com/)
 })
 
 test('with reduced motion the selected work is visible at once', async ({ browser }) => {
@@ -1818,19 +1827,21 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume reads cleanly as text: skill labels have a space, and the Tu-Do bullet names the team', async ({
-  page,
-}) => {
+test('the resume leads with projects, reads cleanly as text, and names the team on Tu-Do', async ({ page }) => {
   await page.goto('/resume')
-  const skills = page.getByRole('region', { name: 'Skills' })
-  await expect(skills).toContainText('Frontend: React')
+  // Strongest evidence first: summary, then projects, then skills and education.
+  await expect(page.locator('main h2')).toHaveText(['Summary', 'Selected Projects', 'Technical Skills', 'Education'])
+  const skills = page.getByRole('region', { name: 'Technical Skills' })
+  await expect(skills).toContainText('Web & APIs: React')
+  await expect(skills).toContainText('GitHub Actions (CI)')
   const main = page.locator('main')
+  await expect(main).toContainText('seeking a full-time junior developer role in Vancouver or Toronto')
   await expect(main).toContainText(
     'Led development for a team of three developers and three designers, planning the work and reviewing pull requests through the handoff to the client.',
   )
-  await expect(main).not.toContainText('defensive web security')
-  await expect(main).toContainText('Seeking full-time junior developer roles in Vancouver and Toronto.')
-  await expect(main).not.toContainText(/co-op|internship/i)
+  await expect(main).toContainText('Teammates built the contract-reader prototype')
+  await expect(main).toContainText('88% average')
+  await expect(main).not.toContainText(/co-op|internship|CI\/CD/i)
 })
 
 test('availability says where I live and where I would work, and a start date only adds to it', async ({ page }) => {
