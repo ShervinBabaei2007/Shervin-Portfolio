@@ -21,7 +21,6 @@ const link = (to: string, label: string) => (
 )
 
 const { skillmatch, hackathon } = facts
-const { availability } = site
 
 // What an employer asks first: can you start, where do you fit, can you deliver, is the code tested, how do you
 // debug, do you use AI, what do you want, can I check it. Each answer is plain language: the claim, then the proof,
@@ -33,8 +32,7 @@ const faqs: Faq[] = [
     question: 'Are you available, and where?',
     answer: (
       <>
-        {lead(availabilityLine())} I graduate from BCIT in {site.graduation} with an {facts.gpa} academic average. I am
-        also open to {availability.secondary}.
+        {lead(availabilityLine())} I graduate from BCIT in {site.graduation} with an {facts.gpa} academic average.
       </>
     ),
   },
@@ -135,9 +133,9 @@ const faqs: Faq[] = [
     question: 'What are you looking for in a first role?',
     answer: (
       <>
-        {lead('A junior full-stack role on a team where code review is part of the culture.')} I want to learn how good
-        teams build, test, and ship software. I am open to whatever role the team needs most, and I will take on hard
-        problems to get there.
+        {lead('A full-time junior developer role on a team where code review is part of the culture.')} I want to learn
+        how good teams build, test, and ship software. I am open to whatever role the team needs most, and I will take
+        on hard problems to get there.
       </>
     ),
   },

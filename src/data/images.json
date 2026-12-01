@@ -404,6 +404,28 @@
       }
     ]
   },
+  "/projects/tu-do-review-card-narrow.webp": {
+    "width": 730,
+    "height": 330,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-review-card-narrow-480.webp",
+        "width": 480
+      }
+    ]
+  },
+  "/projects/tu-do-review-card.webp": {
+    "width": 1040,
+    "height": 494,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-review-card-480.webp",
+        "width": 480
+      }
+    ]
+  },
   "/projects/tu-do-review-narrow.webp": {
     "width": 1020,
     "height": 240,

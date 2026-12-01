@@ -24,6 +24,7 @@ const pages = [
   '/work/thinkboard',
   '/work/discord-ai-bridge',
   '/writeups/skillmatch-attend-race-condition',
+  '/writeups/tu-do-theme-switching-at-random',
   '/resume',
   '/writeups',
   '/lab',

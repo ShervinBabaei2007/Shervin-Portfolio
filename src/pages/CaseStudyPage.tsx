@@ -40,11 +40,12 @@ const articleCards =
 const bodyClass = 'mt-3 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base'
 const factDt = 'font-mono text-[13px] text-muted-foreground'
 const factDd = 'mt-2 mb-0 text-[15px] leading-normal font-medium text-foreground'
-// Header actions: pills that wrap on small screens and stack to the width of the column beside the title on wide ones.
-const pill =
-  'inline-flex h-11 items-center justify-between gap-2.5 rounded-full px-5 text-[15px] no-underline transition-colors min-[1024px]:w-full'
-const inkPill = `${pill} bg-foreground text-background hover:bg-primary-fill hover:text-primary-foreground`
-const outlinePill = `${pill} border border-foreground/25 bg-transparent text-foreground hover:bg-foreground hover:text-background`
+// The one primary header action, full width beside the title on wide screens.
+const inkPill =
+  'inline-flex h-11 items-center justify-between gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground min-[1024px]:w-full'
+// Secondary header actions: underlined text, tall enough to tap.
+const secondaryLink =
+  'inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 const pagerLink =
   'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
 const pagerLabel = 'flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground'
@@ -162,6 +163,9 @@ function Evidence({ evidence }: { evidence: NonNullable<Project['evidence']> }) 
   )
 }
 
+/** A header action: an external link, an in-page anchor, or a route (`to`). */
+type HeaderLink = { label: string; href?: string; to?: string; external?: boolean; note?: string; icon: ReactNode }
+
 /** One project's case study page at /work/:slug. An unknown slug never gets here: its loader throws a 404. */
 function CaseStudyPage() {
   const { slug } = useParams()
@@ -180,16 +184,56 @@ function CaseStudyPage() {
   // One writeup opens directly; several open the writeups list filtered to this project.
   const writeupHref =
     relatedNotes.length === 1 ? `/writeups/${relatedNotes[0].slug}` : `/writeups?project=${project.slug}`
-  // The short version for a skimming reader: what I owned, the decision, the proof, and what shipped. The subtitle and
-  // "What it is" already say why the project exists, so it is not repeated here.
+  // The short version for a skimming reader: who it was for, what I did, and the decision worth asking about. The
+  // subtitle says what it does, the primary action shows where to see it, and results live in Outcome.
   const glance: [string, string][] = [
-    ['WHAT I OWNED', project.signal?.ownership ?? project.role],
-    ...(project.signal ? ([['DECISION', project.signal.decision]] as [string, string][]) : []),
-    ...(project.signal ? ([['EVIDENCE', project.signal.evidence]] as [string, string][]) : []),
-    ['WHAT SHIPPED', project.result],
+    ...(project.audience ? ([['BUILT FOR', project.audience]] as [string, string][]) : []),
+    ['MY PART', project.signal?.ownership ?? project.role],
+    ...(project.signal ? ([['KEY DECISION', project.signal.decision]] as [string, string][]) : []),
   ]
   // Behind a sign-in, the account-free walkthrough comes before the external link.
   const walkthroughFirst = Boolean(project.walkthrough && project.access?.kind === 'account')
+  // One primary action: the account-free walkthrough when the app needs a sign-in, otherwise the live app, otherwise
+  // the code. Everything else is a plain link under it.
+  const liveLink: HeaderLink | undefined = project.live
+    ? {
+        label: project.access?.cta ?? 'Live project',
+        href: project.live,
+        external: true,
+        note: project.access?.note,
+        icon: <ArrowUpRight size={16} aria-hidden="true" />,
+      }
+    : undefined
+  const codeLinks: HeaderLink[] = []
+  if (project.github)
+    codeLinks.push({
+      label: project.teamRepo ? 'My fork' : 'Source code',
+      href: project.github,
+      external: true,
+      icon: <Github size={15} aria-hidden="true" />,
+    })
+  if (project.teamRepo)
+    codeLinks.push({
+      label: 'Team repository',
+      href: project.teamRepo,
+      external: true,
+      icon: <Github size={15} aria-hidden="true" />,
+    })
+  const walkthroughLink: HeaderLink | undefined = walkthroughFirst
+    ? {
+        label: project.walkthroughLabel ?? 'See it without an account',
+        href: '#walkthrough',
+        icon: <ArrowDown size={16} aria-hidden="true" />,
+      }
+    : undefined
+  const primary = walkthroughLink ?? liveLink ?? codeLinks[0]
+  const secondary = [liveLink, ...codeLinks].filter((link): link is HeaderLink => Boolean(link) && link !== primary)
+  if (relatedNotes.length > 0)
+    secondary.push({
+      label: relatedNotes.length === 1 ? 'Read the writeup' : 'Read the writeups',
+      to: writeupHref,
+      icon: <NotebookPen size={15} aria-hidden="true" />,
+    })
   // A wide screenshot makes a good opening picture; a phone shot does not.
   const heroShot = project.evidence
     ? undefined
@@ -210,8 +254,9 @@ function CaseStudyPage() {
     what: () => (
       <section key="what" id="what" className={card}>
         <h2 className={h2Class}>{project.overviewTitle ?? 'What it is'}</h2>
+        {/* Full width above the article, so the paragraphs are capped to a readable line length. */}
         {overview.map((paragraph) => (
-          <p key={paragraph} className={bodyClass}>
+          <p key={paragraph} className={cn(bodyClass, 'max-w-[75ch]')}>
             {paragraph}
           </p>
         ))}
@@ -332,7 +377,7 @@ function CaseStudyPage() {
     outcome: () => (
       <section key="outcome" id="outcome">
         <h2 className={h2Class}>Outcome</h2>
-        <p className={bodyClass}>{project.outcome}</p>
+        <p className={bodyClass}>{project.outcome ?? project.result.replace(/\.?$/, '.')}</p>
       </section>
     ),
     tradeoff: () => (
@@ -362,123 +407,126 @@ function CaseStudyPage() {
   return (
     <article aria-labelledby="case-study-title">
       {/* The top of the page: the ASCII field behind the title and actions, the facts row, then a big look at the app. */}
-      <div className="relative section-wrap pt-[clamp(28px,4vw,56px)] pb-[clamp(40px,5vw,64px)]">
+      <div className="relative section-wrap pt-[clamp(20px,3vw,40px)] pb-[clamp(40px,5vw,64px)]">
         <AsciiCanvas />
         <div className="relative">
-          <PageBreadcrumb
-            trail={[
-              { label: 'Home', to: '/' },
-              { label: 'Work', to: '/projects' },
-            ]}
-            current={project.name}
-          />
+          {/* Copying the link is a utility, so it sits small beside the breadcrumb rather than among the actions. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <PageBreadcrumb
+              trail={[
+                { label: 'Home', to: '/' },
+                { label: 'Work', to: '/projects' },
+              ]}
+              current={project.name}
+            />
+            <button
+              type="button"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-3.5 font-mono text-[13px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground pointer-coarse:h-11"
+              onClick={() => void copy(`${site.url}/work/${project.slug}`)}
+            >
+              {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+              {copyLabel}
+            </button>
+            <span className="sr-only" role="status">
+              {copied ? 'Link copied to clipboard.' : ''}
+            </span>
+          </div>
 
           {/* Title block on the left, actions on the right (below the wide layout they wrap under the title). */}
-          <header className="mt-[clamp(28px,4vw,48px)]">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-8 min-[1024px]:grid-cols-[minmax(0,1fr)_20rem] min-[1024px]:items-end min-[1024px]:gap-16">
+          <header className="mt-[clamp(20px,3vw,36px)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-7 min-[1024px]:grid-cols-[minmax(0,1fr)_19rem] min-[1024px]:items-end min-[1024px]:gap-16">
               <div data-calm>
                 <p className="rise m-0 truncate font-mono text-[13px] text-muted-foreground">
                   <span className="text-primary">~</span> $ cat work/{project.slug}.md
                 </p>
                 <h1
                   id="case-study-title"
-                  className="rise mt-5 mb-0 text-[clamp(2.75rem,5.6vw,5.25rem)] leading-[0.98] font-[650] tracking-[-0.045em]"
+                  className="rise mt-3 mb-0 text-[clamp(2.75rem,5.6vw,5.25rem)] leading-[0.98] font-[650] tracking-[-0.045em]"
                   style={{ '--d': '80ms' } as CSSProperties}
                 >
                   {project.name}
                 </h1>
                 <p
-                  className="rise mt-5 mb-0 max-w-[60ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.55] text-text-body"
+                  className="rise mt-4 mb-0 max-w-[60ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.55] text-text-body"
                   style={{ '--d': '160ms' } as CSSProperties}
                 >
                   {project.subtitle}
                 </p>
-                <p className="mt-4 mb-0 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[13px] text-muted-foreground">
+                <p className="mt-4 mb-0 flex max-w-[72ch] gap-2.5 text-[15px] leading-normal text-muted-foreground">
+                  <Users className="mt-[3px] flex-none text-primary" size={15} aria-hidden="true" />
                   <span>
-                    {project.category} · {project.date}
-                  </span>
-                  <span className="inline-flex items-baseline gap-2">
-                    <Users className="flex-none translate-y-0.5 text-primary" size={14} aria-hidden="true" />
+                    <span className="font-mono text-[13px]">
+                      {project.category} · {project.date}
+                    </span>
+                    <br />
                     {project.team}
                   </span>
                 </p>
               </div>
 
-              <div data-calm className="flex flex-wrap items-center gap-2.5 min-[1024px]:flex-col">
-                {walkthroughFirst && (
-                  <a href="#walkthrough" className={inkPill}>
-                    {project.walkthroughLabel ?? 'See it without an account'} <ArrowDown size={16} aria-hidden="true" />
-                  </a>
+              {/* One filled action; the rest are plain links under it. */}
+              <div data-calm className="flex flex-col items-start gap-3">
+                {primary && (
+                  <div className="flex w-full flex-col gap-2 max-[1023px]:w-auto">
+                    <a
+                      href={primary.href}
+                      {...(primary.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                      className={inkPill}
+                    >
+                      {primary.label} {primary.icon}
+                    </a>
+                    {primary.note && <p className="m-0 font-mono text-[13px] text-muted-foreground">{primary.note}</p>}
+                  </div>
                 )}
-                {project.live && (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={walkthroughFirst ? outlinePill : inkPill}
-                  >
-                    {project.access?.cta ?? 'Live project'} <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
+                {secondary.length > 0 && (
+                  <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0 min-[1024px]:flex-col">
+                    {secondary.map((item) => (
+                      <li key={item.label} className="flex flex-wrap items-center gap-x-2">
+                        {item.to ? (
+                          <Link to={item.to} className={secondaryLink}>
+                            {item.label} {item.icon}
+                          </Link>
+                        ) : (
+                          <a href={item.href} target="_blank" rel="noreferrer" className={secondaryLink}>
+                            {item.label} {item.icon}
+                          </a>
+                        )}
+                        {item.note && <span className="font-mono text-[13px] text-muted-foreground">{item.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                {project.live && project.access && (
-                  <p className="m-0 font-mono text-[13px] text-muted-foreground min-[1024px]:max-w-[22ch] min-[1024px]:text-center">
-                    {project.access.note}
-                  </p>
-                )}
-                {project.github && (
-                  <a href={project.github} target="_blank" rel="noreferrer" className={outlinePill}>
-                    {project.teamRepo ? 'My fork' : 'Source code'} <Github size={16} aria-hidden="true" />
-                  </a>
-                )}
-                {project.teamRepo && (
-                  <a href={project.teamRepo} target="_blank" rel="noreferrer" className={outlinePill}>
-                    Team repository <Github size={16} aria-hidden="true" />
-                  </a>
-                )}
-                {relatedNotes.length > 0 && (
-                  <Link to={writeupHref} className={outlinePill}>
-                    {relatedNotes.length === 1 ? 'Read the writeup' : 'Read the writeups'}
-                    <NotebookPen size={16} aria-hidden="true" />
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  className={cn(outlinePill, 'cursor-pointer font-mono text-[13px]')}
-                  onClick={() => void copy(`${site.url}/work/${project.slug}`)}
-                >
-                  {copyLabel}
-                  {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
-                </button>
-                <span className="sr-only" role="status">
-                  {copied ? 'Link copied to clipboard.' : ''}
-                </span>
               </div>
             </div>
 
             {project.evidence && <Evidence evidence={project.evidence} />}
 
-            {/* The facts sit in columns with a rule above each. */}
-            <dl
-              className="mt-[clamp(40px,5vw,64px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2 min-[1100px]:grid-cols-4"
-              aria-label="At a glance"
-            >
-              {glance.map(([label, value]) => (
-                <div key={label} className="min-w-0 border-t border-foreground/15 py-[18px]">
-                  <dt className={factDt}>{label}</dt>
-                  <dd className={factDd}>{value}</dd>
-                </div>
-              ))}
-            </dl>
+            {/* The short answers for a skimming reader, in columns with a rule above each. With only "my part" to say,
+                the team line above already says it, so the row is left out. */}
+            {glance.length > 1 && (
+              <dl
+                className={cn(
+                  'mt-[clamp(36px,4.5vw,56px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
+                  glance.length === 3 && 'min-[1100px]:grid-cols-3',
+                )}
+                aria-label="At a glance"
+              >
+                {glance.map(([label, value]) => (
+                  <div key={label} className="min-w-0 border-t border-foreground/15 py-[18px]">
+                    <dt className={factDt}>{label}</dt>
+                    <dd className={factDd}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">
                 Built with
               </h2>
-              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+              <ul className="m-0 flex list-none flex-wrap p-0 text-[15px] text-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:text-muted-foreground [&>li:not(:last-child)]:after:content-['·']">
                 {project.mainStack.map((t) => (
-                  <li key={t} className="rounded-full bg-surface-hover px-3 py-1.5 text-[14px] text-foreground">
-                    {t}
-                  </li>
+                  <li key={t}>{t}</li>
                 ))}
               </ul>
             </div>

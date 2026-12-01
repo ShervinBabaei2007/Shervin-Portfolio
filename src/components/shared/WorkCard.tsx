@@ -1,3 +1,4 @@
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import type { Project } from '@/data/projects'
@@ -53,9 +54,13 @@ type WorkCardProps = {
   headingLevel?: 'h2' | 'h3'
 }
 
-// Small outlined pills for the card's live and source links, raised above the card's stretched link.
-const actionPill =
-  'relative z-[3] inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 font-mono text-[13px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background pointer-coarse:h-11'
+// The access note beside a card's demo link, short enough to share its row; the full note is in the link's name and on
+// the case study.
+const shortNote = { open: 'No sign-up', guest: 'No sign-up, read-only', account: 'Sign-up required' } as const
+
+// The card's secondary links: underlined text, raised above the card's stretched link and tall enough to tap.
+const textLink =
+  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
 /**
  * The picture card used on the home page and the Work page: a tinted stage with the category and date, the
@@ -116,7 +121,15 @@ function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
                 lift,
               )}
             >
-              <ResponsiveImage src={crop.src} alt={crop.alt} sizes="(min-width: 1100px) 490px, 88vw" />
+              {/* A phone gets the narrower crop when there is one, so its text stays readable at that width. */}
+              <div className={cn(crop.narrowSrc && 'max-[620px]:hidden')}>
+                <ResponsiveImage src={crop.src} alt={crop.alt} sizes="(min-width: 1100px) 490px, 88vw" />
+              </div>
+              {crop.narrowSrc && (
+                <div className="min-[621px]:hidden">
+                  <ResponsiveImage src={crop.narrowSrc} alt={crop.alt} sizes="92vw" />
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -134,60 +147,60 @@ function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
         </Heading>
         <p className="m-0 max-w-[52ch] text-base leading-normal text-text-body">{project.tagline}</p>
         {project.signal ? (
-          <p className="m-0 font-mono text-[13px] leading-normal text-primary">
-            <span className="text-muted-foreground">My part · </span>
-            {project.signal.ownership}
+          <p className="m-0 max-w-[56ch] text-[15px] leading-normal text-foreground">
+            <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
           </p>
         ) : (
-          <span className="font-mono text-[13px] text-primary">{project.cardProof ?? project.result}</span>
+          <p className="m-0 text-[15px] leading-normal text-foreground">{project.cardProof ?? project.result}</p>
         )}
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${project.name} main tools`}>
+        {/* The tools are quiet text, so the only pill-shaped thing on a card is its main action. */}
+        <ul
+          className="m-0 flex list-none flex-wrap p-0 text-[14px] text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
+          aria-label={`${project.name} main tools`}
+        >
           {project.mainStack.slice(0, 4).map((tool) => (
-            <li key={tool} className="rounded-full bg-surface-hover px-2.5 py-1 text-[13px] text-foreground">
-              {tool}
-            </li>
+            <li key={tool}>{tool}</li>
           ))}
         </ul>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to={`/work/${project.slug}`}
-            aria-label={`${project.name} case study`}
-            className={cn(
-              actionPill,
-              'border-foreground bg-foreground text-background hover:bg-primary-fill hover:text-primary-foreground',
-            )}
-          >
-            Case study <span aria-hidden="true">→</span>
-          </Link>
-          {project.live && (
+      </div>
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1">
+        <Link
+          to={`/work/${project.slug}`}
+          aria-label={`${project.name} case study`}
+          className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+        >
+          Case study <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        {project.live && (
+          <span className="flex flex-wrap items-center gap-x-2">
             <a
               href={project.live}
               target="_blank"
               rel="noreferrer"
               aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
-              className={actionPill}
+              className={textLink}
             >
-              {project.access?.cta ?? 'Live app'} <span aria-hidden="true">↗</span>
+              {project.access?.cta ?? 'Live app'} <ArrowUpRight size={15} aria-hidden="true" />
             </a>
-          )}
-          {source && (
-            <a
-              href={source}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`${project.name} source code on GitHub`}
-              className={actionPill}
-            >
-              Code <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </div>
+            {project.access && (
+              <span className="relative z-[3] font-mono text-[13px] text-muted-foreground">
+                {shortNote[project.access.kind]}
+              </span>
+            )}
+          </span>
+        )}
+        {source && (
+          <a
+            href={source}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${project.name} source code on GitHub`}
+            className={textLink}
+          >
+            Code <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        )}
       </div>
-      {project.live && project.access && (
-        <p className="-mt-2 mb-0 font-mono text-[13px] text-muted-foreground">{project.access.note}</p>
-      )}
     </div>
   )
 }

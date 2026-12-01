@@ -1,3 +1,4 @@
+import { ArrowUpRight, Download } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { toast } from '@/lib/toast'
 import { useCopy } from '@/hooks/useCopy'
@@ -91,7 +92,12 @@ function SiteFooter() {
                     {...(download ? { download } : { target: '_blank', rel: 'noreferrer' })}
                     className="flex w-full items-center justify-between py-6 pr-6 text-[17px] text-foreground no-underline transition-colors hover:text-primary"
                   >
-                    {label} <span aria-hidden="true">↗</span>
+                    {label}
+                    {download ? (
+                      <Download size={18} aria-hidden="true" />
+                    ) : (
+                      <ArrowUpRight size={18} aria-hidden="true" />
+                    )}
                   </a>
                 </li>
               ))}

@@ -22,19 +22,16 @@ export const site = {
   graduation: 'May 2027',
 
   /**
-   * Exact availability is what recruiters filter on. Fill in `from` with the
-   * first month you can start (for example 'January 2027') and, if it applies,
-   * `term` with the length (for example 'a 4-month co-op'). The role and
-   * location wording stays the same either way; the start date is added after it.
+   * Exact availability is what recruiters filter on. Leave `from` empty until a start date is confirmed; when it
+   * is, fill in the first month (for example 'June 2027') and, if it applies, `term`. The role and location wording
+   * stays the same either way; the start date is added after it.
    */
   availability: {
     from: '' as string,
     term: '' as string,
     home: 'Vancouver',
-    roles: 'junior full-stack roles',
+    roles: 'full-time junior developer roles',
     area: 'Vancouver and Toronto',
-    /** Shown after the main line, never instead of it. */
-    secondary: 'co-op and internship roles',
   },
 }
 
@@ -42,5 +39,5 @@ export const site = {
 export function availabilityLine(availability = site.availability): string {
   const { from, term, home, roles, area } = availability
   const start = from ? ` Available from ${from}${term ? ` for ${term}` : ''}.` : ''
-  return `Based in ${home}. Open to ${roles} in ${area}.${start}`
+  return `Based in ${home}. Seeking ${roles} in ${area}.${start}`
 }
