@@ -1,20 +1,39 @@
 import { Link } from 'react-router'
+import LabTeaser from '@/components/home/LabTeaser'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
 import WorkCard from '@/components/shared/WorkCard'
 import { flagshipProjects, projects, spotlightProjects } from '@/data/projects'
 import { outlinePill } from '@/lib/surfaces'
 
-/** Selected work: the four flagship projects in a two-by-two grid, then a link to all of them. */
+// The flagships in the order of projects.ts (best work first): two above the way into the lab, the rest below it.
+const above = flagshipProjects.slice(0, 2)
+const below = flagshipProjects.slice(2)
+
+const grid = 'grid grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] min-[1030px]:grid-cols-2'
+
+/** Selected work: the two strongest projects, the way into the lab, then the other flagships and a link to the rest. */
 function WorkSection() {
   return (
     <section className="section-wrap pt-[clamp(24px,3vw,40px)]" id="work" aria-labelledby="work-title">
       <SectionHeading id="work-title" number="01" title="Selected work" />
-      <div className="grid grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] min-[1030px]:grid-cols-2">
-        {flagshipProjects.map((project, index) => (
-          <Reveal key={project.slug} delay={(index % 2) * 0.1}>
+      <div className={grid}>
+        {above.map((project, index) => (
+          <Reveal key={project.slug} delay={index * 0.1}>
             <div className="min-w-0">
               <WorkCard project={project} index={index} />
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <div className="my-[clamp(44px,4.5vw,64px)]">
+        <LabTeaser />
+      </div>
+      <div className={grid}>
+        {below.map((project, index) => (
+          <Reveal key={project.slug} delay={index * 0.1}>
+            <div className="min-w-0">
+              <WorkCard project={project} index={above.length + index} />
             </div>
           </Reveal>
         ))}

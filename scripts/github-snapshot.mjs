@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { importTs, root } from './lib.mjs'
 
-const { commitSearchUrl, countByDay, dayOf, mergedPrsUrl, parseCommits, toTuple } =
+const { commitSearchUrl, countByDay, dayOf, isProjectWork, mergedPrsUrl, parseCommits, toTuple } =
   await importTs('src/lib/githubCommits.ts')
 
 // One year of history. GitHub search returns at most 1,000 results (10 pages of 100) per query, so the year is read
@@ -28,7 +28,8 @@ const commitsFile = resolve(root, 'src/data/github-commits.json')
 // The username is read from the `github:` profile link in site.ts, so it lives in one place.
 const siteSource = readFileSync(resolve(root, 'src/data/site.ts'), 'utf8')
 const user = siteSource.match(/github:\s*'https:\/\/github\.com\/([^'/]+)'/)?.[1]
-// This site's own repository; the card's recent list leaves it out, so the snapshot keeps enough other commits.
+// This site's own repository; the card's recent list leaves it (and the profile README) out, so the snapshot keeps
+// enough other commits.
 const siteRepo = siteSource.match(/siteRepo:\s*'([^']+)'/)?.[1]
 // How many recent commits the snapshot keeps overall, and from other repositories.
 const RECENT = 8
@@ -125,7 +126,7 @@ try {
   for (const commit of inWindow) (byDay[dayOf(commit.date)] ??= []).push(toTuple(commit))
   const mergedPrs = (await fetchMergedPrs(since)) ?? existing.mergedPrs ?? null
   // The newest commits overall (for freshness) plus the newest from other repositories (for the recent list).
-  const others = commits.filter((commit) => commit.repo !== siteRepo).slice(0, RECENT)
+  const others = commits.filter((commit) => isProjectWork(commit, user, siteRepo)).slice(0, RECENT)
   const recent = [...new Map([...commits.slice(0, RECENT), ...others].map((commit) => [commit.sha, commit])).values()]
   recent.sort((a, b) => b.date.localeCompare(a.date))
   const summary = { fetchedAt: new Date().toISOString(), mergedPrs, capped, days, commits: recent }

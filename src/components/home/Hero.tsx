@@ -24,8 +24,9 @@ function Hero() {
   const inspecting = useUiStore((state) => state.inspecting)
   const setInspecting = useUiStore((state) => state.setInspecting)
 
-  // Press I to toggle inspect mode (not while typing, and not with a modifier), Esc to leave it. Inspect mode is a
-  // mouse feature (it reads what is under the pointer), so touch screens get neither the shortcut nor the button.
+  // Press I to toggle inspect mode (not while typing, not with a modifier, and not inside a dialog), Esc to leave it.
+  // Inspect mode is a mouse feature (it reads what is under the pointer), so touch screens get neither the shortcut
+  // nor the button.
   useEffect(() => {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const onKey = (event: KeyboardEvent) => {
@@ -52,12 +53,12 @@ function Hero() {
       <p
         data-calm
         style={rise(0)}
-        className="rise relative mb-[clamp(24px,3vw,40px)] font-mono text-[13px] text-muted-foreground"
+        className="rise relative mb-[clamp(24px,3vw,40px)] font-mono text-[13px] text-muted-foreground max-[620px]:mb-4"
       >
         <span className="text-primary">~</span> $ whoami
       </p>
-      <div className="relative flex flex-wrap items-start gap-[clamp(36px,5vw,80px)]">
-        <div className="flex min-w-0 flex-[7_1_480px] flex-col gap-[clamp(32px,4vw,48px)]">
+      <div className="relative flex flex-wrap items-start gap-[clamp(36px,5vw,80px)] max-[620px]:gap-6">
+        <div className="flex min-w-0 flex-[7_1_480px] flex-col gap-[clamp(32px,4vw,48px)] max-[620px]:gap-6">
           {/* The name is the first and largest thing on the page; the tagline under it says what I do. */}
           <div data-calm className="flex flex-col gap-[clamp(16px,2vw,24px)]">
             <h1
@@ -89,7 +90,7 @@ function Hero() {
               the stack.
             </p>
           </div>
-          <div data-calm className="flex max-w-[520px] flex-col gap-7">
+          <div data-calm className="flex max-w-[520px] flex-col gap-7 max-[620px]:gap-5">
             <p className="m-0 text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.55] text-text-body">
               I&apos;m a {site.school} student in Vancouver. I build with React, TypeScript, Node.js and PostgreSQL,
               then write up what broke and what I learned.
@@ -105,7 +106,7 @@ function Hero() {
                 href="/Shervin-Babaei-Resume.pdf"
                 download="Shervin-Babaei-Resume.pdf"
                 aria-label="Download resume (PDF)"
-                className="inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
+                className="inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary max-[620px]:h-12 max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/25 max-[620px]:px-5 max-[620px]:no-underline"
               >
                 Resume <span aria-hidden="true">&nbsp;↗</span>
               </a>

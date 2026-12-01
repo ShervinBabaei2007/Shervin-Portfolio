@@ -1,7 +1,7 @@
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import WorkCard from '@/components/shared/WorkCard'
-import { projects, spotlightProjects } from '@/data/projects'
+import { projects } from '@/data/projects'
 import { site } from '@/data/site'
 import { outlinePill } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
@@ -12,16 +12,6 @@ const categoryOrder: string[] = ['Full-stack', 'Hackathon', 'AI tools', 'Systems
 // "All", then each category that has a project, in a fixed order.
 const filters = ['All', ...categoryOrder.filter((name) => projects.some((project) => project.category === name))]
 
-// Flagship projects first, then the spotlight, then the rest grouped by category (keeping their data order inside a
-// group).
-const ordered = [
-  ...projects.filter((project) => project.flagship),
-  ...spotlightProjects,
-  ...projects
-    .filter((project) => !project.flagship && !spotlightProjects.includes(project))
-    .sort((a, b) => categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)),
-]
-
 const count = (name: string) =>
   name === 'All' ? projects.length : projects.filter((project) => project.category === name).length
 
@@ -31,7 +21,8 @@ function ProjectsPage() {
   const saved = useVisitsStore((state) => state.projectFilter)
   const setFilter = useVisitsStore((state) => state.setProjectFilter)
   const filter = filters.includes(saved) ? saved : 'All'
-  const shown = filter === 'All' ? ordered : ordered.filter((project) => project.category === filter)
+  // Best work first, in the order of projects.ts, with or without a filter.
+  const shown = filter === 'All' ? projects : projects.filter((project) => project.category === filter)
 
   return (
     <>

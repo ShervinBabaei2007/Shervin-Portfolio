@@ -31,16 +31,12 @@ const key = (text: string) => <strong className="font-semibold text-foreground">
 
 const stories: { title: string; paragraphs: ReactNode[] }[] = [
   {
-    title: 'How I got here',
-    paragraphs: [
-      'I got into software to understand how things actually work, not just use them.',
-      'That took me from full-stack web (React, TypeScript, Node.js, PostgreSQL) into running local models like Qwen through LM Studio and Ollama, and into C++, where I work through systems concepts to see what the machine is really doing.',
-    ],
-  },
-  {
     title: 'How I debug',
     paragraphs: [
-      'My Discord bot once went silent for everyone while the model was thinking: one HTTP request inside an async function was blocking the event loop.',
+      <>
+        My Discord bot once {key('went silent for everyone')} while the model was thinking. The cause was{' '}
+        {key('one HTTP request inside an async function')}, blocking the event loop.
+      </>,
       <>
         A worker thread fixed it, and taught me code can look async and still not be. So I read what the layers
         underneath actually do, and{' '}
@@ -52,6 +48,13 @@ const stories: { title: string; paragraphs: ReactNode[] }[] = [
         </Link>
         .
       </>,
+    ],
+  },
+  {
+    title: 'How I got here',
+    paragraphs: [
+      'I got into software to understand how things actually work, not just use them.',
+      'That took me from full-stack web (React, TypeScript, Node.js, PostgreSQL) into running local models like Qwen through LM Studio and Ollama, and into C++, where I work through systems concepts to see what the machine is really doing.',
     ],
   },
   {
@@ -73,17 +76,40 @@ const stories: { title: string; paragraphs: ReactNode[] }[] = [
   {
     title: 'What I want next',
     paragraphs: [
-      `I'm a ${site.school} student (${facts.gpa} average, graduating ${site.graduation}) looking for a junior full-stack role, co-op or internship in Vancouver, where code review is part of the culture.`,
+      `I'm a ${site.school} student (${facts.gpa} average, graduating ${site.graduation}) based in Vancouver, looking for a junior full-stack role in Vancouver or Toronto on a team where code review is part of the culture. I'm also open to a co-op or internship.`,
       "I want to learn how good teams build, test, and ship software, and I'll take on hard problems to get there.",
     ],
   },
 ]
 
+// Merged pull requests in the SkillMatch team repository, checked against GitHub. Newest first.
+const contributions = [
+  {
+    number: 70,
+    title: 'Receipt prices that match the workshop',
+    detail:
+      'Fixed NaN errors in the receipt’s price calculation, added View Receipt buttons to the profile, and made the attend route save the attendee’s phone and email.',
+  },
+  {
+    number: 57,
+    title: 'Attendee and review lists, image upload',
+    detail:
+      'Newest attendees and reviews now come first with a button to show everyone, and the workshop image upload got a clear picker with a remove button.',
+  },
+  {
+    number: 48,
+    title: 'The route that publishes a hosted workshop',
+    detail:
+      'Added the Express POST route behind the host-a-workshop form, which made hosting work end to end, and fixed an id mismatch on the way.',
+  },
+]
+const teamRepo = 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD'
+
 const quickFacts = [
   { label: 'Based in', value: 'Vancouver' },
   { label: 'Focused on', value: 'Full-stack + systems curiosity' },
   { label: 'Studying', value: `${site.school}, ${site.program.replace('Diploma in ', '')}` },
-  { label: 'Open to', value: site.availability.roles },
+  { label: 'Open to', value: `${site.availability.roles} in ${site.availability.area}` },
 ]
 
 // Each tool group with how many projects use at least one of its tools, most used first.
@@ -193,6 +219,33 @@ function AboutPage() {
               </div>
             ))}
           </dl>
+        </Reveal>
+        <Reveal>
+          <div className="mt-[clamp(56px,6vw,88px)]">
+            <h3 className="m-0 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.1] tracking-[-0.03em]">
+              Pull requests worth reading
+            </h3>
+            <p className="mt-2 mb-0 max-w-[60ch] text-base leading-[1.6] text-muted-foreground">
+              From SkillMatch, where {facts.skillmatch.myMergedPrs} of the team’s {facts.skillmatch.teamMergedPrs}{' '}
+              merged pull requests were mine.
+            </p>
+            <ul className="m-0 mt-5 grid list-none gap-x-[clamp(24px,4vw,56px)] p-0 min-[900px]:grid-cols-3">
+              {contributions.map(({ number, title, detail }) => (
+                <li key={number} className="border-t border-foreground/15 py-[18px]">
+                  <a
+                    href={`${teamRepo}/pull/${number}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-display text-[1.125rem] leading-snug font-semibold tracking-[-0.02em] text-foreground underline decoration-foreground/30 underline-offset-4 hover:text-primary"
+                  >
+                    <span className="font-mono text-[13px] font-normal text-muted-foreground">#{number} </span>
+                    {title}
+                  </a>
+                  <p className="mt-2 mb-0 text-[15px] leading-[1.55] text-text-body">{detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Reveal>
         <GitHubActivity className="mt-[clamp(56px,6vw,88px)]" />
       </section>

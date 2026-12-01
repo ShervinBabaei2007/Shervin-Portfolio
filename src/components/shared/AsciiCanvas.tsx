@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 /**
  * The full-bleed ASCII field behind the hero (see lib/asciiField). Its code downloads once the browser is idle, so
- * it never competes with the first paint; until then the canvas is simply empty.
+ * it never competes with the first paint; until then the canvas is simply empty. It stops a little past one screen
+ * tall: further down it would only be drawn behind screenshots that cover it.
  */
 function AsciiCanvas() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -34,7 +35,7 @@ function AsciiCanvas() {
     <canvas
       ref={canvas}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-[calc(50%-50vw)] block h-full w-screen [mask-image:linear-gradient(180deg,#000_0%,#000_60%,transparent_100%)] text-foreground print:hidden"
+      className="pointer-events-none absolute top-0 left-[calc(50%-50vw)] block h-full max-h-[110svh] w-screen [mask-image:linear-gradient(180deg,#000_0%,#000_60%,transparent_100%)] text-foreground print:hidden"
     />
   )
 }

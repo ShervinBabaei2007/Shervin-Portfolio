@@ -167,6 +167,17 @@
       }
     ]
   },
+  "/projects/signaldesk-brief.webp": {
+    "width": 880,
+    "height": 440,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/signaldesk-brief-480.webp",
+        "width": 480
+      }
+    ]
+  },
   "/projects/signaldesk-dashboard.webp": {
     "width": 1228,
     "height": 778,
@@ -179,6 +190,17 @@
       {
         "src": "/projects/signaldesk-dashboard-960.webp",
         "width": 960
+      }
+    ]
+  },
+  "/projects/signaldesk-differ.webp": {
+    "width": 396,
+    "height": 144,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/signaldesk-differ-240.webp",
+        "width": 240
       }
     ]
   },
@@ -245,6 +267,17 @@
     "variants": [
       {
         "src": "/projects/skillmatch-dashboard-240.webp",
+        "width": 240
+      }
+    ]
+  },
+  "/projects/skillmatch-registration-card.webp": {
+    "width": 304,
+    "height": 400,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/skillmatch-registration-card-240.webp",
         "width": 240
       }
     ]

@@ -43,7 +43,7 @@ function ContactPage() {
             Have an interesting <span className="text-primary">problem?</span>
           </>
         }
-        lead={`${availabilityLine()} Tell me what you're building and I'll reply within two business days.`}
+        lead={`${availabilityLine()} Graduating ${site.graduation}. Tell me about the role or what you're building.`}
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="Ways to reach me">
         <div className="flex flex-wrap items-start gap-[clamp(40px,5vw,72px)]">

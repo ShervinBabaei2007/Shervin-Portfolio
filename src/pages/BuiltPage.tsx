@@ -82,7 +82,7 @@ function BuiltPage() {
           <Link className="text-foreground underline underline-offset-[3px] hover:text-primary" to="/">
             home page
           </Link>{' '}
-          to inspect how each part of it is built. Esc leaves inspect mode.
+          (or use the button in its status card) to see how each part of it is built. Esc leaves inspect mode.
         </p>
         {/* Inspect mode reads what is under a mouse pointer, so the button only shows for mouse users. */}
         <button

@@ -67,7 +67,8 @@ const actionPill =
  */
 function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
   const Heading = headingLevel
-  const shot = project.preview ? undefined : (project.screenshots?.[0] ?? project.illustration)
+  const crop = project.cardShot
+  const shot = project.preview || crop ? undefined : (project.screenshots?.[0] ?? project.illustration)
   const source = project.github ?? project.teamRepo
   return (
     <div className="group relative flex h-full min-w-0 flex-col gap-5 text-foreground">
@@ -97,6 +98,27 @@ function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
               lift,
             )}
           />
+        )}
+        {crop && (
+          // A crop of a real screen, drawn at about the size it was captured so its text stays sharp: a wide crop sits
+          // across the stage, a tall one stands in it and runs off the bottom edge.
+          <div
+            className={cn(
+              'absolute',
+              crop.fit === 'portrait'
+                ? 'top-[12%] left-1/2 h-[min(118%,400px)] -translate-x-1/2 max-[620px]:top-[24%] [&_img]:h-full [&_img]:w-auto'
+                : 'top-[24%] left-[8%] w-[min(88%,440px)] max-[620px]:top-[30%] max-[620px]:left-[4%] max-[620px]:w-[92%] [&_img]:h-auto [&_img]:w-full',
+            )}
+          >
+            <div
+              className={cn(
+                'h-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block',
+                lift,
+              )}
+            >
+              <ResponsiveImage src={crop.src} alt={crop.alt} sizes="(min-width: 1100px) 490px, 88vw" />
+            </div>
+          </div>
         )}
         {project.preview && <CodePreview {...project.preview} />}
       </div>

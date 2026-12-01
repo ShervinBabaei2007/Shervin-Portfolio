@@ -109,7 +109,7 @@ function ResumePage() {
                   'grid grid-cols-[11.5rem_1fr] gap-x-2 gap-y-0.5 max-[620px]:grid-cols-1 print:block',
                 )}
               >
-                <dt className="print:after:content-[' '] font-bold print:inline">{label}:</dt>
+                <dt className="font-bold print:inline">{label}: </dt>
                 <dd className="text-muted-foreground print:inline">{value}</dd>
               </div>
             ))}

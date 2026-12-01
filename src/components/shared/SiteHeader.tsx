@@ -34,7 +34,6 @@ const moreLinks = [{ to: '/resume', label: 'Resume', page: '/resume' }] as const
 const sectionOwner: Record<string, string> = {
   work: 'work',
   writeups: 'writeups',
-  lab: 'lab',
   about: 'about',
   contact: 'contact',
 }
