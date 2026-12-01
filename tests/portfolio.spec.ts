@@ -1725,12 +1725,10 @@ test('the search box has a name, and an exact project name ranks first', async (
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
 })
 
-test('the resume header links are short labels that open the email, portfolio, GitHub and LinkedIn', async ({
-  page,
-}) => {
+test('the resume header shows the email address and short profile links, all clickable', async ({ page }) => {
   await page.goto('/resume')
   const header = page.locator('main header')
-  await expect(header.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'shervinb22@gmail.com', exact: true })).toHaveAttribute(
     'href',
     'mailto:shervinb22@gmail.com',
   )

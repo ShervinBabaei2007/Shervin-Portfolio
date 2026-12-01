@@ -26,8 +26,9 @@ export const resume = {
   name: site.name,
   title: 'Full-Stack Developer',
   location: site.location,
+  // Written out so it still reads on paper; shown on its own line under the title, above the profile links.
+  email: site.email,
   links: [
-    { label: 'Email', href: `mailto:${site.email}` },
     { label: 'Portfolio', href: site.url },
     { label: 'GitHub', href: site.github },
     { label: 'LinkedIn', href: site.linkedin },

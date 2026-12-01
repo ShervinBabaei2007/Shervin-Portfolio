@@ -61,14 +61,15 @@ function ResumePage() {
             <span className="whitespace-nowrap">{resume.title} ·</span>{' '}
             <span className="whitespace-nowrap">{resume.location}</span>
           </p>
-          <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[1rem] print:mt-[4pt] print:gap-x-[12pt] print:text-[10pt]">
+          {/* The email on its own line under the title, then the profile links. */}
+          <p className="mt-2.5 text-[1rem] print:mt-[3pt] print:text-[10pt]">
+            <a className={link} href={`mailto:${resume.email}`}>
+              {resume.email}
+            </a>
+          </p>
+          <p className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[1rem] print:mt-[1pt] print:gap-x-[12pt] print:text-[10pt]">
             {resume.links.map((item) => (
-              <a
-                className={link}
-                key={item.href}
-                href={item.href}
-                {...(item.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
-              >
+              <a className={link} key={item.href} href={item.href} target="_blank" rel="noreferrer">
                 {item.label}
               </a>
             ))}
