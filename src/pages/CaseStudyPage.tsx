@@ -27,7 +27,7 @@ import { screenshotShape } from '@/lib/images'
 import { cn } from '@/lib/utils'
 import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
 import { notesForProject } from '../data/notes'
-import { findProject, projects, type Project } from '../data/projects'
+import { findProject, projects, type Contribution, type Project, type ProofLink } from '../data/projects'
 import { site } from '../data/site'
 
 const h2Class = 'm-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.1] tracking-[-0.03em]'
@@ -49,33 +49,58 @@ const pagerLink =
   'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
 const pagerLabel = 'flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground'
 
-/** A list of steps numbered 01, 02, and so on. */
-function StepList({ steps }: { steps: string[] }) {
+/** Links to the pull requests or commits behind a claim, in a row under it. */
+function ProofLinks({ links }: { links: ProofLink[] }) {
   return (
-    <ol className="mt-2.5 grid list-none gap-3 p-0">
-      {steps.map((step, i) => (
-        <li key={step} className="grid grid-cols-[30px_1fr] items-start gap-2.5">
-          <span className="pt-1 font-mono text-[13px] text-primary">{String(i + 1).padStart(2, '0')}</span>
-          <p className={cn(bodyClass, 'm-0')}>{step}</p>
+    <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+      {links.map(({ label, href }) => (
+        <li key={href}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 font-mono text-[13px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+          >
+            <GitPullRequest size={14} aria-hidden="true" />
+            {label}
+            <span className="sr-only"> (opens GitHub)</span>
+          </a>
         </li>
       ))}
+    </ul>
+  )
+}
+
+/** A list of steps numbered 01, 02, and so on, each with the links that back it up when it has any. */
+function StepList({ steps }: { steps: Contribution[] }) {
+  return (
+    <ol className="mt-2.5 grid list-none gap-3 p-0">
+      {steps.map((step, i) => {
+        const text = typeof step === 'string' ? step : step.text
+        return (
+          <li key={text} className="grid grid-cols-[30px_1fr] items-start gap-2.5">
+            <span className="pt-1 font-mono text-[13px] text-primary">{String(i + 1).padStart(2, '0')}</span>
+            <div className="min-w-0">
+              <p className={cn(bodyClass, 'm-0')}>{text}</p>
+              {typeof step !== 'string' && <ProofLinks links={step.links} />}
+            </div>
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
 /** For apps behind a sign-in: the main workflow in steps, with the screenshot of each step where there is one. */
-function Walkthrough({ project }: { project: Project }) {
+function Walkthrough({ project, className }: { project: Project; className: string }) {
   return (
-    <section
-      id="walkthrough"
-      className={`mb-[clamp(40px,5vw,64px)] scroll-mt-24 ${card}`}
-      aria-labelledby="walkthrough-title"
-    >
+    <section id="walkthrough" className={cn('scroll-mt-24', card, className)} aria-labelledby="walkthrough-title">
       <h2 id="walkthrough-title" className={h2Class}>
         {project.walkthroughLabel ?? 'See it without an account'}
       </h2>
       <p className="mt-3 mb-0 max-w-[62ch] text-base leading-[1.6] text-text-body">
-        The live app asks you to sign in first, so here is its main workflow, step by step.
+        {project.walkthroughIntro ??
+          'The live app asks you to sign in first, so here is its main workflow, step by step.'}
       </p>
       <ol className="mt-6 mb-0 grid list-none gap-x-[clamp(20px,2.4vw,32px)] gap-y-8 p-0 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-3">
         {project.walkthrough?.map(({ step, shot }, index) => {
@@ -184,7 +209,7 @@ function CaseStudyPage() {
   const views: Record<SectionId, () => ReactNode> = {
     what: () => (
       <section key="what" id="what" className={card}>
-        <h2 className={h2Class}>What it is</h2>
+        <h2 className={h2Class}>{project.overviewTitle ?? 'What it is'}</h2>
         {overview.map((paragraph) => (
           <p key={paragraph} className={bodyClass}>
             {paragraph}
@@ -267,6 +292,29 @@ function CaseStudyPage() {
         <StepList steps={project.mine} />
       </section>
     ),
+    feedback: () =>
+      project.feedback && (
+        <section key="feedback" id="feedback">
+          <h2 className={h2Class}>After testing</h2>
+          <dl className="mt-3 mb-0 grid gap-4">
+            {(
+              [
+                ['WHAT STAFF HIT', project.feedback.problem],
+                ['WHY', project.feedback.cause],
+                ['WHAT I CHANGED', project.feedback.change],
+              ] as const
+            ).map(([label, text]) => (
+              <div key={label} className="border-t border-foreground/15 pt-3">
+                <dt className={factDt}>{label}</dt>
+                <dd className="mt-1.5 mb-0 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base">
+                  {text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <ProofLinks links={project.feedback.links} />
+        </section>
+      ),
     code: () =>
       project.snippet && (
         <section key="code" id="code">
@@ -469,8 +517,12 @@ function CaseStudyPage() {
       </div>
 
       <div className="section-wrap pb-[clamp(56px,7vw,96px)]">
-        {project.walkthrough && <Walkthrough project={project} />}
+        {/* Behind a sign-in the walkthrough is the way in, so it leads; otherwise the introduction sets it up. */}
+        {walkthroughFirst && <Walkthrough project={project} className="mb-[clamp(40px,5vw,64px)]" />}
         <div className="grid gap-[clamp(40px,5vw,64px)]">{render('intro')}</div>
+        {project.walkthrough && !walkthroughFirst && (
+          <Walkthrough project={project} className="mt-[clamp(40px,5vw,64px)]" />
+        )}
         <section className={`mt-[clamp(40px,5vw,64px)] ${card}`} aria-labelledby="architecture-title">
           <h2 id="architecture-title" className={h2Class}>
             How a request flows

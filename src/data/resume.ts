@@ -52,6 +52,22 @@ export const resume = {
   ] as [string, string][],
   projects: [
     {
+      name: 'Tu-Do',
+      detail: 'Sponsorship Tracker for the Tri-Cities Chamber of Commerce',
+      links: [
+        { label: 'Team Repo', href: 'https://github.com/Tinabcit/IDSP-3380-Group-6' },
+        { label: 'Case Study', href: `${site.url}/work/tu-do` },
+      ],
+      date: 'Sep 2026 – Dec 2026',
+      stack: 'Next.js, React, TypeScript, Tailwind CSS, Vitest',
+      role: 'Lead Developer & Technical Lead',
+      bullets: [
+        'Led development for a team of three developers and three designers: planned the work, reviewed pull requests, and was the top contributor (96 commits) through the handoff to the client.',
+        'Connected contract upload to a staff review step, and made each contract payment a calendar task that stays in sync both ways, covered by unit tests.',
+        'Fixed all seven issues from client testing, including a theme that switched at random because two screens saved it under different storage keys; unified the key and migrated saved values.',
+      ],
+    },
+    {
       name: 'SignalDesk',
       detail: 'AI News Intelligence & Cross-Source Analysis Platform',
       links: [
@@ -100,22 +116,6 @@ export const resume = {
         'Delivered end-to-end workshop registration, QR ticketing, and review systems equipped with secure login and role-based access for students and instructors.',
         'Sped up first load by preloading key routes, splitting React and UI libraries into separately cached chunks, and keeping the MongoDB Atlas connection warm with a scheduled ping.',
         'Wrote the Express routes for attending, reviewing, and hosting a workshop, behind the JWT middleware that protects them.',
-      ],
-    },
-    {
-      name: 'GitScribe',
-      detail: `AI Conventional Commit Generator (${facts.hackathon.name} — Top 6 of 36)`,
-      links: [
-        { label: 'Live Demo', href: 'https://git-scribe-aybm.vercel.app/' },
-        { label: 'Repo', href: 'https://github.com/adriencyr/GitScribe' },
-        { label: 'Case Study', href: `${site.url}/work/gitscribe` },
-      ],
-      date: 'March 2026',
-      stack: 'React, TypeScript, Chakra UI, Auth0, FastAPI, OpenAI',
-      role: 'UI/UX & Frontend Lead',
-      bullets: [
-        'Built GitScribe’s sign-in, navigation, and profile screens in a 24-hour team sprint, helping the project place in the top 6 of 36 teams.',
-        'Sent users straight to GitHub sign-in by passing Auth0\u2019s connection option, removing the choose-a-provider screen between a visitor and the app.',
       ],
     },
   ] as ResumeProject[],

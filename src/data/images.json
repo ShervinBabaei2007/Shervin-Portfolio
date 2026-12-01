@@ -347,5 +347,102 @@
         "width": 480
       }
     ]
+  },
+  "/projects/tu-do-calendar-day.webp": {
+    "width": 784,
+    "height": 544,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-calendar-day-480.webp",
+        "width": 480
+      }
+    ]
+  },
+  "/projects/tu-do-calendar.webp": {
+    "width": 2168,
+    "height": 1640,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-calendar-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-calendar-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/tu-do-contract-form.webp": {
+    "width": 1400,
+    "height": 1600,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-contract-form-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-contract-form-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/tu-do-contract.webp": {
+    "width": 1600,
+    "height": 1240,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-contract-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-contract-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/tu-do-review-narrow.webp": {
+    "width": 1020,
+    "height": 240,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-review-narrow-480.webp",
+        "width": 480
+      }
+    ]
+  },
+  "/projects/tu-do-review-step.webp": {
+    "width": 1800,
+    "height": 1096,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-review-step-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-review-step-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/tu-do-review.webp": {
+    "width": 2080,
+    "height": 1096,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-review-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-review-960.webp",
+        "width": 960
+      }
+    ]
   }
 }

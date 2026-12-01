@@ -43,11 +43,12 @@ const faqs: Faq[] = [
     question: 'What role would you fill on a team?',
     answer: (
       <>
-        {lead('I am a full-stack developer, so I can take either side of a feature.')} On{' '}
-        {link('/work/skillmatch', 'SkillMatch')}, a team of {skillmatch.teamSize}, I led backend and DevOps:{' '}
-        {skillmatch.myMergedPrs} of the team’s {skillmatch.teamMergedPrs} merged pull requests and{' '}
-        {skillmatch.myCommits} of its {skillmatch.teamCommits} commits were mine. On{' '}
-        {link('/work/gitscribe', 'GitScribe')} I led the front end. On{' '}
+        {lead('I am a full-stack developer, so I can take either side of a feature.')} On {link('/work/tu-do', 'Tu-Do')}
+        , a client project for the Tri-Cities Chamber of Commerce, I was Lead Developer and Technical Lead on a team of
+        three developers and three designers. On {link('/work/skillmatch', 'SkillMatch')}, a team of{' '}
+        {skillmatch.teamSize}, I led backend and DevOps: {skillmatch.myMergedPrs} of the team’s{' '}
+        {skillmatch.teamMergedPrs} merged pull requests and {skillmatch.myCommits} of its {skillmatch.teamCommits}{' '}
+        commits were mine. On {link('/work/gitscribe', 'GitScribe')} I led the front end. On{' '}
         {link('/work/network-growth-assistant', 'Network Growth Assistant')} I worked alone from design to deployment,
         including an English and Canadian French version of every signed-in page. I am most useful where the two meet:
         connecting a screen to the API and database behind it.

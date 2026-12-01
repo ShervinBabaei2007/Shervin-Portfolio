@@ -126,10 +126,10 @@ test('home shows the best work first, the lab after the first two, and links to 
   await page.goto('/')
   // The flagships in data order (best work first), with the way into the lab after the first row.
   expect(flagshipProjects.map((project) => project.slug)).toEqual([
-    'network-growth-assistant',
+    'tu-do',
     'signaldesk',
     'skillmatch',
-    'gitscribe',
+    'network-growth-assistant',
   ])
   const headings = page.locator('#work h3')
   await expect(headings).toHaveText([
@@ -139,7 +139,7 @@ test('home shows the best work first, the lab after the first two, and links to 
     flagshipProjects[2].name,
     flagshipProjects[3].name,
   ])
-  // Every flagship, GitScribe included, is the same card with the same actions.
+  // Every flagship, team projects included, is the same card with the same actions.
   for (const project of flagshipProjects) {
     await expect(page.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
       'href',
@@ -777,6 +777,7 @@ test('layout stays within phone, tablet, and desktop viewports', async ({ page }
     await page.setViewportSize({ width, height: 900 })
     for (const path of [
       '/',
+      '/work/tu-do',
       '/work/signaldesk',
       '/work/network-growth-assistant',
       '/work/skillmatch',
@@ -950,6 +951,7 @@ test('every case study lists a table-of-contents entry for each of its sections,
       'media',
       'why',
       'built',
+      'feedback',
       'code',
       'run',
       'outcome',
@@ -1654,6 +1656,31 @@ test('SkillMatch leads with a 3-screen registration walkthrough, the team, and o
   await expect(page.getByRole('link', { name: 'Live project' })).toBeVisible()
 })
 
+test('Tu-Do names the client on its card and links every personal claim to a merged pull request', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('#work').getByRole('heading', { name: 'Tu-Do' }).locator('xpath=ancestor::div[2]')
+  await expect(card).toContainText('Tri-Cities Chamber of Commerce')
+  await expect(card).toContainText('My part · Led development')
+
+  // Loaded directly, the prerendered page tells the story with the client's problem, one commitment, and the proof.
+  await page.goto('/work/tu-do')
+  await hydrated(page)
+  await expect(page.getByRole('heading', { level: 1, name: 'Tu-Do' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The problem' })).toBeVisible()
+  const walkthrough = page.locator('#walkthrough')
+  await expect(walkthrough.getByRole('heading', { name: 'Follow one commitment' })).toBeVisible()
+  await expect(walkthrough.locator('ol > li')).toHaveCount(4)
+  const repo = 'https://github.com/Tinabcit/IDSP-3380-Group-6'
+  await expect(page.getByRole('link', { name: 'Team repository' })).toHaveAttribute('href', repo)
+  const built = page.locator('#built')
+  for (const pr of [41, 47, 61])
+    await expect(built.getByRole('link', { name: new RegExp(`PR #${pr}`) })).toHaveAttribute(
+      'href',
+      `${repo}/pull/${pr}`,
+    )
+  await expect(page.locator('#feedback')).toContainText('chamber-theme')
+})
+
 test('the search box has a name, and an exact project name ranks first', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
@@ -1759,7 +1786,7 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume reads cleanly as text: skill labels have a space, and the GitScribe bullet credits the team', async ({
+test('the resume reads cleanly as text: skill labels have a space, and the Tu-Do bullet names the team', async ({
   page,
 }) => {
   await page.goto('/resume')
@@ -1767,7 +1794,7 @@ test('the resume reads cleanly as text: skill labels have a space, and the GitSc
   await expect(skills).toContainText('Frontend: React')
   const main = page.locator('main')
   await expect(main).toContainText(
-    'Built GitScribe’s sign-in, navigation, and profile screens in a 24-hour team sprint, helping the project place in the top 6 of 36 teams.',
+    'Led development for a team of three developers and three designers: planned the work, reviewed pull requests, and was the top contributor (96 commits) through the handoff to the client.',
   )
   await expect(main).not.toContainText('defensive web security')
   await expect(main).toContainText('Open to junior full-stack roles in Vancouver and Toronto.')
