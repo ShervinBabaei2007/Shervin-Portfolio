@@ -44,6 +44,8 @@ export type Project = {
   /** Two plain sentences: the problem it solves, then who it is for. Shown on the card face. */
   nonTechnicalSummary: string
   summary: string
+  /** Who the project was for, in a few words: the first answer in a case study's "At a glance" row. */
+  audience?: string
   /** Plain-language introduction for someone who has never heard of the project: what it is and who it is for. */
   overview?: string[]
   /** The heading over `overview`, when "What it is" is not the right frame (for client work, the client's problem). */
@@ -58,6 +60,8 @@ export type Project = {
   highlight: string
   /** The same proof as `highlight`, in plain words, for the card face (a hiring manager reads it too). */
   result: string
+  /** "My part" on the picture cards: one short, plain sentence. Falls back to `signal.ownership`. */
+  cardPart?: string
   /** A shorter proof line for the picture cards on the home and Work pages, when `result` is too long for one line. */
   cardProof?: string
   /** A dark stage behind the card picture, for screenshots that are dark themselves. */
@@ -77,7 +81,7 @@ export type Project = {
   why?: string
   /** What I personally built. On team projects this is the part interviewers ask about. */
   mine: Contribution[]
-  /** What shipped, in a sentence. Left out when `result` already says it. */
+  /** What shipped, in a sentence. Without it, the Outcome section shows `result`. */
   outcome?: string
   /** One change made after testing with real users: what went wrong, why, and what I changed. */
   feedback?: { problem: string; cause: string; change: string; links: ProofLink[] }
@@ -108,7 +112,7 @@ export type Project = {
    * The picture on the home and Work page cards, when a crop of a real screen reads better at card size than the
    * first screenshot. `portrait` is for a tall, narrow crop, drawn at full height instead of full width.
    */
-  cardShot?: Screenshot & { fit?: 'wide' | 'portrait' }
+  cardShot?: Screenshot & { fit?: 'wide' | 'portrait'; narrowSrc?: string }
   /**
    * One real example shown straight under the case study's introduction: a readable crop of a real screen, with what
    * the screen shows and what it means. Only describe what is visible in the image.
@@ -156,10 +160,12 @@ export const projects: Project[] = [
     summary:
       'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was Lead Developer and Technical Lead.',
     role: 'Lead Developer and Technical Lead, team of six',
-    team: 'Three developers and three designers. I led development; Tina Shabestari built the first contract-reader prototype and the payment and renewal reminder dashboards.',
+    team: 'A BCIT team of three developers and three designers. I led development; Tina Shabestari built the payment and renewal reminder dashboards.',
     highlight: 'Client project, handed over December 2026',
     result:
       'Handed over to the Chamber in December 2026, after a round of usability testing and a round of client testing',
+    cardPart:
+      'I led development and built the step where staff check each suggested task before it reaches the calendar.',
     signal: {
       ownership:
         'Led development, and connected contract upload to a staff review step, so the team checks suggested tasks before anything is saved.',
@@ -168,10 +174,11 @@ export const projects: Project[] = [
       evidence:
         'Merged pull requests #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.',
     },
+    audience: 'Sponsorship staff and interns at the Tri-Cities Chamber of Commerce',
     overviewTitle: 'The problem',
     overview: [
       'The Tri-Cities Chamber of Commerce funds its events through sponsorships, and every signed agreement carries payment dates and promises to the sponsor: logo files, tables, tickets, recognition. In our first meeting, staff told us those details were typed in by hand and then lived across contracts, spreadsheets and e-blasts. A payment could be missed or a promise forgotten, and short-term interns struggled to find what was due.',
-      'Tu-Do keeps each agreement, its payments and its promises on one calendar and task list. We built it during our BCIT term as three developers and three designers, revised it after usability testing and client testing, and handed it over to the Chamber in December 2026.',
+      'Tu-Do keeps each agreement, its payments and its promises on one calendar and task list. We built it during our BCIT term and revised it after a round of usability testing and a round of client testing.',
     ],
     walkthroughLabel: 'Follow one commitment',
     walkthroughIntro:
@@ -195,27 +202,32 @@ export const projects: Project[] = [
       src: '/projects/tu-do-review.webp',
       narrowSrc: '/projects/tu-do-review-narrow.webp',
       alt: 'Tu-Do’s Review tasks dialog with three tasks read from a sample sponsorship agreement for the Business Excellence Gala. “Get logo files from the partner”, due December 7, 2026, is marked to keep and expanded to show its source: “The Sponsor will provide high-resolution logo files by December 7, 2026.” Two more, reserving a table and recognizing the partner online, are due December 10 and not yet saved.',
-      title: 'Staff decide which promises become tasks',
+      title: 'How staff decide what reaches the calendar',
       points: [
         {
-          label: 'What staff check',
-          text: 'Each suggested task shows the sentence it came from, so staff can compare it with the agreement. Here: “The Sponsor will provide high-resolution logo files by December 7, 2026.”',
+          label: 'Compare with the agreement',
+          text: 'Each suggested task shows the sentence it came from. Here: “The Sponsor will provide high-resolution logo files by December 7, 2026.”',
         },
         {
-          label: 'What happens on Save',
-          text: 'Only the kept tasks are created, together with the contract. The footer says so: “only saved tasks are added to the calendar”.',
+          label: 'Keep, edit or dismiss',
+          text: 'Only saved tasks are created with the contract, as the footer says. The other two suggestions never reach the calendar.',
+        },
+        {
+          label: 'Who built what',
+          text: 'I connected upload to this review step and wrote what happens on Save (PR #41). The contract reader that fills it is teammates’ work; Tina Shabestari built the first prototype.',
         },
       ],
     },
     cardShot: {
-      src: '/projects/tu-do-calendar-day.webp',
-      alt: 'The Tu-Do calendar for Monday, December 7: one task, “Get logo files from the partner”, for the Business Excellence Gala and Coastline Credit Union, assigned to Maria Chen, with the contract sentence it came from.',
-      caption: 'A promise from the agreement, on its due date',
+      src: '/projects/tu-do-review-card.webp',
+      narrowSrc: '/projects/tu-do-review-card-narrow.webp',
+      alt: 'Tu-Do’s Review tasks dialog: “Choose which tasks to keep.” The task “Get logo files from the partner”, due December 7, 2026, is expanded to show the contract sentence it came from.',
+      caption: 'Staff check a suggested task against its source sentence',
       fit: 'wide',
     },
     mine: [
       {
-        text: 'Connected contract upload to a Review tasks step. Choosing a file opens a dialog of suggested tasks; staff save, edit or dismiss each one, and only the saved ones are created with the contract or event. I wrote the suggestion logic test-first. The pattern-based reader that feeds the dialog today came later from teammates.',
+        text: 'Connected contract upload to a Review tasks step. Choosing a file opens a dialog of suggested tasks; staff save, edit or dismiss each one, and only the saved ones are created with the contract or event. I wrote the suggestion logic test-first.',
         links: [{ label: 'PR #41', href: `${tudoRepo}/pull/41` }],
       },
       {
@@ -340,6 +352,7 @@ export function readThemeChoice(): ThemeChoice {
     date: 'Nov 2026',
     subtitle: 'A news dashboard that groups reports of one event and shows where outlets agree and disagree.',
     tagline: 'See what news outlets agree on, and where their numbers differ, for the same event.',
+    audience: 'Readers who want to compare how outlets cover the same event',
     nonTechnicalSummary:
       'One event is covered by many outlets in different words, so it is hard to tell what they all say and what only one claims. SignalDesk reads their feeds, puts reports of the same event together, and lists the claims they agree on and the figures they dispute.',
     summary:
@@ -349,6 +362,7 @@ export function readThemeChoice(): ThemeChoice {
     highlight: '229 backend and 81 frontend tests, 65 commits, works with no API keys',
     result: 'Built solo in nine days, with 310 automated tests and a dashboard of its own pipeline health',
     cardProof: '310 automated tests · built solo in nine days',
+    cardPart: 'I built all of it, from the pipeline that groups and compares reports to the React dashboard.',
     signal: {
       ownership:
         'The whole product: FastAPI backend, React dashboard, database models, CI, and the Docker and Vercel setup.',
@@ -450,7 +464,11 @@ export function readThemeChoice(): ThemeChoice {
         },
         {
           label: 'What SignalDesk surfaced',
-          text: 'The shared figures go under “What everyone agrees on”. Each single-outlet figure is kept apart under “Where outlets differ”, beside a note that The Verge words the story less negatively. The claim-by-claim check found no two outlets giving conflicting figures, so nothing is marked disputed.',
+          text: 'The shared figures go under “What everyone agrees on”. Each single-outlet figure is kept apart under “Where outlets differ”, beside a note that The Verge words the story less negatively.',
+        },
+        {
+          label: 'Why that is not a contradiction',
+          text: 'A claim counts as disputed only when two or more outlets make it and their figures differ by more than 5%. CNBC’s 100 million has no second outlet to disagree with, so it is a single-outlet figure, and nothing in this story is marked disputed.',
         },
       ],
     },
@@ -515,16 +533,18 @@ export function readThemeChoice(): ThemeChoice {
     date: 'Spring 2026',
     subtitle: 'A workshop marketplace where students attend, review, and host short classes.',
     tagline: 'Find a short workshop, sign up, or host your own.',
+    audience: 'Students looking for short workshops, and anyone with a skill to teach',
     nonTechnicalSummary:
       'Students wanted an easy way to find focused workshops outside their regular courses, and to teach one if they had a skill to share. SkillMatch lets them browse, register, leave a review and host a class.',
     summary:
       'A MERN marketplace for short skill workshops. I built the attend, review, and host-a-workshop flows and was the most active committer on a three-person team.',
     role: 'Backend & DevOps lead, 3-person team',
-    team: 'Three-person BCIT team with Clayton Liang and Ky Thai. I owned registration, reviews and workshop publishing.',
+    team: `Three-person BCIT team with Clayton Liang and Ky Thai. I was the most active committer: ${commitsLine} and ${mergedPrsLine}.`,
     highlight: `${mergedPrsLine}, ${commitsLine}`,
     result:
       'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace',
     cardProof: 'Owned registration, reviews and workshop publishing',
+    cardPart: 'I built registration, reviews and workshop publishing, and the Express routes behind them.',
     signal: {
       ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
       decision:
@@ -620,18 +640,18 @@ export function readThemeChoice(): ThemeChoice {
     screenshots: [
       {
         src: '/projects/skillmatch-dashboard.webp',
-        alt: 'SkillMatch dashboard with featured workshops, search, and recommended categories.',
-        caption: 'Workshop dashboard',
+        alt: 'SkillMatch dashboard on a phone: a search bar, a featured Packaging Design Workshop, topic buttons for Design, Coding, Marketing and UI/UX, and a list of workshops with See More buttons.',
+        caption: 'The dashboard: search, featured workshops and topics',
       },
       {
         src: '/projects/skillmatch-workshop-details.webp',
-        alt: 'Workshop detail page showing schedule, location, attendee list, and reviews.',
-        caption: 'Workshop details',
+        alt: 'Workshop Info for Design Fundamentals Workshop: a Nearly Full badge, 2.6 stars from 38 reviews, the host, date, time and location, a $45 ticket price, 38 of 40 seats taken with an attendee list, and reviews.',
+        caption: 'A $45 workshop with 38 of 40 seats taken, marked Nearly Full',
       },
       {
         src: '/projects/skillmatch-registration.webp',
-        alt: 'SkillMatch workshop registration form with attendee fields and a Register button.',
-        caption: 'Registration flow',
+        alt: 'SkillMatch registration form with Name, Birthday, Age, City, Email and Phone Number fields and a Register button.',
+        caption: 'The registration form, before payment',
       },
     ],
     snippet: {
@@ -664,6 +684,7 @@ export function readThemeChoice(): ThemeChoice {
     date: 'Oct 2026 – Current',
     subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
     tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
+    audience: 'People growing a professional network while running a job search',
     nonTechnicalSummary:
       'Networking tools often flatter you with vanity numbers or send messages on your behalf. This one keeps track of who to contact and which jobs you applied for, and only counts an invitation once someone accepts.',
     summary:
@@ -674,6 +695,7 @@ export function readThemeChoice(): ThemeChoice {
     result:
       'Built solo over 263 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
     cardProof: 'Solo · 263 commits · 1,564 unit tests',
+    cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
     signal: {
       ownership:
         'The whole product: Next.js app, Supabase schema and row-level security, job crawler, and test suites.',

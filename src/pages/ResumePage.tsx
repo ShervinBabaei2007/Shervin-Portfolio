@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { resume } from '../data/resume'
@@ -15,7 +16,7 @@ const accent = 'text-[var(--resume-accent)]'
 const onwardLink =
   'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-semibold underline underline-offset-[3px]', tapTarget)
-const section = 'mt-8 print:mt-[4pt]'
+const section = 'mt-8 print:mt-[9pt]'
 const sectionHeading = cn(
   accent,
   'mb-3 border-b border-[var(--resume-accent)] pb-1 text-[.8125rem] leading-[normal] font-bold tracking-[.1em] uppercase print:mb-[4pt] print:break-after-avoid print:pb-[1.5pt] print:text-[10pt]',
@@ -44,7 +45,7 @@ function ResumePage() {
           download="Shervin-Babaei-Resume.pdf"
           className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
         >
-          Download PDF <span aria-hidden="true">↓</span>
+          Download PDF <Download size={16} aria-hidden="true" />
         </a>
       </div>
 
@@ -121,16 +122,31 @@ function ResumePage() {
             Projects
           </h2>
           {resume.projects.map((project, index) => (
-            <div className={cn(index > 0 && 'mt-6 print:mt-[3pt]', 'print:break-inside-avoid')} key={project.name}>
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <div className={cn(index > 0 && 'mt-6 print:mt-[6pt]', 'print:break-inside-avoid')} key={project.name}>
+              {/* Title and date share the first row; role, stack and links share the second, so a long title can
+                  never push the date down and the links always stay together on the right. */}
+              <div className={rowSplit}>
                 <strong className={rowTitle}>
                   {project.name}
                   {project.detail && <span className="font-normal">, {project.detail}</span>}
                 </strong>
+                <span className={rowDate}>{project.date}</span>
+              </div>
+              <div
+                className={cn(mutedRow, 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 print:mt-[1pt]')}
+              >
+                <p className="min-w-0 flex-1">
+                  {project.role && (
+                    <span className="mr-4">
+                      <b>Role:</b> {project.role}
+                    </span>
+                  )}
+                  <span>
+                    <b>Stack:</b> {project.stack}
+                  </span>
+                </p>
                 {project.links && (
-                  <p
-                    className={`${body} order-2 flex basis-full flex-wrap gap-x-2.5 gap-y-1 print:order-none print:basis-auto`}
-                  >
+                  <p className="flex flex-none flex-wrap gap-x-2.5 gap-y-1 whitespace-nowrap max-[620px]:basis-full">
                     {project.links.map((item) => (
                       <a
                         className={cn(link, 'inline-flex min-h-7 items-center print:min-h-0 pointer-coarse:min-h-11')}
@@ -144,17 +160,6 @@ function ResumePage() {
                     ))}
                   </p>
                 )}
-                <span className={cn(rowDate, 'order-1 ml-auto print:order-none')}>{project.date}</span>
-              </div>
-              <div className={cn(mutedRow, 'flex flex-wrap gap-x-4 print:mt-[3.5pt]')}>
-                {project.role && (
-                  <p>
-                    <b>Role:</b> {project.role}
-                  </p>
-                )}
-                <p>
-                  <b>Stack:</b> {project.stack}
-                </p>
               </div>
               <ul className="mt-2 list-disc pl-5 print:mt-[2pt] print:pl-[13pt]">
                 {project.bullets.map((bullet) => (

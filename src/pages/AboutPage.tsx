@@ -61,22 +61,24 @@ const stories: { title: string; paragraphs: ReactNode[] }[] = [
     title: 'On a team',
     paragraphs: [
       <>
-        I take ownership and follow through. I led the front end at {facts.hackathon.name}, where we placed{' '}
-        {key(`${facts.hackathon.placement} teams`)} in 24 hours.
+        I take ownership and follow through. On Tu-Do I was{' '}
+        {key('technical lead for the Tri-Cities Chamber of Commerce')}, on a team of three developers and three
+        designers. I connected contract upload to the step where staff check each suggested task before it reaches the
+        calendar, and when client testing turned up a theme that switched at random, I traced it to two storage keys and
+        fixed it.
       </>,
       <>
-        I also led backend and DevOps on SkillMatch with{' '}
-        {key(`${facts.skillmatch.myCommits} of our ${facts.skillmatch.teamCommits} commits`)}. Solo on Network Growth
-        Assistant, I wrote {key(`${facts.tests.unit.toLocaleString('en-CA')} unit tests`)}, because I&apos;d rather
-        prove something works than assume it does. You can count on me to ship it, and to explain how it works
-        afterward.
+        I also led backend and DevOps on SkillMatch and the front end at {facts.hackathon.name}, where we placed{' '}
+        {key(`${facts.hackathon.placement} teams`)} in 24 hours. Solo on Network Growth Assistant, I wrote{' '}
+        {key(`${facts.tests.unit.toLocaleString('en-CA')} unit tests`)}, because I&apos;d rather prove something works
+        than assume it does.
       </>,
     ],
   },
   {
     title: 'What I want next',
     paragraphs: [
-      `I'm a ${site.school} student (${facts.gpa} average, graduating ${site.graduation}) based in Vancouver, looking for a junior full-stack role in Vancouver or Toronto on a team where code review is part of the culture. I'm also open to a co-op or internship.`,
+      `I'm a ${site.school} student (${facts.gpa} average, graduating ${site.graduation}) based in Vancouver, looking for a full-time junior developer role in Vancouver or Toronto on a team where code review is part of the culture.`,
       "I want to learn how good teams build, test, and ship software, and I'll take on hard problems to get there.",
     ],
   },
@@ -109,7 +111,7 @@ const quickFacts = [
   { label: 'Based in', value: 'Vancouver' },
   { label: 'Focused on', value: 'Full-stack + systems curiosity' },
   { label: 'Studying', value: `${site.school}, ${site.program.replace('Diploma in ', '')}` },
-  { label: 'Open to', value: `${site.availability.roles} in ${site.availability.area}` },
+  { label: 'Seeking', value: `${site.availability.roles} in ${site.availability.area}` },
 ]
 
 // Each tool group with how many projects use at least one of its tools, most used first.

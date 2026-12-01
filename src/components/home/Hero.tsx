@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
+import { Download } from 'lucide-react'
 import { Link } from 'react-router'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import StatusCard from '@/components/home/StatusCard'
@@ -106,9 +107,9 @@ function Hero() {
                 href="/Shervin-Babaei-Resume.pdf"
                 download="Shervin-Babaei-Resume.pdf"
                 aria-label="Download resume (PDF)"
-                className="inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary max-[620px]:h-12 max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/25 max-[620px]:px-5 max-[620px]:no-underline"
+                className="inline-flex min-h-11 items-center gap-2 text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary max-[620px]:h-12 max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/25 max-[620px]:px-5 max-[620px]:no-underline"
               >
-                Resume <span aria-hidden="true">&nbsp;↗</span>
+                Resume <Download size={16} aria-hidden="true" />
               </a>
             </div>
           </div>

@@ -602,6 +602,87 @@ const linkCreationLimiter = rateLimit({
       },
     ],
   },
+  {
+    slug: 'tu-do-theme-switching-at-random',
+    title: 'Why Tu-Do’s dark mode switched on and off by itself',
+    summary:
+      'In client testing, Chamber staff said Tu-Do flipped between light and dark mode at random. Two pieces of code were saving one setting under two names. Here is how that happened and how I fixed it without losing anyone’s choice.',
+    date: '2026-12-01',
+    minutes: 4,
+    project: 'tu-do',
+    rank: 1,
+    body: [
+      {
+        type: 'p',
+        text: 'Tu-Do is the sponsorship tracker our BCIT team built for the Tri-Cities Chamber of Commerce. When we put it in front of the client, one of the seven issues staff reported sounded like a ghost: light and dark mode kept switching on their own. Nobody could say when it happened, only that it did.',
+      },
+      { type: 'h2', text: 'One setting, two names' },
+      {
+        type: 'p',
+        text: 'The theme could be changed in two places: a Theme menu (Default, Light or Dark) and the Settings page. Each one saved the choice in the browser’s `localStorage`, but under a different key. The Theme menu, and the small script that sets the theme before the page first paints, used `chamber-theme`. The Settings page used `theme`.',
+      },
+      {
+        type: 'code',
+        language: 'ts',
+        file: 'app/(app)/settings/page.tsx (before the fix)',
+        code: `// On load: read its own key, defaulting to light, and apply it to the whole page.
+const savedTheme = localStorage.getItem("theme") || "light";
+document.documentElement.classList.toggle("dark", savedTheme === "dark");
+
+// On change: save under that same key.
+localStorage.setItem("theme", newTheme);`,
+        caption: 'The startup script and the Theme menu never read this key, and this page never read theirs.',
+      },
+      {
+        type: 'p',
+        text: 'So the page on screen depended on which code had run last. Pick Dark in Settings and reload: the startup script reads `chamber-theme`, which still says Light (or is empty, so it follows the computer), and the page can come back light. Open Settings again and it reads `theme` and switches the page back to Dark. Because Settings also fell back to Light when its key was empty, simply visiting it could undo a choice made in the Theme menu. To a person clicking around, that looks random.',
+      },
+      { type: 'h2', text: 'The fix: one key, and move the old value over' },
+      {
+        type: 'p',
+        text: 'Every reader and writer now goes through one module, `lib/theme.ts`, with one key. The Settings page and the Theme menu both call `readThemeChoice` and `saveThemeChoice` instead of touching `localStorage` themselves. Deleting the old key outright would have reset the choice of anyone who had used Settings, so the first read moves an old value across and then removes it.',
+      },
+      {
+        type: 'code',
+        language: 'ts',
+        file: 'lib/theme.ts',
+        code: `export function pickSavedTheme(current: string | null, legacy: string | null): ThemeChoice {
+  if (current === 'default' || current === 'light' || current === 'dark') return current;
+  return parseThemeChoice(legacy);
+}
+
+export function readThemeChoice(): ThemeChoice {
+  try {
+    const current = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const legacy = window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    const choice = pickSavedTheme(current, legacy);
+    if (legacy !== null) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, choice);
+      window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+    }
+    return choice;
+  } catch {
+    return 'default';
+  }
+}`,
+        caption:
+          'The current key wins when it holds a valid choice; otherwise the old Settings value is used once, then deleted.',
+      },
+      {
+        type: 'list',
+        items: [
+          'The startup script also checks the old key, so a page loaded before the move still paints in the right theme.',
+          'While the choice is Default, the page now follows the computer when it switches between light and dark mode.',
+          'The choice logic is a pure function, so it is tested without a browser: the current key wins, the old key is used when the current one is empty, and anything else falls back to Default.',
+        ],
+      },
+      { type: 'h2', text: 'What I took from it' },
+      {
+        type: 'p',
+        text: 'Each piece of code was fine on its own, and the unit tests we had passed. The bug lived between two features built at different times, and it only showed up when a real person used both. A setting that more than one screen can change needs one owner in the code. The fix shipped in pull request #61, together with the other six items from client testing.',
+      },
+    ],
+  },
 ]
 
 /**

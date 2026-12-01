@@ -1,3 +1,4 @@
+import { ArrowUpRight, Download } from 'lucide-react'
 import ContactForm from '@/components/shared/ContactForm'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
@@ -7,13 +8,12 @@ import { availabilityLine, site } from '@/data/site'
 import { toast } from 'sonner'
 
 const routes = [
-  { label: 'LinkedIn', detail: 'Connect professionally', href: site.linkedin, mark: '↗' },
-  { label: 'GitHub', detail: "See what I'm building", href: site.github, mark: '↗' },
+  { label: 'LinkedIn', detail: 'Connect professionally', href: site.linkedin },
+  { label: 'GitHub', detail: "See what I'm building", href: site.github },
   {
     label: 'Resume',
     detail: 'Download PDF',
     href: '/Shervin-Babaei-Resume.pdf',
-    mark: '↓',
     download: 'Shervin-Babaei-Resume.pdf',
   },
 ]
@@ -68,7 +68,7 @@ function ContactPage() {
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              {routes.map(({ label, detail, href, mark, download }) => (
+              {routes.map(({ label, detail, href, download }) => (
                 <a
                   key={label}
                   href={href}
@@ -79,7 +79,11 @@ function ContactPage() {
                     <span className={labelClass}>{label}</span>
                     <span className={valueClass}>{detail}</span>
                   </span>
-                  <span aria-hidden="true">{mark}</span>
+                  {download ? (
+                    <Download size={18} className="flex-none" aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
+                  )}
                 </a>
               ))}
               <p className="mt-6 mb-0 font-mono text-[13px] text-muted-foreground">

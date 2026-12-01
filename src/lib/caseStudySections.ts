@@ -47,7 +47,7 @@ export function caseStudySections(project: Project): CaseStudySection[] {
     { id: 'feedback', label: 'After testing', placement: 'article', show: Boolean(project.feedback) },
     { id: 'code', label: 'The code', placement: 'article', show: Boolean(project.snippet) },
     { id: 'run', label: 'See it run', placement: 'article', show: Boolean(project.terminal) },
-    { id: 'outcome', label: 'Outcome', placement: 'article', show: Boolean(project.outcome) },
+    { id: 'outcome', label: 'Outcome', placement: 'article', show: true },
     { id: 'tradeoff', label: 'The trade-off', placement: 'article', show: true },
     { id: 'learned', label: 'What I learned', placement: 'article', show: true },
     { id: 'next', label: 'Fix next', placement: 'article', show: true },

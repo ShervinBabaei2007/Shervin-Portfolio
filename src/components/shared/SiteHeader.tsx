@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Github, Linkedin, Mail, Menu, Moon, Sun } from 'lucide-react'
+import { Download, Github, Linkedin, Mail, Menu, Moon, Sun } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import CommandPalette from '@/components/shared/CommandPalette'
@@ -120,7 +120,7 @@ function SiteHeader() {
           aria-label="Download resume (PDF)"
           className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-[15px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background max-[959px]:hidden"
         >
-          Resume <span aria-hidden="true">↗</span>
+          Resume <Download size={15} aria-hidden="true" />
         </a>
         <Button
           ref={menuButton}

@@ -37,9 +37,14 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   await expect(tagline).toContainText('Full-stack developer who goes')
   await expect(tagline).toContainText('the stack.')
   await expect(page.locator('#home')).toContainText('$ whoami')
-  await expect(page.locator('#home')).toContainText('Open to junior full-stack roles')
+  await expect(page.locator('#home')).toContainText('Seeking full-time junior developer roles')
   await expect(page.locator('#home')).toContainText('Vancouver · Toronto')
-  await expect(page.locator('#home')).not.toContainText('Co-op')
+  await expect(page.locator('#home')).not.toContainText(/co-op|internship/i)
+  // Inspect is a toggle button in the status card that reports its state.
+  await expect(page.locator('#home').getByRole('button', { name: /Inspect how this page is built/ })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   await expect(page.locator('#home').getByRole('link', { name: /Selected work/ })).toHaveAttribute('href', '/#work')
   await expect(page.locator('#home')).not.toContainText('shervinb22')
   await expect(page.locator('#home').getByRole('link', { name: 'Download resume (PDF)' })).toHaveAttribute(
@@ -927,10 +932,12 @@ test('a case study opens with what it is, and the screenshots come after how it 
   expect(what).toBeLessThan(flow)
   expect(works).toBeLessThan(media)
   expect(media).toBeLessThan(built)
+  // Copy link is a utility, so it sits beside the breadcrumb, above the title and away from the actions.
   const copy = (await page.getByRole('button', { name: 'Copy link' }).boundingBox())!
-  const writeup = (await page.getByRole('link', { name: /Read the writeup/ }).boundingBox())!
-  // Copy link is the least important action, so it comes last.
-  expect(copy.y).toBeGreaterThanOrEqual(writeup.y)
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  const breadcrumb = (await page.getByRole('navigation', { name: 'breadcrumb' }).boundingBox())!
+  expect(copy.y + copy.height).toBeLessThan(title.y)
+  expect(Math.abs(copy.y + copy.height / 2 - (breadcrumb.y + breadcrumb.height / 2))).toBeLessThan(12)
 })
 
 test('every case study lists a table-of-contents entry for each of its sections, and the reverse', async ({
@@ -964,12 +971,21 @@ test('every case study lists a table-of-contents entry for each of its sections,
   }
 })
 
-test('the writeup button spans the same row as the live project button on wide screens', async ({ page }) => {
+test('a case study header has one filled action; source and writeups are plain links under it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/work/signaldesk')
-  const live = (await page.getByRole('link', { name: /Try the demo/ }).boundingBox())!
-  const writeup = (await page.getByRole('link', { name: /Read the writeup/ }).boundingBox())!
-  expect(Math.abs(writeup.width - live.width)).toBeLessThan(2)
+  const header = page.locator('main header')
+  const filled = header.locator('a').filter({
+    has: page.locator('xpath=self::*[contains(@class,"bg-foreground")]'),
+  })
+  await expect(filled).toHaveCount(1)
+  await expect(filled).toHaveText(/Try the demo/)
+  const demo = (await filled.boundingBox())!
+  for (const name of [/Source code/, /Read the writeup/]) {
+    const link = header.getByRole('link', { name })
+    await expect(link).toBeVisible()
+    expect((await link.boundingBox())!.y).toBeGreaterThan(demo.y)
+  }
 })
 
 test('the projects page lists the first project first', async ({ page }) => {
@@ -1207,15 +1223,17 @@ test('the contact form checks a field when you leave it, but stays quiet about e
   await expect(page.locator('#contact-email-error')).toHaveCount(0)
 })
 
-test('a case study leads with what I owned, the decision, the evidence, and what shipped', async ({ page }) => {
+test('a case study answers who it was for, my part, and the key decision, and states the result once', async ({
+  page,
+}) => {
   await page.goto('/work/signaldesk')
   const facts = page.getByLabel('At a glance')
   const labels = await facts.locator('dt').allInnerTexts()
-  expect(labels).toEqual(['WHAT I OWNED', 'DECISION', 'EVIDENCE', 'WHAT SHIPPED'])
-  await expect(facts.locator('dd').nth(3)).toContainText('Built solo in nine days')
-  // Repeated sections are merged away: the overview already says why, and the result says what shipped.
+  expect(labels).toEqual(['BUILT FOR', 'MY PART', 'KEY DECISION'])
+  // The result is said once, in Outcome, rather than in the glance row as well.
+  await expect(facts).not.toContainText('Built solo in nine days')
+  await expect(page.locator('#outcome')).toContainText('Built solo in nine days')
   await expect(page.locator('#why')).toHaveCount(0)
-  await expect(page.locator('#outcome')).toHaveCount(0)
 })
 
 test('SignalDesk shows one real story comparison right under its introduction', async ({ page }) => {
@@ -1224,6 +1242,8 @@ test('SignalDesk shows one real story comparison right under its introduction', 
   await expect(figure.getByRole('heading', { name: /One story, compared/ })).toBeVisible()
   await expect(figure).toContainText('What the outlets reported')
   await expect(figure).toContainText('What SignalDesk surfaced')
+  // Why a figure only one outlet reports is not counted as a contradiction.
+  await expect(figure).toContainText('disputed only when two or more outlets make it')
   await expect(figure.getByRole('img').first()).toHaveAttribute('alt', /Where outlets differ|where outlets differ/)
   // It comes before the facts row, and the read-only demo is still the first action.
   const figureTop = (await figure.boundingBox())!.y
@@ -1244,8 +1264,7 @@ test('the 404 page and the resume page offer a way onward', async ({ page }) => 
 
 test('a case study states its key result in plain words', async ({ page }) => {
   await page.goto('/work/skillmatch')
-  const glance = page.getByLabel('At a glance')
-  await expect(glance).toContainText('Shipped registration, reviews and workshop publishing')
+  await expect(page.locator('#outcome')).toContainText('Shipped registration, reviews and workshop publishing')
 })
 
 test('Work is marked as the current page on the projects page and on a case study', async ({ page }) => {
@@ -1355,6 +1374,7 @@ test('each new writeup opens and is linked from its project page', async ({ page
     ['network-growth-assistant', 'fetching-links-you-dont-trust'],
     ['network-growth-assistant', 'stopping-an-ai-from-inventing-facts'],
     ['linklocker', 'sign-in-behind-a-proxy'],
+    ['tu-do', 'tu-do-theme-switching-at-random'],
   ]
   for (const [project, note] of pairs) {
     // The project page's writeup button opens the writeup, or the project's filtered list when it has several.
@@ -1623,10 +1643,22 @@ test('project cards name the case study, and say what the live app needs before 
   await page.goto('/')
   const work = page.locator('#work')
   await expect(work.getByRole('link', { name: 'SignalDesk case study' })).toHaveAttribute('href', '/work/signaldesk')
-  const demo = work.getByRole('link', { name: /Open the SignalDesk live app/ })
+  const demo = work.getByRole('link', {
+    name: 'Open the SignalDesk live app (No sign-up needed: choose “Browse read-only”)',
+  })
   await expect(demo).toHaveText(/Try the demo/)
-  await expect(work).toContainText('No sign-up needed: choose “Browse read-only”')
+  await expect(demo.locator('xpath=following-sibling::span[1]')).toHaveText('No sign-up, read-only')
   await expect(work).toContainText('Sign-up required')
+  // Each card has one pill-shaped action; the tools are plain text, not a second row of pills.
+  const card = work.getByRole('heading', { name: 'SignalDesk' }).locator('xpath=ancestor::div[2]')
+  await expect(card.getByRole('list', { name: 'SignalDesk main tools' })).toContainText('Python')
+  expect(
+    await card
+      .getByRole('list', { name: 'SignalDesk main tools' })
+      .locator('li')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderRadius),
+  ).toBe('0px')
 })
 
 test('a case study behind a sign-in shows its main workflow without an account', async ({ page }) => {
@@ -1660,7 +1692,7 @@ test('Tu-Do names the client on its card and links every personal claim to a mer
   await page.goto('/')
   const card = page.locator('#work').getByRole('heading', { name: 'Tu-Do' }).locator('xpath=ancestor::div[2]')
   await expect(card).toContainText('Tri-Cities Chamber of Commerce')
-  await expect(card).toContainText('My part · Led development')
+  await expect(card).toContainText('My part: I led development and built the step where staff check')
 
   // Loaded directly, the prerendered page tells the story with the client's problem, one commitment, and the proof.
   await page.goto('/work/tu-do')
@@ -1794,17 +1826,22 @@ test('the resume reads cleanly as text: skill labels have a space, and the Tu-Do
   await expect(skills).toContainText('Frontend: React')
   const main = page.locator('main')
   await expect(main).toContainText(
-    'Led development for a team of three developers and three designers: planned the work, reviewed pull requests, and was the top contributor (96 commits) through the handoff to the client.',
+    'Led development for a team of three developers and three designers, planning the work and reviewing pull requests through the handoff to the client.',
   )
   await expect(main).not.toContainText('defensive web security')
-  await expect(main).toContainText('Open to junior full-stack roles in Vancouver and Toronto.')
+  await expect(main).toContainText('Seeking full-time junior developer roles in Vancouver and Toronto.')
+  await expect(main).not.toContainText(/co-op|internship/i)
 })
 
 test('availability says where I live and where I would work, and a start date only adds to it', async ({ page }) => {
-  expect(availabilityLine()).toBe('Based in Vancouver. Open to junior full-stack roles in Vancouver and Toronto.')
-  const later = availabilityLine({ ...site.availability, from: 'June 2027', term: 'a full-time role' })
+  expect(availabilityLine()).toBe(
+    'Based in Vancouver. Seeking full-time junior developer roles in Vancouver and Toronto.',
+  )
+  // No start date is shown until one is confirmed in site.ts.
+  expect(site.availability.from).toBe('')
+  const later = availabilityLine({ ...site.availability, from: 'June 2027' })
   expect(later).toBe(
-    'Based in Vancouver. Open to junior full-stack roles in Vancouver and Toronto. Available from June 2027 for a full-time role.',
+    'Based in Vancouver. Seeking full-time junior developer roles in Vancouver and Toronto. Available from June 2027.',
   )
   await page.goto('/contact')
   const lead = page.locator('main').getByText(availabilityLine(), { exact: false }).first()
