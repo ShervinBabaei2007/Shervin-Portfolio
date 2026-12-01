@@ -16,7 +16,7 @@ const accent = 'text-[var(--resume-accent)]'
 const onwardLink =
   'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-semibold underline underline-offset-[3px]', tapTarget)
-const section = 'mt-8 print:mt-[9pt]'
+const section = 'mt-8 print:mt-[12pt]'
 const sectionHeading = cn(
   accent,
   'mb-3 border-b border-[var(--resume-accent)] pb-1 text-[.8125rem] leading-[normal] font-bold tracking-[.1em] uppercase print:mb-[4pt] print:break-after-avoid print:pb-[1.5pt] print:text-[10pt]',
@@ -58,9 +58,10 @@ function ResumePage() {
             {resume.name}
           </h1>
           <p className="mt-1.5 text-[1.25rem] text-muted-foreground print:mt-[2pt] print:text-[12.5pt]">
-            {resume.title}
+            <span className="whitespace-nowrap">{resume.title} ·</span>{' '}
+            <span className="whitespace-nowrap">{resume.location}</span>
           </p>
-          <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[1rem] print:mt-[4pt] print:text-[10.5pt]">
+          <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[1rem] print:mt-[4pt] print:gap-x-[12pt] print:text-[10pt]">
             {resume.links.map((item) => (
               <a
                 className={link}
@@ -81,54 +82,18 @@ function ResumePage() {
           <p className={body}>{resume.summary}</p>
         </section>
 
-        <section className={section} aria-labelledby="resume-education">
-          <h2 id="resume-education" className={sectionHeading}>
-            Education
-          </h2>
-          <div className={rowSplit}>
-            <strong className={rowTitle}>
-              {resume.education.school}, {resume.education.gpa}
-            </strong>
-            <span className={rowDate}>{resume.education.date}</span>
-          </div>
-          <p className={bodyRow}>{resume.education.program}</p>
-          <p className={mutedRow}>
-            <b>Relevant coursework:</b> {resume.education.coursework}
-          </p>
-        </section>
-
-        <section className={section} aria-labelledby="resume-skills">
-          <h2 id="resume-skills" className={sectionHeading}>
-            Skills
-          </h2>
-          <dl className="grid gap-2 print:gap-[1pt]">
-            {resume.skills.map(([label, value]) => (
-              <div
-                key={label}
-                className={cn(
-                  body,
-                  'grid grid-cols-[11.5rem_1fr] gap-x-2 gap-y-0.5 max-[620px]:grid-cols-1 print:block',
-                )}
-              >
-                <dt className="font-bold print:inline">{label}: </dt>
-                <dd className="text-muted-foreground print:inline">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
         <section className={section} aria-labelledby="resume-projects">
           <h2 id="resume-projects" className={sectionHeading}>
-            Projects
+            Selected Projects
           </h2>
           {resume.projects.map((project, index) => (
-            <div className={cn(index > 0 && 'mt-6 print:mt-[6pt]', 'print:break-inside-avoid')} key={project.name}>
-              {/* Title and date share the first row; role, stack and links share the second, so a long title can
+            <div className={cn(index > 0 && 'mt-6 print:mt-[8pt]', 'print:break-inside-avoid')} key={project.name}>
+              {/* Title and date share the first row; role, tools and links share the second, so a long title can
                   never push the date down and the links always stay together on the right. */}
               <div className={rowSplit}>
                 <strong className={rowTitle}>
                   {project.name}
-                  {project.detail && <span className="font-normal">, {project.detail}</span>}
+                  {project.detail && <span className="font-normal"> – {project.detail}</span>}
                 </strong>
                 <span className={rowDate}>{project.date}</span>
               </div>
@@ -136,14 +101,8 @@ function ResumePage() {
                 className={cn(mutedRow, 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 print:mt-[1pt]')}
               >
                 <p className="min-w-0 flex-1">
-                  {project.role && (
-                    <span className="mr-4">
-                      <b>Role:</b> {project.role}
-                    </span>
-                  )}
-                  <span>
-                    <b>Stack:</b> {project.stack}
-                  </span>
+                  {project.role && <span className="font-semibold text-foreground">{project.role} · </span>}
+                  {project.stack}
                 </p>
                 {project.links && (
                   <p className="flex flex-none flex-wrap gap-x-2.5 gap-y-1 whitespace-nowrap max-[620px]:basis-full">
@@ -170,6 +129,45 @@ function ResumePage() {
               </ul>
             </div>
           ))}
+        </section>
+
+        <section className={section} aria-labelledby="resume-skills">
+          <h2 id="resume-skills" className={sectionHeading}>
+            Technical Skills
+          </h2>
+          <dl className="grid gap-2 print:gap-[1pt]">
+            {resume.skills.map(([label, value]) => (
+              <div
+                key={label}
+                className={cn(
+                  body,
+                  'grid grid-cols-[11.5rem_1fr] gap-x-2 gap-y-0.5 max-[620px]:grid-cols-1 print:block',
+                )}
+              >
+                <dt className="font-bold print:inline">{label}: </dt>
+                <dd className="text-muted-foreground print:inline">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className={section} aria-labelledby="resume-education">
+          <h2 id="resume-education" className={sectionHeading}>
+            Education
+          </h2>
+          <div className={rowSplit}>
+            <strong className={rowTitle}>
+              {resume.education.school}
+              <span className="font-normal"> – {resume.education.program}</span>
+            </strong>
+            <span className={rowDate}>{resume.education.date}</span>
+          </div>
+          <p className={bodyRow}>
+            {resume.education.gpa} · {resume.education.award}
+          </p>
+          <p className={mutedRow}>
+            <b>Relevant coursework:</b> {resume.education.coursework}
+          </p>
         </section>
       </div>
       <p className="mt-8 mb-0 flex flex-wrap gap-x-6 gap-y-1 print:hidden">
