@@ -403,7 +403,7 @@ test.describe('the rail beside writeups and case studies', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/work/skillmatch')
     await page.waitForLoadState('networkidle')
-    const why = (await page.locator('#why').boundingBox())!
+    const why = (await page.locator('#built').boundingBox())!
     const built = (await page.getByRole('heading', { name: 'Built with' }).boundingBox())!
     expect(built.y).toBeLessThan(why.y)
     const contents = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!
