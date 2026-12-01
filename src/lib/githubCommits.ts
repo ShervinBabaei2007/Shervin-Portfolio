@@ -50,6 +50,13 @@ export function parseCommits(items: SearchItem[]): Commit[] {
 export const commitUrl = (commit: Commit) => `https://github.com/${commit.repo}/commit/${commit.sha}`
 /** The repository name without its owner. */
 export const repoName = (commit: Commit) => commit.repo.split('/')[1] ?? commit.repo
+
+/**
+ * Whether a commit belongs in the "Recent work" list: project code, not this site's own repository or the
+ * `user/user` profile README, which would otherwise crowd out the projects. Both still count in the grid.
+ */
+export const isProjectWork = (commit: Commit, user: string, siteRepo: string) =>
+  commit.repo !== siteRepo && commit.repo.toLowerCase() !== `${user}/${user}`.toLowerCase()
 /** Packs a commit into the compact JSON form. */
 export const toTuple = (commit: Commit): CommitTuple => [commit.sha, commit.repo, commit.message, commit.date]
 /** Unpacks a commit from the compact JSON form. */

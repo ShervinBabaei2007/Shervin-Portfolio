@@ -3,7 +3,16 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, Github } from 'lucide-react'
 import { Collapsible as CollapsiblePrimitive } from 'radix-ui'
 import { site } from '@/data/site'
 import { useCommitHistory } from '@/hooks/useCommitHistory'
-import { buildWeeks, commitUrl, level, monthLabels, repoName, summarize, type Commit } from '@/lib/githubCommits'
+import {
+  buildWeeks,
+  commitUrl,
+  isProjectWork,
+  level,
+  monthLabels,
+  repoName,
+  summarize,
+  type Commit,
+} from '@/lib/githubCommits'
 import Reveal from '@/components/shared/Reveal'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -81,8 +90,8 @@ function GitHubActivity({ className }: { className?: string }) {
     .map((cell) => ({ day: cell.day, count: cell.count }))
     .reverse()
 
-  /** The default list highlights other projects; this site's own commits are still in the grid and the day view. */
-  const recent = data.commits.filter((commit) => commit.repo !== site.siteRepo).slice(0, SHOWN)
+  /** The default list highlights project code; the site and profile README commits are still in the grid and day view. */
+  const recent = data.commits.filter((commit) => isProjectWork(commit, user, site.siteRepo)).slice(0, SHOWN)
   const showDay = selectedDay !== null && dayStatus !== 'error'
   const dayCommits = selectedDay ? commitsOn(selectedDay) : []
 
