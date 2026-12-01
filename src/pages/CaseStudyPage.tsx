@@ -1,4 +1,15 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Github, Link2, NotebookPen, Users } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  GitPullRequest,
+  Github,
+  Link2,
+  NotebookPen,
+  Users,
+} from 'lucide-react'
 import ArticleLayout from '@/components/shared/ArticleLayout'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import TableOfContents from '@/components/shared/TableOfContents'
@@ -55,9 +66,13 @@ function StepList({ steps }: { steps: string[] }) {
 /** For apps behind a sign-in: the main workflow in steps, with the screenshot of each step where there is one. */
 function Walkthrough({ project }: { project: Project }) {
   return (
-    <section className={`mb-[clamp(40px,5vw,64px)] ${card}`} aria-labelledby="walkthrough-title">
+    <section
+      id="walkthrough"
+      className={`mb-[clamp(40px,5vw,64px)] scroll-mt-24 ${card}`}
+      aria-labelledby="walkthrough-title"
+    >
       <h2 id="walkthrough-title" className={h2Class}>
-        See it without an account
+        {project.walkthroughLabel ?? 'See it without an account'}
       </h2>
       <p className="mt-3 mb-0 max-w-[62ch] text-base leading-[1.6] text-text-body">
         The live app asks you to sign in first, so here is its main workflow, step by step.
@@ -92,6 +107,36 @@ function Walkthrough({ project }: { project: Project }) {
   )
 }
 
+/** One real example straight under the introduction: a readable crop of a real screen and what it shows. */
+function Evidence({ evidence }: { evidence: NonNullable<Project['evidence']> }) {
+  return (
+    <figure className="m-0 mt-[clamp(40px,5vw,64px)] grid gap-x-[clamp(24px,4vw,56px)] gap-y-6 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] min-[1100px]:items-center">
+      {/* The wide crop is unreadable on a phone, so phones get the narrower crop of the same screen instead. */}
+      <div className="overflow-hidden rounded-md bg-[var(--ink-panel)] [&_img]:block [&_img]:h-auto [&_img]:w-full">
+        <div className={cn(evidence.narrowSrc && 'max-[620px]:hidden')}>
+          <ResponsiveImage src={evidence.src} alt={evidence.alt} sizes="(min-width: 1100px) 700px, 94vw" priority />
+        </div>
+        {evidence.narrowSrc && (
+          <div className="min-[621px]:hidden">
+            <ResponsiveImage src={evidence.narrowSrc} alt={evidence.alt} sizes="94vw" />
+          </div>
+        )}
+      </div>
+      <figcaption>
+        <h2 className="m-0 text-[clamp(1.25rem,1.8vw,1.5rem)] leading-[1.2] tracking-[-0.025em]">{evidence.title}</h2>
+        <dl className="mt-4 mb-0 grid gap-4">
+          {evidence.points.map(({ label, text }) => (
+            <div key={label} className="border-t border-foreground/15 pt-3">
+              <dt className={factDt}>{label}</dt>
+              <dd className="mt-1.5 mb-0 text-[15px] leading-[1.6] text-text-body">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </figcaption>
+    </figure>
+  )
+}
+
 /** One project's case study page at /work/:slug. An unknown slug never gets here: its loader throws a 404. */
 function CaseStudyPage() {
   const { slug } = useParams()
@@ -110,21 +155,20 @@ function CaseStudyPage() {
   // One writeup opens directly; several open the writeups list filtered to this project.
   const writeupHref =
     relatedNotes.length === 1 ? `/writeups/${relatedNotes[0].slug}` : `/writeups?project=${project.slug}`
-  // The short version for a skimming reader: why it mattered, then what I owned and what shipped. The decision and
-  // evidence rows only appear for projects that have them.
+  // The short version for a skimming reader: what I owned, the decision, the proof, and what shipped. The subtitle and
+  // "What it is" already say why the project exists, so it is not repeated here.
   const glance: [string, string][] = [
-    ['WHY IT MATTERED', project.nonTechnicalSummary],
     ['WHAT I OWNED', project.signal?.ownership ?? project.role],
+    ...(project.signal ? ([['DECISION', project.signal.decision]] as [string, string][]) : []),
+    ...(project.signal ? ([['EVIDENCE', project.signal.evidence]] as [string, string][]) : []),
     ['WHAT SHIPPED', project.result],
-    ...(project.signal
-      ? ([
-          ['DECISION', project.signal.decision],
-          ['EVIDENCE', project.signal.evidence],
-        ] as [string, string][])
-      : []),
   ]
+  // Behind a sign-in, the account-free walkthrough comes before the external link.
+  const walkthroughFirst = Boolean(project.walkthrough && project.access?.kind === 'account')
   // A wide screenshot makes a good opening picture; a phone shot does not.
-  const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
+  const heroShot = project.evidence
+    ? undefined
+    : project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
   const sections = caseStudySections(project)
   // A section only renders when `sections` lists it, so these empty defaults are never shown.
   const { overview = [], features = [], howItWorks = [] } = project
@@ -313,8 +357,18 @@ function CaseStudyPage() {
               </div>
 
               <div data-calm className="flex flex-wrap items-center gap-2.5 min-[1024px]:flex-col">
+                {walkthroughFirst && (
+                  <a href="#walkthrough" className={inkPill}>
+                    {project.walkthroughLabel ?? 'See it without an account'} <ArrowDown size={16} aria-hidden="true" />
+                  </a>
+                )}
                 {project.live && (
-                  <a href={project.live} target="_blank" rel="noreferrer" className={inkPill}>
+                  <a
+                    href={project.live}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={walkthroughFirst ? outlinePill : inkPill}
+                  >
                     {project.access?.cta ?? 'Live project'} <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 )}
@@ -353,27 +407,17 @@ function CaseStudyPage() {
               </div>
             </div>
 
+            {project.evidence && <Evidence evidence={project.evidence} />}
+
             {/* The facts sit in columns with a rule above each. */}
             <dl
               className="mt-[clamp(40px,5vw,64px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2 min-[1100px]:grid-cols-4"
               aria-label="At a glance"
             >
-              {glance.map(([label, value], index) => (
-                // Why it mattered leads, across the full width and bigger than the facts under it.
-                <div
-                  key={label}
-                  className={cn('min-w-0 border-t border-foreground/15 py-[18px]', index === 0 && 'col-span-full')}
-                >
+              {glance.map(([label, value]) => (
+                <div key={label} className="min-w-0 border-t border-foreground/15 py-[18px]">
                   <dt className={factDt}>{label}</dt>
-                  <dd
-                    className={
-                      index === 0
-                        ? 'mt-2 mb-0 max-w-[70ch] font-display text-[1.25rem] leading-snug font-semibold tracking-[-0.02em] text-foreground'
-                        : factDd
-                    }
-                  >
-                    {value}
-                  </dd>
+                  <dd className={factDd}>{value}</dd>
                 </div>
               ))}
             </dl>
@@ -390,6 +434,24 @@ function CaseStudyPage() {
                 ))}
               </ul>
             </div>
+            {project.keyPr && (
+              <p className="mt-6 mb-0 flex max-w-[80ch] gap-3 rounded-md bg-surface-hover px-5 py-4 text-[15px] leading-[1.6] text-text-body">
+                <GitPullRequest className="mt-1 flex-none text-primary" size={16} aria-hidden="true" />
+                <span>
+                  <span className="font-mono text-[13px] text-muted-foreground">A pull request of mine · </span>
+                  <a
+                    href={project.keyPr.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
+                  >
+                    #{project.keyPr.number} {project.keyPr.title}
+                  </a>
+                  <br />
+                  {project.keyPr.note}
+                </span>
+              </p>
+            )}
           </header>
           {heroShot && (
             // The same screenshot is in the gallery below with its description, so this copy is decoration.

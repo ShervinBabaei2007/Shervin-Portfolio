@@ -65,10 +65,12 @@ export type Project = {
     decision: string
     evidence: string
   }
-  why: string
+  /** Why it exists. Left out when the overview already says it, so the page does not repeat itself. */
+  why?: string
   /** What I personally built. On team projects this is the part interviewers ask about. */
   mine: string[]
-  outcome: string
+  /** What shipped, in a sentence. Left out when `result` already says it. */
+  outcome?: string
   tradeoff: string
   learned: string
   next: string
@@ -88,6 +90,27 @@ export type Project = {
   access?: { kind: 'open' | 'guest' | 'account'; note: string; cta?: string }
   /** For apps behind a sign-in: the main workflow in steps, each optionally pointing at a screenshot by index. */
   walkthrough?: { step: string; shot?: number }[]
+  /** The walkthrough's heading and header button, when a project-specific label says more than the default. */
+  walkthroughLabel?: string
+  /**
+   * The picture on the home and Work page cards, when a crop of a real screen reads better at card size than the
+   * first screenshot. `portrait` is for a tall, narrow crop, drawn at full height instead of full width.
+   */
+  cardShot?: Screenshot & { fit?: 'wide' | 'portrait' }
+  /**
+   * One real example shown straight under the case study's introduction: a readable crop of a real screen, with what
+   * the screen shows and what it means. Only describe what is visible in the image.
+   */
+  evidence?: {
+    src: string
+    /** A narrower crop of the same screen, drawn instead on phones so its text stays readable. */
+    narrowSrc?: string
+    alt: string
+    title: string
+    points: { label: string; text: string }[]
+  }
+  /** One pull request worth reading, for team projects. Checked against the repository. */
+  keyPr?: { number: number; title: string; href: string; note: string }
   screenshots?: Screenshot[]
   illustration?: Illustration
   snippet?: Snippet
@@ -102,172 +125,16 @@ export type Project = {
   demo?: 'rate-limiter'
 }
 
-/** All case studies, in the order the site lists them. */
+/** All case studies, best work first. The home page, the Work page and the case-study pager all follow this order. */
 export const projects: Project[] = [
-  {
-    slug: 'signaldesk',
-    name: 'SignalDesk',
-    category: 'Full-stack',
-    flagship: true,
-    date: 'Nov 2026',
-    subtitle: 'A news dashboard that groups reports of one event and shows where outlets agree and disagree.',
-    tagline: 'See what news outlets agree on, and where their numbers differ, for the same event.',
-    nonTechnicalSummary:
-      'One event is covered by many outlets in different words, so it is hard to tell what they all say and what only one claims. SignalDesk reads their feeds, puts reports of the same event together, and lists the claims they agree on and the figures they dispute.',
-    summary:
-      'A FastAPI and React app that reads RSS feeds, clusters reports into stories by headline wording (and by meaning when embeddings are on), compares claims across outlets, and tracks the health of its own pipeline.',
-    role: 'Solo project, design to deployment',
-    team: 'Built on my own. All 65 commits in the repository are mine.',
-    highlight: '229 backend and 81 frontend tests, 65 commits, works with no API keys',
-    result: 'Built solo in nine days, with 310 automated tests and a dashboard of its own pipeline health',
-    cardProof: '310 automated tests · built solo in nine days',
-    signal: {
-      ownership:
-        'The whole product: FastAPI backend, React dashboard, database models, CI, and the Docker and Vercel setup.',
-      decision:
-        'Show disagreement between outlets instead of a verdict, and withhold a source score when the evidence is thin.',
-      evidence: 'A live app, a public repository with CI, and the safe-fetch source shown below.',
-    },
-    overview: [
-      'SignalDesk is a website that reads dozens of news feeds and does the comparing for you. It puts the reports about one event into a single story, then shows what the outlets agree on and where they give different figures.',
-      'It works with no keys or paid services. A language model and an embeddings service are optional upgrades, and each one falls back cleanly when it is missing or fails.',
-    ],
-    features: [
-      {
-        title: 'Stories, not a pile of articles',
-        text: 'Reports of the same event are grouped by the words in their headlines and, when embeddings are on, by meaning. With embeddings on, a guard splits groups that grew too large.',
-      },
-      {
-        title: 'Claim by claim',
-        text: 'For each story it lists claims that two or more outlets make, claims where outlets give different figures, and figure claims only one outlet makes.',
-      },
-      {
-        title: 'Coverage over time',
-        text: 'A story keeps its identity across days, so you can see reports per day, which outlets joined when, and who was first.',
-      },
-      {
-        title: 'Outlet profiles that show their working',
-        text: 'Each outlet gets a profile from bylines, dates, linked sources and corrections. It describes how an outlet publishes, not whether it is right, and it withholds a score when there is too little evidence.',
-      },
-      {
-        title: 'Its own health page',
-        text: 'Every fetch cycle and feed is recorded: failures, response times, throughput and backlog. A dead feed counts as a failure, not as “0 new articles”.',
-      },
-      {
-        title: 'Private workspaces',
-        text: 'A visitor can add their own feeds and watchlist in a workspace nobody else can see, or take a one-click tour of the shared data.',
-      },
-    ],
-    howItWorks: [
-      'The server fetches the RSS feeds on a schedule, drops duplicates and analyses each article.',
-      'It reads each article’s page for the text, image and signs of transparency such as a byline.',
-      'If embeddings are on, it adds a meaning vector for each headline.',
-      'Headlines are grouped into stories by shared words and, when available, by meaning.',
-      'For each story it compares claims across outlets and writes a brief, with a model if one is set up, or by rules if not.',
-      'The dashboard shows the stories, the claims, the outlet profiles, and a page with the health of the pipeline.',
-    ],
-    why: 'Reading five outlets about one event to see who says what is slow. I wanted a tool that does that comparison and is honest about its limits, so every claim and score shows how it was reached.',
-    mine: [
-      'Built the FastAPI backend: feed ingestion, page enrichment, a scheduler, SQLite by default and PostgreSQL through one variable, and automatic migrations.',
-      'Wrote story clustering with Jaccard and overlap rules over stemmed headline words, a 48-hour gap limit, and optional embedding similarity with a stricter split for groups over 25 reports.',
-      'Wrote the claim comparison: it picks sentences with figures, quotes or attributed statements, matches them across outlets by wording, and marks two outlets’ figures as disputed when they differ by more than 5%.',
-      'Built private workspaces with signed, stateless tokens, per-visitor limits, and an SSRF guard (a check that stops the server fetching private addresses) on every feed a stranger adds.',
-      'Added pipeline observability: run history, per-feed failures, p50 and p95 latency, and the page-read rate.',
-      'Built the React 19, Tailwind and shadcn/ui dashboard, wrote 229 backend and 81 frontend tests with fakes for the network and the model (they check, for example, that a source score is withheld when the evidence is thin, and that one visitor’s workspace feeds stay invisible to another), and set up Docker and GitHub Actions CI.',
-    ],
-    outcome:
-      'A live app on Vercel that anyone can open, with a one-click tour of the shared data and a private workspace for their own feeds.',
-    tradeoff:
-      'Claim matching is by wording, not by meaning. It catches conflicting numbers well, but it misses two outlets saying the same thing in different words. Matching by meaning would be better, but it would need an embedding for every sentence, and I wanted the app to work offline.',
-    learned:
-      'When a tool compares sources, the honest part is what it refuses to say. Withholding a score on thin evidence and calling a claim “single” instead of “agreed” made the results smaller but more believable.',
-    next: 'Embed sentences instead of headlines so claims match by meaning, and make the rate limits shared across instances. Today they are kept in memory, so on serverless they are best-effort.',
-    architecture: [
-      { label: 'RSS feeds', detail: 'Fetch, dedupe, analyse' },
-      { label: 'Enrich + embed', detail: 'Page text, optional vectors' },
-      { label: 'Cluster + compare', detail: 'Stories, claims, events' },
-      { label: 'FastAPI + React', detail: 'Dashboard, API, pipeline page' },
-    ],
-    stack: [
-      'Python',
-      'FastAPI',
-      'React',
-      'TypeScript',
-      'Tailwind CSS',
-      'shadcn/ui',
-      'SQL',
-      'PostgreSQL',
-      'SQLite',
-      'Docker',
-      'Git',
-      'GitHub Actions',
-      'Vercel',
-    ],
-    mainStack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Docker'],
-    github: 'https://github.com/ShervinBabaei2007/SignalDesk',
-    live: 'https://signaldesk-lemon.vercel.app',
-    access: { kind: 'guest', cta: 'Try the demo', note: 'No sign-up needed: choose “Browse read-only”' },
-    screenshots: [
-      {
-        src: '/projects/signaldesk-story.webp',
-        alt: 'A story page about a Microsoft outage with a brief, what outlets agree on, and a claim-by-claim list.',
-        caption: 'One story, compared across outlets',
-      },
-      {
-        src: '/projects/signaldesk-dashboard.webp',
-        alt: 'SignalDesk dashboard with article totals, a sentiment trend, a daily brief and a feed of grouped stories.',
-        caption: 'Dashboard',
-      },
-      {
-        src: '/projects/signaldesk-reader.webp',
-        alt: 'An article page with a plain summary, key points, and a list of the other outlets that covered the same event.',
-        caption: 'One article, with a summary and key points',
-      },
-      {
-        src: '/projects/signaldesk-landing.webp',
-        alt: 'The SignalDesk home page with buttons to open a private workspace or take a demo tour, above a preview of the dashboard.',
-        caption: 'Home page',
-      },
-      {
-        src: '/projects/signaldesk-mobile.webp',
-        alt: 'SignalDesk dashboard on a phone.',
-        caption: 'On a phone',
-      },
-    ],
-    snippet: {
-      file: 'backend/app/netguard.py',
-      href: 'https://github.com/ShervinBabaei2007/SignalDesk/blob/main/backend/app/netguard.py',
-      language: 'python',
-      caption:
-        'Strangers can add feed URLs, so the server checks every address before it fetches. A name that resolves to a private address is refused, and so is any redirect to one.',
-      code: `def check_url(url: str) -> None:
-    """Raise UnsafeURL unless \`url\` is http(s) on a normal port and every address it resolves to is public."""
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise UnsafeURL("Only public http(s) URLs are allowed")
-    try:
-        port = parsed.port
-    except ValueError:
-        raise UnsafeURL("Invalid port") from None
-    if port not in ALLOWED_PORTS:
-        raise UnsafeURL("That port is not allowed")
-    try:
-        infos = socket.getaddrinfo(parsed.hostname, port or 443, proto=socket.IPPROTO_TCP)
-    except OSError:
-        raise UnsafeURL("That host could not be resolved") from None
-    addresses = {info[4][0].split("%")[0] for info in infos}
-    if not addresses or not all(ipaddress.ip_address(a).is_global for a in addresses):
-        raise UnsafeURL("That address is not public")`,
-    },
-  },
   {
     slug: 'network-growth-assistant',
     name: 'Network Growth Assistant',
     category: 'Full-stack',
     flagship: true,
     date: 'Oct 2026 – Current',
-    subtitle: 'A networking and job-search workspace that only counts what actually happened.',
-    tagline: 'Track outreach and applications, with source-backed contact discovery and verified job links.',
+    subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
+    tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
     nonTechnicalSummary:
       'Networking tools often flatter you with vanity numbers or send messages on your behalf. This one keeps track of who to contact and which jobs you applied for, and only counts an invitation once someone accepts.',
     summary:
@@ -275,17 +142,20 @@ export const projects: Project[] = [
     role: 'Solo project, design to deployment',
     team: 'Built on my own. All 263 commits in the repository are mine.',
     highlight: '1,564 unit tests, 305 database tests, 263 commits',
-    result: 'Built solo over 263 commits, backed by unit, database and browser tests',
+    result:
+      'Built solo over 263 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
     cardProof: 'Solo · 263 commits · 1,564 unit tests',
     signal: {
       ownership:
         'The whole product: Next.js app, Supabase schema and row-level security, job crawler, and test suites.',
-      decision: 'Return fewer people rather than lower the evidence bar, and count only accepted invitations.',
-      evidence: 'A live app, a public repository, and the safe-fetch source shown below.',
+      decision:
+        'Count a connection only after the invitation is accepted, and show pending invitations apart so progress cannot be inflated.',
+      evidence:
+        'A unit test that fails if a pending invitation counts as a connection, a live app, and a public repository.',
     },
     overview: [
-      'Network Growth Assistant is a website that helps you meet more people in your field and run your job search, all in one place. It remembers who you want to contact, which messages are still waiting to be sent, and which jobs you have applied for.',
-      'It is careful on purpose. It never logs into LinkedIn for you, never sends a message for you, and never counts something as done before it really happened. You do the human parts, and the app does the remembering and the research.',
+      'Network Growth Assistant helps you grow a professional network and run a job search in one place. Its main rule: a connection counts only once the other person accepts your invitation. Pending invitations are shown in a separate colour, so the progress bar never flatters you.',
+      'It remembers who you want to contact, which invitations are waiting, and which jobs you applied for. It never logs into LinkedIn for you and never sends a message for you. You do the human parts, and the app does the remembering and the research.',
     ],
     features: [
       {
@@ -321,18 +191,15 @@ export const projects: Project[] = [
       'The overview shows how close you are to your goals. Only accepted invitations count.',
       'You search for jobs, save the ones you like, track your applications, and prepare for interviews.',
     ],
-    why: 'Networking tools tend to flatter you with vanity numbers or automate the part that should stay personal. I wanted one that is honest about progress and leaves every invitation and message to me.',
     mine: [
       'Built the Next.js 16 App Router front end with React 19, Tailwind CSS 4, and shadcn/ui, including light and dark themes and lists that turn into cards on a phone.',
       'Designed the Supabase Postgres schema with row-level security on every table, scoped to the owner, plus Auth (Google, password, emailed link), Storage, and pg_cron jobs.',
       'Wrote safe-fetch, the only path for fetching outside URLs: it refuses private and reserved addresses, pins the connection to the addresses it just checked, and follows redirects by hand.',
       'Built Discover, a research assistant over public sources that verifies each fact against the source page and drops any quote it cannot find, with scores computed by visible rules rather than a model.',
       'Built the Jobs search over employers’ own boards, where a posting gets an Apply button only after its link is verified.',
-      'Wrote 1,564 unit tests and 305 pgTAP tests (checks that run inside the database itself), and ran axe-core accessibility scans in the Playwright end-to-end suite. I run all of them locally before merging; the repository has no hosted CI.',
+      'Wrote 1,564 unit tests and 305 pgTAP tests (checks that run inside the database itself), and ran axe-core accessibility scans in the Playwright end-to-end suite. The progress tests pin the counting rule: a pending, declined or withdrawn invitation never counts as a connection. I run all of them locally before merging; the repository has no hosted CI.',
       'Translated every signed-in page into Canadian French, with a build check that fails if the French message file does not have exactly the English keys.',
     ],
-    outcome:
-      'A deployed app on Vercel and Supabase that never scrapes LinkedIn, never sends anything for you, and shows progress that cannot be inflated by pending invitations.',
     tradeoff:
       'Discover returns fewer people rather than weaker matches, and an AI model only writes text; scores, rankings, and fit are rules. That makes results explainable and checkable, but a short list can feel less impressive than a long, loosely matched one.',
     learned:
@@ -441,6 +308,181 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     },
   },
   {
+    slug: 'signaldesk',
+    name: 'SignalDesk',
+    category: 'Full-stack',
+    flagship: true,
+    date: 'Nov 2026',
+    subtitle: 'A news dashboard that groups reports of one event and shows where outlets agree and disagree.',
+    tagline: 'See what news outlets agree on, and where their numbers differ, for the same event.',
+    nonTechnicalSummary:
+      'One event is covered by many outlets in different words, so it is hard to tell what they all say and what only one claims. SignalDesk reads their feeds, puts reports of the same event together, and lists the claims they agree on and the figures they dispute.',
+    summary:
+      'A FastAPI and React app that reads RSS feeds, clusters reports into stories by headline wording (and by meaning when embeddings are on), compares claims across outlets, and tracks the health of its own pipeline.',
+    role: 'Solo project, design to deployment',
+    team: 'Built solo.',
+    highlight: '229 backend and 81 frontend tests, 65 commits, works with no API keys',
+    result: 'Built solo in nine days, with 310 automated tests and a dashboard of its own pipeline health',
+    cardProof: '310 automated tests · built solo in nine days',
+    signal: {
+      ownership:
+        'The whole product: FastAPI backend, React dashboard, database models, CI, and the Docker and Vercel setup.',
+      decision:
+        'Show disagreement between outlets instead of a verdict, and withhold a source score when the evidence is thin.',
+      evidence: 'A live app, a public repository with CI, and the safe-fetch source shown below.',
+    },
+    overview: [
+      'SignalDesk is a website that reads dozens of news feeds and does the comparing for you. It puts the reports about one event into a single story, then shows what the outlets agree on and where they give different figures.',
+      'I built it because reading five outlets about one event to see who says what is slow, and I wanted every claim and score to show how it was reached. It works with no keys or paid services. A language model and an embeddings service are optional upgrades, and each one falls back cleanly when it is missing or fails.',
+    ],
+    features: [
+      {
+        title: 'Stories, not a pile of articles',
+        text: 'Reports of the same event are grouped by the words in their headlines and, when embeddings are on, by meaning. With embeddings on, a guard splits groups that grew too large.',
+      },
+      {
+        title: 'Claim by claim',
+        text: 'For each story it lists claims that two or more outlets make, claims where outlets give different figures, and figure claims only one outlet makes.',
+      },
+      {
+        title: 'Coverage over time',
+        text: 'A story keeps its identity across days, so you can see reports per day, which outlets joined when, and who was first.',
+      },
+      {
+        title: 'Outlet profiles that show their working',
+        text: 'Each outlet gets a profile from bylines, dates, linked sources and corrections. It describes how an outlet publishes, not whether it is right, and it withholds a score when there is too little evidence.',
+      },
+      {
+        title: 'Its own health page',
+        text: 'Every fetch cycle and feed is recorded: failures, response times, throughput and backlog. A dead feed counts as a failure, not as “0 new articles”.',
+      },
+      {
+        title: 'Private workspaces',
+        text: 'A visitor can add their own feeds and watchlist in a workspace nobody else can see, or take a one-click tour of the shared data.',
+      },
+    ],
+    howItWorks: [
+      'The server fetches the RSS feeds on a schedule, drops duplicates and analyses each article.',
+      'It reads each article’s page for the text, image and signs of transparency such as a byline.',
+      'If embeddings are on, it adds a meaning vector for each headline.',
+      'Headlines are grouped into stories by shared words and, when available, by meaning.',
+      'For each story it compares claims across outlets and writes a brief, with a model if one is set up, or by rules if not.',
+      'The dashboard shows the stories, the claims, the outlet profiles, and a page with the health of the pipeline.',
+    ],
+    mine: [
+      'Built the FastAPI backend: feed ingestion, page enrichment, a scheduler, SQLite by default and PostgreSQL through one variable, and automatic migrations.',
+      'Wrote story clustering with Jaccard and overlap rules over stemmed headline words, a 48-hour gap limit, and optional embedding similarity with a stricter split for groups over 25 reports.',
+      'Wrote the claim comparison: it picks sentences with figures, quotes or attributed statements, matches them across outlets by wording, and marks two outlets’ figures as disputed when they differ by more than 5%.',
+      'Built private workspaces with signed, stateless tokens, per-visitor limits, and an SSRF guard (a check that stops the server fetching private addresses) on every feed a stranger adds.',
+      'Added pipeline observability: run history, per-feed failures, p50 and p95 latency, and the page-read rate.',
+      'Built the React 19, Tailwind and shadcn/ui dashboard, wrote 229 backend and 81 frontend tests with fakes for the network and the model (they check, for example, that a source score is withheld when the evidence is thin, and that one visitor’s workspace feeds stay invisible to another), and set up Docker and GitHub Actions CI.',
+    ],
+    tradeoff:
+      'Claim matching is by wording, not by meaning. It catches conflicting numbers well, but it misses two outlets saying the same thing in different words. Matching by meaning would be better, but it would need an embedding for every sentence, and I wanted the app to work offline.',
+    learned:
+      'When a tool compares sources, the honest part is what it refuses to say. Withholding a score on thin evidence and calling a claim “single” instead of “agreed” made the results smaller but more believable.',
+    next: 'Embed sentences instead of headlines so claims match by meaning, and make the rate limits shared across instances. Today they are kept in memory, so on serverless they are best-effort.',
+    architecture: [
+      { label: 'RSS feeds', detail: 'Fetch, dedupe, analyse' },
+      { label: 'Enrich + embed', detail: 'Page text, optional vectors' },
+      { label: 'Cluster + compare', detail: 'Stories, claims, events' },
+      { label: 'FastAPI + React', detail: 'Dashboard, API, pipeline page' },
+    ],
+    stack: [
+      'Python',
+      'FastAPI',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'shadcn/ui',
+      'SQL',
+      'PostgreSQL',
+      'SQLite',
+      'Docker',
+      'Git',
+      'GitHub Actions',
+      'Vercel',
+    ],
+    mainStack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Docker'],
+    github: 'https://github.com/ShervinBabaei2007/SignalDesk',
+    live: 'https://signaldesk-lemon.vercel.app',
+    access: { kind: 'guest', cta: 'Try the demo', note: 'No sign-up needed: choose “Browse read-only”' },
+    cardShot: {
+      src: '/projects/signaldesk-differ.webp',
+      alt: 'SignalDesk’s “Where outlets differ” list for one story: only CNBC cites 100 million, only The Guardian cites 90%, only Ars Technica cites 450 million, and The Verge words it less negatively.',
+      caption: 'Where outlets differ',
+      fit: 'wide',
+    },
+    evidence: {
+      src: '/projects/signaldesk-brief.webp',
+      narrowSrc: '/projects/signaldesk-differ.webp',
+      alt: 'SignalDesk story brief for “What happened overnight with the Microsoft global outage?”, 12 reports from 9 outlets. Left: what everyone agrees on, with 5 outlets citing 365 and 2 citing 430 million. Right: where outlets differ, with single figures from CNBC (100 million), The Guardian (90%) and Ars Technica (450 million).',
+      title: 'One story, compared: the Microsoft outage',
+      points: [
+        {
+          label: 'What the outlets reported',
+          text: '12 reports from 9 outlets. Five cite Microsoft 365 and two cite its 430 million users, but CNBC, The Guardian and Ars Technica each give a figure no other outlet does: 100 million, 90% and 450 million.',
+        },
+        {
+          label: 'What SignalDesk surfaced',
+          text: 'The shared figures go under “What everyone agrees on”. Each single-outlet figure is kept apart under “Where outlets differ”, beside a note that The Verge words the story less negatively. The claim-by-claim check found no two outlets giving conflicting figures, so nothing is marked disputed.',
+        },
+      ],
+    },
+    screenshots: [
+      {
+        src: '/projects/signaldesk-story.webp',
+        alt: 'A story page about a Microsoft outage with a brief, what outlets agree on, and a claim-by-claim list.',
+        caption: 'One story, compared across outlets',
+      },
+      {
+        src: '/projects/signaldesk-dashboard.webp',
+        alt: 'SignalDesk dashboard with article totals, a sentiment trend, a daily brief and a feed of grouped stories.',
+        caption: 'Dashboard',
+      },
+      {
+        src: '/projects/signaldesk-reader.webp',
+        alt: 'An article page with a plain summary, key points, and a list of the other outlets that covered the same event.',
+        caption: 'One article, with a summary and key points',
+      },
+      {
+        src: '/projects/signaldesk-landing.webp',
+        alt: 'The SignalDesk home page with buttons to open a private workspace or take a demo tour, above a preview of the dashboard.',
+        caption: 'Home page',
+      },
+      {
+        src: '/projects/signaldesk-mobile.webp',
+        alt: 'SignalDesk dashboard on a phone.',
+        caption: 'On a phone',
+      },
+    ],
+    snippet: {
+      file: 'backend/app/netguard.py',
+      href: 'https://github.com/ShervinBabaei2007/SignalDesk/blob/main/backend/app/netguard.py',
+      language: 'python',
+      caption:
+        'Strangers can add feed URLs, so the server checks every address before it fetches. A name that resolves to a private address is refused, and so is any redirect to one.',
+      code: `def check_url(url: str) -> None:
+    """Raise UnsafeURL unless \`url\` is http(s) on a normal port and every address it resolves to is public."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise UnsafeURL("Only public http(s) URLs are allowed")
+    try:
+        port = parsed.port
+    except ValueError:
+        raise UnsafeURL("Invalid port") from None
+    if port not in ALLOWED_PORTS:
+        raise UnsafeURL("That port is not allowed")
+    try:
+        infos = socket.getaddrinfo(parsed.hostname, port or 443, proto=socket.IPPROTO_TCP)
+    except OSError:
+        raise UnsafeURL("That host could not be resolved") from None
+    addresses = {info[4][0].split("%")[0] for info in infos}
+    if not addresses or not all(ipaddress.ip_address(a).is_global for a in addresses):
+        raise UnsafeURL("That address is not public")`,
+    },
+  },
+  {
     slug: 'skillmatch',
     name: 'SkillMatch',
     category: 'Full-stack',
@@ -453,7 +495,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     summary:
       'A MERN marketplace for short skill workshops. I built the attend, review, and host-a-workshop flows and was the most active committer on a three-person team.',
     role: 'Backend & DevOps lead, 3-person team',
-    team: `BCIT team project with Clayton Liang and Ky Thai. I owned registration, reviews and workshop publishing, and wrote ${commitsLine} and merged ${mergedPrsLine.replace(' merged PRs', '')} pull requests in the team repo.`,
+    team: 'Three-person BCIT team with Clayton Liang and Ky Thai. I owned registration, reviews and workshop publishing.',
     highlight: `${mergedPrsLine}, ${commitsLine}`,
     result:
       'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace',
@@ -462,11 +504,11 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
       decision:
         'Protect every write route (attend, review, host) with JWT middleware, and keep MongoDB warm with a keepalive ping so the first request of the day is less likely to stall.',
-      evidence: 'A live app, the team repository history, and the exact route source shown below.',
+      evidence: `PR #70 (linked here), the attend route source, and ${mergedPrsLine} and ${commitsLine} in the team repository.`,
     },
     overview: [
       'SkillMatch is a website for short workshops. Instructors can post a class, and students can find one, sign up, and leave a review afterwards.',
-      'It was a BCIT course project built by a team of three in four weeks. I worked on the parts where a student attends, reviews, and hosts a workshop.',
+      'It was a BCIT course project, built and shipped in four weeks.',
     ],
     features: [
       {
@@ -501,7 +543,6 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'After you have attended, the review form opens and you can leave a star rating.',
       'To host a workshop, you fill in a form, check the preview, confirm, and the workshop is saved for everyone to see.',
     ],
-    why: 'Students wanted a simple way to find focused workshops outside their regular courses, and to run one themselves if they had a skill to share.',
     mine: [
       'Built the attend-and-review flow: completing checkout registers you as an attendee, which then unlocks a star-rating review form.',
       'Wrote the Express routes for attending, reviewing, and hosting a workshop, behind the JWT middleware that protects them.',
@@ -510,8 +551,6 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'Worked on first-load latency by preloading key routes, splitting React and UI libraries into separately cached chunks, and pinging MongoDB Atlas every five minutes so the first request of the day is less likely to hit a cold database connection.',
       'Replaced browser alert() errors with toast notifications and wrote a seed script for realistic workshop and user data.',
     ],
-    outcome:
-      'A live marketplace where students can browse, check out, attend, and review workshops, and anyone can host one. The front end and Express API deploy together on Vercel.',
     tradeoff:
       'Workshop capacity is checked in the interface, not enforced by the API. That was quick to build and gives instant feedback, but the attend route only checks that you are not already attending, so two people taking the last seat at the same moment would both get in. The API should be the source of truth for anything a user could race.',
     learned:
@@ -529,12 +568,30 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     teamRepo: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD',
     live: 'https://skillmatch-web.vercel.app/',
     access: { kind: 'account', note: 'Sign-up required' },
+    walkthroughLabel: 'See registration in 3 screens',
     walkthrough: [
-      { step: 'Browse workshops by topic from the dashboard.', shot: 0 },
-      { step: 'Open a workshop to see its schedule, location, who is attending, and past reviews.', shot: 1 },
-      { step: 'Register to get a reference number and a QR code receipt.', shot: 2 },
-      { step: 'After attending, the star-rating review form opens for that workshop.' },
+      { step: 'Find a workshop. The dashboard lists featured workshops and groups the rest by topic.', shot: 0 },
+      {
+        step: 'Open one. The details page shows the date, location, price and reviews, and the seats taken: 38 of 40 here, so it is marked Nearly Full.',
+        shot: 1,
+      },
+      {
+        step: 'Register. After this form you pick a payment method and confirm, and the receipt shows a reference number and a QR code to download. (Pictured: the form.)',
+        shot: 2,
+      },
     ],
+    keyPr: {
+      number: 70,
+      title: 'fix: ticket prices in receipt matchup to course prices',
+      href: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD/pull/70',
+      note: 'The end of that registration flow. It fixed NaN errors in the receipt’s price calculation so the ticket price matches the workshop’s, added View Receipt buttons to the profile, and made the attend route save the attendee’s phone and email.',
+    },
+    cardShot: {
+      src: '/projects/skillmatch-registration-card.webp',
+      alt: 'The top of SkillMatch’s workshop registration form: Name, Birthday, Age, City, Email and Phone Number fields.',
+      caption: 'Registration form',
+      fit: 'portrait',
+    },
     screenshots: [
       {
         src: '/projects/skillmatch-dashboard.webp',
@@ -580,13 +637,14 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     category: 'Hackathon',
     flagship: true,
     date: 'March 2026',
-    subtitle: 'AI commit-message suggestions, built in 24 hours.',
+    subtitle:
+      'AI commit-message suggestions, built by a team in 24 hours at Hack the Break 2026. We placed in the top 6 of 36.',
     tagline: 'Upload two versions of a file and get a suggested description of what changed.',
     nonTechnicalSummary:
       'Programmers write a short note whenever they save a change, and it is easy to rush. GitScribe suggests that note for them, and it was built by a team of students in 24 hours.',
     summary: `Compare two versions of your code and get a suggested commit message. Built at ${facts.hackathon.name}, where the team placed in the ${facts.hackathon.placement.toLowerCase()}.`,
     role: 'UI/UX lead and front-end developer',
-    team: 'Hack the Break 2026 team project. I built the sign-in, navigation, and profile screens; teammates built the FastAPI backend and the OpenAI generation pipeline.',
+    team: 'Hack the Break 2026 team. I built sign-in, navigation, the profile UI and the direct GitHub login; teammates built the FastAPI backend and the OpenAI generation.',
     highlight: hackathonLine,
     result: hackathonLine,
     cardStage: 'ink',
@@ -598,7 +656,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     },
     overview: [
       'GitScribe suggests commit messages. A commit message is the short note a programmer writes when saving a change to their code, like “Fix the login bug”. Good ones help everyone understand what changed, but they are easy to rush.',
-      'You can use GitScribe on a website, or as a command in the terminal. It was built in 24 hours at Hack the Break 2026, where our team placed in the top 6 of 36. I built the website’s sign-in, navigation bar, and profile screens.',
+      'We had 24 hours. My part was the website’s front door: the sign-in card, the navigation bar, the profile screens, and a “Continue with GitHub” button that skips Auth0’s choose-a-provider screen. Teammates built the backend that compares the two files and asks an AI model for the message.',
     ],
     features: [
       {
@@ -625,14 +683,11 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'The site sends both versions to the team’s server, which asks an AI model to describe the change in a short message.',
       'The suggestions appear on screen, and you copy the one you like.',
     ],
-    why: 'Writing a clear commit message is a small task people rush. GitScribe takes the before and after of a change and suggests one.',
     mine: [
       'Built the sign-in card, navigation bar, and profile layout from the team’s Figma designs.',
       'Passed Auth0’s connection option so “Continue with GitHub” goes straight to GitHub instead of stopping at Auth0’s choose-a-provider screen, one fewer screen between a visitor and the app.',
       'Kept the front end merging cleanly in a shared repo with several teammates pushing during a 24-hour sprint.',
     ],
-    outcome:
-      'A working demo, live today, that signs you in with GitHub and turns two file versions into a suggested commit message. The team placed in the top 6 of 36.',
     tradeoff:
       'We used Auth0’s GitHub connection instead of writing our own OAuth flow. Auth0 handled tokens, refresh, and session storage, which we could not have built safely in 24 hours. The cost is a third-party dependency and less control over the redirect and the look of the sign-in step.',
     learned:
@@ -819,6 +874,121 @@ const ratelimiter = async (req, res, next) => {
     },
   },
   {
+    slug: 'linklocker',
+    name: 'LinkLocker',
+    category: 'Full-stack',
+    flagship: false,
+    date: 'October 2026',
+    subtitle: 'A URL shortener with Google sign-in, deployed on an Azure VM.',
+    tagline: 'Turn a long web address into a short link you can share.',
+    nonTechnicalSummary:
+      'Long web addresses are awkward to share. LinkLocker gives signed-in people a short link that sends visitors to the original page, and it runs online on a real server.',
+    summary:
+      'Paste a long URL, get a short link that redirects to it. Built as a two-person course project, with Google OAuth protecting link creation and the app served over HTTPS from Azure.',
+    role: 'Application and authentication developer, 2-person team',
+    team: 'BCIT course project with a teammate who set up the infrastructure. I made 15 of the 49 commits; they made 34.',
+    highlight: 'Google OAuth with passport.js, live on Azure',
+    result: 'Sign in with Google, and live on Azure',
+    preview: {
+      file: '~/linklocker',
+      lines: ['$ open linklocker.northcentralus.cloudapp.azure.com', '# sign in with Google · live on Azure'],
+    },
+    overview: [
+      'LinkLocker is a link shortener. You paste a long web address and get a short one. When someone opens the short link, they are sent to the original page.',
+      'It was a two-person course project. I built the app and the sign-in, and my teammate set up the server it runs on, so it is really online.',
+    ],
+    features: [
+      { title: 'Short links', text: 'Paste any web address and get a short link back.' },
+      {
+        title: 'Sign in with Google',
+        text: 'Only signed-in people can create links, so there is no need to make a new password.',
+      },
+      { title: 'Spam protection', text: 'Each person can create only 20 links every 15 minutes.' },
+      {
+        title: 'Checks the address',
+        text: 'It only accepts web addresses that start with http or https, and turns anything else away.',
+      },
+      { title: 'Really online', text: 'It runs on a server in Azure with a secure HTTPS address.' },
+    ],
+    howItWorks: [
+      'You sign in with your Google account.',
+      'You paste a long web address.',
+      'The app checks it is a real web address, makes a short random code, and saves the pair.',
+      'If that code is already taken, it quietly tries a new one.',
+      'When anyone opens the short link, the app looks up the code and sends them to the original page.',
+    ],
+    why: 'The course asked for an app that is actually deployed, so the work was as much about getting a real server and sign-in flow running as about the shortener itself.',
+    mine: [
+      'Built the front end and the Express backend for URL shortening, backed by MongoDB (Milestone A).',
+      'Implemented Google OAuth with passport.js, the auth routes, user sessions, and login-protected link creation (Milestone B).',
+      'Registered the production OAuth callback and wrote the Milestone B write-up.',
+    ],
+    outcome: 'A live shortener at its own HTTPS address. Milestones A and B are complete; Milestone C was not reached.',
+    tradeoff:
+      'Everything runs on one Azure VM: Nginx terminates HTTPS and forwards to Express on 127.0.0.1:3000, managed by PM2. It keeps the setup small and only Nginx is public, but there is no redundancy if the VM goes down.',
+    learned:
+      'Sign-in works locally long before it works in production: the OAuth callback and environment variables have to match the deployed address exactly.',
+    next: 'Finish Milestone C, which the README lists as not reached yet, and add tests around the redirect and the login-protected routes.',
+    architecture: [
+      { label: 'Visitor', detail: 'HTTPS' },
+      { label: 'Nginx', detail: 'Reverse proxy, Let’s Encrypt cert' },
+      { label: 'Express', detail: '127.0.0.1:3000, PM2' },
+      { label: 'MongoDB', detail: 'Links and users' },
+    ],
+    stack: ['Node.js', 'Express', 'MongoDB', 'JavaScript', 'Google OAuth', 'Git', 'Azure', 'Nginx'],
+    mainStack: ['Node.js', 'Express', 'MongoDB', 'Google OAuth', 'Azure', 'Nginx'],
+    snippet: {
+      file: 'src/app.js',
+      href: 'https://github.com/ShervinBabaei2007/linklocker/blob/main/src/app.js',
+      language: 'js',
+      caption:
+        'What happens when a signed-in person pastes a web address. It checks the address is real, makes a short random code, and saves it. If the code is already taken, it tries again.',
+      code: `// Create a new short code and store the target URL in MongoDB.
+// Only signed-in users may create links.
+app.post("/api/links", requireAuth, async (req, res) => {
+  const destination = req.body?.url;
+
+  if (typeof destination !== "string") {
+    return res.status(400).json({ error: "Enter a valid HTTP or HTTPS URL." });
+  }
+
+  let parsedDestination;
+  try {
+    parsedDestination = new URL(destination);
+  } catch {
+    return res.status(400).json({ error: "Enter a valid HTTP or HTTPS URL." });
+  }
+
+  if (!["http:", "https:"].includes(parsedDestination.protocol)) {
+    return res.status(400).json({ error: "Enter a valid HTTP or HTTPS URL." });
+  }
+
+  // Retry a few times if a generated short code collides with an existing one.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = crypto.randomBytes(6).toString("base64url");
+
+    try {
+      await Link.create({ code, url: parsedDestination.toString(), owner: req.user._id });
+      return res.status(201).json({ code, path: \`/l/\${code}\` });
+    } catch (error) {
+      if (error.code !== 11000 || attempt === 2) {
+        return res.status(503).json({ error: "Link storage is temporarily unavailable." });
+      }
+    }
+  }
+});`,
+    },
+    github: 'https://github.com/ShervinBabaei2007/linklocker',
+    live: 'https://linklocker.northcentralus.cloudapp.azure.com/',
+    screenshots: [
+      {
+        src: '/projects/linklocker-sign-in.webp',
+        alt: 'The live LinkLocker page with a Sign in with Google link and the text Sign in to create short links.',
+        caption: 'Live sign-in page (link creation is behind login)',
+      },
+    ],
+  },
+  {
     slug: 'discord-ai-bridge',
     name: 'Discord AI Bridge',
     category: 'AI tools',
@@ -931,6 +1101,363 @@ except requests.exceptions.ConnectionError:
     await message.channel.send("⚠️ Error: LM Studio server is not running.")
 except requests.exceptions.HTTPError as e:
     await message.channel.send(f"⚠️ Server Error: {e.response.status_code}")`,
+    },
+  },
+  {
+    slug: 'ollama-rag',
+    name: 'Local LLM and RAG Experiments',
+    category: 'AI tools',
+    flagship: false,
+    date: 'June 2026',
+    subtitle: 'Two small projects exploring how local models and retrieval work.',
+    tagline: 'Ask questions about a PDF using an AI that runs on my own computer.',
+    nonTechnicalSummary:
+      'These experiments sort a messy grocery list into sections and answer questions about a document, using only what the document says. They are for anyone curious how AI can work with your own files without sending them to an outside service.',
+    summary:
+      'A grocery-list categorizer that gets structured output from a local model, and a PDF question-answering pipeline built on embeddings and a vector database, all running through Ollama.',
+    role: 'Solo project',
+    team: 'Built on my own.',
+    highlight: 'Local RAG over a PDF with ChromaDB',
+    result: 'Runs on your own computer, so the PDF never leaves it',
+    preview: {
+      file: 'pdf-rag.py',
+      lines: [
+        'def create_chain(retriever, llm):',
+        '    prompt = ChatPromptTemplate.from_template(',
+        '        """',
+        '        You are a helpful assistant.',
+        '        Answer ONLY using the provided context.',
+      ],
+    },
+    overview: [
+      'These are two small experiments with AI models that run on my own computer. The first sorts a messy grocery list into sections. The second answers questions about a PDF.',
+      'For the PDF, the AI does not just guess. The program first finds the few parts of the document most related to your question and hands only those to the AI, so the answer comes from the document.',
+    ],
+    features: [
+      {
+        title: 'Grocery list sorter',
+        text: 'Give it a messy list and it sorts the items into sections such as produce, dairy, and drinks.',
+      },
+      {
+        title: 'Ask questions about a PDF',
+        text: 'Ask a question in plain words and get an answer based on the document.',
+      },
+      {
+        title: 'Answers only from the document',
+        text: 'The AI is told to use only what it was handed, and to say “I cannot find that information” when the answer is not there.',
+      },
+      { title: 'Remembers the document', text: 'The prepared document is saved, so it is only processed once.' },
+    ],
+    howItWorks: [
+      'The program reads the PDF.',
+      'It cuts the text into overlapping pieces, each about 1,200 characters long.',
+      'It turns each piece into a set of numbers that capture its meaning, and stores them in a small local database.',
+      'When you ask a question, it finds the 5 pieces whose meaning is closest to your question.',
+      'It gives those pieces to the AI with strict instructions to answer only from them.',
+    ],
+    why: 'I wanted to see how retrieval-augmented generation works under the hood, using models on my own machine instead of a hosted API.',
+    mine: [
+      'Wrote categorizer.py, which sends a grocery list to a local model and organizes the items into sections.',
+      'Wrote pdf-rag.py: load a PDF, split it into chunks, embed them with nomic-embed-text, store them in ChromaDB, retrieve relevant context, and answer with llama3.2.',
+    ],
+    outcome: 'Two working scripts, one for structured output and one for asking questions about a document.',
+    tradeoff:
+      'Everything runs locally, so there is no API cost and no data leaves the machine, but answer quality is limited by the size of the model I can run.',
+    learned:
+      'Most of a RAG system’s quality (RAG means the AI looks up the relevant part of a document before it answers) comes from how the document is chunked and retrieved, not from the model.',
+    next: 'Add citations that point to the retrieved chunk and a small set of test questions to compare chunk sizes.',
+    architecture: [
+      { label: 'PDF loader', detail: 'LangChain' },
+      { label: 'Chunks + embeddings', detail: 'nomic-embed-text' },
+      { label: 'ChromaDB', detail: 'Vector store' },
+      { label: 'Ollama', detail: 'llama3.2 answers' },
+    ],
+    illustration: {
+      src: '/projects/ollama-rag-illustration.svg',
+      alt: 'Four boxes joined by arrows: PDF, Chunks, ChromaDB and Answer.',
+      caption: 'A drawing of the steps from PDF to answer.',
+    },
+    stack: ['Python', 'Ollama', 'LangChain', 'ChromaDB'],
+    mainStack: ['Python', 'Ollama', 'LangChain', 'ChromaDB'],
+    github: 'https://github.com/ShervinBabaei2007/Ollama',
+    snippet: {
+      file: 'pdf-rag.py',
+      href: 'https://github.com/ShervinBabaei2007/Ollama/blob/main/pdf-rag.py',
+      language: 'python',
+      caption:
+        'The instructions given to the AI. It must answer only from the pieces of the document it was handed, and say so plainly when the answer is not there.',
+      code: `def create_chain(retriever, llm):
+
+    prompt = ChatPromptTemplate.from_template(
+        """
+You are a helpful assistant.
+
+Answer ONLY using the provided context.
+
+If the answer is not in the context, say:
+"I cannot find that information in the provided documents."
+
+Context:
+{context}
+
+Question:
+{question}
+"""
+    )
+
+    chain = (
+        {
+            "context": retriever | format_docs,
+            "question": RunnablePassthrough(),
+        }
+        | prompt
+        | llm
+        | StrOutputParser()
+    )
+
+    logging.info("Chain created.")
+    return chain`,
+    },
+  },
+  {
+    slug: 'jicnic',
+    name: 'Jicnic',
+    category: 'Full-stack',
+    flagship: false,
+    date: '2026',
+    subtitle: 'Live availability voting for planning a picnic.',
+    tagline: 'Plan a picnic with friends and watch everyone’s answers appear live.',
+    nonTechnicalSummary:
+      'Picking a day that suits a whole group usually means a long chat thread. Here everyone votes on which days they are free, sees each other’s answers instantly, and checks the weather forecast for each day.',
+    summary:
+      'A group votes on which days they are free, sees everyone’s votes update live over WebSockets, and checks the forecast for each day.',
+    role: 'Course project',
+    team: 'BCIT course assignment, built on my own.',
+    highlight: 'Live WebSocket updates, API key kept server-side',
+    result: 'Answers appear live for everyone, with its API key kept private',
+    preview: {
+      file: '~/jicnic',
+      lines: ['$ git clone github.com/ShervinBabaei2007/Jicnic', '# answers appear live for everyone'],
+    },
+    overview: [
+      'Jicnic is a website for planning a picnic with friends. Everyone says which days they can come, and everyone sees each other’s answers the moment they change, without refreshing the page.',
+      'I built it to combine several things in one small app: signing in, live updates, and a weather forecast from another service.',
+    ],
+    features: [
+      {
+        title: 'Vote for each day',
+        text: 'For every day, choose Yes or No, or leave it unset. Your own votes are highlighted so you can see what you picked.',
+      },
+      {
+        title: 'Live updates',
+        text: 'When anyone votes, every other person with the page open sees it straight away.',
+      },
+      {
+        title: 'Weather forecast',
+        text: 'Each day shows the expected high temperature and a weather icon, so you can pick a nice day.',
+      },
+      {
+        title: 'Sign in',
+        text: 'Your votes are saved under your name, and the weather forecast only shows while you are signed in.',
+      },
+      {
+        title: 'Private key',
+        text: 'The weather service’s secret key never sits in the page. The server hands it only to people who are signed in.',
+      },
+      {
+        title: 'Gentle on the weather service',
+        text: 'Forecasts are saved in your browser for a while, so the app does not keep asking for the same thing.',
+      },
+    ],
+    howItWorks: [
+      'You sign in with a username and password.',
+      'The page asks the server for the latest votes and shows them.',
+      'When you vote, your choice is sent to the server and saved.',
+      'The server sends a short “something changed” message to everyone else who has the page open.',
+      'Each of those pages asks the server for the latest votes again, so they all match.',
+      'Forecasts are fetched with a key the server gives only to signed-in people.',
+    ],
+    why: 'I wanted to combine AJAX, WebSockets, sign-in, and a third-party API in one small app.',
+    mine: [
+      'Built a Node and Express backend with cookie sessions and bcrypt, and a vanilla JavaScript front end using fetch.',
+      'Used WebSocket messages only as a signal to re-fetch, which kept real-time logic separate from data logic.',
+      'Served the OpenWeatherMap key from a sign-in-protected route and cached forecasts to respect rate limits.',
+    ],
+    outcome: 'Every connected person sees vote changes immediately, and forecasts quietly disappear when signed out.',
+    tradeoff:
+      'WebSocket messages carry no data, only “something changed”. That costs an extra request per update but means there is only one code path for loading votes.',
+    learned:
+      'Request order and failure states mattered more than the happy path, especially around keeping the API key private.',
+    next: 'Add multiple events, a “best day” summary, and tests for the vote and socket flow.',
+    architecture: [
+      { label: 'Browser', detail: 'fetch + WebSocket' },
+      { label: 'Express', detail: 'Sessions, bcrypt' },
+      { label: 'ws server', detail: 'Change notifications' },
+      { label: 'OpenWeatherMap', detail: 'Key stays server-side' },
+    ],
+    stack: ['Node.js', 'Express', 'WebSockets', 'OpenWeatherMap API', 'bcrypt', 'JavaScript'],
+    mainStack: ['Node.js', 'Express', 'WebSockets', 'JavaScript', 'OpenWeatherMap API'],
+    snippet: {
+      file: 'server.js',
+      href: 'https://github.com/ShervinBabaei2007/Jicnic/blob/main/server.js',
+      language: 'js',
+      caption:
+        'How everyone sees votes instantly. When one person votes, the server passes a short message to everybody else who has the page open.',
+      code: `// when our client votes, we will send it to all other clients (like a radio (broadcasting it) to them)
+wss.on("connection", (ws) => {
+  ws.on("message", (message) => {
+    // sending to everyone except the sender
+    for (const client of wss.clients) {
+      if (client !== ws && client.readyState === 1) {
+        client.send(message);
+      }
+    }
+  });
+});`,
+    },
+    github: 'https://github.com/ShervinBabaei2007/Jicnic',
+    screenshots: [
+      {
+        src: '/projects/jicnic-voting.webp',
+        alt: 'Jicnic voting board with five days, yes, maybe, and no buttons, and coloured vote bars for each person.',
+        caption: 'Voting board, signed in as a test user',
+      },
+    ],
+  },
+  {
+    slug: 'tic-tac-toe-minimax',
+    name: 'Tic-Tac-Toe Minimax AI',
+    category: 'Systems',
+    flagship: false,
+    date: 'June 2026',
+    subtitle: 'A terminal game with an AI that picks the best move by searching every outcome.',
+    tagline: 'A Tic-Tac-Toe opponent that never loses.',
+    nonTechnicalSummary:
+      'The computer player tries out every way the rest of the game could go before it moves, so the worst it can do is draw. To check it, I made it play 1,200 games against a random player, and it lost none.',
+    summary:
+      'A Python command-line Tic-Tac-Toe with a random player, a human player, and a Minimax player, plus a simulation mode that plays many games to show the Minimax player does not lose.',
+    role: 'Solo project',
+    team: 'Built on my own.',
+    highlight: 'Never lost in 1,200 games against a random player',
+    result: 'Never lost in 1,200 games against a random player',
+    preview: {
+      file: 'player.py',
+      lines: [
+        'def minimax(self, state, player):',
+        '    max_player = self.letter  # yourself',
+        '    other_player = "O" if player == "X" else "X"',
+        '    if state.current_winner == other_player:',
+      ],
+    },
+    overview: [
+      'This is a Tic-Tac-Toe game for the terminal, with a computer player that never loses. It decides each move by trying out every way the rest of the game could go. That method is called Minimax.',
+      'To check it works, I made it play against a computer that moves at random. Out of 1,200 games, the perfect player won 988, drew 212, and lost none.',
+    ],
+    features: [
+      {
+        title: 'Three kinds of player',
+        text: 'A human, a random player, and the perfect one. Any two can play each other.',
+      },
+      { title: 'Perfect play', text: 'The AI always picks the best move available, so the worst it can do is draw.' },
+      { title: 'Faster wins', text: 'Among winning moves, it prefers the one that wins sooner.' },
+      { title: 'Watch it play', text: 'A visual mode shows the board move by move, with a short pause between moves.' },
+      {
+        title: 'Run many games at once',
+        text: 'A silent mode plays any number of games and counts the wins, losses, and draws.',
+      },
+    ],
+    howItWorks: [
+      'For each empty square, the AI pretends to play there.',
+      'It imagines both players playing their best until the game ends.',
+      'It scores how that imagined game ends: a win is good, a loss is bad, and a draw is zero.',
+      'It undoes the pretend move and remembers the score.',
+      'Once it has tried every square, it plays the one with the best score.',
+    ],
+    why: 'Minimax is easy to describe and easy to get subtly wrong. I wanted to write the recursion myself and check it against a player that moves at random.',
+    mine: [
+      'Wrote the board, winner detection, and game loop in game.py, and the Random, Human, and Minimax players in player.py.',
+      'Implemented the recursive Minimax search: try a move, simulate the rest of the game, undo the move, and keep the best score.',
+      'Weighted a win by the number of empty squares left, so the AI prefers winning sooner.',
+      'Added a simulation mode that runs any number of games silently and reports win, loss, and tie counts.',
+    ],
+    outcome:
+      'A game you can play in the terminal. Run against a random player for 1,200 games, the Minimax player won 988 and tied 212, with no losses.',
+    tradeoff:
+      'It searches the full game tree on every move. That is fine for a 3×3 board, but it would not scale to larger boards without something like alpha-beta pruning.',
+    learned:
+      'Undoing a move correctly, including the winner flag, is as important as the scoring, because the search shares one board.',
+    next: 'Add alpha-beta pruning and a board-size option to see where the plain search stops being practical.',
+    architecture: [
+      { label: 'game.py', detail: 'Board, winner, game loop' },
+      { label: 'player.py', detail: 'Random, Human, Minimax' },
+      { label: 'Minimax', detail: 'Recursive search, undo each move' },
+      { label: 'Simulation', detail: 'Win, loss, tie counts' },
+    ],
+    illustration: {
+      src: '/projects/tic-tac-toe-minimax-illustration.svg',
+      alt: 'A Tic-Tac-Toe board in the middle of a game, with X and O placed.',
+      caption: 'A drawing of a game in progress, where the AI picks the best move.',
+    },
+    stack: ['Python', 'Minimax', 'Recursion'],
+    mainStack: ['Python', 'Minimax', 'Recursion'],
+    snippet: {
+      file: 'player.py',
+      href: 'https://github.com/ShervinBabaei2007/tic-tac-toe-minimax-ai/blob/main/player.py',
+      language: 'python',
+      caption:
+        'The AI’s thinking. For every empty square it pretends to play there, imagines the rest of the game, scores how it ends, then undoes the pretend move. It keeps the move with the best score.',
+      code: `    def minimax(self, state, player):
+        max_player = self.letter  # yourself
+        other_player = "O" if player == "X" else "X"  # othe other player
+
+        if state.current_winner == other_player:
+            return {
+                "position": None,
+                "score": 1 * (state.num_empty_squares() + 1)
+                if other_player == max_player
+                else -1 * (state.num_empty_squares() + 1),
+            }
+
+        elif not state.empty_squares():  # no empty squares
+            return {"position": None, "score": 0}
+
+        if player == max_player:
+            best = {"position": None, "score": -math.inf}  # each score should maximize
+        else:
+            best = {
+                "position": None,
+                "score": math.inf,
+            }  # each score should be minimize
+
+        for possible_move in state.available_moves():
+            # step 1 - make a move and try that spot
+            state.make_move(possible_move, player)
+
+            # step 2 - use minimax to simuilate a game after making that move
+            sim_score = self.minimax(
+                state, other_player
+            )  # now, we alternate the players
+
+            # step 3 - undo the move
+            state.board[possible_move] = " "
+            state.current_winner = None
+
+            sim_score["position"] = possible_move  # otherwise this will get messed up
+
+            # step 4 - update the dictionaries if necessary
+            if player == max_player:
+                if sim_score["score"] > best["score"]:
+                    best = sim_score  # replaces best
+            else:  # minimzies the other player
+                if sim_score["score"] < best["score"]:
+                    best = sim_score  # replaces best
+
+        return best`,
+    },
+    github: 'https://github.com/ShervinBabaei2007/tic-tac-toe-minimax-ai',
+    terminal: {
+      title: 'python game.py',
+      transcript: `After 1200 iterations, we see 0 X wins, 988 O wins, and 212 ties`,
     },
   },
   {
@@ -1315,478 +1842,6 @@ function redo() {
       },
     ],
   },
-  {
-    slug: 'jicnic',
-    name: 'Jicnic',
-    category: 'Full-stack',
-    flagship: false,
-    date: '2026',
-    subtitle: 'Live availability voting for planning a picnic.',
-    tagline: 'Plan a picnic with friends and watch everyone’s answers appear live.',
-    nonTechnicalSummary:
-      'Picking a day that suits a whole group usually means a long chat thread. Here everyone votes on which days they are free, sees each other’s answers instantly, and checks the weather forecast for each day.',
-    summary:
-      'A group votes on which days they are free, sees everyone’s votes update live over WebSockets, and checks the forecast for each day.',
-    role: 'Course project',
-    team: 'BCIT course assignment, built on my own.',
-    highlight: 'Live WebSocket updates, API key kept server-side',
-    result: 'Answers appear live for everyone, with its API key kept private',
-    preview: {
-      file: '~/jicnic',
-      lines: ['$ git clone github.com/ShervinBabaei2007/Jicnic', '# answers appear live for everyone'],
-    },
-    overview: [
-      'Jicnic is a website for planning a picnic with friends. Everyone says which days they can come, and everyone sees each other’s answers the moment they change, without refreshing the page.',
-      'I built it to combine several things in one small app: signing in, live updates, and a weather forecast from another service.',
-    ],
-    features: [
-      {
-        title: 'Vote for each day',
-        text: 'For every day, choose Yes or No, or leave it unset. Your own votes are highlighted so you can see what you picked.',
-      },
-      {
-        title: 'Live updates',
-        text: 'When anyone votes, every other person with the page open sees it straight away.',
-      },
-      {
-        title: 'Weather forecast',
-        text: 'Each day shows the expected high temperature and a weather icon, so you can pick a nice day.',
-      },
-      {
-        title: 'Sign in',
-        text: 'Your votes are saved under your name, and the weather forecast only shows while you are signed in.',
-      },
-      {
-        title: 'Private key',
-        text: 'The weather service’s secret key never sits in the page. The server hands it only to people who are signed in.',
-      },
-      {
-        title: 'Gentle on the weather service',
-        text: 'Forecasts are saved in your browser for a while, so the app does not keep asking for the same thing.',
-      },
-    ],
-    howItWorks: [
-      'You sign in with a username and password.',
-      'The page asks the server for the latest votes and shows them.',
-      'When you vote, your choice is sent to the server and saved.',
-      'The server sends a short “something changed” message to everyone else who has the page open.',
-      'Each of those pages asks the server for the latest votes again, so they all match.',
-      'Forecasts are fetched with a key the server gives only to signed-in people.',
-    ],
-    why: 'I wanted to combine AJAX, WebSockets, sign-in, and a third-party API in one small app.',
-    mine: [
-      'Built a Node and Express backend with cookie sessions and bcrypt, and a vanilla JavaScript front end using fetch.',
-      'Used WebSocket messages only as a signal to re-fetch, which kept real-time logic separate from data logic.',
-      'Served the OpenWeatherMap key from a sign-in-protected route and cached forecasts to respect rate limits.',
-    ],
-    outcome: 'Every connected person sees vote changes immediately, and forecasts quietly disappear when signed out.',
-    tradeoff:
-      'WebSocket messages carry no data, only “something changed”. That costs an extra request per update but means there is only one code path for loading votes.',
-    learned:
-      'Request order and failure states mattered more than the happy path, especially around keeping the API key private.',
-    next: 'Add multiple events, a “best day” summary, and tests for the vote and socket flow.',
-    architecture: [
-      { label: 'Browser', detail: 'fetch + WebSocket' },
-      { label: 'Express', detail: 'Sessions, bcrypt' },
-      { label: 'ws server', detail: 'Change notifications' },
-      { label: 'OpenWeatherMap', detail: 'Key stays server-side' },
-    ],
-    stack: ['Node.js', 'Express', 'WebSockets', 'OpenWeatherMap API', 'bcrypt', 'JavaScript'],
-    mainStack: ['Node.js', 'Express', 'WebSockets', 'JavaScript', 'OpenWeatherMap API'],
-    snippet: {
-      file: 'server.js',
-      href: 'https://github.com/ShervinBabaei2007/Jicnic/blob/main/server.js',
-      language: 'js',
-      caption:
-        'How everyone sees votes instantly. When one person votes, the server passes a short message to everybody else who has the page open.',
-      code: `// when our client votes, we will send it to all other clients (like a radio (broadcasting it) to them)
-wss.on("connection", (ws) => {
-  ws.on("message", (message) => {
-    // sending to everyone except the sender
-    for (const client of wss.clients) {
-      if (client !== ws && client.readyState === 1) {
-        client.send(message);
-      }
-    }
-  });
-});`,
-    },
-    github: 'https://github.com/ShervinBabaei2007/Jicnic',
-    screenshots: [
-      {
-        src: '/projects/jicnic-voting.webp',
-        alt: 'Jicnic voting board with five days, yes, maybe, and no buttons, and coloured vote bars for each person.',
-        caption: 'Voting board, signed in as a test user',
-      },
-    ],
-  },
-  {
-    slug: 'linklocker',
-    name: 'LinkLocker',
-    category: 'Full-stack',
-    flagship: false,
-    date: 'October 2026',
-    subtitle: 'A URL shortener with Google sign-in, deployed on an Azure VM.',
-    tagline: 'Turn a long web address into a short link you can share.',
-    nonTechnicalSummary:
-      'Long web addresses are awkward to share. LinkLocker gives signed-in people a short link that sends visitors to the original page, and it runs online on a real server.',
-    summary:
-      'Paste a long URL, get a short link that redirects to it. Built as a two-person course project, with Google OAuth protecting link creation and the app served over HTTPS from Azure.',
-    role: 'Application and authentication developer, 2-person team',
-    team: 'BCIT course project with a teammate who set up the infrastructure. I made 15 of the 49 commits; they made 34.',
-    highlight: 'Google OAuth with passport.js, live on Azure',
-    result: 'Sign in with Google, and live on Azure',
-    preview: {
-      file: '~/linklocker',
-      lines: ['$ open linklocker.northcentralus.cloudapp.azure.com', '# sign in with Google · live on Azure'],
-    },
-    overview: [
-      'LinkLocker is a link shortener. You paste a long web address and get a short one. When someone opens the short link, they are sent to the original page.',
-      'It was a two-person course project. I built the app and the sign-in, and my teammate set up the server it runs on, so it is really online.',
-    ],
-    features: [
-      { title: 'Short links', text: 'Paste any web address and get a short link back.' },
-      {
-        title: 'Sign in with Google',
-        text: 'Only signed-in people can create links, so there is no need to make a new password.',
-      },
-      { title: 'Spam protection', text: 'Each person can create only 20 links every 15 minutes.' },
-      {
-        title: 'Checks the address',
-        text: 'It only accepts web addresses that start with http or https, and turns anything else away.',
-      },
-      { title: 'Really online', text: 'It runs on a server in Azure with a secure HTTPS address.' },
-    ],
-    howItWorks: [
-      'You sign in with your Google account.',
-      'You paste a long web address.',
-      'The app checks it is a real web address, makes a short random code, and saves the pair.',
-      'If that code is already taken, it quietly tries a new one.',
-      'When anyone opens the short link, the app looks up the code and sends them to the original page.',
-    ],
-    why: 'The course asked for an app that is actually deployed, so the work was as much about getting a real server and sign-in flow running as about the shortener itself.',
-    mine: [
-      'Built the front end and the Express backend for URL shortening, backed by MongoDB (Milestone A).',
-      'Implemented Google OAuth with passport.js, the auth routes, user sessions, and login-protected link creation (Milestone B).',
-      'Registered the production OAuth callback and wrote the Milestone B write-up.',
-    ],
-    outcome: 'A live shortener at its own HTTPS address. Milestones A and B are complete; Milestone C was not reached.',
-    tradeoff:
-      'Everything runs on one Azure VM: Nginx terminates HTTPS and forwards to Express on 127.0.0.1:3000, managed by PM2. It keeps the setup small and only Nginx is public, but there is no redundancy if the VM goes down.',
-    learned:
-      'Sign-in works locally long before it works in production: the OAuth callback and environment variables have to match the deployed address exactly.',
-    next: 'Finish Milestone C, which the README lists as not reached yet, and add tests around the redirect and the login-protected routes.',
-    architecture: [
-      { label: 'Visitor', detail: 'HTTPS' },
-      { label: 'Nginx', detail: 'Reverse proxy, Let’s Encrypt cert' },
-      { label: 'Express', detail: '127.0.0.1:3000, PM2' },
-      { label: 'MongoDB', detail: 'Links and users' },
-    ],
-    stack: ['Node.js', 'Express', 'MongoDB', 'JavaScript', 'Google OAuth', 'Git', 'Azure', 'Nginx'],
-    mainStack: ['Node.js', 'Express', 'MongoDB', 'Google OAuth', 'Azure', 'Nginx'],
-    snippet: {
-      file: 'src/app.js',
-      href: 'https://github.com/ShervinBabaei2007/linklocker/blob/main/src/app.js',
-      language: 'js',
-      caption:
-        'What happens when a signed-in person pastes a web address. It checks the address is real, makes a short random code, and saves it. If the code is already taken, it tries again.',
-      code: `// Create a new short code and store the target URL in MongoDB.
-// Only signed-in users may create links.
-app.post("/api/links", requireAuth, async (req, res) => {
-  const destination = req.body?.url;
-
-  if (typeof destination !== "string") {
-    return res.status(400).json({ error: "Enter a valid HTTP or HTTPS URL." });
-  }
-
-  let parsedDestination;
-  try {
-    parsedDestination = new URL(destination);
-  } catch {
-    return res.status(400).json({ error: "Enter a valid HTTP or HTTPS URL." });
-  }
-
-  if (!["http:", "https:"].includes(parsedDestination.protocol)) {
-    return res.status(400).json({ error: "Enter a valid HTTP or HTTPS URL." });
-  }
-
-  // Retry a few times if a generated short code collides with an existing one.
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const code = crypto.randomBytes(6).toString("base64url");
-
-    try {
-      await Link.create({ code, url: parsedDestination.toString(), owner: req.user._id });
-      return res.status(201).json({ code, path: \`/l/\${code}\` });
-    } catch (error) {
-      if (error.code !== 11000 || attempt === 2) {
-        return res.status(503).json({ error: "Link storage is temporarily unavailable." });
-      }
-    }
-  }
-});`,
-    },
-    github: 'https://github.com/ShervinBabaei2007/linklocker',
-    live: 'https://linklocker.northcentralus.cloudapp.azure.com/',
-    screenshots: [
-      {
-        src: '/projects/linklocker-sign-in.webp',
-        alt: 'The live LinkLocker page with a Sign in with Google link and the text Sign in to create short links.',
-        caption: 'Live sign-in page (link creation is behind login)',
-      },
-    ],
-  },
-  {
-    slug: 'tic-tac-toe-minimax',
-    name: 'Tic-Tac-Toe Minimax AI',
-    category: 'Systems',
-    flagship: false,
-    date: 'June 2026',
-    subtitle: 'A terminal game with an AI that picks the best move by searching every outcome.',
-    tagline: 'A Tic-Tac-Toe opponent that never loses.',
-    nonTechnicalSummary:
-      'The computer player tries out every way the rest of the game could go before it moves, so the worst it can do is draw. To check it, I made it play 1,200 games against a random player, and it lost none.',
-    summary:
-      'A Python command-line Tic-Tac-Toe with a random player, a human player, and a Minimax player, plus a simulation mode that plays many games to show the Minimax player does not lose.',
-    role: 'Solo project',
-    team: 'Built on my own.',
-    highlight: 'Never lost in 1,200 games against a random player',
-    result: 'Never lost in 1,200 games against a random player',
-    preview: {
-      file: 'player.py',
-      lines: [
-        'def minimax(self, state, player):',
-        '    max_player = self.letter  # yourself',
-        '    other_player = "O" if player == "X" else "X"',
-        '    if state.current_winner == other_player:',
-      ],
-    },
-    overview: [
-      'This is a Tic-Tac-Toe game for the terminal, with a computer player that never loses. It decides each move by trying out every way the rest of the game could go. That method is called Minimax.',
-      'To check it works, I made it play against a computer that moves at random. Out of 1,200 games, the perfect player won 988, drew 212, and lost none.',
-    ],
-    features: [
-      {
-        title: 'Three kinds of player',
-        text: 'A human, a random player, and the perfect one. Any two can play each other.',
-      },
-      { title: 'Perfect play', text: 'The AI always picks the best move available, so the worst it can do is draw.' },
-      { title: 'Faster wins', text: 'Among winning moves, it prefers the one that wins sooner.' },
-      { title: 'Watch it play', text: 'A visual mode shows the board move by move, with a short pause between moves.' },
-      {
-        title: 'Run many games at once',
-        text: 'A silent mode plays any number of games and counts the wins, losses, and draws.',
-      },
-    ],
-    howItWorks: [
-      'For each empty square, the AI pretends to play there.',
-      'It imagines both players playing their best until the game ends.',
-      'It scores how that imagined game ends: a win is good, a loss is bad, and a draw is zero.',
-      'It undoes the pretend move and remembers the score.',
-      'Once it has tried every square, it plays the one with the best score.',
-    ],
-    why: 'Minimax is easy to describe and easy to get subtly wrong. I wanted to write the recursion myself and check it against a player that moves at random.',
-    mine: [
-      'Wrote the board, winner detection, and game loop in game.py, and the Random, Human, and Minimax players in player.py.',
-      'Implemented the recursive Minimax search: try a move, simulate the rest of the game, undo the move, and keep the best score.',
-      'Weighted a win by the number of empty squares left, so the AI prefers winning sooner.',
-      'Added a simulation mode that runs any number of games silently and reports win, loss, and tie counts.',
-    ],
-    outcome:
-      'A game you can play in the terminal. Run against a random player for 1,200 games, the Minimax player won 988 and tied 212, with no losses.',
-    tradeoff:
-      'It searches the full game tree on every move. That is fine for a 3×3 board, but it would not scale to larger boards without something like alpha-beta pruning.',
-    learned:
-      'Undoing a move correctly, including the winner flag, is as important as the scoring, because the search shares one board.',
-    next: 'Add alpha-beta pruning and a board-size option to see where the plain search stops being practical.',
-    architecture: [
-      { label: 'game.py', detail: 'Board, winner, game loop' },
-      { label: 'player.py', detail: 'Random, Human, Minimax' },
-      { label: 'Minimax', detail: 'Recursive search, undo each move' },
-      { label: 'Simulation', detail: 'Win, loss, tie counts' },
-    ],
-    illustration: {
-      src: '/projects/tic-tac-toe-minimax-illustration.svg',
-      alt: 'A Tic-Tac-Toe board in the middle of a game, with X and O placed.',
-      caption: 'A drawing of a game in progress, where the AI picks the best move.',
-    },
-    stack: ['Python', 'Minimax', 'Recursion'],
-    mainStack: ['Python', 'Minimax', 'Recursion'],
-    snippet: {
-      file: 'player.py',
-      href: 'https://github.com/ShervinBabaei2007/tic-tac-toe-minimax-ai/blob/main/player.py',
-      language: 'python',
-      caption:
-        'The AI’s thinking. For every empty square it pretends to play there, imagines the rest of the game, scores how it ends, then undoes the pretend move. It keeps the move with the best score.',
-      code: `    def minimax(self, state, player):
-        max_player = self.letter  # yourself
-        other_player = "O" if player == "X" else "X"  # othe other player
-
-        if state.current_winner == other_player:
-            return {
-                "position": None,
-                "score": 1 * (state.num_empty_squares() + 1)
-                if other_player == max_player
-                else -1 * (state.num_empty_squares() + 1),
-            }
-
-        elif not state.empty_squares():  # no empty squares
-            return {"position": None, "score": 0}
-
-        if player == max_player:
-            best = {"position": None, "score": -math.inf}  # each score should maximize
-        else:
-            best = {
-                "position": None,
-                "score": math.inf,
-            }  # each score should be minimize
-
-        for possible_move in state.available_moves():
-            # step 1 - make a move and try that spot
-            state.make_move(possible_move, player)
-
-            # step 2 - use minimax to simuilate a game after making that move
-            sim_score = self.minimax(
-                state, other_player
-            )  # now, we alternate the players
-
-            # step 3 - undo the move
-            state.board[possible_move] = " "
-            state.current_winner = None
-
-            sim_score["position"] = possible_move  # otherwise this will get messed up
-
-            # step 4 - update the dictionaries if necessary
-            if player == max_player:
-                if sim_score["score"] > best["score"]:
-                    best = sim_score  # replaces best
-            else:  # minimzies the other player
-                if sim_score["score"] < best["score"]:
-                    best = sim_score  # replaces best
-
-        return best`,
-    },
-    github: 'https://github.com/ShervinBabaei2007/tic-tac-toe-minimax-ai',
-    terminal: {
-      title: 'python game.py',
-      transcript: `After 1200 iterations, we see 0 X wins, 988 O wins, and 212 ties`,
-    },
-  },
-  {
-    slug: 'ollama-rag',
-    name: 'Local LLM and RAG Experiments',
-    category: 'AI tools',
-    flagship: false,
-    date: 'June 2026',
-    subtitle: 'Two small projects exploring how local models and retrieval work.',
-    tagline: 'Ask questions about a PDF using an AI that runs on my own computer.',
-    nonTechnicalSummary:
-      'These experiments sort a messy grocery list into sections and answer questions about a document, using only what the document says. They are for anyone curious how AI can work with your own files without sending them to an outside service.',
-    summary:
-      'A grocery-list categorizer that gets structured output from a local model, and a PDF question-answering pipeline built on embeddings and a vector database, all running through Ollama.',
-    role: 'Solo project',
-    team: 'Built on my own.',
-    highlight: 'Local RAG over a PDF with ChromaDB',
-    result: 'Runs on your own computer, so the PDF never leaves it',
-    preview: {
-      file: 'pdf-rag.py',
-      lines: [
-        'def create_chain(retriever, llm):',
-        '    prompt = ChatPromptTemplate.from_template(',
-        '        """',
-        '        You are a helpful assistant.',
-        '        Answer ONLY using the provided context.',
-      ],
-    },
-    overview: [
-      'These are two small experiments with AI models that run on my own computer. The first sorts a messy grocery list into sections. The second answers questions about a PDF.',
-      'For the PDF, the AI does not just guess. The program first finds the few parts of the document most related to your question and hands only those to the AI, so the answer comes from the document.',
-    ],
-    features: [
-      {
-        title: 'Grocery list sorter',
-        text: 'Give it a messy list and it sorts the items into sections such as produce, dairy, and drinks.',
-      },
-      {
-        title: 'Ask questions about a PDF',
-        text: 'Ask a question in plain words and get an answer based on the document.',
-      },
-      {
-        title: 'Answers only from the document',
-        text: 'The AI is told to use only what it was handed, and to say “I cannot find that information” when the answer is not there.',
-      },
-      { title: 'Remembers the document', text: 'The prepared document is saved, so it is only processed once.' },
-    ],
-    howItWorks: [
-      'The program reads the PDF.',
-      'It cuts the text into overlapping pieces, each about 1,200 characters long.',
-      'It turns each piece into a set of numbers that capture its meaning, and stores them in a small local database.',
-      'When you ask a question, it finds the 5 pieces whose meaning is closest to your question.',
-      'It gives those pieces to the AI with strict instructions to answer only from them.',
-    ],
-    why: 'I wanted to see how retrieval-augmented generation works under the hood, using models on my own machine instead of a hosted API.',
-    mine: [
-      'Wrote categorizer.py, which sends a grocery list to a local model and organizes the items into sections.',
-      'Wrote pdf-rag.py: load a PDF, split it into chunks, embed them with nomic-embed-text, store them in ChromaDB, retrieve relevant context, and answer with llama3.2.',
-    ],
-    outcome: 'Two working scripts, one for structured output and one for asking questions about a document.',
-    tradeoff:
-      'Everything runs locally, so there is no API cost and no data leaves the machine, but answer quality is limited by the size of the model I can run.',
-    learned:
-      'Most of a RAG system’s quality (RAG means the AI looks up the relevant part of a document before it answers) comes from how the document is chunked and retrieved, not from the model.',
-    next: 'Add citations that point to the retrieved chunk and a small set of test questions to compare chunk sizes.',
-    architecture: [
-      { label: 'PDF loader', detail: 'LangChain' },
-      { label: 'Chunks + embeddings', detail: 'nomic-embed-text' },
-      { label: 'ChromaDB', detail: 'Vector store' },
-      { label: 'Ollama', detail: 'llama3.2 answers' },
-    ],
-    illustration: {
-      src: '/projects/ollama-rag-illustration.svg',
-      alt: 'Four boxes joined by arrows: PDF, Chunks, ChromaDB and Answer.',
-      caption: 'A drawing of the steps from PDF to answer.',
-    },
-    stack: ['Python', 'Ollama', 'LangChain', 'ChromaDB'],
-    mainStack: ['Python', 'Ollama', 'LangChain', 'ChromaDB'],
-    github: 'https://github.com/ShervinBabaei2007/Ollama',
-    snippet: {
-      file: 'pdf-rag.py',
-      href: 'https://github.com/ShervinBabaei2007/Ollama/blob/main/pdf-rag.py',
-      language: 'python',
-      caption:
-        'The instructions given to the AI. It must answer only from the pieces of the document it was handed, and say so plainly when the answer is not there.',
-      code: `def create_chain(retriever, llm):
-
-    prompt = ChatPromptTemplate.from_template(
-        """
-You are a helpful assistant.
-
-Answer ONLY using the provided context.
-
-If the answer is not in the context, say:
-"I cannot find that information in the provided documents."
-
-Context:
-{context}
-
-Question:
-{question}
-"""
-    )
-
-    chain = (
-        {
-            "context": retriever | format_docs,
-            "question": RunnablePassthrough(),
-        }
-        | prompt
-        | llm
-        | StrOutputParser()
-    )
-
-    logging.info("Chain created.")
-    return chain`,
-    },
-  },
 ]
 
 /** Projects with a large card on the home page. */
@@ -1794,10 +1849,8 @@ export const flagshipProjects = projects.filter((project) => project.flagship)
 /** The rest, listed compactly. */
 export const moreProjects = projects.filter((project) => !project.flagship)
 
-/** The two game projects, shown right after the flagships on the Work page and linked from the home page. */
-export const spotlightProjects = ['warriors-path', 'tic-tac-toe-minimax'].flatMap((slug) =>
-  projects.filter((project) => project.slug === slug),
-)
+/** The two strongest projects after the flagships, linked from the home page under "Also built". */
+export const spotlightProjects = moreProjects.slice(0, 2)
 
 /** The project with this slug, or undefined if there is none. */
 export function findProject(slug: string | undefined): Project | undefined {
