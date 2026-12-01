@@ -1,4 +1,4 @@
-import { site } from './site'
+import { availabilityLine, site } from './site'
 import { facts } from './facts'
 
 /** A labelled link on the resume. */
@@ -30,7 +30,7 @@ export const resume = {
     { label: 'GitHub', href: site.github },
     { label: 'LinkedIn', href: site.linkedin },
   ] satisfies ResumeLink[],
-  summary: `Full-Stack Developer and BCIT student (${facts.gpa} GPA, graduating ${site.graduation}) seeking a Co-op, Internship, or Junior Full-Stack role. Experienced in building, testing, and deploying web applications with REST APIs, cloud databases, secure user login systems, Docker containers, and automated delivery pipelines. Top 6 of 36 teams at ${facts.hackathon.name}.`,
+  summary: `Full-stack developer and BCIT student (${facts.gpa} GPA, graduating ${site.graduation}). ${availabilityLine()} Also open to co-op and internship roles. Builds, tests, and deploys web applications with REST APIs, PostgreSQL and MongoDB, sign-in flows, Docker, and CI pipelines. Top 6 of 36 teams at ${facts.hackathon.name}.`,
   education: {
     school: 'British Columbia Institute of Technology (BCIT)',
     gpa: `GPA: ${facts.gpa}`,
@@ -64,7 +64,7 @@ export const resume = {
       role: 'Solo Developer',
       bullets: [
         'Architected an automated news analysis system combining text matching with smart semantic search to group coverage and compare conflicting story claims across outlets.',
-        'Built isolated user workspaces equipped with secure session tokens, IP rate limiting, and defensive web security protections to safely process feeds.',
+        'Built private workspaces with signed session tokens, per-IP limits on workspace creation, and an SSRF guard that resolves every user-added feed URL and refuses private addresses and redirects to them.',
         'Created a comprehensive system health dashboard tracking response speeds and feed uptime, backed by containerized workflows and automated code testing.',
       ],
     },
@@ -78,7 +78,7 @@ export const resume = {
       ],
       date: 'Oct 2026 – Present',
       stack: 'Next.js, React, TypeScript, PostgreSQL, Supabase, Vercel, Vitest, Playwright',
-      role: 'Solo Developer & Architect',
+      role: 'Solo Developer',
       bullets: [
         'Built a full-stack outreach and job-application tracker featuring verified contact discovery, live link health checks, and detailed networking metrics.',
         'Enforced tenant data isolation via PostgreSQL RLS and maintained production reliability with 1,500+ automated unit and E2E tests.',
@@ -114,9 +114,8 @@ export const resume = {
       stack: 'React, TypeScript, Chakra UI, Auth0, FastAPI, OpenAI',
       role: 'UI/UX & Frontend Lead',
       bullets: [
-        'Built responsive user sign-in, navigation, and profile interface screens from Figma mockups during a fast-paced 24-hour team hackathon sprint.',
+        'Built GitScribe’s sign-in, navigation, and profile screens in a 24-hour team sprint, helping the project place in the top 6 of 36 teams.',
         'Sent users straight to GitHub sign-in by passing Auth0\u2019s connection option, removing the choose-a-provider screen between a visitor and the app.',
-        'Developed an AI tool that compares code file versions to generate standardized commit descriptions, securing Top 6 of 36 teams at Hack the Break.',
       ],
     },
   ] as ResumeProject[],
