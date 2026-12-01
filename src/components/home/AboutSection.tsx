@@ -20,7 +20,7 @@ const textLink =
 function AboutSection() {
   return (
     <section className="section-wrap py-[clamp(88px,10vw,144px)]" id="about" aria-labelledby="about-title">
-      <SectionHeading id="about-title" number="04" title="About" className="mb-[clamp(40px,5vw,64px)]" />
+      <SectionHeading id="about-title" number="03" title="About" className="mb-[clamp(40px,5vw,64px)]" />
       <div className="flex flex-wrap items-center gap-[clamp(40px,6vw,96px)]">
         <Reveal>
           <figure className="m-0 min-w-0 flex-[4_1_260px]">
