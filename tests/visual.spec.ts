@@ -16,6 +16,7 @@ const hydrated = (page: Page) =>
 // The pages and widths captured by the loop below.
 const pages = [
   '/',
+  '/work/tu-do',
   '/work/network-growth-assistant',
   '/work/skillmatch',
   '/work/warriors-path',

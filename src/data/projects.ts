@@ -1,6 +1,6 @@
 /*
  * Every claim here was checked against the project's source code and git
- * history (October 2026). If you change a claim, keep it something you can
+ * history (October 2026; Tu-Do in December 2026). If you change a claim, keep it something you can
  * point to in a repo, a commit, or a live demo during an interview.
  */
 
@@ -24,6 +24,12 @@ export type Snippet = {
   caption: string
 }
 
+/** A labelled link to the evidence behind a claim, such as a pull request or a commit. */
+export type ProofLink = { label: string; href: string }
+
+/** One thing I built, optionally with links to the pull requests or commits that show it. */
+export type Contribution = string | { text: string; links: ProofLink[] }
+
 /** Everything one case study page and its cards show. */
 export type Project = {
   slug: string
@@ -40,6 +46,8 @@ export type Project = {
   summary: string
   /** Plain-language introduction for someone who has never heard of the project: what it is and who it is for. */
   overview?: string[]
+  /** The heading over `overview`, when "What it is" is not the right frame (for client work, the client's problem). */
+  overviewTitle?: string
   /** What it can do, one short everyday-language point each. */
   features?: { title: string; text: string }[]
   /** How it works from the user's side, in order, with no jargon. */
@@ -68,9 +76,11 @@ export type Project = {
   /** Why it exists. Left out when the overview already says it, so the page does not repeat itself. */
   why?: string
   /** What I personally built. On team projects this is the part interviewers ask about. */
-  mine: string[]
+  mine: Contribution[]
   /** What shipped, in a sentence. Left out when `result` already says it. */
   outcome?: string
+  /** One change made after testing with real users: what went wrong, why, and what I changed. */
+  feedback?: { problem: string; cause: string; change: string; links: ProofLink[] }
   tradeoff: string
   learned: string
   next: string
@@ -92,6 +102,8 @@ export type Project = {
   walkthrough?: { step: string; shot?: number }[]
   /** The walkthrough's heading and header button, when a project-specific label says more than the default. */
   walkthroughLabel?: string
+  /** The sentence under the walkthrough heading, when the default (the live app needs a sign-in) does not apply. */
+  walkthroughIntro?: string
   /**
    * The picture on the home and Work page cards, when a crop of a real screen reads better at card size than the
    * first screenshot. `portrait` is for a tall, narrow crop, drawn at full height instead of full width.
@@ -125,91 +137,125 @@ export type Project = {
   demo?: 'rate-limiter'
 }
 
+const tudoRepo = 'https://github.com/Tinabcit/IDSP-3380-Group-6'
+
 /** All case studies, best work first. The home page, the Work page and the case-study pager all follow this order. */
 export const projects: Project[] = [
   {
-    slug: 'network-growth-assistant',
-    name: 'Network Growth Assistant',
+    slug: 'tu-do',
+    name: 'Tu-Do',
     category: 'Full-stack',
     flagship: true,
-    date: 'Oct 2026 – Current',
-    subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
-    tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
+    date: 'Sep – Dec 2026',
+    subtitle:
+      'A sponsorship tracker for the Tri-Cities Chamber of Commerce: upload a signed agreement, check what it asks for, and every payment and promise lands on one calendar.',
+    tagline:
+      'For the Tri-Cities Chamber of Commerce: turn a signed sponsorship agreement into a calendar of payments and promises to sponsors.',
     nonTechnicalSummary:
-      'Networking tools often flatter you with vanity numbers or send messages on your behalf. This one keeps track of who to contact and which jobs you applied for, and only counts an invitation once someone accepts.',
+      'The Chamber’s sponsorship payments and promises were spread across contracts, spreadsheets and e-blasts, so one could be missed. Tu-Do turns each signed agreement into dated tasks on a calendar that staff and interns share.',
     summary:
-      'A Next.js and Supabase app for growing a professional network and running a job search: a daily outreach queue, a research assistant that quotes its sources, verified job postings, and an applications board.',
-    role: 'Solo project, design to deployment',
-    team: 'Built on my own. All 263 commits in the repository are mine.',
-    highlight: '1,564 unit tests, 305 database tests, 263 commits',
+      'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was Lead Developer and Technical Lead.',
+    role: 'Lead Developer and Technical Lead, team of six',
+    team: 'Three developers and three designers. I led development; Tina Shabestari built the first contract-reader prototype and the payment and renewal reminder dashboards.',
+    highlight: 'Client project, handed over December 2026',
     result:
-      'Built solo over 263 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
-    cardProof: 'Solo · 263 commits · 1,564 unit tests',
+      'Handed over to the Chamber in December 2026, after a round of usability testing and a round of client testing',
     signal: {
       ownership:
-        'The whole product: Next.js app, Supabase schema and row-level security, job crawler, and test suites.',
+        'Led development, and connected contract upload to a staff review step, so the team checks suggested tasks before anything is saved.',
       decision:
-        'Count a connection only after the invitation is accepted, and show pending invitations apart so progress cannot be inflated.',
+        'Make every contract payment a task on the shared calendar, kept in sync both ways, instead of a separate reminders list.',
       evidence:
-        'A unit test that fails if a pending invitation counts as a connection, a live app, and a public repository.',
+        'Merged pull requests #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.',
     },
+    overviewTitle: 'The problem',
     overview: [
-      'Network Growth Assistant helps you grow a professional network and run a job search in one place. Its main rule: a connection counts only once the other person accepts your invitation. Pending invitations are shown in a separate colour, so the progress bar never flatters you.',
-      'It remembers who you want to contact, which invitations are waiting, and which jobs you applied for. It never logs into LinkedIn for you and never sends a message for you. You do the human parts, and the app does the remembering and the research.',
+      'The Tri-Cities Chamber of Commerce funds its events through sponsorships, and every signed agreement carries payment dates and promises to the sponsor: logo files, tables, tickets, recognition. In our first meeting, staff told us those details were typed in by hand and then lived across contracts, spreadsheets and e-blasts. A payment could be missed or a promise forgotten, and short-term interns struggled to find what was due.',
+      'Tu-Do keeps each agreement, its payments and its promises on one calendar and task list. We built it during our BCIT term as three developers and three designers, revised it after usability testing and client testing, and handed it over to the Chamber in December 2026.',
     ],
-    features: [
+    walkthroughLabel: 'Follow one commitment',
+    walkthroughIntro:
+      'One promise from a sample agreement, followed through the real app: the sponsor will send logo files by December 7. The agreement, partner and amounts are made up.',
+    walkthrough: [
       {
-        title: 'Quick capture',
-        text: 'Copy a LinkedIn search page and paste it into the app. It turns the page into a tidy list of people, with their school and program already filled in. It only reads what you paste, and it never visits LinkedIn.',
+        step: 'Upload the signed agreement. Review tasks lists what the contract asks for, each with the sentence it came from. Staff keep “Get logo files from the partner” and leave the other two unsaved.',
+        shot: 0,
       },
       {
-        title: 'A to-do list for each day',
-        text: 'Every day the app builds a short list of people to contact, based on the goals you set. You open each profile, send the invitation yourself, then tick it off.',
+        step: 'Check the form before saving. The reader filled in the event, total, dates and both payments; in this sample it missed the partner, so it was picked by hand.',
+        shot: 1,
       },
+      { step: 'Save. The contract is created with the kept task and a reminder for each payment.', shot: 2 },
       {
-        title: 'Honest progress',
-        text: 'Your progress bar only moves when someone actually accepts. Invitations that are still waiting are shown in a separate colour, so the numbers never flatter you.',
-      },
-      {
-        title: 'Discover',
-        text: 'Type a request like “Find 10 UBC alumni who work at Amazon”. The app searches public websites such as GitHub and ORCID, checks each fact on the person’s own page, and shows the proof next to every result. If it cannot back something up, it leaves it out.',
-      },
-      {
-        title: 'Real jobs only',
-        text: 'Jobs come from companies’ own career pages. Every link is checked before the Apply button turns on, and each job shows how well it fits your resume and what is missing.',
-      },
-      {
-        title: 'Follow-ups and applications',
-        text: 'When someone accepts, the app suggests a thank-you and later check-ins, with drafts you can edit. A board follows each job from saved to offer, and there is interview preparation for the ones that get that far.',
+        step: 'Open the calendar. December 7 holds the logo task, tied to the gala and the partner, beside the payment reminders on the 4th and 18th.',
+        shot: 3,
       },
     ],
-    howItWorks: [
-      'You add people by pasting a search page or importing a file.',
-      'Each day the app sorts the new people and builds your list for the day.',
-      'You open each profile and send the invitation yourself, then mark it as sent.',
-      'When someone accepts, you record it, and the app creates the follow-up reminders for that person.',
-      'The overview shows how close you are to your goals. Only accepted invitations count.',
-      'You search for jobs, save the ones you like, track your applications, and prepare for interviews.',
-    ],
+    evidence: {
+      src: '/projects/tu-do-review.webp',
+      narrowSrc: '/projects/tu-do-review-narrow.webp',
+      alt: 'Tu-Do’s Review tasks dialog with three tasks read from a sample sponsorship agreement for the Business Excellence Gala. “Get logo files from the partner”, due December 7, 2026, is marked to keep and expanded to show its source: “The Sponsor will provide high-resolution logo files by December 7, 2026.” Two more, reserving a table and recognizing the partner online, are due December 10 and not yet saved.',
+      title: 'Staff decide which promises become tasks',
+      points: [
+        {
+          label: 'What staff check',
+          text: 'Each suggested task shows the sentence it came from, so staff can compare it with the agreement. Here: “The Sponsor will provide high-resolution logo files by December 7, 2026.”',
+        },
+        {
+          label: 'What happens on Save',
+          text: 'Only the kept tasks are created, together with the contract. The footer says so: “only saved tasks are added to the calendar”.',
+        },
+      ],
+    },
+    cardShot: {
+      src: '/projects/tu-do-calendar-day.webp',
+      alt: 'The Tu-Do calendar for Monday, December 7: one task, “Get logo files from the partner”, for the Business Excellence Gala and Coastline Credit Union, assigned to Maria Chen, with the contract sentence it came from.',
+      caption: 'A promise from the agreement, on its due date',
+      fit: 'wide',
+    },
     mine: [
-      'Built the Next.js 16 App Router front end with React 19, Tailwind CSS 4, and shadcn/ui, including light and dark themes and lists that turn into cards on a phone.',
-      'Designed the Supabase Postgres schema with row-level security on every table, scoped to the owner, plus Auth (Google, password, emailed link), Storage, and pg_cron jobs.',
-      'Wrote safe-fetch, the only path for fetching outside URLs: it refuses private and reserved addresses, pins the connection to the addresses it just checked, and follows redirects by hand.',
-      'Built Discover, a research assistant over public sources that verifies each fact against the source page and drops any quote it cannot find, with scores computed by visible rules rather than a model.',
-      'Built the Jobs search over employers’ own boards, where a posting gets an Apply button only after its link is verified.',
-      'Wrote 1,564 unit tests and 305 pgTAP tests (checks that run inside the database itself), and ran axe-core accessibility scans in the Playwright end-to-end suite. The progress tests pin the counting rule: a pending, declined or withdrawn invitation never counts as a connection. I run all of them locally before merging; the repository has no hosted CI.',
-      'Translated every signed-in page into Canadian French, with a build check that fails if the French message file does not have exactly the English keys.',
+      {
+        text: 'Connected contract upload to a Review tasks step. Choosing a file opens a dialog of suggested tasks; staff save, edit or dismiss each one, and only the saved ones are created with the contract or event. I wrote the suggestion logic test-first. The pattern-based reader that feeds the dialog today came later from teammates.',
+        links: [{ label: 'PR #41', href: `${tudoRepo}/pull/41` }],
+      },
+      {
+        text: 'Made every contract payment a task on the calendar. Saving a contract creates one task per unpaid payment, ticking either the task or the payment updates the other, and deleting the contract removes its tasks. Unit tests on the store pin each of those cases.',
+        links: [
+          { label: 'Commit 19e16be', href: `${tudoRepo}/commit/19e16be` },
+          { label: 'Store tests', href: `${tudoRepo}/blob/main/tri-cities-chamber/hooks/use-planner-store.test.ts` },
+        ],
+      },
+      {
+        text: 'Applied both rounds of feedback. After usability testing, an event can have several sponsors, and a hidden email and phone requirement that made the form impossible to submit is gone. After client testing, I fixed all seven reported items in one pull request.',
+        links: [
+          { label: 'PR #47', href: `${tudoRepo}/pull/47` },
+          { label: 'PR #61', href: `${tudoRepo}/pull/61` },
+        ],
+      },
     ],
+    feedback: {
+      problem: 'In client testing, staff reported that the app switched between light and dark mode at random.',
+      cause:
+        'The Settings page saved the theme under one browser storage key (theme), while the theme menu and the startup script read another (chamber-theme). Each page kept overriding the other.',
+      change:
+        'I moved everything to one key, carried over any value saved under the old one, and made “Default” follow the computer when it changes mode. New tests cover how the saved choice is picked from the two keys.',
+      links: [
+        { label: 'PR #61', href: `${tudoRepo}/pull/61` },
+        { label: 'lib/theme.test.ts', href: `${tudoRepo}/blob/main/tri-cities-chamber/lib/theme.test.ts` },
+      ],
+    },
+    outcome:
+      'Handed over to the Tri-Cities Chamber of Commerce in December 2026; it is now theirs to use and build on. We have no usage or time-saved figures from the Chamber yet.',
     tradeoff:
-      'Discover returns fewer people rather than weaker matches, and an AI model only writes text; scores, rankings, and fit are rules. That makes results explainable and checkable, but a short list can feel less impressive than a long, loosely matched one.',
+      'We kept Tu-Do frontend-only, with data saved in the browser, so the client could react to working screens within weeks instead of waiting on a database. The cost is that staff on different computers do not share data yet. The types refer to each other by id, like database tables, so the store can be swapped for database calls without changing the screens.',
     learned:
-      'Security and honesty rules are easiest to keep when they live in one place: one function for outside fetches, one place for counting rules, and row-level security in the database instead of checks scattered through the app.',
-    next: 'Run the screen-reader checklist (not done yet, and the README says so) and re-measure Lighthouse on production, which has not been repeated since the newest features landed.',
+      'Our unit tests passed while staff still hit bugs, such as the theme switching because two keys each worked on their own. Testing with the people who will use the app found problems that code review did not.',
+    next: 'Move the data from the browser to a shared database, building on a teammate’s Supabase prototype, so every staff member sees the same calendar. Then check the contract reader against more of the Chamber’s own agreements.',
     architecture: [
-      { label: 'Next.js 16', detail: 'App Router, server actions' },
-      { label: 'proxy.ts', detail: 'Session refresh, sign-in redirect' },
-      { label: 'Supabase', detail: 'Postgres, row-level security, Auth' },
-      { label: 'pg_cron + API routes', detail: 'Crawler and alerts' },
+      { label: 'Upload', detail: 'PDF or Word, read in the browser' },
+      { label: 'Contract reader', detail: 'Pattern rules, no AI' },
+      { label: 'Review tasks', detail: 'Staff keep, edit or dismiss' },
+      { label: 'Planner store', detail: 'Contracts, payments, tasks in sync' },
     ],
     stack: [
       'Next.js',
@@ -217,94 +263,73 @@ export const projects: Project[] = [
       'TypeScript',
       'Tailwind CSS',
       'shadcn/ui',
-      'SQL',
-      'PostgreSQL',
-      'Supabase',
-      'Vercel',
       'Vitest',
-      'Playwright',
-      'axe-core',
+      'Vercel',
       'Git',
+      'Figma',
       'Claude Code',
     ],
-    mainStack: ['Next.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Playwright'],
-    github: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance',
-    live: 'https://linkedin-network-growth-assistance.vercel.app',
-    access: { kind: 'account', note: 'Sign-up required' },
-    walkthrough: [
-      { step: 'The overview counts connections only once someone accepts, against the goal you set.', shot: 0 },
-      {
-        step: 'Paste a search results page and Quick capture turns it into rows with school and program filled in.',
-        shot: 1,
-      },
-      { step: 'Discover lists only people it could verify, with the reasons each one matches.', shot: 2 },
-      { step: 'Jobs come from company career pages, each with a fit score and the matching requirements.', shot: 3 },
-      { step: 'The applications board follows each job from saved to closed.', shot: 5 },
-    ],
+    mainStack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Vitest'],
+    teamRepo: tudoRepo,
+    live: 'https://tu-do-tricities.vercel.app',
+    access: { kind: 'open', cta: 'Try the demo', note: 'No sign-up: sample data stays in your browser' },
+    keyPr: {
+      number: 41,
+      title: 'Open Review tasks dialog after a document upload',
+      href: `${tudoRepo}/pull/41`,
+      note: 'Where upload meets review. It turned the hard-coded Review tasks mock-up into a dialog that takes real tasks, opened it after a file is chosen on Add Event and New contract, and creates the saved tasks when the form is submitted.',
+    },
     screenshots: [
       {
-        src: '/projects/nga-overview.webp',
-        alt: 'Network Growth Assistant overview: a connection total against a goal, pipeline tiles, and progress per discipline.',
-        caption: 'Overview',
+        src: '/projects/tu-do-review-step.webp',
+        alt: 'Review tasks dialog listing three tasks from a sample agreement. The logo-files task, due December 7, is marked to keep and expanded to show the contract sentence it came from.',
+        caption: 'Staff keep the logo task after checking it against its sentence',
       },
       {
-        src: '/projects/nga-quick-capture.webp',
-        alt: 'Quick capture turning a pasted search results page into rows with school and program already matched.',
-        caption: 'Quick capture',
+        src: '/projects/tu-do-contract-form.webp',
+        alt: 'New contract form filled from the uploaded agreement: Coastline Credit Union, the Business Excellence Gala, a total of 4000, signed 2026-11-24, expiring 2027-11-24, and two payments of 2000 due December 4 and December 18.',
+        caption: 'Staff check what the reader filled in before saving',
       },
       {
-        src: '/projects/nga-discover.webp',
-        alt: 'Discover results listing verified matches with a visible score and the reasons each person matches.',
-        caption: 'Discover',
+        src: '/projects/tu-do-contract.webp',
+        alt: 'The saved contract for Coastline Credit Union: $4,000 for the Business Excellence Gala on December 10, nothing received yet, and Deposit and Balance payments due Friday December 4 and Friday December 18.',
+        caption: 'The saved contract, with both payments waiting',
       },
       {
-        src: '/projects/nga-jobs.webp',
-        alt: 'Jobs page with verified postings, a fit score, and the matching requirements on each card.',
-        caption: 'Jobs',
-      },
-      {
-        src: '/projects/nga-candidates.webp',
-        alt: 'Candidates table with several rows selected for a bulk action, and a side panel showing the next step and a school and discipline to confirm.',
-        caption: 'Candidates',
-      },
-      {
-        src: '/projects/nga-applications.webp',
-        alt: 'Applications board in the dark theme with columns from Saved to Closed, each holding job cards.',
-        caption: 'Applications board, dark theme',
-      },
-      {
-        src: '/projects/nga-mobile-overview.webp',
-        alt: 'The overview on a phone: a connection total against a goal, a progress ring, and pipeline tiles.',
-        caption: 'Overview on a phone',
-      },
-      {
-        src: '/projects/nga-mobile-applications.webp',
-        alt: 'The applications board on a phone in French and the dark theme, showing one stage at a time.',
-        caption: 'Applications on a phone, in French',
+        src: '/projects/tu-do-calendar.webp',
+        alt: 'The December 2026 calendar in the dark theme with Monday December 7 selected. The day panel shows one task, “Get logo files from the partner”, for the gala and Coastline Credit Union.',
+        caption: 'December 7 on the calendar, in the dark theme',
       },
     ],
     snippet: {
-      file: 'src/lib/follow-ups/templates.ts',
-      href: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance/blob/main/src/lib/follow-ups/templates.ts',
+      file: 'tri-cities-chamber/lib/theme.ts',
+      href: `${tudoRepo}/blob/main/tri-cities-chamber/lib/theme.ts`,
       language: 'ts',
       caption:
-        'The four follow-up messages the app suggests after someone accepts an invitation, and when each is due. The messages come from fixed templates, not from an AI, so they can never include a made-up fact.',
-      code: `/**
- * The follow-up touches after someone accepts an invitation, and a draft message for each. Drafts are built
- * from a template using only what the record holds (the person's name and, if known, their school and field),
- * never claim a conversation that did not happen, and are copied by the user, who sends them. Nothing here
- * calls an AI service, so a draft cannot contain an invented fact.
- */
+        'The fix for the theme that switched at random. Two keys each worked on their own; this reads the old one once, moves its value to the shared key and deletes it, so the Settings page and the theme menu always agree.',
+      code: `/** The key the old Settings page used. Read once so people keep their choice, then removed. */
+export const LEGACY_THEME_STORAGE_KEY = 'theme';
 
-export const FOLLOW_UP_KINDS = ["thank_you", "coffee_chat", "check_in_30", "check_in_90"] as const;
-export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
+export function pickSavedTheme(current: string | null, legacy: string | null): ThemeChoice {
+  if (current === 'default' || current === 'light' || current === 'dark') return current;
+  return parseThemeChoice(legacy);
+}
 
-export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: string }> = {
-  thank_you: { title: "Thank them for connecting", when: "the day they accept" },
-  coffee_chat: { title: "Ask for a short chat", when: "a week after" },
-  check_in_30: { title: "Check in", when: "30 days after" },
-  check_in_90: { title: "Catch up", when: "90 days after" },
-};`,
+export function readThemeChoice(): ThemeChoice {
+  try {
+    const current = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const legacy = window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    const choice = pickSavedTheme(current, legacy);
+    if (legacy !== null) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, choice);
+      window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+    }
+    return choice;
+  } catch {
+    // Storage can be blocked; fall back to following the computer.
+    return 'default';
+  }
+}`,
     },
   },
   {
@@ -632,10 +657,190 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     },
   },
   {
+    slug: 'network-growth-assistant',
+    name: 'Network Growth Assistant',
+    category: 'Full-stack',
+    flagship: true,
+    date: 'Oct 2026 – Current',
+    subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
+    tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
+    nonTechnicalSummary:
+      'Networking tools often flatter you with vanity numbers or send messages on your behalf. This one keeps track of who to contact and which jobs you applied for, and only counts an invitation once someone accepts.',
+    summary:
+      'A Next.js and Supabase app for growing a professional network and running a job search: a daily outreach queue, a research assistant that quotes its sources, verified job postings, and an applications board.',
+    role: 'Solo project, design to deployment',
+    team: 'Built on my own. All 263 commits in the repository are mine.',
+    highlight: '1,564 unit tests, 305 database tests, 263 commits',
+    result:
+      'Built solo over 263 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
+    cardProof: 'Solo · 263 commits · 1,564 unit tests',
+    signal: {
+      ownership:
+        'The whole product: Next.js app, Supabase schema and row-level security, job crawler, and test suites.',
+      decision:
+        'Count a connection only after the invitation is accepted, and show pending invitations apart so progress cannot be inflated.',
+      evidence:
+        'A unit test that fails if a pending invitation counts as a connection, a live app, and a public repository.',
+    },
+    overview: [
+      'Network Growth Assistant helps you grow a professional network and run a job search in one place. Its main rule: a connection counts only once the other person accepts your invitation. Pending invitations are shown in a separate colour, so the progress bar never flatters you.',
+      'It remembers who you want to contact, which invitations are waiting, and which jobs you applied for. It never logs into LinkedIn for you and never sends a message for you. You do the human parts, and the app does the remembering and the research.',
+    ],
+    features: [
+      {
+        title: 'Quick capture',
+        text: 'Copy a LinkedIn search page and paste it into the app. It turns the page into a tidy list of people, with their school and program already filled in. It only reads what you paste, and it never visits LinkedIn.',
+      },
+      {
+        title: 'A to-do list for each day',
+        text: 'Every day the app builds a short list of people to contact, based on the goals you set. You open each profile, send the invitation yourself, then tick it off.',
+      },
+      {
+        title: 'Honest progress',
+        text: 'Your progress bar only moves when someone actually accepts. Invitations that are still waiting are shown in a separate colour, so the numbers never flatter you.',
+      },
+      {
+        title: 'Discover',
+        text: 'Type a request like “Find 10 UBC alumni who work at Amazon”. The app searches public websites such as GitHub and ORCID, checks each fact on the person’s own page, and shows the proof next to every result. If it cannot back something up, it leaves it out.',
+      },
+      {
+        title: 'Real jobs only',
+        text: 'Jobs come from companies’ own career pages. Every link is checked before the Apply button turns on, and each job shows how well it fits your resume and what is missing.',
+      },
+      {
+        title: 'Follow-ups and applications',
+        text: 'When someone accepts, the app suggests a thank-you and later check-ins, with drafts you can edit. A board follows each job from saved to offer, and there is interview preparation for the ones that get that far.',
+      },
+    ],
+    howItWorks: [
+      'You add people by pasting a search page or importing a file.',
+      'Each day the app sorts the new people and builds your list for the day.',
+      'You open each profile and send the invitation yourself, then mark it as sent.',
+      'When someone accepts, you record it, and the app creates the follow-up reminders for that person.',
+      'The overview shows how close you are to your goals. Only accepted invitations count.',
+      'You search for jobs, save the ones you like, track your applications, and prepare for interviews.',
+    ],
+    mine: [
+      'Built the Next.js 16 App Router front end with React 19, Tailwind CSS 4, and shadcn/ui, including light and dark themes and lists that turn into cards on a phone.',
+      'Designed the Supabase Postgres schema with row-level security on every table, scoped to the owner, plus Auth (Google, password, emailed link), Storage, and pg_cron jobs.',
+      'Wrote safe-fetch, the only path for fetching outside URLs: it refuses private and reserved addresses, pins the connection to the addresses it just checked, and follows redirects by hand.',
+      'Built Discover, a research assistant over public sources that verifies each fact against the source page and drops any quote it cannot find, with scores computed by visible rules rather than a model.',
+      'Built the Jobs search over employers’ own boards, where a posting gets an Apply button only after its link is verified.',
+      'Wrote 1,564 unit tests and 305 pgTAP tests (checks that run inside the database itself), and ran axe-core accessibility scans in the Playwright end-to-end suite. The progress tests pin the counting rule: a pending, declined or withdrawn invitation never counts as a connection. I run all of them locally before merging; the repository has no hosted CI.',
+      'Translated every signed-in page into Canadian French, with a build check that fails if the French message file does not have exactly the English keys.',
+    ],
+    tradeoff:
+      'Discover returns fewer people rather than weaker matches, and an AI model only writes text; scores, rankings, and fit are rules. That makes results explainable and checkable, but a short list can feel less impressive than a long, loosely matched one.',
+    learned:
+      'Security and honesty rules are easiest to keep when they live in one place: one function for outside fetches, one place for counting rules, and row-level security in the database instead of checks scattered through the app.',
+    next: 'Run the screen-reader checklist (not done yet, and the README says so) and re-measure Lighthouse on production, which has not been repeated since the newest features landed.',
+    architecture: [
+      { label: 'Next.js 16', detail: 'App Router, server actions' },
+      { label: 'proxy.ts', detail: 'Session refresh, sign-in redirect' },
+      { label: 'Supabase', detail: 'Postgres, row-level security, Auth' },
+      { label: 'pg_cron + API routes', detail: 'Crawler and alerts' },
+    ],
+    stack: [
+      'Next.js',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'shadcn/ui',
+      'SQL',
+      'PostgreSQL',
+      'Supabase',
+      'Vercel',
+      'Vitest',
+      'Playwright',
+      'axe-core',
+      'Git',
+      'Claude Code',
+    ],
+    mainStack: ['Next.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Playwright'],
+    github: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance',
+    live: 'https://linkedin-network-growth-assistance.vercel.app',
+    access: { kind: 'account', note: 'Sign-up required' },
+    walkthrough: [
+      { step: 'The overview counts connections only once someone accepts, against the goal you set.', shot: 0 },
+      {
+        step: 'Paste a search results page and Quick capture turns it into rows with school and program filled in.',
+        shot: 1,
+      },
+      { step: 'Discover lists only people it could verify, with the reasons each one matches.', shot: 2 },
+      { step: 'Jobs come from company career pages, each with a fit score and the matching requirements.', shot: 3 },
+      { step: 'The applications board follows each job from saved to closed.', shot: 5 },
+    ],
+    screenshots: [
+      {
+        src: '/projects/nga-overview.webp',
+        alt: 'Network Growth Assistant overview: a connection total against a goal, pipeline tiles, and progress per discipline.',
+        caption: 'Overview',
+      },
+      {
+        src: '/projects/nga-quick-capture.webp',
+        alt: 'Quick capture turning a pasted search results page into rows with school and program already matched.',
+        caption: 'Quick capture',
+      },
+      {
+        src: '/projects/nga-discover.webp',
+        alt: 'Discover results listing verified matches with a visible score and the reasons each person matches.',
+        caption: 'Discover',
+      },
+      {
+        src: '/projects/nga-jobs.webp',
+        alt: 'Jobs page with verified postings, a fit score, and the matching requirements on each card.',
+        caption: 'Jobs',
+      },
+      {
+        src: '/projects/nga-candidates.webp',
+        alt: 'Candidates table with several rows selected for a bulk action, and a side panel showing the next step and a school and discipline to confirm.',
+        caption: 'Candidates',
+      },
+      {
+        src: '/projects/nga-applications.webp',
+        alt: 'Applications board in the dark theme with columns from Saved to Closed, each holding job cards.',
+        caption: 'Applications board, dark theme',
+      },
+      {
+        src: '/projects/nga-mobile-overview.webp',
+        alt: 'The overview on a phone: a connection total against a goal, a progress ring, and pipeline tiles.',
+        caption: 'Overview on a phone',
+      },
+      {
+        src: '/projects/nga-mobile-applications.webp',
+        alt: 'The applications board on a phone in French and the dark theme, showing one stage at a time.',
+        caption: 'Applications on a phone, in French',
+      },
+    ],
+    snippet: {
+      file: 'src/lib/follow-ups/templates.ts',
+      href: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance/blob/main/src/lib/follow-ups/templates.ts',
+      language: 'ts',
+      caption:
+        'The four follow-up messages the app suggests after someone accepts an invitation, and when each is due. The messages come from fixed templates, not from an AI, so they can never include a made-up fact.',
+      code: `/**
+ * The follow-up touches after someone accepts an invitation, and a draft message for each. Drafts are built
+ * from a template using only what the record holds (the person's name and, if known, their school and field),
+ * never claim a conversation that did not happen, and are copied by the user, who sends them. Nothing here
+ * calls an AI service, so a draft cannot contain an invented fact.
+ */
+
+export const FOLLOW_UP_KINDS = ["thank_you", "coffee_chat", "check_in_30", "check_in_90"] as const;
+export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
+
+export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: string }> = {
+  thank_you: { title: "Thank them for connecting", when: "the day they accept" },
+  coffee_chat: { title: "Ask for a short chat", when: "a week after" },
+  check_in_30: { title: "Check in", when: "30 days after" },
+  check_in_90: { title: "Catch up", when: "90 days after" },
+};`,
+    },
+  },
+  {
     slug: 'gitscribe',
     name: 'GitScribe',
     category: 'Hackathon',
-    flagship: true,
+    flagship: false,
     date: 'March 2026',
     subtitle:
       'AI commit-message suggestions, built by a team in 24 hours at Hack the Break 2026. We placed in the top 6 of 36.',

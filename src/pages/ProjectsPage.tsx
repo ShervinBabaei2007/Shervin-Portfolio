@@ -30,7 +30,7 @@ function ProjectsPage() {
         id="projects-title"
         command="ls ./work"
         title="Everything I've built"
-        lead="The full set, from the hackathon app to a Discord bot. Each one has a case study on what I built, what broke and what I would change."
+        lead="The full set, from a client app for the Tri-Cities Chamber of Commerce to a Discord bot. Each one has a case study on what I built, what broke and what I would change."
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="Projects">
         <div
