@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { facts } from '@/data/facts'
-import { site } from '@/data/site'
+import { availabilityLine, site } from '@/data/site'
 
 type Faq = { id: string; question: string; answer: ReactNode }
 
@@ -22,10 +22,6 @@ const link = (to: string, label: string) => (
 
 const { skillmatch, hackathon } = facts
 const { availability } = site
-// Opening sentence of the availability answer, left out when no start date is set.
-const start = availability.from
-  ? `I am available from ${availability.from}${availability.term ? ` for ${availability.term}` : ''}. `
-  : ''
 
 // What an employer asks first: can you start, where do you fit, can you deliver, is the code tested, how do you
 // debug, do you use AI, what do you want, can I check it. Each answer is plain language: the claim, then the proof,
@@ -37,8 +33,8 @@ const faqs: Faq[] = [
     question: 'Are you available, and where?',
     answer: (
       <>
-        {lead(`${start}I am open to ${availability.roles} in ${availability.area}.`)} I graduate from BCIT in{' '}
-        {site.graduation} with an {facts.gpa} academic average.
+        {lead(availabilityLine())} I graduate from BCIT in {site.graduation} with an {facts.gpa} academic average. I am
+        also open to {availability.secondary}.
       </>
     ),
   },
@@ -138,9 +134,9 @@ const faqs: Faq[] = [
     question: 'What are you looking for in a first role?',
     answer: (
       <>
-        {lead('A junior full-stack role, co-op or internship on a team where code review is part of the culture.')} I
-        want to learn how good teams build, test, and ship software. I am open to whatever role the team needs most, and
-        I will take on hard problems to get there.
+        {lead('A junior full-stack role on a team where code review is part of the culture.')} I want to learn how good
+        teams build, test, and ship software. I am open to whatever role the team needs most, and I will take on hard
+        problems to get there.
       </>
     ),
   },
