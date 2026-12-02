@@ -1827,18 +1827,20 @@ test('How this site is built can open the home page in inspect mode', async ({ p
 
 test('the resume leads with projects, reads cleanly as text, and names the team on Tu-Do', async ({ page }) => {
   await page.goto('/resume')
-  // Strongest evidence first: summary, then projects, then skills and education.
-  await expect(page.locator('main h2')).toHaveText(['Summary', 'Selected Projects', 'Technical Skills', 'Education'])
+  // Strongest evidence first: projects, then skills and education. No summary.
+  await expect(page.locator('main h2')).toHaveText(['Selected Projects', 'Technical Skills', 'Education'])
   const skills = page.getByRole('region', { name: 'Technical Skills' })
-  await expect(skills).toContainText('Web & APIs: React')
+  await expect(skills).toContainText('Backend & APIs: Node.js')
   await expect(skills).toContainText('GitHub Actions (CI)')
   const main = page.locator('main')
-  await expect(main).toContainText('seeking a full-time junior developer role in Vancouver or Toronto')
+  await expect(main.locator('header')).toContainText('Vancouver, BC · Open to Toronto')
   await expect(main).toContainText(
-    'Led development for a team of three developers and three designers, planning the work and reviewing pull requests through the handoff to the client.',
+    'Led development on a six-person BCIT team, planning implementation and reviewing pull requests through handoff to the client.',
   )
-  await expect(main).toContainText('Teammates built the contract-reader prototype')
+  await expect(main).toContainText('Teammates built the contract-reading prototype')
+  await expect(main).toContainText('Expected May 2027')
   await expect(main).toContainText('88% average')
+  await expect(main).not.toContainText(/1,564/)
   await expect(main).not.toContainText(/co-op|internship|CI\/CD/i)
 })
 
