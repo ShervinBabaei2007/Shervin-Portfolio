@@ -25,7 +25,7 @@ export type ResumeProject = {
 export const resume = {
   name: site.name,
   title: 'Full-Stack Developer',
-  location: site.location,
+  location: `${site.location} · Open to Toronto`,
   // Written out so it still reads on paper; shown on its own line under the title, above the profile links.
   email: site.email,
   links: [
@@ -33,7 +33,6 @@ export const resume = {
     { label: 'GitHub', href: site.github },
     { label: 'LinkedIn', href: site.linkedin },
   ] satisfies ResumeLink[],
-  summary: `Vancouver-based full-stack developer seeking a full-time junior developer role in Vancouver or Toronto, graduating from BCIT in ${site.graduation}. Technical lead on Tu-Do, a sponsorship tracker our six-person BCIT team built for the Tri-Cities Chamber of Commerce, and solo developer of SignalDesk, a Python and React app that compares how outlets report the same event.`,
   projects: [
     {
       name: 'Tu-Do',
@@ -44,16 +43,17 @@ export const resume = {
       ],
       date: 'Sep 2026 – Dec 2026',
       stack: 'Next.js, React, TypeScript, Vitest',
-      role: 'Lead Developer & Technical Lead',
+      role: 'Lead Developer',
       bullets: [
-        'Led development for a team of three developers and three designers, planning the work and reviewing pull requests through the handoff to the client.',
-        'Built the step after a contract upload where staff keep, edit or dismiss each suggested task before saving; saved tasks and every payment then land on a shared calendar, kept in sync both ways by unit-tested store logic. Teammates built the contract-reader prototype that fills it.',
-        'Traced a client-reported theme that switched at random to two screens saving it under different browser storage keys; moved both to one key, migrated saved values and added tests.',
+        'Led development on a six-person BCIT team, planning implementation and reviewing pull requests through handoff to the client.',
+        'Built the contract review workflow in React and TypeScript, where staff approve, edit, or dismiss suggested tasks before they reach the shared calendar. Teammates built the contract-reading prototype.',
+        'Unit-tested two-way sync between contract payments and calendar tasks, so completing either one updates the other.',
+        'Traced a client-reported theme bug to conflicting browser storage keys, moved saved preferences to a single key without resetting them, and added regression tests.',
       ],
     },
     {
       name: 'SignalDesk',
-      detail: 'News comparison dashboard',
+      detail: 'Dashboard that compares how news outlets report the same story',
       links: [
         { label: 'Live App', href: 'https://signaldesk-lemon.vercel.app' },
         { label: 'Repo', href: 'https://github.com/ShervinBabaei2007/SignalDesk' },
@@ -63,9 +63,9 @@ export const resume = {
       stack: 'Python, FastAPI, React, TypeScript, PostgreSQL, Docker',
       role: 'Solo Developer',
       bullets: [
-        'Built a FastAPI pipeline that groups RSS reports of the same event into stories by headline wording (and by meaning when embeddings are on), and a React dashboard that compares claims across outlets.',
-        'Kept a figure only one outlet reports separate from a real disagreement: a claim is marked disputed only when two or more outlets give figures more than 5% apart. A dead feed is recorded as a failure, not as zero new articles.',
-        'Added private workspaces behind an SSRF guard that refuses private addresses, and 310 tests, including FastAPI integration tests, that run in GitHub Actions CI.',
+        'Built a Python and FastAPI pipeline that groups RSS reports about the same event, and a React dashboard for comparing coverage across outlets.',
+        'Separated figures reported by only one outlet from real conflicts: a claim is flagged as disputed only when two or more outlets report values more than 5% apart.',
+        'Added private workspaces with feed URL validation that blocks private network addresses, and ran FastAPI integration tests in GitHub Actions CI.',
       ],
     },
     {
@@ -80,13 +80,13 @@ export const resume = {
       stack: 'Next.js, TypeScript, PostgreSQL, Supabase, Playwright',
       role: 'Solo Developer',
       bullets: [
-        'Scoped each table to its owner with Postgres row-level security, checked by 305 pgTAP tests run as an authenticated user.',
-        'Wrote 1,564 unit tests, including the rule that a pending, declined or withdrawn invitation never counts as a connection, plus Playwright end-to-end tests with axe accessibility scans.',
+        'Implemented PostgreSQL row-level security and wrote pgTAP tests confirming authenticated users can access only their own records.',
+        'Unit-tested the rule that pending, declined, or withdrawn invitations never count as connections, and wrote Playwright end-to-end tests with axe accessibility checks.',
       ],
     },
     {
       name: 'SkillMatch',
-      detail: 'Workshop marketplace (BCIT team project)',
+      detail: 'Workshop marketplace (BCIT team project, three developers)',
       links: [
         { label: 'Live App', href: 'https://skillmatch-web.vercel.app/' },
         { label: 'Team Repo', href: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD' },
@@ -96,18 +96,19 @@ export const resume = {
       stack: 'React, Node.js, Express, MongoDB, JWT',
       role: 'Backend & DevOps Lead',
       bullets: [
-        'Built JWT-protected Express routes for attending a workshop, reviewing it after attending and publishing a new one to MongoDB.',
-        'Fixed NaN errors in the receipt’s price calculation so each ticket matches its workshop’s price, and added a scheduled ping that keeps the MongoDB Atlas connection warm.',
+        'Built Express REST API endpoints with JWT authentication for workshop registration, post-attendance reviews, and publishing workshops to MongoDB.',
+        'Debugged a receipt calculation that produced NaN prices, so each ticket showed its workshop’s correct price.',
       ],
     },
   ] as ResumeProject[],
   skills: [
-    ['Languages', 'TypeScript, JavaScript, Python, SQL, HTML/CSS'],
-    ['Web & APIs', 'React, Next.js, Node.js, Express, FastAPI, REST APIs, JWT auth, Tailwind CSS'],
-    ['Databases', 'PostgreSQL (row-level security), MongoDB, Supabase, Redis, SQLite'],
+    ['Languages', 'TypeScript, JavaScript, Python, SQL, HTML, CSS'],
+    ['Frontend', 'React, Next.js, Tailwind CSS'],
+    ['Backend & APIs', 'Node.js, Express, FastAPI, REST APIs, JWT authentication'],
+    ['Databases', 'PostgreSQL (row-level security), MongoDB, Supabase, SQLite, Redis'],
     [
-      'Testing & Delivery',
-      'Git, GitHub Actions (CI), Docker, Vitest, pytest, Playwright, unit, integration and end-to-end testing',
+      'Testing & Tools',
+      'Unit, integration, and end-to-end testing; Vitest, pytest, Playwright, axe, pgTAP; Git, GitHub Actions (CI), Docker',
     ],
   ] as [string, string][],
   education: {

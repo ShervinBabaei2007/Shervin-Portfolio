@@ -6,7 +6,7 @@ import { resume } from '../data/resume'
 /*
  * One plain, single-column document: no cards, icons or decoration, so it reads the same in a parser, on
  * screen and on paper. The print: variants also produce the downloadable PDF (npm run resume:pdf prints this
- * page). Type is 10pt in print and the PDF may run to two pages; do not shrink it to force one. The @page
+ * page). Type is 10pt in print and the PDF must fit on one page; cut content rather than shrink it. The @page
  * margins and the navy accent colour (--resume-accent) live in tailwind.css. Change these with the PDF in view.
  */
 // On phones, an invisible box around each link makes it big enough to tap.
@@ -75,13 +75,6 @@ function ResumePage() {
             ))}
           </p>
         </header>
-
-        <section className={section} aria-labelledby="resume-summary">
-          <h2 id="resume-summary" className={sectionHeading}>
-            Summary
-          </h2>
-          <p className={body}>{resume.summary}</p>
-        </section>
 
         <section className={section} aria-labelledby="resume-projects">
           <h2 id="resume-projects" className={sectionHeading}>
