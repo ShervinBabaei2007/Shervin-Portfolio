@@ -75,15 +75,30 @@ function WriteupsIndexPage() {
       <PageHero
         id="writeups-index-title"
         command="ls ./writeups"
-        title="Writeups on things I built"
+        title="Writeups"
         lead="Each writeup starts from real code in one of my projects, explains what it actually does, and ends with what I would change."
-      >
-        <p className="mt-6 mb-0 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px] text-muted-foreground">
-          <span>{plural(notes.length)}</span>
-          <span>{projectCount} projects</span>
-          <span>{totalMinutes} minutes of reading</span>
-        </p>
-      </PageHero>
+        aside={
+          <dl
+            aria-label="Totals"
+            className="m-0 flex flex-wrap gap-x-[clamp(28px,4vw,56px)] gap-y-4 self-end min-[900px]:justify-self-end"
+          >
+            {(
+              [
+                [notes.length, notes.length === 1 ? 'writeup' : 'writeups'],
+                [projectCount, 'projects'],
+                [totalMinutes, 'minutes of reading'],
+              ] as const
+            ).map(([value, label]) => (
+              <div key={label} className="flex flex-col-reverse gap-1">
+                <dt className="font-mono text-[13px] text-muted-foreground">{label}</dt>
+                <dd className="m-0 font-display text-[clamp(2.25rem,4vw,3rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        }
+      />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All writeups">
         <div className="border-t border-foreground/15" />
         {project && (

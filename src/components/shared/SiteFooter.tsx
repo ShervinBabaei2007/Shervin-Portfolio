@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { toast } from '@/lib/toast'
 import { useCopy } from '@/hooks/useCopy'
 import { useVancouverClock } from '@/hooks/useVancouverClock'
-import { availabilityLine, site } from '@/data/site'
+import { site } from '@/data/site'
 
 // The site's pages, listed in the footer row.
 const footerLinks = [
@@ -61,9 +61,10 @@ function SiteFooter() {
               >
                 Have an interesting <span className="text-primary">problem?</span>
               </h2>
-              <p className="m-0 max-w-[56ch] text-[17px] leading-[1.6] text-muted-foreground">
-                {availabilityLine()} Graduating {site.graduation}. Tell me what you&apos;re building and I&apos;ll reply
-                within two business days.
+              <p className="m-0 max-w-[64ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.6] text-muted-foreground">
+                Open to {site.availability.roles} in {site.availability.area.replace(' and ', ' or ')}. Graduating{' '}
+                {site.school}, {site.graduation}. Tell me what you&apos;re building and I&apos;ll reply within two
+                business days.
               </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 <Link

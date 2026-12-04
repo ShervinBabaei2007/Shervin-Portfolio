@@ -49,7 +49,7 @@ function WriteupPage() {
             ]}
             current={note.title}
           />
-          <header data-calm className="mt-[clamp(28px,4vw,48px)] max-w-[940px]">
+          <header data-calm className="mt-[clamp(28px,4vw,48px)]">
             <p className="rise m-0 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[13px] text-muted-foreground">
               <span className="max-w-full truncate">
                 <span className="text-primary">~</span> $ cat writeups/{note.slug}.md
@@ -71,7 +71,7 @@ function WriteupPage() {
               {note.title}
             </h1>
             <p
-              className="rise mt-6 mb-0 max-w-[62ch] text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-[1.55] text-text-body"
+              className="rise mt-6 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] tracking-[-0.012em] text-pretty text-text-body"
               style={{ '--d': '160ms' } as CSSProperties}
             >
               {note.summary}

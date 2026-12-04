@@ -238,7 +238,7 @@ test.describe('contact', () => {
     await hydrated(page)
     await page.getByLabel('Name').fill('Test Person')
     await page.locator('#contact-email').fill('test@example.com')
-    await page.getByRole('radio', { name: 'General Inquiry' }).click()
+    await page.getByLabel('Topic').selectOption('General Inquiry')
     await page.getByLabel('Message').fill('Hello there')
     await page.getByRole('button', { name: 'Send message' }).click()
     const alert = page.getByRole('alert').filter({ hasText: 'Message not sent' })
@@ -274,12 +274,8 @@ test.describe('small controls on touch screens', () => {
     expect(copyCode!.height).toBeGreaterThanOrEqual(43.5)
     await page.goto('/projects')
     await hydrated(page)
-    const filter = await page
-      .getByRole('group', { name: 'Filter projects by type' })
-      .getByRole('button')
-      .first()
-      .boundingBox()
-    expect(filter!.height).toBeGreaterThanOrEqual(43.5)
+    const caseStudy = await page.getByRole('link', { name: 'GitScribe case study' }).boundingBox()
+    expect(caseStudy!.height).toBeGreaterThanOrEqual(43.5)
     await page.goto('/contact')
     await hydrated(page)
     const copyEmail = await page.getByRole('button', { name: 'Copy email' }).boundingBox()
@@ -399,15 +395,17 @@ test.describe('the rail beside writeups and case studies', () => {
     await expect(page.locator(page.url().slice(page.url().indexOf('#')))).toBeInViewport()
   })
 
-  test('a case study shows the stack near the top and the contents list in the rail', async ({ page }) => {
+  test('a case study lists its stack under what I built and keeps the contents list in the left rail', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/work/skillmatch')
     await page.waitForLoadState('networkidle')
-    const why = (await page.locator('#built').boundingBox())!
-    const built = (await page.getByRole('heading', { name: 'Built with' }).boundingBox())!
-    expect(built.y).toBeLessThan(why.y)
+    const built = page.locator('#built')
+    await expect(built.getByRole('heading', { name: 'Built with' })).toBeVisible()
+    const box = (await built.boundingBox())!
     const contents = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!
-    expect(contents.x).toBeGreaterThan(why.x + why.width)
+    expect(contents.x + contents.width).toBeLessThan(box.x)
   })
 })
 

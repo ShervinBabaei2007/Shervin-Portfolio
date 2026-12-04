@@ -5,13 +5,10 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 const RECENT_LIMIT = 4
 
 type VisitsState = {
-  /** The category last chosen on the projects page. */
-  projectFilter: string
   /** Case-study slugs, most recent first. */
   recentProjects: string[]
   /** Writeup slugs the visitor has opened. */
   readWriteups: string[]
-  setProjectFilter: (filter: string) => void
   viewProject: (slug: string) => void
   readWriteup: (slug: string) => void
 }
@@ -42,17 +39,15 @@ const safeStorage: StateStorage = {
 }
 
 /**
- * What this browser remembers about its own visits: the projects filter, recently viewed case studies and writeups
+ * What this browser remembers about its own visits: recently viewed case studies and writeups
  * already read. It never leaves the browser. `skipHydration` keeps the first render on the defaults so it matches
  * the prerendered HTML; App calls `rehydrate()` after mount.
  */
 export const useVisitsStore = create<VisitsState>()(
   persist(
     (set) => ({
-      projectFilter: 'All',
       recentProjects: [],
       readWriteups: [],
-      setProjectFilter: (projectFilter) => set({ projectFilter }),
       viewProject: (slug) =>
         set((state) => ({
           recentProjects: [slug, ...state.recentProjects.filter((item) => item !== slug)].slice(0, RECENT_LIMIT),
@@ -65,8 +60,7 @@ export const useVisitsStore = create<VisitsState>()(
       version: 1,
       storage: createJSONStorage(() => safeStorage),
       skipHydration: true,
-      partialize: ({ projectFilter, recentProjects, readWriteups }) => ({
-        projectFilter,
+      partialize: ({ recentProjects, readWriteups }) => ({
         recentProjects,
         readWriteups,
       }),

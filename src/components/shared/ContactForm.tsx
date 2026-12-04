@@ -3,17 +3,9 @@ import { CircleAlert, CircleCheck } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from '@/components/ui/field'
+import { ChevronDown } from 'lucide-react'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { contactLimits, contactTopics, emailPattern } from '@/data/contact'
@@ -23,8 +15,15 @@ import { cn } from '@/lib/utils'
 const MESSAGE_MAX = contactLimits.message
 // A field marked invalid turns its inherited text red; typed text stays the normal colour, because red on the dark field is only 4.3:1.
 const FIELD_TEXT = 'text-foreground'
-// Fields sit on the page colour inside the tinted form card.
-const FIELD_BOX = 'rounded-md border-input bg-canvas shadow-none'
+// Fields are white on the light form card, and darker than the card in the dark theme.
+const FIELD_BOX = 'rounded-md border-input bg-white shadow-none dark:bg-canvas'
+
+// The hint in the empty message box, for the chosen topic.
+const placeholders: Record<string, string> = {
+  'Job Opportunity': 'The role, the team, and how you found me',
+  'Project Collaboration': 'What you are building, and where I could help',
+  'General Inquiry': 'What is on your mind',
+}
 
 type Values = { name: string; email: string; topic: string; message: string }
 type Errors = Partial<Record<keyof Values, string>>
@@ -44,12 +43,12 @@ function validate({ name, email, topic, message }: Values): Errors {
 }
 
 // Fields in the order they appear on screen, so focus goes to the topmost problem.
-const fieldOrder: (keyof Values)[] = ['topic', 'name', 'email', 'message']
-// The id to focus for the first invalid field (for the topic, its first radio button).
+const fieldOrder: (keyof Values)[] = ['name', 'email', 'topic', 'message']
+// The id to focus for the first invalid field.
 const focusId: Record<keyof Values, string> = {
   name: 'contact-name',
   email: 'contact-email',
-  topic: 'contact-topic-0',
+  topic: 'contact-topic',
   message: 'contact-message',
 }
 
@@ -169,32 +168,6 @@ function ContactForm() {
   return (
     <form className="flex flex-1 flex-col text-left" noValidate onSubmit={onSubmit}>
       <FieldGroup className="flex-1 gap-6">
-        {/* The topic is a row of pills; underneath they are radio buttons, so arrow keys and screen readers work. */}
-        <FieldSet data-invalid={Boolean(errors.topic)} className="gap-3">
-          <FieldLegend variant="label">What is this about?</FieldLegend>
-          <RadioGroupPrimitive.Root
-            className="flex flex-wrap gap-2"
-            value={values.topic}
-            onValueChange={(value) => update('topic', value)}
-            aria-invalid={Boolean(errors.topic)}
-            aria-describedby={describedBy('topic')}
-            aria-required="true"
-            aria-label="What is this about?"
-          >
-            {contactTopics.map((topic, index) => (
-              <RadioGroupPrimitive.Item
-                key={topic}
-                value={topic}
-                id={`contact-topic-${index}`}
-                className="inline-flex h-10 cursor-pointer items-center rounded-full border border-foreground/25 bg-transparent px-4 text-[15px] text-foreground transition-colors hover:border-foreground data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background pointer-coarse:h-11"
-              >
-                {topic}
-              </RadioGroupPrimitive.Item>
-            ))}
-          </RadioGroupPrimitive.Root>
-          {errors.topic && <FieldError id="contact-topic-error">{errors.topic}</FieldError>}
-        </FieldSet>
-
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field data-invalid={Boolean(errors.name)}>
             <FieldLabel htmlFor="contact-name">Name</FieldLabel>
@@ -234,6 +207,39 @@ function ContactForm() {
           </Field>
         </div>
 
+        {/* A native select: the first topic is chosen to start with, and the keyboard and screen readers know it. */}
+        <Field data-invalid={Boolean(errors.topic)}>
+          <FieldLabel htmlFor="contact-topic">Topic</FieldLabel>
+          <div className="relative">
+            <select
+              id="contact-topic"
+              name="topic"
+              value={values.topic}
+              onChange={(event) => update('topic', event.target.value)}
+              className={cn(
+                FIELD_TEXT,
+                FIELD_BOX,
+                'h-12 w-full cursor-pointer appearance-none border px-3.5 pr-10 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              )}
+              aria-invalid={Boolean(errors.topic)}
+              aria-describedby={describedBy('topic')}
+              aria-required="true"
+            >
+              {contactTopics.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={18}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
+          {errors.topic && <FieldError id="contact-topic-error">{errors.topic}</FieldError>}
+        </Field>
+
         <Field className="flex-1" data-invalid={Boolean(errors.message)}>
           <div className="flex items-baseline justify-between gap-3">
             <FieldLabel htmlFor="contact-message">Message</FieldLabel>
@@ -247,6 +253,7 @@ function ContactForm() {
             value={values.message}
             onChange={(event) => update('message', event.target.value)}
             onBlur={() => check('message')}
+            placeholder={placeholders[values.topic]}
             className={cn(FIELD_TEXT, FIELD_BOX, 'field-sizing-fixed min-h-[168px] flex-1')}
             maxLength={MESSAGE_MAX}
             rows={6}
@@ -279,7 +286,7 @@ function ContactForm() {
             type="submit"
             disabled={status === 'sending'}
             aria-busy={status === 'sending'}
-            className="h-12 rounded-full bg-foreground px-6 text-base text-background hover:bg-primary-fill hover:text-primary-foreground"
+            className="h-12 rounded-full bg-primary-fill px-6 text-base text-primary-foreground hover:bg-primary-fill-hover"
           >
             {status === 'sending' ? (
               <>
@@ -289,7 +296,9 @@ function ContactForm() {
               'Send message'
             )}
           </Button>
-          <p className="m-0 text-[15px] text-muted-foreground">I reply within two business days.</p>
+          <p className="m-0 text-[15px] text-muted-foreground">
+            Sent straight to my inbox. I reply within two business days.
+          </p>
         </div>
       </FieldGroup>
     </form>

@@ -3,7 +3,14 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { availabilityLine, site } from '../src/data/site'
 import { notes } from '../src/data/notes'
-import { flagshipProjects, moreProjects, projects } from '../src/data/projects'
+import {
+  earlierProjects,
+  featuredProject,
+  flagshipProjects,
+  listedProjects,
+  moreProjects,
+  projects,
+} from '../src/data/projects'
 import { caseStudySections } from '../src/lib/caseStudySections'
 
 /** The slug of the project `step` places after (or before, when negative) another in the case-study order. */
@@ -37,7 +44,7 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   await expect(tagline).toContainText('Full-stack developer who goes')
   await expect(tagline).toContainText('the stack.')
   await expect(page.locator('#home')).toContainText('$ whoami')
-  await expect(page.locator('#home')).toContainText('Seeking full-time junior developer roles')
+  await expect(page.locator('#home')).toContainText('Seeking full-time developer roles')
   await expect(page.locator('#home')).toContainText('Vancouver · Toronto')
   await expect(page.locator('#home')).not.toContainText(/co-op|internship/i)
   // Inspect is a toggle button in the status card that reports its state.
@@ -127,33 +134,32 @@ test('prerendered pages hydrate without errors', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('home shows the best work first, the lab after the first two, and links to every project', async ({ page }) => {
+test('home shows the featured project, the other flagships, and links to every project', async ({ page }) => {
   await page.goto('/')
-  // The flagships in data order (best work first), with the way into the lab after the first row.
+  // The featured project first, then the other flagships in data order.
   expect(flagshipProjects.map((project) => project.slug)).toEqual([
     'tu-do',
     'signaldesk',
     'skillmatch',
     'network-growth-assistant',
   ])
+  expect(featuredProject.slug).toBe('signaldesk')
   const headings = page.locator('#work h3')
-  await expect(headings).toHaveText([
-    flagshipProjects[0].name,
-    flagshipProjects[1].name,
-    'Can one visitor use up everyone’s requests?',
-    flagshipProjects[2].name,
-    flagshipProjects[3].name,
-  ])
-  // Every flagship, team projects included, is the same card with the same actions.
-  for (const project of flagshipProjects) {
+  await expect(headings).toHaveText(['SignalDesk', 'Tu-Do', 'SkillMatch', 'Network Growth Assistant'])
+  // The cards say what each project is without a "My part" line.
+  await expect(page.locator('#work')).not.toContainText('My part')
+  // Every flagship, team projects included, links to its case study; only the featured one links to its code here.
+  for (const project of flagshipProjects)
     await expect(page.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
       'href',
       `/work/${project.slug}`,
     )
-    await expect(page.getByRole('link', { name: `${project.name} source code on GitHub` })).toBeVisible()
-  }
-  // The lab has one way in from the home page; the old token-bucket demo is gone.
-  await expect(page.locator('#work').getByRole('link', { name: /Try the experiment/ })).toHaveAttribute('href', '/lab')
+  await expect(page.locator('#work').getByRole('link', { name: /source code on GitHub/ })).toHaveCount(1)
+  // The lab has one way in from the home page, as the last row of the writeups; the old token-bucket demo is gone.
+  await expect(page.locator('#writeups').getByRole('link', { name: /Can one visitor use up/ })).toHaveAttribute(
+    'href',
+    '/lab',
+  )
   await expect(page.locator('#lab')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Send request' })).toHaveCount(0)
   // Each card shows its main tools and opens the live app and the code in one click.
@@ -163,7 +169,7 @@ test('home shows the best work first, the lab after the first two, and links to 
     'href',
     flagshipProjects[0].live!,
   )
-  await expect(page.getByRole('link', { name: `${flagshipProjects[0].name} source code on GitHub` })).toBeVisible()
+  await expect(page.getByRole('link', { name: `${featuredProject.name} source code on GitHub` })).toBeVisible()
   // The next two projects by quality are one click away from home.
   for (const project of moreProjects.slice(0, 2))
     await expect(page.locator('#work').getByRole('link', { name: project.name, exact: true })).toHaveAttribute(
@@ -181,12 +187,35 @@ test('the About page tells the story, lists the tools, and answers employer ques
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about$/)
   await expect(page).toHaveTitle(/^About \|/)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('has never been enough for me')
-  await expect(page.locator('#story-title ~ *, section h3').filter({ hasText: 'How I debug' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('When something works, I still want to know why.')
+  // No resume or email buttons in the header; the photo sits beside the text.
+  const hero = page.locator('section[aria-labelledby="about-page-title"]')
+  await expect(hero.getByRole('link')).toHaveCount(0)
+  // Six short sections, in reading order.
+  const story = page.locator('section[aria-labelledby="story-title"]')
+  await expect(story.locator('h3')).toHaveText([
+    'How I got here',
+    'How I debug',
+    'How I test',
+    'On a team',
+    'How I use AI tools',
+    'What I want next',
+  ])
+  await expect(story.getByRole('link', { name: /Read how I found it/ })).toHaveAttribute(
+    'href',
+    '/writeups/one-blocking-call-froze-my-bot',
+  )
+  // The pull requests lead with the open-source one, and each opens on GitHub.
+  const pulls = page.locator('#pull-requests > ul > li')
+  await expect(pulls).toHaveCount(6)
+  await expect(pulls.first()).toContainText('Crawlee #4163')
+  await expect(pulls.first().getByRole('link')).toHaveAttribute('href', 'https://github.com/apify/crawlee/pull/4163')
   await expect(page.getByText(`Used in ${projects.length} of ${projects.length} projects`)).toBeVisible()
   await hydrated(page)
+  // Two photos, and the one in the red polo is not among them.
   const photos = page.getByRole('group', { name: 'Choose a photo' }).getByRole('button')
-  await expect(photos).toHaveCount(3)
+  await expect(photos).toHaveCount(2)
+  await expect(page.locator('img[alt*="red polo"]')).toHaveCount(0)
   await photos.nth(1).click()
   await expect(photos.nth(1)).toHaveAttribute('aria-pressed', 'true')
   const first = page.getByRole('button', { name: 'Are you available, and where?' })
@@ -276,7 +305,7 @@ test('case study is a shareable page with team context, code, and trade-off', as
     'href',
     'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD',
   )
-  await expect(page.getByRole('heading', { name: 'How a request flows' })).toBeVisible()
+  await expect(page.locator('#works')).toContainText('How a request flows')
   await expect(page.getByRole('heading', { name: 'The trade-off' })).toBeVisible()
   await expect(page.locator('[data-code-block]')).toContainText("router.post('/:id/attend'")
   const screenshot = page.getByRole('img', { name: /SkillMatch dashboard/ })
@@ -290,7 +319,11 @@ test('case study is a shareable page with team context, code, and trade-off', as
 
 test('the lab is its own page and linked from home', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /Try the experiment/ }).click()
+  await hydrated(page)
+  await page
+    .locator('#writeups')
+    .getByRole('link', { name: /Can one visitor use up/ })
+    .click()
   await expect(page).toHaveURL(/\/lab$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Rate-limiter lab' })).toBeVisible()
   await expect(page.locator('[data-limiter-demo]')).toBeVisible()
@@ -301,9 +334,12 @@ test('case study opens with actions and jump links to its sections', async ({ pa
   const live = page.getByRole('link', { name: 'Live project' })
   await expect(live).toHaveAttribute('href', 'https://skillmatch-web.vercel.app/')
   await page.waitForLoadState('networkidle')
-  await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'The trade-off' }).click()
-  await expect(page).toHaveURL(/#tradeoff$/)
-  await expect(page.locator('#tradeoff')).toBeInViewport()
+  await page
+    .getByRole('navigation', { name: 'On this page' })
+    .getByRole('link', { name: 'Outcome and trade-off' })
+    .click()
+  await expect(page).toHaveURL(/#outcome$/)
+  await expect(page.locator('#outcome')).toBeInViewport()
 })
 
 test('the resume prints on one US Letter page and hides the screen-only toolbar', async ({ page }) => {
@@ -349,7 +385,7 @@ const contactForm = (page: Page) => page.locator('main form')
 const fillContact = async (page: Page, skip?: 'topic') => {
   await contactForm(page).getByLabel('Name', { exact: true }).fill('Ada Lovelace')
   await contactForm(page).getByLabel('Email', { exact: true }).fill('ada@example.com')
-  if (skip !== 'topic') await page.getByRole('radio', { name: 'Job Opportunity' }).click()
+  if (skip !== 'topic') await contactForm(page).getByLabel('Topic').selectOption('Job Opportunity')
   await contactForm(page).getByLabel('Message', { exact: true }).fill('Hello, I would like to talk about a co-op.')
 }
 
@@ -379,11 +415,14 @@ test.describe('contact form', () => {
     await expect(page.getByText('Enter your name.')).toBeHidden()
   })
 
-  test('starts with the first topic chosen, and the topic pills are radio buttons', async ({ page }) => {
-    await expect(page.getByRole('radio', { name: 'Job Opportunity' })).toHaveAttribute('aria-checked', 'true')
-    await page.getByRole('radio', { name: 'General Inquiry' }).click()
-    await expect(page.getByRole('radio', { name: 'General Inquiry' })).toHaveAttribute('aria-checked', 'true')
-    await expect(page.getByRole('radio', { name: 'Job Opportunity' })).toHaveAttribute('aria-checked', 'false')
+  test('starts with the first topic chosen, and the message hint follows the topic', async ({ page }) => {
+    const topic = contactForm(page).getByLabel('Topic')
+    const message = contactForm(page).getByLabel('Message', { exact: true })
+    await expect(topic).toHaveValue('Job Opportunity')
+    await expect(message).toHaveAttribute('placeholder', 'The role, the team, and how you found me')
+    await topic.selectOption('General Inquiry')
+    await expect(topic).toHaveValue('General Inquiry')
+    await expect(message).toHaveAttribute('placeholder', 'What is on your mind')
   })
 
   test('rejects an email that is not an email address', async ({ page }) => {
@@ -522,7 +561,7 @@ test('a slow page change shows a progress bar, and a fast one does not', async (
   })
   await page.goto('/writeups')
   // No waiting for the network to go quiet: the delayed contact chunk is already being fetched and would finish first.
-  await expect(page.getByRole('heading', { name: /Writeups on things I built/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Writeups' })).toBeVisible()
   await hydrated(page)
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   const bar = page.locator('[data-nav-progress]')
@@ -597,7 +636,9 @@ test.describe('reading width', () => {
           [...document.querySelectorAll('main p, main li:not(:has(p))')]
             .filter(
               (element) =>
-                (element.textContent ?? '').trim().length >= 70 && !element.closest('pre, [aria-hidden="true"]'),
+                (element.textContent ?? '').trim().length >= 70 &&
+                // The page header's lead runs the full width on purpose, in large type.
+                !element.closest('pre, [aria-hidden="true"], [data-calm]'),
             )
             .map((element) => ({
               width: Math.round(element.getBoundingClientRect().width),
@@ -612,30 +653,28 @@ test.describe('reading width', () => {
   }
 })
 
-test('case study text fills the column up to the rail, with no empty gap between them', async ({ page }) => {
+test('case study sections are a reading column with the contents list on their left', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/work/skillmatch')
   await page.waitForLoadState('networkidle')
   const rail = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!
-  for (const id of ['learned', 'next']) {
+  for (const id of ['what', 'built', 'outcome']) {
     const section = (await page.locator(`#${id}`).boundingBox())!
-    // The sections are a wide column with the rail to the right of it...
-    expect(section.width, `#${id}`).toBeGreaterThan(800)
-    expect(rail.x, `#${id}`).toBeGreaterThan(section.x + section.width)
-    // ...the paragraph fills that column, and only the normal gutter separates it from the rail.
-    const text = (await page.locator(`#${id} p`).first().boundingBox())!
-    expect(text.width, `#${id}`).toBeGreaterThan(section.width * 0.95)
-    expect(rail.x - (text.x + text.width), `#${id}`).toBeLessThan(80)
+    expect(section.x, `#${id}`).toBeGreaterThan(rail.x + rail.width)
+    // Wide enough to read comfortably, narrow enough that lines do not run on.
+    expect(section.width, `#${id}`).toBeGreaterThan(600)
+    expect(section.width, `#${id}`).toBeLessThan(780)
   }
 })
 
 test('body text lines stay under about 120 characters on case studies and writeups', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
-  for (const path of ['/work/skillmatch', '/writeups/skillmatch-attend-race-condition']) {
+  for (const path of ['/work/signaldesk', '/writeups/skillmatch-attend-race-condition']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     const longest = await page.evaluate(() => {
-      const paragraph = [...document.querySelectorAll('main p')].find(
+      // The prose column; the outcome's two narrow columns are meant to be shorter.
+      const paragraph = [...document.querySelectorAll('main p:not(#outcome p)')].find(
         (element) => (element.textContent ?? '').length > 260 && element.firstChild?.nodeType === Node.TEXT_NODE,
       )!
       const node = paragraph.firstChild as Text
@@ -662,7 +701,7 @@ test('body text lines stay under about 120 characters on case studies and writeu
   }
 })
 
-test('writeups are centred and their header uses the 940px reading column', async ({ page }) => {
+test('writeups are centred and their header runs the full width of the page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/writeups/skillmatch-attend-race-condition')
   await page.waitForLoadState('networkidle')
@@ -672,9 +711,11 @@ test('writeups are centred and their header uses the 940px reading column', asyn
   expect(Math.abs(article.x - main.x - (main.x + main.width - article.x - article.width))).toBeLessThan(2)
   // The header runs the full width of the page content, and the title is not squeezed into half of it.
   expect(article.width).toBeGreaterThan(1000)
-  // The title column is the same 940px reading column as the other page headers.
+  // Like every page header, the title and lead use the full width, so the lead reads in long, easy lines.
   const title = (await page.locator('#note-title').boundingBox())!
-  expect(Math.round(title.width)).toBe(940)
+  const header = (await page.locator('article header').boundingBox())!
+  expect(header.width).toBeGreaterThan(1100)
+  expect(title.width).toBeGreaterThan(header.width - 2)
   // Body paragraphs fill the column up to the rail, which sits to their right.
   const paragraph = (await page.locator('#note-body > p').first().boundingBox())!
   const rail = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!
@@ -714,22 +755,20 @@ test.describe('the end of a page', () => {
   })
 })
 
-test('the case-study header puts the actions beside the title on desktop and below it on a phone', async ({ page }) => {
+test('the case-study header puts the actions in one row under the title and its one-line summary', async ({ page }) => {
   const position = async () =>
     page.evaluate(() => {
-      const title = document.querySelector('#case-study-title')!.getBoundingClientRect()
-      const live = [...document.querySelectorAll('main header a')]
-        .find((a) => a.textContent?.includes('Live project'))!
-        .getBoundingClientRect()
+      const summary = document.querySelector('#case-study-title + p')!.getBoundingClientRect()
+      const links = [...document.querySelectorAll('main header a')].map((a) => a.getBoundingClientRect())
       return {
-        besideTitle: live.left >= title.right - 1 || live.left > title.left + 300,
-        below: live.top >= title.bottom - 1,
+        below: links.every((link) => link.top >= summary.bottom - 1),
+        oneRow: links.every((link) => Math.abs(link.top + link.height / 2 - (links[0].top + links[0].height / 2)) < 6),
       }
     })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/work/skillmatch')
   await page.waitForLoadState('networkidle')
-  expect((await position()).besideTitle).toBe(true)
+  expect(await position()).toEqual({ below: true, oneRow: true })
   await page.setViewportSize({ width: 390, height: 844 })
   expect((await position()).below).toBe(true)
 })
@@ -915,23 +954,24 @@ test('writeups: listed on the writeups page, own pages, linked from case studies
   await expect(page.locator('article code').first()).toBeVisible()
   await page.getByRole('link', { name: /Case study/ }).click()
   await expect(page).toHaveURL(/\/work\/skillmatch$/)
-  await expect(page.getByRole('link', { name: /Read the writeup/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Writeup from this project/ })).toHaveAttribute(
     'href',
     '/writeups/skillmatch-attend-race-condition',
   )
 })
 
-test('a case study opens with what it is, and the screenshots come after how it works', async ({ page }) => {
+test('a case study reads what it is, how it works, what I built, the code, then the screens', async ({ page }) => {
   await page.goto('/work/skillmatch')
   const y = async (locator: ReturnType<typeof page.locator>) => (await locator.boundingBox())!.y
-  const what = await y(page.getByRole('heading', { name: 'What it is' }))
-  const flow = await y(page.getByRole('heading', { name: 'How a request flows' }))
-  const works = await y(page.getByRole('heading', { name: 'How it works' }))
-  const media = await y(page.locator('#media'))
-  const built = await y(page.locator('#built'))
-  expect(what).toBeLessThan(flow)
-  expect(works).toBeLessThan(media)
-  expect(media).toBeLessThan(built)
+  const order = [
+    await y(page.locator('#what')),
+    await y(page.locator('#works')),
+    await y(page.locator('#built')),
+    await y(page.locator('#code')),
+    await y(page.locator('#media')),
+    await y(page.locator('#outcome')),
+  ]
+  expect(order).toEqual([...order].sort((a, b) => a - b))
   // Copy link is a utility, so it sits beside the breadcrumb, above the title and away from the actions.
   const copy = (await page.getByRole('button', { name: 'Copy link' }).boundingBox())!
   const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
@@ -953,25 +993,28 @@ test('every case study lists a table-of-contents entry for each of its sections,
     // Nothing is rendered that the list does not know about.
     const rendered = [
       'what',
-      'does',
-      'works',
-      'media',
       'why',
+      'example',
+      'walkthrough',
+      'works',
       'built',
       'feedback',
       'code',
       'run',
+      'tests',
+      'media',
       'outcome',
-      'tradeoff',
-      'learned',
-      'next',
     ]
-    const present = rendered.filter((id) => html.includes(`<section id="${id}"`))
+    // Behind a sign-in the walkthrough leads the page above the contents list, so the list leaves it out.
+    const leads = project.walkthrough && project.access?.kind === 'account'
+    const present = rendered.filter((id) => html.includes(`<section id="${id}"`) && !(leads && id === 'walkthrough'))
     expect(present.sort(), project.slug).toEqual(sections.map((section) => section.id).sort())
   }
 })
 
-test('a case study header has one filled action; source and writeups are plain links under it', async ({ page }) => {
+test('a case study header has one filled action, the source link beside it, and the writeup at the end', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/work/signaldesk')
   const header = page.locator('main header')
@@ -981,23 +1024,23 @@ test('a case study header has one filled action; source and writeups are plain l
   await expect(filled).toHaveCount(1)
   await expect(filled).toHaveText(/Try the demo/)
   const demo = (await filled.boundingBox())!
-  for (const name of [/Source code/, /Read the writeup/]) {
-    const link = header.getByRole('link', { name })
-    await expect(link).toBeVisible()
-    expect((await link.boundingBox())!.y).toBeGreaterThan(demo.y)
-  }
+  const source = (await header.getByRole('link', { name: /Source code/ }).boundingBox())!
+  expect(source.x).toBeGreaterThan(demo.x + demo.width)
+  expect(Math.abs(source.y + source.height / 2 - (demo.y + demo.height / 2))).toBeLessThan(6)
+  // The writeup is a card after the last section, not a header link.
+  await expect(header.getByRole('link', { name: /writeup/i })).toHaveCount(0)
+  const writeup = (await page.getByRole('link', { name: /Writeup from this project/ }).boundingBox())!
+  expect(writeup.y).toBeGreaterThan((await page.locator('#outcome').boundingBox())!.y)
 })
 
-test('the projects page lists the first project first', async ({ page }) => {
+test('the projects page lists the featured project first', async ({ page }) => {
   await page.goto('/projects')
-  await expect(page.locator('[data-project-card]').first()).toContainText(projects[0].name)
+  await expect(page.locator('[data-project-card]').first()).toContainText(featuredProject.name)
 })
 
-test('a project with several writeups links to the list filtered to it', async ({ page }) => {
+test('a project with several writeups links to each of them', async ({ page }) => {
   await page.goto('/work/network-growth-assistant')
-  await page.getByRole('link', { name: /Read the writeups/ }).click()
-  await expect(page).toHaveURL(/\/writeups\?project=network-growth-assistant$/)
-  await expect(page.locator('main li a[href^="/writeups/"]')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: /Writeup from this project/ })).toHaveCount(2)
 })
 
 test('a page whose code fails to load shows a reload prompt, not a blank site', async ({ page }) => {
@@ -1024,11 +1067,11 @@ test('a slow page keeps the current page on screen, then shows the new one', asy
     await route.continue()
   })
   await page.goto('/writeups')
-  await expect(page.getByRole('heading', { name: /Writeups on things I built/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Writeups' })).toBeVisible()
   await hydrated(page)
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' }).click()
   release()
-  await expect(page.getByRole('heading', { name: /Writeups on things I built/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Writeups' })).toBeVisible()
   await expect(page.locator('[aria-label="Loading page"]')).toHaveCount(0)
 
   await expect(page).toHaveURL(/\/contact$/, { timeout: 5000 })
@@ -1200,10 +1243,13 @@ test('form field outlines are at least 3:1 against the page and the card, in lig
       }
       const field = document.querySelector('#contact-email') as HTMLElement
       const border = getComputedStyle(field).borderTopColor
-      // The fields sit on the page colour inside the tinted form card, so check against both.
-      return { page: ratio(border, resolve('--background')), card: ratio(border, resolve('--color-surface-hover')) }
+      // The outline sits between the field's own fill and the form card, so check against both.
+      return {
+        field: ratio(border, getComputedStyle(field).backgroundColor),
+        card: ratio(border, resolve('--color-surface')),
+      }
     })
-    expect(ratios.page, `${theme} against the page`).toBeGreaterThanOrEqual(3)
+    expect(ratios.field, `${theme} against the field`).toBeGreaterThanOrEqual(3)
     expect(ratios.card, `${theme} against a card`).toBeGreaterThanOrEqual(3)
     await context.close()
   }
@@ -1229,27 +1275,28 @@ test('a case study answers who it was for, my part, and the key decision, and st
   await page.goto('/work/signaldesk')
   const facts = page.getByLabel('At a glance')
   const labels = await facts.locator('dt').allInnerTexts()
-  expect(labels).toEqual(['BUILT FOR', 'MY PART', 'KEY DECISION'])
+  expect(labels).toEqual(['Built for', 'My part', 'Key decision'])
   // The result is said once, in Outcome, rather than in the glance row as well.
   await expect(facts).not.toContainText('Built solo in nine days')
   await expect(page.locator('#outcome')).toContainText('Built solo in nine days')
   await expect(page.locator('#why')).toHaveCount(0)
 })
 
-test('SignalDesk shows one real story comparison right under its introduction', async ({ page }) => {
+test('SignalDesk shows one real story comparison right after its introduction, and what its tests prove', async ({
+  page,
+}) => {
   await page.goto('/work/signaldesk')
-  const figure = page.locator('main header figure')
-  await expect(figure.getByRole('heading', { name: /One story, compared/ })).toBeVisible()
-  await expect(figure).toContainText('What the outlets reported')
-  await expect(figure).toContainText('What SignalDesk surfaced')
+  const example = page.locator('#example')
+  await expect(example.getByRole('heading', { name: 'One story, compared' })).toBeVisible()
+  await expect(example).toContainText('The Microsoft outage: 12 reports from 9 outlets')
   // Why a figure only one outlet reports is not counted as a contradiction.
-  await expect(figure).toContainText('disputed only when two or more outlets make it')
-  await expect(figure.getByRole('img').first()).toHaveAttribute('alt', /Where outlets differ|where outlets differ/)
-  // It comes before the facts row, and the read-only demo is still the first action.
-  const figureTop = (await figure.boundingBox())!.y
-  const glanceTop = (await page.getByLabel('At a glance').boundingBox())!.y
-  expect(figureTop).toBeLessThan(glanceTop)
+  await expect(example.getByRole('heading', { name: 'The rule' })).toBeVisible()
+  await expect(example).toContainText('disputed only when two or more outlets make it')
+  await expect(example.getByRole('img').first()).toHaveAttribute('alt', /where outlets differ/i)
+  // It follows the introduction, and the read-only demo is still the first action.
+  expect((await example.boundingBox())!.y).toBeGreaterThan((await page.locator('#what').boundingBox())!.y)
   await expect(page.locator('main header a').first()).toHaveText(/Try the demo/)
+  await expect(page.locator('#tests li')).toHaveCount(4)
 })
 
 test('the 404 page and the resume page offer a way onward', async ({ page }) => {
@@ -1327,29 +1374,40 @@ test('reduced motion: no infinite animations keep running on the home page', asy
   expect(running).toEqual([])
 })
 
-test('projects page filters by type', async ({ page }) => {
+test('projects page shows the flagships as cards, more projects as rows, then earlier work', async ({ page }) => {
   await page.goto('/projects')
-  // Wait for hydration, otherwise the click can land before React attaches its handlers.
-  await page.waitForLoadState('networkidle')
-  const cards = page.locator('[data-project-card]')
-  await expect(cards).toHaveCount(projects.length)
-  // Every project in data order, best work first: the flagships, then the rest.
-  await expect(cards.locator('h2')).toHaveText(projects.map((project) => project.name))
-  await page.getByRole('button', { name: /^Hackathon/ }).click()
-  await expect(page.getByRole('button', { name: /^Hackathon/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(cards).toHaveCount(projects.filter((project) => project.category === 'Hackathon').length)
-  await page.getByRole('button', { name: /^All/ }).click()
-  await expect(cards).toHaveCount(projects.length)
-  // Cards without a screenshot show a short code preview instead.
-  await expect(page.locator('[data-project-card]').filter({ hasText: 'Warrior’s Path' })).toContainText(
-    "WARRIOR'S PATH",
-  )
-  await expect(page.getByRole('link', { name: /More on GitHub/ })).toHaveAttribute('href', /github\.com/)
+  // Every project is on the page once.
+  await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
+  const main = page.getByRole('region', { name: 'Main projects' })
+  await expect(main.locator('h2')).toHaveText([
+    featuredProject.name,
+    ...flagshipProjects.filter((project) => project !== featuredProject).map((project) => project.name),
+  ])
+  const more = page.getByRole('region', { name: /More projects/ })
+  await expect(more.getByRole('heading', { level: 2 })).toHaveText(`More projects · ${listedProjects.length}`)
+  await expect(more.locator('h3')).toHaveText(listedProjects.map((project) => project.name))
+  for (const project of listedProjects) {
+    await expect(more.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
+      'href',
+      `/work/${project.slug}`,
+    )
+    await expect(more).toContainText(project.worthALook!)
+  }
+  await expect(more).toContainText('Hackathon · Mar 2026 · Top 6 of 36')
+  const earlier = page.getByRole('region', { name: 'Earlier projects' })
+  for (const project of earlierProjects)
+    await expect(earlier.getByRole('link', { name: new RegExp(project.name) })).toHaveAttribute(
+      'href',
+      `/work/${project.slug}`,
+    )
+  await expect(page.getByRole('link', { name: /View more on GitHub/ })).toHaveAttribute('href', /github\.com/)
 })
 
 test('writeups are listed newest first, grouped by month, with totals at the top', async ({ page }) => {
   await page.goto('/writeups')
-  await expect(page.locator('main')).toContainText(`${notes.length} writeups`)
+  const totals = page.getByLabel('Totals')
+  await expect(totals.locator('dd').first()).toHaveText(String(notes.length))
+  await expect(totals.locator('dt').first()).toHaveText('writeups')
   const cards = page.locator('main li a[href^="/writeups/"]')
   await expect(cards).toHaveCount(notes.length)
   await expect(cards.first()).toHaveAttribute('href', `/writeups/${notes[0].slug}`)
@@ -1364,7 +1422,7 @@ test('the Contact page has every way to reach me and the form', async ({ page })
   await expect(page).toHaveURL(/\/contact$/)
   await expect(page.getByRole('heading', { level: 1, name: /Have an interesting problem/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Connect professionally/ })).toHaveAttribute('href', /linkedin/)
-  await expect(page.getByRole('heading', { name: 'Send a message' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Or send a message' })).toBeVisible()
   // The Contact page is already the question, so its footer is only the bottom row.
   await expect(page.locator('#contact-title')).toHaveCount(0)
 })
@@ -1377,13 +1435,11 @@ test('each new writeup opens and is linked from its project page', async ({ page
     ['tu-do', 'tu-do-theme-switching-at-random'],
   ]
   for (const [project, note] of pairs) {
-    // The project page's writeup button opens the writeup, or the project's filtered list when it has several.
+    // The project page ends with a card for each of its writeups.
     await page.goto(`/work/${project}`)
-    await page.getByRole('link', { name: /Read the writeup/ }).click()
-    await expect(page).toHaveURL(/\/writeups/)
-    if (!page.url().endsWith(`/writeups/${note}`)) {
-      await expect(page.locator(`a[href="/writeups/${note}"]`).first()).toBeVisible()
-    }
+    await expect(
+      page.getByRole('link', { name: /Writeup from this project/ }).and(page.locator(`[href="/writeups/${note}"]`)),
+    ).toBeVisible()
     await page.goto(`/writeups/${note}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     expect(await page.locator('pre').count()).toBeGreaterThan(0)
@@ -1411,17 +1467,22 @@ test('back to top appears after scrolling and returns to the top', async ({ page
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5)
 })
 
-test('inner page headings use the design’s column: 820px for the title, 560px for the lead', async ({ page }) => {
+test('inner page headings and their lead run the full width of the page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
-  for (const [path, id] of [
-    ['/writeups', 'writeups-index-title'],
-    ['/projects', 'projects-title'],
-  ]) {
+  // The Writeups page shares its header row with the totals, so its text column is narrower.
+  for (const [path, id, min] of [
+    ['/writeups', 'writeups-index-title', 700],
+    ['/projects', 'projects-title', 1100],
+  ] as const) {
     await page.goto(path)
     const title = (await page.locator(`#${id}`).boundingBox())!
     const lead = (await page.locator(`#${id} + p`).boundingBox())!
-    expect(Math.round(title.width), path).toBe(820)
-    expect(Math.round(lead.width), path).toBe(560)
+    expect(title.width, path).toBeGreaterThan(min)
+    expect(Math.round(lead.width), path).toBe(Math.round(title.width))
+    // Large enough to read comfortably at that width.
+    expect(
+      await page.locator(`#${id} + p`).evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+    ).toBeGreaterThan(21)
   }
 })
 
@@ -1639,7 +1700,7 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
   await expect(layer).toHaveAttribute('data-state', 'view')
 })
 
-test('project cards name the case study, and say what the live app needs before you open it', async ({ page }) => {
+test('project cards name the case study, and put what the live app needs in its link name', async ({ page }) => {
   await page.goto('/')
   const work = page.locator('#work')
   await expect(work.getByRole('link', { name: 'SignalDesk case study' })).toHaveAttribute('href', '/work/signaldesk')
@@ -1647,8 +1708,9 @@ test('project cards name the case study, and say what the live app needs before 
     name: 'Open the SignalDesk live app (No sign-up needed: choose “Browse read-only”)',
   })
   await expect(demo).toHaveText(/Try the demo/)
-  await expect(demo.locator('xpath=following-sibling::span[1]')).toHaveText('No sign-up, read-only')
-  await expect(work).toContainText('Sign-up required')
+  // The access note is not repeated as text beside the link.
+  await expect(work).not.toContainText('No sign-up')
+  await expect(work).not.toContainText('Sign-up required')
   // Each card has one pill-shaped action; the tools are plain text, not a second row of pills.
   const card = work.getByRole('heading', { name: 'SignalDesk' }).locator('xpath=ancestor::div[2]')
   await expect(card.getByRole('list', { name: 'SignalDesk main tools' })).toContainText('Python')
@@ -1664,7 +1726,8 @@ test('project cards name the case study, and say what the live app needs before 
 test('a case study behind a sign-in shows its main workflow without an account', async ({ page }) => {
   await page.goto('/work/network-growth-assistant')
   await expect(page.getByRole('heading', { name: 'See it without an account' })).toBeVisible()
-  await expect(page.locator('main header')).toContainText('Sign-up required')
+  // The header has no access notes, only the actions.
+  await expect(page.locator('main header')).not.toContainText(/sign-up/i)
   // The account-free walkthrough is the first action, before the external app link.
   const actions = page.locator('main header a')
   await expect(actions.first()).toHaveText(/See it without an account/)
@@ -1675,8 +1738,9 @@ test('SkillMatch leads with a 3-screen registration walkthrough, the team, and o
   await page.goto('/work/skillmatch')
   await hydrated(page)
   const header = page.locator('main header')
-  await expect(header).toContainText('Three-person BCIT team with Clayton Liang and Ky Thai')
-  await expect(header.getByRole('link', { name: /#70/ })).toHaveAttribute(
+  const built = page.locator('#built')
+  await expect(built).toContainText('Three-person BCIT team with Clayton Liang and Ky Thai')
+  await expect(built.getByRole('link', { name: /#70/ })).toHaveAttribute(
     'href',
     'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD/pull/70',
   )
@@ -1692,7 +1756,6 @@ test('Tu-Do names the client on its card and links every personal claim to a mer
   await page.goto('/')
   const card = page.locator('#work').getByRole('heading', { name: 'Tu-Do' }).locator('xpath=ancestor::div[2]')
   await expect(card).toContainText('Tri-Cities Chamber of Commerce')
-  await expect(card).toContainText('My part: I led development and built the step where staff check')
 
   // Loaded directly, the prerendered page tells the story with the client's problem, one commitment, and the proof.
   await page.goto('/work/tu-do')
@@ -1764,7 +1827,7 @@ test('an unknown case study or writeup shows the 404 page inside the site shell'
 test('Back returns to where you were on the previous page', async ({ page }) => {
   await page.goto('/projects')
   await hydrated(page)
-  const link = page.locator('main').getByRole('link', { name: 'Tic-Tac-Toe Minimax AI', exact: true })
+  const link = page.locator('main').getByRole('link', { name: /^Tic-Tac-Toe Minimax AI/ })
   await link.scrollIntoViewIfNeeded()
   const before = await page.evaluate(() => window.scrollY)
   expect(before).toBeGreaterThan(400)
@@ -1778,16 +1841,6 @@ test('Back returns to where you were on the previous page', async ({ page }) => 
 
 // What this browser has saved about its visits (the persisted Zustand store), written once the page has loaded.
 const visits = (page: Page) => page.evaluate(() => localStorage.getItem('visits') ?? '')
-
-test('the projects filter is remembered between visits', async ({ page }) => {
-  await page.goto('/projects')
-  await hydrated(page)
-  await page.getByRole('button', { name: /^Hackathon/ }).click()
-  await expect.poll(() => visits(page)).toContain('"projectFilter":"Hackathon"')
-  await page.reload()
-  await hydrated(page)
-  await expect(page.getByRole('button', { name: /^Hackathon/ })).toHaveAttribute('aria-pressed', 'true')
-})
 
 test('search lists recently viewed case studies before you type', async ({ page }) => {
   for (const slug of ['gitscribe', 'skillmatch']) {
@@ -1845,14 +1898,12 @@ test('the resume leads with projects, reads cleanly as text, and names the team 
 })
 
 test('availability says where I live and where I would work, and a start date only adds to it', async ({ page }) => {
-  expect(availabilityLine()).toBe(
-    'Based in Vancouver. Seeking full-time junior developer roles in Vancouver and Toronto.',
-  )
+  expect(availabilityLine()).toBe('Based in Vancouver. Seeking full-time developer roles in Vancouver and Toronto.')
   // No start date is shown until one is confirmed in site.ts.
   expect(site.availability.from).toBe('')
   const later = availabilityLine({ ...site.availability, from: 'June 2027' })
   expect(later).toBe(
-    'Based in Vancouver. Seeking full-time junior developer roles in Vancouver and Toronto. Available from June 2027.',
+    'Based in Vancouver. Seeking full-time developer roles in Vancouver and Toronto. Available from June 2027.',
   )
   await page.goto('/contact')
   const lead = page.locator('main').getByText(availabilityLine(), { exact: false }).first()

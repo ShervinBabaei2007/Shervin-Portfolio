@@ -1,15 +1,4 @@
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  GitPullRequest,
-  Github,
-  Link2,
-  NotebookPen,
-  Users,
-} from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, GitPullRequest, Github, Link2 } from 'lucide-react'
 import ArticleLayout from '@/components/shared/ArticleLayout'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import TableOfContents from '@/components/shared/TableOfContents'
@@ -22,7 +11,7 @@ import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import ScreenshotGallery from '@/components/shared/ScreenshotGallery'
 import TerminalBlock from '@/components/shared/TerminalBlock'
 import { useCopy } from '@/hooks/useCopy'
-import { caseStudySections, type CaseStudySection, type SectionId } from '@/lib/caseStudySections'
+import { caseStudySections, type SectionId } from '@/lib/caseStudySections'
 import { screenshotShape } from '@/lib/images'
 import { cn } from '@/lib/utils'
 import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
@@ -30,25 +19,21 @@ import { notesForProject } from '../data/notes'
 import { findProject, projects, type Contribution, type Project, type ProofLink } from '../data/projects'
 import { site } from '../data/site'
 
-const h2Class = 'm-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.1] tracking-[-0.03em]'
-// Sections are flat on the page, divided by a rule, like the sections of the home page.
-const card = 'border-t border-foreground/15 pt-[clamp(28px,3vw,40px)]'
-// The same look for the sections the article layout renders, which do not carry their own classes.
-const articleCards =
-  'grid grid-cols-[minmax(0,1fr)] gap-[clamp(40px,5vw,64px)] [&>section]:border-t [&>section]:border-foreground/15 [&>section]:pt-[clamp(28px,3vw,40px)]'
-
-const bodyClass = 'mt-3 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base'
+const h2Class = 'm-0 text-[clamp(1.75rem,2.8vw,2.25rem)] leading-[1.1] tracking-[-0.035em]'
+const h3Class = 'm-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]'
+const bodyClass = 'mt-4 mb-0 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base'
 const factDt = 'font-mono text-[13px] text-muted-foreground'
-const factDd = 'mt-2 mb-0 text-[15px] leading-normal font-medium text-foreground'
-// The one primary header action, full width beside the title on wide screens.
+const factDd = 'mt-2 mb-0 text-[15px] leading-normal text-foreground'
+// The one primary header action.
 const inkPill =
-  'inline-flex h-11 items-center justify-between gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground min-[1024px]:w-full'
+  'inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground'
 // Secondary header actions: underlined text, tall enough to tap.
 const secondaryLink =
   'inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 const pagerLink =
   'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
 const pagerLabel = 'flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground'
+const number = (i: number) => String(i + 1).padStart(2, '0')
 
 /** Links to the pull requests or commits behind a claim, in a row under it. */
 function ProofLinks({ links }: { links: ProofLink[] }) {
@@ -72,18 +57,18 @@ function ProofLinks({ links }: { links: ProofLink[] }) {
   )
 }
 
-/** A list of steps numbered 01, 02, and so on, each with the links that back it up when it has any. */
-function StepList({ steps }: { steps: Contribution[] }) {
+/** Numbered rows divided by rules, each with the links that back it up when it has any. */
+function NumberedRows({ rows }: { rows: Contribution[] }) {
   return (
-    <ol className="mt-2.5 grid list-none gap-3 p-0">
-      {steps.map((step, i) => {
-        const text = typeof step === 'string' ? step : step.text
+    <ol className="mt-5 mb-0 list-none border-b border-foreground/15 p-0">
+      {rows.map((row, i) => {
+        const text = typeof row === 'string' ? row : row.text
         return (
-          <li key={text} className="grid grid-cols-[30px_1fr] items-start gap-2.5">
-            <span className="pt-1 font-mono text-[13px] text-primary">{String(i + 1).padStart(2, '0')}</span>
+          <li key={text} className="grid grid-cols-[36px_1fr] items-start gap-3 border-t border-foreground/15 py-4">
+            <span className="pt-[3px] font-mono text-[13px] text-primary">{number(i)}</span>
             <div className="min-w-0">
-              <p className={cn(bodyClass, 'm-0')}>{text}</p>
-              {typeof step !== 'string' && <ProofLinks links={step.links} />}
+              <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
+              {typeof row !== 'string' && <ProofLinks links={row.links} />}
             </div>
           </li>
         )
@@ -92,79 +77,53 @@ function StepList({ steps }: { steps: Contribution[] }) {
   )
 }
 
-/** For apps behind a sign-in: the main workflow in steps, with the screenshot of each step where there is one. */
-function Walkthrough({ project, className }: { project: Project; className: string }) {
+/** The main workflow in steps, with the screenshot of each step where there is one. */
+function WalkthroughSteps({ project, wide }: { project: Project; wide: boolean }) {
   return (
-    <section id="walkthrough" className={cn('scroll-mt-24', card, className)} aria-labelledby="walkthrough-title">
-      <h2 id="walkthrough-title" className={h2Class}>
-        {project.walkthroughLabel ?? 'See it without an account'}
-      </h2>
-      <p className="mt-3 mb-0 max-w-[62ch] text-base leading-[1.6] text-text-body">
-        {project.walkthroughIntro ??
-          'The live app asks you to sign in first, so here is its main workflow, step by step.'}
-      </p>
-      <ol className="mt-6 mb-0 grid list-none gap-x-[clamp(20px,2.4vw,32px)] gap-y-8 p-0 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-3">
-        {project.walkthrough?.map(({ step, shot }, index) => {
-          const image = shot === undefined ? undefined : project.screenshots?.[shot]
-          return (
-            <li key={step} className="flex min-w-0 flex-col gap-3">
-              {image && (
-                // The step says what the picture shows, and the full description is in the gallery below.
-                <div
-                  aria-hidden="true"
-                  className="aspect-[16/10] overflow-hidden rounded-md bg-stage-1 [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
-                >
-                  <ResponsiveImage
-                    src={image.src}
-                    alt=""
-                    sizes="(min-width: 1100px) 380px, (min-width: 760px) 46vw, 92vw"
-                  />
-                </div>
-              )}
-              <p className="m-0 flex gap-3 text-[15px] leading-normal text-text-body">
-                <span className="font-mono text-[13px] text-primary">{String(index + 1).padStart(2, '0')}</span>
-                {step}
-              </p>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
+    <ol
+      className={cn(
+        'mt-6 mb-0 grid list-none gap-x-[clamp(20px,2.4vw,32px)] gap-y-8 p-0 min-[620px]:grid-cols-2',
+        wide && 'min-[1100px]:grid-cols-3',
+      )}
+    >
+      {project.walkthrough?.map(({ step, shot }, index) => {
+        const image = shot === undefined ? undefined : project.screenshots?.[shot]
+        return (
+          <li key={step} className="flex min-w-0 flex-col gap-3">
+            {image && (
+              // The step says what the picture shows, and the full description is in the screens below. A step shows
+              // the top of its screen, so the frames line up and phone shots stay readable.
+              <div
+                aria-hidden="true"
+                className="aspect-[16/10] overflow-hidden rounded-md bg-stage-1 [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
+              >
+                <ResponsiveImage
+                  src={image.src}
+                  alt=""
+                  sizes="(min-width: 1100px) 380px, (min-width: 620px) 46vw, 92vw"
+                />
+              </div>
+            )}
+            <p className="m-0 flex gap-3 text-[15px] leading-normal text-text-body">
+              <span className="font-mono text-[13px] text-primary">{number(index)}</span>
+              {step}
+            </p>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
-/** One real example straight under the introduction: a readable crop of a real screen and what it shows. */
-function Evidence({ evidence }: { evidence: NonNullable<Project['evidence']> }) {
-  return (
-    <figure className="m-0 mt-[clamp(40px,5vw,64px)] grid gap-x-[clamp(24px,4vw,56px)] gap-y-6 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] min-[1100px]:items-center">
-      {/* The wide crop is unreadable on a phone, so phones get the narrower crop of the same screen instead. */}
-      <div className="overflow-hidden rounded-md bg-[var(--ink-panel)] [&_img]:block [&_img]:h-auto [&_img]:w-full">
-        <div className={cn(evidence.narrowSrc && 'max-[620px]:hidden')}>
-          <ResponsiveImage src={evidence.src} alt={evidence.alt} sizes="(min-width: 1100px) 700px, 94vw" priority />
-        </div>
-        {evidence.narrowSrc && (
-          <div className="min-[621px]:hidden">
-            <ResponsiveImage src={evidence.narrowSrc} alt={evidence.alt} sizes="94vw" />
-          </div>
-        )}
-      </div>
-      <figcaption>
-        <h2 className="m-0 text-[clamp(1.25rem,1.8vw,1.5rem)] leading-[1.2] tracking-[-0.025em]">{evidence.title}</h2>
-        <dl className="mt-4 mb-0 grid gap-4">
-          {evidence.points.map(({ label, text }) => (
-            <div key={label} className="border-t border-foreground/15 pt-3">
-              <dt className={factDt}>{label}</dt>
-              <dd className="mt-1.5 mb-0 text-[15px] leading-[1.6] text-text-body">{text}</dd>
-            </div>
-          ))}
-        </dl>
-      </figcaption>
-    </figure>
-  )
-}
+const walkthroughIntro = (project: Project) =>
+  project.walkthroughIntro ?? 'The live app asks you to sign in first, so here is its main workflow, step by step.'
 
 /** A header action: an external link, an in-page anchor, or a route (`to`). */
-type HeaderLink = { label: string; href?: string; to?: string; external?: boolean; note?: string; icon: ReactNode }
+type HeaderLink = { label: string; href?: string; external?: boolean; icon: ReactNode }
+
+// "Built solo", "Course project" or "Team project", when the project does not say it more exactly.
+const defaultKicker = (role: string) =>
+  /^solo/i.test(role) ? 'Built solo' : /^course/i.test(role) ? 'Course project' : 'Team project'
 
 /** One project's case study page at /work/:slug. An unknown slug never gets here: its loader throws a 404. */
 function CaseStudyPage() {
@@ -181,26 +140,21 @@ function CaseStudyPage() {
   const previous = projects[index - 1]
   const next = projects[index + 1]
   const relatedNotes = notesForProject(project.slug)
-  // One writeup opens directly; several open the writeups list filtered to this project.
-  const writeupHref =
-    relatedNotes.length === 1 ? `/writeups/${relatedNotes[0].slug}` : `/writeups?project=${project.slug}`
-  // The short version for a skimming reader: who it was for, what I did, and the decision worth asking about. The
-  // subtitle says what it does, the primary action shows where to see it, and results live in Outcome.
+  // The short version for a skimming reader: who it was for, what I did, and the decision worth asking about.
   const glance: [string, string][] = [
-    ...(project.audience ? ([['BUILT FOR', project.audience]] as [string, string][]) : []),
-    ['MY PART', project.signal?.ownership ?? project.role],
-    ...(project.signal ? ([['KEY DECISION', project.signal.decision]] as [string, string][]) : []),
+    ...(project.audience ? ([['Built for', project.audience]] as [string, string][]) : []),
+    ['My part', project.signal?.ownership ?? project.role],
+    ...(project.signal ? ([['Key decision', project.signal.decision]] as [string, string][]) : []),
   ]
   // Behind a sign-in, the account-free walkthrough comes before the external link.
   const walkthroughFirst = Boolean(project.walkthrough && project.access?.kind === 'account')
   // One primary action: the account-free walkthrough when the app needs a sign-in, otherwise the live app, otherwise
-  // the code. Everything else is a plain link under it.
+  // the code. Everything else is a plain link beside it.
   const liveLink: HeaderLink | undefined = project.live
     ? {
         label: project.access?.cta ?? 'Live project',
         href: project.live,
         external: true,
-        note: project.access?.note,
         icon: <ArrowUpRight size={16} aria-hidden="true" />,
       }
     : undefined
@@ -228,66 +182,194 @@ function CaseStudyPage() {
     : undefined
   const primary = walkthroughLink ?? liveLink ?? codeLinks[0]
   const secondary = [liveLink, ...codeLinks].filter((link): link is HeaderLink => Boolean(link) && link !== primary)
-  if (relatedNotes.length > 0)
-    secondary.push({
-      label: relatedNotes.length === 1 ? 'Read the writeup' : 'Read the writeups',
-      to: writeupHref,
-      icon: <NotebookPen size={15} aria-hidden="true" />,
-    })
   // A wide screenshot makes a good opening picture; a phone shot does not.
-  const heroShot = project.evidence
-    ? undefined
-    : project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
+  const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
   const sections = caseStudySections(project)
   // A section only renders when `sections` lists it, so these empty defaults are never shown.
-  const { overview = [], features = [], howItWorks = [] } = project
-  // Renders the listed sections for one part of the page, in order.
-  const render = (placement: CaseStudySection['placement']) =>
-    sections.filter((section) => section.placement === placement).map((section) => views[section.id]())
+  const { overview = [] } = project
+  const [intro, ...boxes] = project.evidence?.points ?? []
 
   let copyLabel = 'Copy link'
   if (copied) copyLabel = 'Link copied'
   else if (failed) copyLabel = 'Copy it from the address bar'
 
-  // One renderer per section id; `render` above picks which ones run.
+  // One renderer per section id; only the ids `sections` lists run.
   const views: Record<SectionId, () => ReactNode> = {
     what: () => (
-      <section key="what" id="what" className={card}>
+      <>
         <h2 className={h2Class}>{project.overviewTitle ?? 'What it is'}</h2>
-        {/* Full width above the article, so the paragraphs are capped to a readable line length. */}
         {overview.map((paragraph) => (
-          <p key={paragraph} className={cn(bodyClass, 'max-w-[75ch]')}>
+          <p key={paragraph} className={bodyClass}>
             {paragraph}
           </p>
         ))}
-      </section>
+      </>
     ),
-    does: () => (
-      <section key="does" id="does" className={card}>
-        <h2 className={h2Class}>What it can do</h2>
-        <ul className="mt-3 grid list-none gap-3 p-0 min-[760px]:grid-cols-2">
-          {features.map((feature) => (
-            <li key={feature.title} className="rounded-md bg-surface-hover px-5 py-4">
-              <h3 className="m-0 text-[1.0625rem] tracking-[-0.02em]">{feature.title}</h3>
-              <p className="mt-1.5 mb-0 text-[15px] leading-[1.55] text-text-body">{feature.text}</p>
-            </li>
+    why: () => (
+      <>
+        <h2 className={h2Class}>Why</h2>
+        <p className={bodyClass}>{project.why}</p>
+      </>
+    ),
+    example: () =>
+      project.evidence && (
+        <>
+          <h2 className={h2Class}>{project.evidence.title}</h2>
+          {intro && <p className={bodyClass}>{intro.text}</p>}
+          {/* Drawn no wider than the file itself, so the text in the crop stays sharp; phones get the narrower crop. */}
+          <figure className="m-0 mt-6 rounded-md bg-stage-1 px-[clamp(16px,5%,48px)] py-[clamp(20px,4vw,40px)]">
+            <div className="mx-auto w-fit max-w-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block">
+              <div className={cn(project.evidence.narrowSrc && 'max-[620px]:hidden')}>
+                <ResponsiveImage
+                  src={project.evidence.src}
+                  alt={project.evidence.alt}
+                  sizes="(min-width: 1024px) 720px, 90vw"
+                />
+              </div>
+              {project.evidence.narrowSrc && (
+                <div className="min-[621px]:hidden">
+                  <ResponsiveImage src={project.evidence.narrowSrc} alt={project.evidence.alt} sizes="90vw" />
+                </div>
+              )}
+            </div>
+            {project.evidence.caption && (
+              <figcaption className="mt-4 text-center font-mono text-[13px] text-muted-foreground">
+                {project.evidence.caption}
+              </figcaption>
+            )}
+          </figure>
+          {boxes.map(({ label, text }) => (
+            <div key={label} className="mt-4 rounded-md border border-foreground/15 bg-surface px-5 py-4">
+              <h3 className="m-0 text-[15px] font-semibold tracking-normal">{label}</h3>
+              <p className="mt-1.5 mb-0 text-[15px] leading-[1.6] text-text-body">{text}</p>
+            </div>
           ))}
-        </ul>
-      </section>
+        </>
+      ),
+    walkthrough: () => (
+      <>
+        <h2 className={h2Class}>{project.walkthroughLabel ?? 'See it without an account'}</h2>
+        <p className={bodyClass}>{walkthroughIntro(project)}</p>
+        <WalkthroughSteps project={project} wide={false} />
+      </>
     ),
     works: () => (
-      <section key="works" id="works">
+      <>
         <h2 className={h2Class}>How it works</h2>
-        <StepList steps={howItWorks} />
-      </section>
+        <div
+          data-theme="dark"
+          className="mt-5 rounded-lg bg-[var(--ink-panel)] p-[clamp(18px,2.4vw,28px)] text-foreground"
+        >
+          <p className="m-0 font-mono text-[13px] text-muted-foreground">How a request flows</p>
+          <ol className="mt-4 mb-0 grid list-none grid-cols-1 gap-3 p-0 min-[520px]:grid-cols-2 min-[1200px]:grid-cols-4">
+            {project.architecture.map((node, i) => (
+              <li
+                key={node.label}
+                className="grid content-start gap-1 rounded-md border border-foreground/20 px-4 py-3.5"
+              >
+                <span className="font-mono text-[13px] text-primary">{number(i)}</span>
+                <b className="font-display text-base font-semibold">{node.label}</b>
+                <span className="text-[14px] leading-[1.45] text-muted-foreground">{node.detail}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </>
     ),
+    built: () => (
+      <>
+        <h2 className={h2Class}>What I built</h2>
+        {/* Who else worked on it, unless the kicker's "Built solo" already says all there is. */}
+        {!/^built (solo|on my own)\.$/i.test(project.team) && <p className={bodyClass}>{project.team}</p>}
+        <NumberedRows rows={project.mine} />
+        {project.keyPr && (
+          <p className="mt-6 mb-0 flex gap-3 rounded-md bg-surface-hover px-5 py-4 text-[15px] leading-[1.6] text-text-body">
+            <GitPullRequest className="mt-1 flex-none text-primary" size={16} aria-hidden="true" />
+            <span>
+              <span className="font-mono text-[13px] text-muted-foreground">A pull request of mine · </span>
+              <a
+                href={project.keyPr.href}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                #{project.keyPr.number} {project.keyPr.title}
+              </a>
+              <br />
+              {project.keyPr.note}
+            </span>
+          </p>
+        )}
+        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">Built with</h3>
+          <ul className="m-0 flex list-none flex-wrap p-0 text-[15px] text-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:text-muted-foreground [&>li:not(:last-child)]:after:content-['·']">
+            {project.mainStack.map((tool) => (
+              <li key={tool}>{tool}</li>
+            ))}
+          </ul>
+        </div>
+      </>
+    ),
+    feedback: () =>
+      project.feedback && (
+        <>
+          <h2 className={h2Class}>After testing</h2>
+          <dl className="mt-4 mb-0 grid gap-4">
+            {(
+              [
+                ['What staff hit', project.feedback.problem],
+                ['Why', project.feedback.cause],
+                ['What I changed', project.feedback.change],
+              ] as const
+            ).map(([label, text]) => (
+              <div key={label} className="border-t border-foreground/15 pt-3">
+                <dt className={factDt}>{label}</dt>
+                <dd className="mt-1.5 mb-0 text-base leading-[1.65] text-text-body">{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <ProofLinks links={project.feedback.links} />
+        </>
+      ),
+    code: () =>
+      project.snippet && (
+        <>
+          <h2 className={h2Class}>The code</h2>
+          <p className={bodyClass}>{project.snippet.caption}</p>
+          <CodeBlock snippet={project.snippet} showCaption={false} showLink className="mt-5" />
+        </>
+      ),
+    run: () =>
+      project.terminal && (
+        <>
+          <h2 className={h2Class}>See it run</h2>
+          <TerminalBlock title={project.terminal.title} transcript={project.terminal.transcript} />
+        </>
+      ),
+    tests: () =>
+      project.testsProve && (
+        <>
+          <h2 className={h2Class}>What the tests prove</h2>
+          <ul className="mt-4 mb-0 grid list-none gap-2.5 p-0">
+            {project.testsProve.points.map((point) => (
+              <li key={point} className="flex gap-3 text-base leading-normal text-foreground">
+                <Check className="mt-1 flex-none text-success" size={16} aria-hidden="true" />
+                {point}
+              </li>
+            ))}
+          </ul>
+          {project.testsProve.note && (
+            <p className="mt-4 mb-0 text-[15px] leading-[1.6] text-muted-foreground">{project.testsProve.note}</p>
+          )}
+        </>
+      ),
     media: () => (
-      <section key="media" id="media">
-        <h2 className={h2Class}>{project.video || project.screenshots ? 'Screenshots' : 'Illustration'}</h2>
+      <>
+        <h2 className={h2Class}>{project.video || project.screenshots ? 'Screens' : 'Illustration'}</h2>
         {project.video && (
-          <figure className="mt-4">
+          <figure className="m-0 mt-5">
             <video
-              className="block h-auto w-full rounded-xl border bg-code"
+              className="block h-auto w-full rounded-md border bg-code"
               controls
               muted
               playsInline
@@ -302,14 +384,14 @@ function CaseStudyPage() {
           </figure>
         )}
         {project.screenshots && (
-          <div className="mt-4" aria-label={`${project.name} screenshots`} role="group">
-            <ScreenshotGallery shots={project.screenshots} projectName={project.name} layout="strip" />
+          <div className="mt-5" aria-label={`${project.name} screenshots`} role="group">
+            <ScreenshotGallery shots={project.screenshots} projectName={project.name} layout="grid" />
           </div>
         )}
         {project.illustration && !project.video && !project.screenshots && (
-          <figure className="m-0 mt-4">
+          <figure className="m-0 mt-5">
             <img
-              className="block h-auto w-full rounded-xl border"
+              className="block h-auto w-full rounded-md border"
               src={project.illustration.src}
               alt={project.illustration.alt}
               width={960}
@@ -323,90 +405,31 @@ function CaseStudyPage() {
             </figcaption>
           </figure>
         )}
-      </section>
+      </>
     ),
-    why: () => (
-      <section key="why" id="why">
-        <h2 className={h2Class}>Why</h2>
-        <p className={bodyClass}>{project.why}</p>
-      </section>
-    ),
-    built: () => (
-      <section key="built" id="built">
-        <h2 className={h2Class}>What I built</h2>
-        <StepList steps={project.mine} />
-      </section>
-    ),
-    feedback: () =>
-      project.feedback && (
-        <section key="feedback" id="feedback">
-          <h2 className={h2Class}>After testing</h2>
-          <dl className="mt-3 mb-0 grid gap-4">
-            {(
-              [
-                ['WHAT STAFF HIT', project.feedback.problem],
-                ['WHY', project.feedback.cause],
-                ['WHAT I CHANGED', project.feedback.change],
-              ] as const
-            ).map(([label, text]) => (
-              <div key={label} className="border-t border-foreground/15 pt-3">
-                <dt className={factDt}>{label}</dt>
-                <dd className="mt-1.5 mb-0 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base">
-                  {text}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <ProofLinks links={project.feedback.links} />
-        </section>
-      ),
-    code: () =>
-      project.snippet && (
-        <section key="code" id="code">
-          <h2 className={h2Class}>The code</h2>
-          <CodeBlock snippet={project.snippet} />
-        </section>
-      ),
-    run: () =>
-      project.terminal && (
-        <section key="run" id="run">
-          <h2 className={h2Class}>See it run</h2>
-          <TerminalBlock title={project.terminal.title} transcript={project.terminal.transcript} />
-        </section>
-      ),
     outcome: () => (
-      <section key="outcome" id="outcome">
-        <h2 className={h2Class}>Outcome</h2>
-        <p className={bodyClass}>{project.outcome ?? project.result.replace(/\.?$/, '.')}</p>
-      </section>
-    ),
-    tradeoff: () => (
-      <section
-        key="tradeoff"
-        id="tradeoff"
-        className="rounded-md !border-t-0 bg-surface-hover p-[clamp(20px,2.4vw,32px)]"
-      >
-        <h2 className={h2Class}>The trade-off</h2>
-        <p className={bodyClass}>{project.tradeoff}</p>
-      </section>
-    ),
-    learned: () => (
-      <section key="learned" id="learned">
-        <h2 className={h2Class}>What I learned</h2>
-        <p className={bodyClass}>{project.learned}</p>
-      </section>
-    ),
-    next: () => (
-      <section key="next" id="next">
-        <h2 className={h2Class}>What I&apos;d fix next</h2>
-        <p className={bodyClass}>{project.next}</p>
-      </section>
+      <div className="grid grid-cols-1 gap-x-[clamp(24px,4vw,48px)] gap-y-8 min-[760px]:grid-cols-2">
+        <h2 className="sr-only">Outcome and trade-off</h2>
+        {(
+          [
+            ['Outcome', project.outcome ?? project.result.replace(/\.?$/, '.')],
+            ['The trade-off', project.tradeoff],
+            ['What I learned', project.learned],
+            ['What I’d fix next', project.next],
+          ] as const
+        ).map(([title, text]) => (
+          <div key={title} className="border-t border-foreground/25 pt-5">
+            <h3 className={h3Class}>{title}</h3>
+            <p className="mt-3 mb-0 text-base leading-[1.65] text-text-body">{text}</p>
+          </div>
+        ))}
+      </div>
     ),
   }
 
   return (
     <article aria-labelledby="case-study-title">
-      {/* The top of the page: the ASCII field behind the title and actions, the facts row, then a big look at the app. */}
+      {/* The top of the page: the title, the actions, a big look at the app, then the short answers. */}
       <div className="relative section-wrap pt-[clamp(20px,3vw,40px)] pb-[clamp(40px,5vw,64px)]">
         <AsciiCanvas />
         <div className="relative">
@@ -432,175 +455,132 @@ function CaseStudyPage() {
             </span>
           </div>
 
-          {/* Title block on the left, actions on the right (below the wide layout they wrap under the title). */}
-          <header className="mt-[clamp(20px,3vw,36px)]">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-7 min-[1024px]:grid-cols-[minmax(0,1fr)_19rem] min-[1024px]:items-end min-[1024px]:gap-16">
-              <div data-calm>
-                <p className="rise m-0 truncate font-mono text-[13px] text-muted-foreground">
-                  <span className="text-primary">~</span> $ cat work/{project.slug}.md
-                </p>
-                <h1
-                  id="case-study-title"
-                  className="rise mt-3 mb-0 text-[clamp(2.75rem,5.6vw,5.25rem)] leading-[0.98] font-[650] tracking-[-0.045em]"
-                  style={{ '--d': '80ms' } as CSSProperties}
-                >
-                  {project.name}
-                </h1>
-                <p
-                  className="rise mt-4 mb-0 max-w-[60ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.55] text-text-body"
-                  style={{ '--d': '160ms' } as CSSProperties}
-                >
-                  {project.subtitle}
-                </p>
-                <p className="mt-4 mb-0 flex max-w-[72ch] gap-2.5 text-[15px] leading-normal text-muted-foreground">
-                  <Users className="mt-[3px] flex-none text-primary" size={15} aria-hidden="true" />
-                  <span>
-                    <span className="font-mono text-[13px]">
-                      {project.category} · {project.date}
-                    </span>
-                    <br />
-                    {project.team}
-                  </span>
-                </p>
-              </div>
-
-              {/* One filled action; the rest are plain links under it. */}
-              <div data-calm className="flex flex-col items-start gap-3">
-                {primary && (
-                  <div className="flex w-full flex-col gap-2 max-[1023px]:w-auto">
-                    <a
-                      href={primary.href}
-                      {...(primary.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                      className={inkPill}
-                    >
-                      {primary.label} {primary.icon}
-                    </a>
-                    {primary.note && <p className="m-0 font-mono text-[13px] text-muted-foreground">{primary.note}</p>}
-                  </div>
-                )}
-                {secondary.length > 0 && (
-                  <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0 min-[1024px]:flex-col">
-                    {secondary.map((item) => (
-                      <li key={item.label} className="flex flex-wrap items-center gap-x-2">
-                        {item.to ? (
-                          <Link to={item.to} className={secondaryLink}>
-                            {item.label} {item.icon}
-                          </Link>
-                        ) : (
-                          <a href={item.href} target="_blank" rel="noreferrer" className={secondaryLink}>
-                            {item.label} {item.icon}
-                          </a>
-                        )}
-                        {item.note && <span className="font-mono text-[13px] text-muted-foreground">{item.note}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-
-            {project.evidence && <Evidence evidence={project.evidence} />}
-
-            {/* The short answers for a skimming reader, in columns with a rule above each. With only "my part" to say,
-                the team line above already says it, so the row is left out. */}
-            {glance.length > 1 && (
-              <dl
-                className={cn(
-                  'mt-[clamp(36px,4.5vw,56px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
-                  glance.length === 3 && 'min-[1100px]:grid-cols-3',
-                )}
-                aria-label="At a glance"
-              >
-                {glance.map(([label, value]) => (
-                  <div key={label} className="min-w-0 border-t border-foreground/15 py-[18px]">
-                    <dt className={factDt}>{label}</dt>
-                    <dd className={factDd}>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">
-                Built with
-              </h2>
-              <ul className="m-0 flex list-none flex-wrap p-0 text-[15px] text-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:text-muted-foreground [&>li:not(:last-child)]:after:content-['·']">
-                {project.mainStack.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-            {project.keyPr && (
-              <p className="mt-6 mb-0 flex max-w-[80ch] gap-3 rounded-md bg-surface-hover px-5 py-4 text-[15px] leading-[1.6] text-text-body">
-                <GitPullRequest className="mt-1 flex-none text-primary" size={16} aria-hidden="true" />
-                <span>
-                  <span className="font-mono text-[13px] text-muted-foreground">A pull request of mine · </span>
-                  <a
-                    href={project.keyPr.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
-                  >
-                    #{project.keyPr.number} {project.keyPr.title}
-                  </a>
-                  <br />
-                  {project.keyPr.note}
-                </span>
+          <header className="mt-[clamp(28px,4vw,48px)]">
+            <div data-calm>
+              <p className="rise m-0 font-mono text-[13px] text-primary">
+                {project.kicker ?? defaultKicker(project.role)} · {project.date}
               </p>
-            )}
+              <h1
+                id="case-study-title"
+                className="rise mt-3 mb-0 text-[clamp(2.75rem,5.6vw,5rem)] leading-[0.98] font-[650] tracking-[-0.045em]"
+                style={{ '--d': '80ms' } as CSSProperties}
+              >
+                {project.name}
+              </h1>
+              <p
+                className="rise mt-5 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] tracking-[-0.012em] text-pretty text-text-body"
+                style={{ '--d': '160ms' } as CSSProperties}
+              >
+                {project.subtitle}
+              </p>
+            </div>
+
+            {/* One filled action, then the plain links. */}
+            <div data-calm className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+              {primary && (
+                <a
+                  href={primary.href}
+                  {...(primary.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  className={inkPill}
+                >
+                  {primary.label} {primary.icon}
+                </a>
+              )}
+              {secondary.length > 0 && (
+                <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0">
+                  {secondary.map((item) => (
+                    <li key={item.label} className="flex flex-wrap items-center gap-x-2">
+                      <a href={item.href} target="_blank" rel="noreferrer" className={secondaryLink}>
+                        {item.label} {item.icon}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </header>
+
           {heroShot && (
             // The same screenshot is in the gallery below with its description, so this copy is decoration.
+            // Centred and drawn whole: no edge of the screen is cut off, and a tall screen is capped to the window.
             <div
-              className="relative mt-[clamp(40px,5vw,64px)] aspect-[16/8] overflow-hidden rounded-md bg-stage-1 max-[620px]:aspect-[16/10]"
+              className="mt-[clamp(36px,4.5vw,56px)] grid place-items-center rounded-md bg-stage-1 p-[clamp(16px,5%,64px)]"
               aria-hidden="true"
               data-case-hero
             >
-              <div className="absolute top-[9%] left-[6%] w-[94%] overflow-hidden rounded-tl-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block [&_img]:h-auto [&_img]:w-full">
-                <ResponsiveImage src={heroShot.src} alt="" sizes="(max-width: 1100px) 94vw, 1180px" priority />
+              <div className="overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block [&_img]:h-auto [&_img]:max-h-[min(70vh,640px)] [&_img]:w-auto [&_img]:max-w-full">
+                <ResponsiveImage src={heroShot.src} alt="" sizes="(max-width: 1100px) 90vw, 1060px" priority />
               </div>
             </div>
+          )}
+
+          {/* The short answers for a skimming reader, in columns with a rule above each. */}
+          {glance.length > 1 && (
+            <dl
+              className={cn(
+                'mt-[clamp(32px,4vw,48px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
+                glance.length === 3 && 'min-[1100px]:grid-cols-3',
+              )}
+              aria-label="At a glance"
+            >
+              {glance.map(([label, value]) => (
+                <div key={label} className="min-w-0 border-t border-foreground/25 py-[18px]">
+                  <dt className={factDt}>{label}</dt>
+                  <dd className={factDd}>{value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </div>
       </div>
 
       <div className="section-wrap pb-[clamp(56px,7vw,96px)]">
-        {/* Behind a sign-in the walkthrough is the way in, so it leads; otherwise the introduction sets it up. */}
-        {walkthroughFirst && <Walkthrough project={project} className="mb-[clamp(40px,5vw,64px)]" />}
-        <div className="grid gap-[clamp(40px,5vw,64px)]">{render('intro')}</div>
-        {project.walkthrough && !walkthroughFirst && (
-          <Walkthrough project={project} className="mt-[clamp(40px,5vw,64px)]" />
+        {/* Behind a sign-in the walkthrough is the way in, so it leads. */}
+        {walkthroughFirst && (
+          <section
+            id="walkthrough"
+            className="mb-[clamp(48px,6vw,80px)] scroll-mt-24"
+            aria-labelledby="walkthrough-title"
+          >
+            <h2 id="walkthrough-title" className={h2Class}>
+              {project.walkthroughLabel ?? 'See it without an account'}
+            </h2>
+            <p className="mt-3 mb-0 max-w-[62ch] text-base leading-[1.6] text-text-body">{walkthroughIntro(project)}</p>
+            <WalkthroughSteps project={project} wide />
+          </section>
         )}
-        <section className={`mt-[clamp(40px,5vw,64px)] ${card}`} aria-labelledby="architecture-title">
-          <h2 id="architecture-title" className={h2Class}>
-            How a request flows
-          </h2>
-          <ol className="mt-[18px] grid list-none grid-cols-4 gap-7 p-0 max-[1100px]:grid-cols-2 max-[620px]:grid-cols-1 max-[620px]:gap-[22px]">
-            {project.architecture.map((node) => (
-              // An arrow after each step points to the next one: sideways in rows, turned downward on phones.
-              <li
-                key={node.label}
-                className={cn(
-                  'relative grid gap-1 rounded-md bg-surface-hover px-4 py-3.5',
-                  'after:absolute after:top-1/2 after:-right-[22px] after:-translate-y-1/2 after:font-mono after:text-lg after:text-primary',
-                  'not-last:after:content-["→"] max-[1100px]:nth-2:after:content-none',
-                  'max-[620px]:after:top-auto max-[620px]:after:right-auto max-[620px]:after:-bottom-6 max-[620px]:after:left-[18px] max-[620px]:after:translate-y-0 max-[620px]:after:rotate-90 max-[620px]:nth-2:not-last:after:content-["→"]',
-                )}
-              >
-                <b className="font-display text-base font-semibold">{node.label}</b>
-                <span className="text-[14px] leading-[1.45] text-text-body">{node.detail}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         {project.demo === 'rate-limiter' && <RateLimiterDemo />}
 
         <ArticleLayout
-          className="mt-[clamp(40px,5vw,64px)]"
+          className="mt-[clamp(24px,3vw,40px)]"
+          railSide="left"
           rail={<TableOfContents items={sections.map(({ id, label }) => ({ id, label }))} />}
         >
-          <div className={articleCards}>{render('article')}</div>
+          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(56px,7vw,88px)]">
+            {sections.map((section) => (
+              <section key={section.id} id={section.id} className="scroll-mt-24">
+                {views[section.id]()}
+              </section>
+            ))}
+            {relatedNotes.length > 0 && (
+              <div className="grid gap-3">
+                {relatedNotes.map((note) => (
+                  <Link
+                    key={note.slug}
+                    to={`/writeups/${note.slug}`}
+                    className="grid gap-2 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary"
+                  >
+                    <span className="font-mono text-[13px] text-muted-foreground">
+                      Writeup from this project · {note.minutes} min
+                    </span>
+                    <b className="font-display text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.025em]">
+                      {note.title} <span aria-hidden="true">→</span>
+                    </b>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </ArticleLayout>
       </div>
 

@@ -4,11 +4,6 @@ import SectionHeading from '@/components/shared/SectionHeading'
 import ReadTag from '@/components/shared/ReadTag'
 import { notes } from '@/data/notes'
 import { findProject } from '@/data/projects'
-import { outlinePill } from '@/lib/surfaces'
-
-// Three writeups from three different projects: a concurrency bug, a race condition and a security check.
-const picks = ['one-blocking-call-froze-my-bot', 'skillmatch-attend-race-condition', 'fetching-links-you-dont-trust']
-const shown = picks.flatMap((slug) => notes.filter((note) => note.slug === slug))
 
 // The card keeps the summary's setup and leaves the payoff ("Here is why...") for the writeup itself.
 const teaser = (summary: string) => {
@@ -17,48 +12,88 @@ const teaser = (summary: string) => {
   return (end === -1 ? sentences : sentences.slice(0, end)).join('').trim()
 }
 
-/** Three writeups as cards, then a link to all of them. */
+type Row = { key: string; to: string; label: string; title: string; text: string; action: string; slug?: string }
+
+// Two writeups from different projects (a race condition and a concurrency bug), then the interactive lab.
+const rows: Row[] = [
+  ...['skillmatch-attend-race-condition', 'one-blocking-call-froze-my-bot'].flatMap((slug) =>
+    notes
+      .filter((note) => note.slug === slug)
+      .map((note) => ({
+        key: note.slug,
+        to: `/writeups/${note.slug}`,
+        label: findProject(note.project)?.name ?? 'Writeup',
+        title: note.title,
+        text: teaser(note.summary),
+        action: `${note.minutes} min`,
+        slug: note.slug,
+      })),
+  ),
+  {
+    key: 'lab',
+    to: '/lab',
+    label: 'ThinkBoard · interactive',
+    title: 'Can one visitor use up everyone’s requests?',
+    text: 'I gave every visitor the same rate-limit key. Try the two-visitor demo to see what happened.',
+    action: 'Try it',
+  },
+]
+
+const allLink =
+  'inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-primary underline decoration-1 underline-offset-4 transition-colors hover:text-foreground'
+
+/** Two writeups and the lab as rows on a tinted band, so the section stands apart from the work above it. */
 function WriteupsSection() {
   return (
-    <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="writeups" aria-labelledby="writeups-title">
-      <SectionHeading
-        id="writeups-title"
-        number="02"
-        title="Writeups"
-        aside="Each writeup starts from real code in one of my projects, explains what it actually does, and ends with what I would change."
-      />
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-[clamp(16px,2vw,24px)] p-0">
-        {shown.map((note, index) => (
-          <Reveal key={note.slug} delay={index * 0.08}>
-            <li className="flex">
-              <Link
-                to={`/writeups/${note.slug}`}
-                className="flex w-full flex-col justify-between gap-10 rounded-md bg-surface-hover p-[clamp(22px,2.2vw,28px)] text-foreground no-underline transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)]"
-              >
-                <span className="flex flex-col gap-3.5">
-                  <span className="flex justify-between gap-3 font-mono text-[13px] text-muted-foreground">
-                    <span>{findProject(note.project)?.name ?? 'Writeup'}</span>
-                    <ReadTag slug={note.slug} />
+    <div className="mt-[clamp(88px,10vw,144px)] bg-surface-hover py-[clamp(56px,7vw,96px)]">
+      <section className="section-wrap" id="writeups" aria-labelledby="writeups-title">
+        <SectionHeading
+          id="writeups-title"
+          number="02"
+          title="Writeups"
+          className="mb-4 border-b-0 pb-0"
+          aside={
+            <Link to="/writeups" className={allLink}>
+              All {notes.length} writeups <span aria-hidden="true">→</span>
+            </Link>
+          }
+        />
+        <p className="m-0 max-w-[62ch] text-[17px] leading-[1.6] text-text-body">
+          Each starts from real code in one of my projects, explains what it actually does, and ends with what I would
+          change.
+        </p>
+        <ul className="m-0 mt-[clamp(28px,3.5vw,40px)] list-none border-b border-foreground/15 p-0">
+          {rows.map((row, index) => (
+            <Reveal key={row.key} delay={index * 0.06}>
+              <li className="border-t border-foreground/15">
+                {/* The whole row is the link, so it is one easy target. */}
+                <Link
+                  to={row.to}
+                  className="group grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] gap-y-2 py-[clamp(20px,2.4vw,28px)] text-foreground no-underline hover:text-foreground min-[760px]:grid-cols-[12rem_minmax(0,1fr)_auto]"
+                >
+                  <span className="flex items-center gap-3 pt-[5px] font-mono text-[13px] text-muted-foreground min-[760px]:items-start">
+                    {row.label}
+                    {row.slug && <ReadTag slug={row.slug} />}
                   </span>
-                  <span className="font-display text-[clamp(1.3125rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
-                    {note.title}
+                  <span className="flex min-w-0 flex-col gap-1.5">
+                    <span className="font-display text-[clamp(1.3125rem,2vw,1.625rem)] leading-[1.2] font-semibold tracking-[-0.025em] text-balance transition-colors group-hover:text-primary">
+                      {row.title}
+                    </span>
+                    <span className="text-[15px] leading-normal text-text-body">{row.text}</span>
                   </span>
-                  <span className="text-[15px] leading-normal text-text-body">{teaser(note.summary)}</span>
-                </span>
-                <span className="font-mono text-[13px] text-primary">
-                  Read · {note.minutes} min <span aria-hidden="true">→</span>
-                </span>
-              </Link>
-            </li>
-          </Reveal>
-        ))}
-      </ul>
-      <div className="mt-[clamp(32px,4vw,48px)]">
-        <Link to="/writeups" className={outlinePill}>
-          All {notes.length} writeups <span aria-hidden="true">→</span>
-        </Link>
-      </div>
-    </section>
+                  <span className="pt-[5px] font-mono text-[13px] whitespace-nowrap text-primary">
+                    {row.action}{' '}
+                    <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+    </div>
   )
 }
 

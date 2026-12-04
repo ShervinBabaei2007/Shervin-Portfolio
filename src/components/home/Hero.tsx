@@ -93,8 +93,8 @@ function Hero() {
           </div>
           <div data-calm className="flex max-w-[520px] flex-col gap-7 max-[620px]:gap-5">
             <p className="m-0 text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.55] text-text-body">
-              I&apos;m a {site.school} student in Vancouver. I build with React, TypeScript, Node.js and PostgreSQL,
-              then write up what broke and what I learned.
+              I&apos;m a {site.school} student working in React, TypeScript, Python and Node.js. Every case study here
+              links to the pull requests and tests behind it.
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
