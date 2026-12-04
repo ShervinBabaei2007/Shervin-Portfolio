@@ -1,6 +1,6 @@
 /**
- * The animated ASCII noise behind the hero. It ripples around the pointer and thins out around every [data-calm]
- * element in the canvas's parent, so text on top of it stays readable. Colours come from the canvas's own CSS
+ * The animated ASCII noise behind the hero. It ripples around the pointer, sends one ring out from a click on empty
+ * space, and thins out around every [data-calm] element in the canvas's parent, so text on top of it stays readable. Colours come from the canvas's own CSS
  * (`color` for the characters, --color-highlight for the ripple), so it follows the theme.
  * With reduced motion it draws one still frame, and again on resize.
  *
@@ -8,12 +8,19 @@
  * stutter on. The field therefore pauses while the page scrolls, measures the layout only when it changes, and
  * draws in one batch per glyph instead of restyling the context for every cell.
  */
+const RING_MS = 1100
+// A click on any of these is for the page, not the background.
+const NOT_BACKGROUND =
+  'a, button, input, textarea, select, label, summary, [role], [tabindex], [data-calm], [data-cursor]'
+
 export function startAsciiField(canvas: HTMLCanvasElement, { motion }: { motion: boolean }) {
   const context = canvas.getContext('2d')
   if (!context) return () => {}
   const chars = ' .·:-=+*#%'
   const pointer = { x: -1e4, y: -1e4 }
   const glow = { x: 0, y: 0, strength: 0 }
+  // Rings sent out by clicks, in page coordinates, each fading out over RING_MS.
+  let rings: { x: number; y: number; start: number }[] = []
   let visible = true
   let scrolling = false
   let scrollTimer = 0
@@ -103,6 +110,16 @@ export function startAsciiField(canvas: HTMLCanvasElement, { motion }: { motion:
     pointer.y = event.clientY
   }
 
+  const onPress = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return
+    if (event.target instanceof Element && event.target.closest(NOT_BACKGROUND)) return
+    const box = canvas.getBoundingClientRect()
+    const x = event.clientX - box.left
+    const y = event.clientY - box.top
+    if (x < 0 || y < 0 || x > width || y > height) return
+    rings = [...rings.slice(-2), { x, y, start: performance.now() }]
+  }
+
   const draw = (time: number) => {
     if (!width || !height) return
     context.clearRect(0, 0, width, height)
@@ -114,7 +131,8 @@ export function startAsciiField(canvas: HTMLCanvasElement, { motion }: { motion:
     glow.x = px
     glow.y = py
     glow.strength += ((inside ? 1 : 0) - glow.strength) * (inside ? 0.25 : 0.03)
-    const rippling = glow.strength > 0.01
+    rings = rings.filter((ring) => time - ring.start < RING_MS)
+    const rippling = glow.strength > 0.01 || rings.length > 0
 
     // First work out every cell's glyph, then draw each glyph's cells with one fill style.
     for (let y = 0; y < rows; y++) {
@@ -137,13 +155,19 @@ export function startAsciiField(canvas: HTMLCanvasElement, { motion }: { motion:
           const distance = Math.hypot(qx - glow.x, qy - glow.y)
           if (distance < 260)
             ripple = (1 - distance / 260) * (0.55 + 0.45 * Math.sin(distance * 0.07 - time * 0.008)) * glow.strength
+          // A ring is a narrow band that travels out about 440 px and fades as it goes.
+          for (const ring of rings) {
+            const age = (time - ring.start) / RING_MS
+            const band = Math.exp(-(((Math.hypot(qx - ring.x, qy - ring.y) - age * 440) / 22) ** 2)) * (1 - age)
+            ripple = Math.max(ripple, band)
+          }
         }
         // Near text the ripple stays but turns faint; smoothstep keeps the falloff free of a visible edge.
         const soft = calm * calm * (3 - 2 * calm)
         const level = Math.min(0.999, value * 0.8 * (0.1 + 0.9 * calm) + ripple * 0.9 * (0.35 + 0.65 * soft))
         glyphs[cell] = Math.floor(level * chars.length)
         // The accent is laid over the same glyph with an alpha that grows with the ripple, so it tints in and out.
-        ripples[cell] = ripple > 0 ? Math.min(1, ripple * 1.8) * 0.32 * (0.2 + 0.8 * soft) : 0
+        ripples[cell] = ripple > 0 ? Math.min(1, ripple * 1.8) * 0.24 * (0.2 + 0.8 * soft) : 0
       }
     }
 
@@ -214,6 +238,7 @@ export function startAsciiField(canvas: HTMLCanvasElement, { motion }: { motion:
 
   if (motion) {
     window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('pointerdown', onPress, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     frame = requestAnimationFrame(loop)
   } else {
@@ -227,6 +252,7 @@ export function startAsciiField(canvas: HTMLCanvasElement, { motion }: { motion:
     resizeWatch.disconnect()
     themeWatch.disconnect()
     window.removeEventListener('pointermove', onPointer)
+    window.removeEventListener('pointerdown', onPress)
     window.removeEventListener('scroll', onScroll)
   }
 }

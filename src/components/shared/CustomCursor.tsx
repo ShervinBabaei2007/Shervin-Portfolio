@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react'
  * a pill, a chip) the ring lets go of the pointer and outlines the control instead; over a larger one it grows. Over a project card it fills and says "view". A click fills the ring and sends a pulse
  * out from its edge. Text fields, the screenshot magnifier and inspect mode get the native cursor back.
  *
+ * Running text in the page (paragraphs, list items) gets the native I-beam too, so selecting text looks as expected.
+ *
  * Mouse only: App.tsx loads this on desktop, and touch or pen input hands back the native cursor. The arrow is hidden
  * (the `custom-cursor` class, see tailwind.css) only after the first mouse move, so a page whose script never runs
  * keeps its normal cursor. Like the scroll glide in motion.ts, the ring's frame loop stops once it catches up.
@@ -14,8 +16,12 @@ const INTERACTIVE =
   'a[href], button:not(:disabled), summary, label, select, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="radio"], [role="checkbox"], [role="switch"]'
 const NATIVE =
   'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"]), textarea, [contenteditable]:not([contenteditable="false"]), [data-cursor="native"]'
-// How far the ring closes the gap each 60 Hz frame: quick enough to keep up, slow enough to be seen trailing.
-const EASE = 0.2
+// Running text inside the page, where the I-beam replaces the custom cursor. Links inside it still get the ring.
+const TEXT = 'main :is(p, li, dd, blockquote, figcaption, td)'
+// The ring follows on a critically damped spring: about 50 ms behind a moving pointer, settled in about 0.17 s, and
+// never overshooting.
+const STIFFNESS = 1500
+const DAMPING = 2 * Math.sqrt(STIFFNESS)
 // Controls up to this size get outlined; bigger ones (and links that wrap onto two lines) get the grown circle.
 const SNAP_MAX = { width: 320, height: 56 }
 // The gap between a control and its outline: snug above and below, a little room at the sides.
@@ -23,12 +29,12 @@ const SNAP_PAD = { x: 4, y: 1 }
 
 type State = 'idle' | 'hover' | 'snap' | 'view' | 'hidden'
 
-function resolve(element: Element | null): { state: State; target?: Element } {
+function resolve(element: Element | null): { state: State; target?: Element; text?: boolean } {
   if (!element || document.documentElement.hasAttribute('data-native-cursor')) return { state: 'hidden' }
   if (element.closest(NATIVE)) return { state: 'hidden' }
   if (element.closest('[data-cursor="view"]')) return { state: 'view' }
   const target = element.closest(INTERACTIVE)
-  if (!target) return { state: 'idle' }
+  if (!target) return element.closest(TEXT) ? { state: 'hidden', text: true } : { state: 'idle' }
   const box = target.getBoundingClientRect()
   const fits = box.width <= SNAP_MAX.width && box.height <= SNAP_MAX.height && target.getClientRects().length === 1
   return { state: fits ? 'snap' : 'hover', target }
@@ -47,6 +53,7 @@ function CustomCursor() {
     // Where the ring is heading (the pointer, or the middle of an outlined control) and where it is now.
     const goal = { x: 0, y: 0 }
     const trail = { x: 0, y: 0 }
+    const velocity = { x: 0, y: 0 }
     let snapped: Element | undefined
     let frame = 0
     let lastTime = 0
@@ -57,15 +64,28 @@ function CustomCursor() {
     }
 
     const tick = (time: number) => {
-      // Scaled by the frame time, so the ring trails the same on 60 Hz and 144 Hz screens.
-      const step = 1 - Math.pow(1 - EASE, Math.min(50, time - lastTime) / (1000 / 60))
+      // Stepped in slices of at most 8 ms, so the spring stays stable after a long frame and feels the same at any
+      // refresh rate.
+      let remaining = Math.min(50, time - lastTime) / 1000
       lastTime = time
-      trail.x += (goal.x - trail.x) * step
-      trail.y += (goal.y - trail.y) * step
-      const settled = Math.abs(goal.x - trail.x) < 0.1 && Math.abs(goal.y - trail.y) < 0.1
+      while (remaining > 0) {
+        const dt = Math.min(remaining, 0.008)
+        remaining -= dt
+        velocity.x += (STIFFNESS * (goal.x - trail.x) - DAMPING * velocity.x) * dt
+        velocity.y += (STIFFNESS * (goal.y - trail.y) - DAMPING * velocity.y) * dt
+        trail.x += velocity.x * dt
+        trail.y += velocity.y * dt
+      }
+      const settled =
+        Math.abs(goal.x - trail.x) < 0.1 &&
+        Math.abs(goal.y - trail.y) < 0.1 &&
+        Math.abs(velocity.x) < 1 &&
+        Math.abs(velocity.y) < 1
       if (settled) {
         trail.x = goal.x
         trail.y = goal.y
+        velocity.x = 0
+        velocity.y = 0
       }
       placeRing()
       frame = settled ? 0 : requestAnimationFrame(tick)
@@ -75,6 +95,8 @@ function CustomCursor() {
       if (still.matches) {
         trail.x = goal.x
         trail.y = goal.y
+        velocity.x = 0
+        velocity.y = 0
         placeRing()
       } else if (!frame) {
         lastTime = performance.now()
@@ -84,8 +106,9 @@ function CustomCursor() {
 
     /** Points the ring at what is under the pointer: the pointer itself, or the outline of a small control. */
     const update = (element: Element | null) => {
-      const { state, target } = resolve(element)
+      const { state, target, text } = resolve(element)
       if (layer.current) layer.current.dataset.state = state
+      root.toggleAttribute('data-cursor-text', Boolean(text))
       const outline = shape.current?.style
       if (state === 'snap' && target && outline) {
         const box = target.getBoundingClientRect()
@@ -111,6 +134,7 @@ function CustomCursor() {
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') {
         root.classList.remove('custom-cursor')
+        root.removeAttribute('data-cursor-text')
         if (layer.current) layer.current.dataset.state = 'hidden'
         return
       }
@@ -123,6 +147,8 @@ function CustomCursor() {
         seen = true
         trail.x = pointer.x
         trail.y = pointer.y
+        velocity.x = 0
+        velocity.y = 0
         placeRing()
       }
       update(event.target instanceof Element ? event.target : null)
@@ -158,6 +184,7 @@ function CustomCursor() {
     return () => {
       cancelAnimationFrame(frame)
       root.classList.remove('custom-cursor')
+      root.removeAttribute('data-cursor-text')
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('pointerout', onLeave)

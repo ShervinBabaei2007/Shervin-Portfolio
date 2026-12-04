@@ -1665,11 +1665,12 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
   await expect(html).not.toHaveClass(/custom-cursor/)
   expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe('none')
 
-  await page.mouse.move(400, 300)
+  // The page margin, away from running text (which keeps the I-beam).
+  await page.mouse.move(4, 300)
   await expect(html).toHaveClass(/custom-cursor/)
   expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).toBe('none')
   const dot = (await layer.locator('> div').last().locator('> div').boundingBox())!
-  expect(Math.abs(dot.x + dot.width / 2 - 400)).toBeLessThan(2)
+  expect(Math.abs(dot.x + dot.width / 2 - 4)).toBeLessThan(2)
   expect(Math.abs(dot.y + dot.height / 2 - 300)).toBeLessThan(2)
 
   const link = page.locator('header a[href="/about"]').first()
@@ -1692,6 +1693,16 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
   await field.hover()
   await expect(layer).toHaveAttribute('data-state', 'hidden')
   expect(await field.evaluate((element) => getComputedStyle(element).cursor)).toBe('text')
+
+  // Running text gets the I-beam too, so selecting it looks as expected; the header's links still get the ring.
+  const paragraph = page.locator('main p').first()
+  await paragraph.hover()
+  await expect(layer).toHaveAttribute('data-state', 'hidden')
+  await expect(html).toHaveAttribute('data-cursor-text', '')
+  expect(await paragraph.evaluate((element) => getComputedStyle(element).cursor)).toBe('text')
+  await link.hover()
+  await expect(layer).toHaveAttribute('data-state', 'snap')
+  await expect(html).not.toHaveAttribute('data-cursor-text')
 
   await page.goto('/projects')
   await hydrated(page)
