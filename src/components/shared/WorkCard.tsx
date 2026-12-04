@@ -6,8 +6,9 @@ import { cn } from '@/lib/utils'
 
 // The three paper tones the stages cycle through, so neighbouring cards are told apart.
 const stages = ['bg-stage-1', 'bg-stage-2', 'bg-stage-3']
+// Keyboard focus on any of the card's links lifts the picture too, so it is not a mouse-only signal.
 const lift =
-  'transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-x-2.5 group-hover:-translate-y-2.5'
+  'transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-x-2.5 group-hover:-translate-y-2.5 group-has-[a:focus-visible]:-translate-x-2.5 group-has-[a:focus-visible]:-translate-y-2.5'
 
 // "Oct 2026 – Current" reads as "Oct 2026" on a card.
 const cardDate = (date: string) => date.replace(/\s*–\s*current/i, '')
@@ -212,7 +213,7 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false }: WorkCa
           <Link
             to={`/work/${project.slug}`}
             data-cursor="view"
-            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring"
+            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring"
           >
             {project.name}
           </Link>

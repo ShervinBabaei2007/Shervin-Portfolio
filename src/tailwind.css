@@ -389,6 +389,11 @@ html.lenis body {
   html.custom-cursor [data-cursor='native'] {
     cursor: auto;
   }
+
+  /* Over running text the cursor script sets data-cursor-text and hides its own cursor, so the I-beam shows. */
+  html.custom-cursor[data-cursor-text]:not([data-native-cursor]) * {
+    cursor: text;
+  }
 }
 
 /* A click sends a pulse out from the cursor's ring; a shadow keeps the ring's shape, circle or outlined pill. */
