@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
+import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
-import WorkCard, { WorkLinks, WorkStage, WorkTools } from '@/components/shared/WorkCard'
+import WorkCard, { WorkTools } from '@/components/shared/WorkCard'
 import { featuredProject, flagshipProjects, projects, spotlightProjects } from '@/data/projects'
 
 // The featured project runs wide; the other flagships follow in the order of projects.ts.
@@ -10,39 +11,78 @@ const others = flagshipProjects.filter((project) => project !== featuredProject)
 const allLink =
   'inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
-/** The featured project: a large picture beside its name, one line, a few proof points, the tools and the links. */
+const featuredLink =
+  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+
+/**
+ * The featured project in a framed card: the whole screenshot on a tinted stage, then the name, one line, my part,
+ * the tools and the links.
+ */
 function FeaturedWork() {
   const project = featuredProject
+  const shot = project.evidence ?? project.screenshots?.[0]
+  const source = project.github ?? project.teamRepo
   return (
-    <div className="group relative grid grid-cols-1 items-center gap-x-[clamp(32px,4vw,64px)] gap-y-6 text-foreground min-[1030px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <WorkStage project={project} index={1} screenshot={project.screenshots?.[0]} />
-      <div className="flex min-w-0 flex-col gap-4">
-        <p className="m-0 font-mono text-[13px] tracking-[0.04em] text-muted-foreground">Featured project</p>
+    <div className="group relative grid grid-cols-1 overflow-hidden rounded-md border border-border text-foreground min-[1030px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      {/* The screenshot is shown whole, not cropped, so the card shows the full step it is about. */}
+      <div className="flex items-center justify-center bg-stage-1 p-[clamp(16px,2.5vw,32px)]">
+        {shot && (
+          <ResponsiveImage
+            src={shot.src}
+            alt={shot.alt}
+            sizes="(min-width: 1100px) 640px, 92vw"
+            className="h-auto w-full rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]"
+          />
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 bg-card p-[clamp(24px,3vw,44px)]">
+        <p className="m-0 font-mono text-[13px] text-muted-foreground">
+          {project.featured} · {project.date}
+        </p>
         <h3 className="m-0 text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] tracking-[-0.04em]">
           <Link
             to={`/work/${project.slug}`}
             data-cursor="view"
-            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring"
+            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-focus-ring"
           >
             {project.name}
           </Link>
         </h3>
-        <p className="m-0 max-w-[46ch] text-[17px] leading-normal text-text-body">{project.tagline}</p>
-        {project.featured && (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-normal text-foreground">
-            {project.featured.map((point) => (
-              <li key={point} className="flex gap-3">
-                <span aria-hidden="true" className="text-muted-foreground">
-                  —
-                </span>
-                {point}
-              </li>
-            ))}
-          </ul>
+        <p className="m-0 max-w-[46ch] text-[17px] leading-normal text-foreground">{project.tagline}</p>
+        {project.cardPart && (
+          <p className="m-0 max-w-[52ch] text-[15px] leading-normal text-text-body">
+            <span className="font-semibold text-foreground">My part:</span> {project.cardPart}
+          </p>
         )}
-        <WorkTools project={project} limit={6} />
-        <div className="pt-2">
-          <WorkLinks project={project} />
+        <div className="border-t border-dashed border-border pt-4 font-mono [&_ul]:text-[13px]">
+          <WorkTools project={project} />
+        </div>
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-4">
+          <Link to={`/work/${project.slug}`} aria-label={`${project.name} case study`} className={featuredLink}>
+            Case study <span aria-hidden="true">→</span>
+          </Link>
+          {project.live && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
+              className={featuredLink}
+            >
+              {project.access?.cta ?? 'Live app'}
+            </a>
+          )}
+          {source && (
+            <a
+              href={source}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.name} source code on GitHub`}
+              className={featuredLink}
+            >
+              {project.github ? 'Code' : 'Team repo'}
+            </a>
+          )}
         </div>
       </div>
     </div>

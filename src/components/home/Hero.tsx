@@ -3,6 +3,7 @@ import { Download } from 'lucide-react'
 import { Link } from 'react-router'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import StatusCard from '@/components/home/StatusCard'
+import { hackathonLine } from '@/data/facts'
 import { site } from '@/data/site'
 import { useUiStore } from '@/stores/ui'
 
@@ -14,6 +15,11 @@ const drops = [
   { y: '0.32em', r: '8deg' },
   { y: '0.18em', r: '-4deg' },
   { y: '0.36em', r: '12deg' },
+]
+
+const highlights = [
+  { label: 'tech lead', text: 'Tu-Do, a client project for the Tri-Cities Chamber of Commerce' },
+  { label: 'hackathon', text: hackathonLine },
 ]
 
 // Staggered entrance: the delay for the .rise rule in tailwind.css.
@@ -91,11 +97,19 @@ function Hero() {
               the stack.
             </p>
           </div>
-          <div data-calm className="flex max-w-[520px] flex-col gap-7 max-[620px]:gap-5">
-            <p className="m-0 text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.55] text-text-body">
+          <div data-calm className="flex max-w-[680px] flex-col gap-7 max-[620px]:gap-5">
+            <p className="m-0 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.6] text-pretty text-text-body">
               I&apos;m a {site.school} student working in React, TypeScript, Python and Node.js. Every case study here
               links to the pull requests and tests behind it.
             </p>
+            <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-[clamp(20px,3vw,48px)] gap-y-2.5 border-l-2 border-foreground pl-5 text-[15px] leading-snug">
+              {highlights.map(({ label, text }) => (
+                <div key={label} className="contents">
+                  <dt className="font-mono text-[13px] text-muted-foreground">{label}</dt>
+                  <dd className="m-0 text-foreground">{text}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 to="/#work"
