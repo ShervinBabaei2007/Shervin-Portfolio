@@ -30,7 +30,7 @@ export const site = {
     from: '' as string,
     term: '' as string,
     home: 'Vancouver',
-    roles: 'full-time junior developer roles',
+    roles: 'full-time developer roles',
     area: 'Vancouver and Toronto',
   },
 }

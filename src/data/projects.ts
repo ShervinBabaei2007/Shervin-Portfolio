@@ -37,7 +37,15 @@ export type Project = {
   category: 'Full-stack' | 'AI tools' | 'Systems' | 'Hackathon'
   /** Flagship projects get a large card on the home page; the rest are listed compactly. */
   flagship: boolean
+  /** The one flagship shown wide at the top of the home page's selected work, with these short proof points. */
+  featured?: string[]
+  /** "Worth a look" in the Work page's list of more projects: the one thing to open the case study for. */
+  worthALook?: string
+  /** A course or practice project, listed last on the Work page with this short line instead of a card. */
+  earlierLine?: string
   date: string
+  /** Who built it, above a case study's title ("Client project, team of six"). Defaults from `role`. */
+  kicker?: string
   subtitle: string
   /** One plain-English line for the card face, with no jargon. */
   tagline: string
@@ -123,8 +131,13 @@ export type Project = {
     narrowSrc?: string
     alt: string
     title: string
+    /** A short note under the picture. */
+    caption?: string
+    /** The first point's text introduces the picture; the rest are boxes under it, each with its label. */
     points: { label: string; text: string }[]
   }
+  /** What the automated tests check, each line backed by a named test in the repository, and a note on where they run. */
+  testsProve?: { points: string[]; note?: string }
   /** One pull request worth reading, for team projects. Checked against the repository. */
   keyPr?: { number: number; title: string; href: string; note: string }
   screenshots?: Screenshot[]
@@ -151,6 +164,7 @@ export const projects: Project[] = [
     category: 'Full-stack',
     flagship: true,
     date: 'Sep – Dec 2026',
+    kicker: 'Client project, team of six',
     subtitle:
       'A sponsorship tracker for the Tri-Cities Chamber of Commerce: upload a signed agreement, check what it asks for, and every payment and promise lands on one calendar.',
     tagline:
@@ -349,6 +363,11 @@ export function readThemeChoice(): ThemeChoice {
     name: 'SignalDesk',
     category: 'Full-stack',
     flagship: true,
+    featured: [
+      'Blocks any feed link that points into a private network',
+      'A built-in health page shows failing feeds and fetch times',
+      '310 automated tests run on every change, with no API keys',
+    ],
     date: 'Nov 2026',
     subtitle: 'A news dashboard that groups reports of one event and shows where outlets agree and disagree.',
     tagline: 'See what news outlets agree on, and where their numbers differ, for the same event.',
@@ -446,31 +465,31 @@ export function readThemeChoice(): ThemeChoice {
     github: 'https://github.com/ShervinBabaei2007/SignalDesk',
     live: 'https://signaldesk-lemon.vercel.app',
     access: { kind: 'guest', cta: 'Try the demo', note: 'No sign-up needed: choose “Browse read-only”' },
-    cardShot: {
-      src: '/projects/signaldesk-differ.webp',
-      alt: 'SignalDesk’s “Where outlets differ” list for one story: only CNBC cites 100 million, only The Guardian cites 90%, only Ars Technica cites 450 million, and The Verge words it less negatively.',
-      caption: 'Where outlets differ',
-      fit: 'wide',
-    },
     evidence: {
       src: '/projects/signaldesk-brief.webp',
       narrowSrc: '/projects/signaldesk-differ.webp',
       alt: 'SignalDesk story brief for “What happened overnight with the Microsoft global outage?”, 12 reports from 9 outlets. Left: what everyone agrees on, with 5 outlets citing 365 and 2 citing 430 million. Right: where outlets differ, with single figures from CNBC (100 million), The Guardian (90%) and Ars Technica (450 million).',
-      title: 'One story, compared: the Microsoft outage',
+      title: 'One story, compared',
+      caption: 'Single-outlet figures are kept apart, not marked as disputes.',
       points: [
         {
           label: 'What the outlets reported',
-          text: '12 reports from 9 outlets. Five cite Microsoft 365 and two cite its 430 million users, but CNBC, The Guardian and Ars Technica each give a figure no other outlet does: 100 million, 90% and 450 million.',
+          text: 'The Microsoft outage: 12 reports from 9 outlets. Five cite Microsoft 365 and two cite its 430 million users, but CNBC, The Guardian and Ars Technica each give a figure no other outlet does: 100 million, 90% and 450 million.',
         },
         {
-          label: 'What SignalDesk surfaced',
-          text: 'The shared figures go under “What everyone agrees on”. Each single-outlet figure is kept apart under “Where outlets differ”, beside a note that The Verge words the story less negatively.',
-        },
-        {
-          label: 'Why that is not a contradiction',
-          text: 'A claim counts as disputed only when two or more outlets make it and their figures differ by more than 5%. CNBC’s 100 million has no second outlet to disagree with, so it is a single-outlet figure, and nothing in this story is marked disputed.',
+          label: 'The rule',
+          text: 'A claim counts as disputed only when two or more outlets make it and their figures differ by more than 5%. CNBC’s 100 million has no second outlet to disagree with, so nothing in this story is marked disputed.',
         },
       ],
+    },
+    testsProve: {
+      points: [
+        'A source score is withheld when the evidence is thin',
+        'One visitor’s workspace feeds stay invisible to another',
+        'A dead feed is recorded as a failure, not as “0 new articles”',
+        'A feed URL that resolves to a private address is refused',
+      ],
+      note: 'The backend and frontend suites run in GitHub Actions on every push to main and on pull requests, with fakes for the network and the model.',
     },
     screenshots: [
       {
@@ -863,6 +882,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     name: 'GitScribe',
     category: 'Hackathon',
     flagship: false,
+    worthALook: 'I built sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path in 24 hours.',
     date: 'March 2026',
     subtitle:
       'AI commit-message suggestions, built by a team in 24 hours at Hack the Break 2026. We placed in the top 6 of 36.',
@@ -974,6 +994,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     name: 'ThinkBoard',
     category: 'Full-stack',
     flagship: false,
+    worthALook:
+      'Redis rate-limit middleware, and an interactive lab on why one shared key let one visitor block everyone.',
     date: 'March – April 2026',
     subtitle: 'A notes app with a rate-limited Express API.',
     tagline: 'A calm notes app that protects itself from being overloaded.',
@@ -1105,6 +1127,7 @@ const ratelimiter = async (req, res, next) => {
     name: 'LinkLocker',
     category: 'Full-stack',
     flagship: false,
+    worthALook: 'Google sign-in, and one Azure VM running Express behind Nginx with HTTPS.',
     date: 'October 2026',
     subtitle: 'A URL shortener with Google sign-in, deployed on an Azure VM.',
     tagline: 'Turn a long web address into a short link you can share.',
@@ -1220,6 +1243,7 @@ app.post("/api/links", requireAuth, async (req, res) => {
     name: 'Discord AI Bridge',
     category: 'AI tools',
     flagship: false,
+    worthALook: 'Found and fixed a blocking call that froze the bot for everyone while the AI was thinking.',
     date: 'March – April 2026',
     subtitle: 'A Discord bot that answers questions with a model running on my own machine.',
     tagline: 'A chat bot that answers questions using an AI running on my own computer.',
@@ -1335,6 +1359,7 @@ except requests.exceptions.HTTPError as e:
     name: 'Local LLM and RAG Experiments',
     category: 'AI tools',
     flagship: false,
+    earlierLine: 'Ask questions about a PDF, offline',
     date: 'June 2026',
     subtitle: 'Two small projects exploring how local models and retrieval work.',
     tagline: 'Ask questions about a PDF using an AI that runs on my own computer.',
@@ -1451,6 +1476,7 @@ Question:
     name: 'Jicnic',
     category: 'Full-stack',
     flagship: false,
+    worthALook: 'Live WebSocket updates, with the API key kept on the server.',
     date: '2026',
     subtitle: 'Live availability voting for planning a picnic.',
     tagline: 'Plan a picnic with friends and watch everyone’s answers appear live.',
@@ -1556,6 +1582,7 @@ wss.on("connection", (ws) => {
     name: 'Tic-Tac-Toe Minimax AI',
     category: 'Systems',
     flagship: false,
+    earlierLine: 'An opponent that never loses',
     date: 'June 2026',
     subtitle: 'A terminal game with an AI that picks the best move by searching every outcome.',
     tagline: 'A Tic-Tac-Toe opponent that never loses.',
@@ -1692,6 +1719,7 @@ wss.on("connection", (ws) => {
     name: 'Warrior’s Path',
     category: 'Systems',
     flagship: false,
+    earlierLine: 'Text RPG with saves and pytest tests',
     date: '2026',
     subtitle: 'A terminal RPG with combat, loot, bosses, and save files.',
     tagline: 'A fighting game you play in a text window, with bosses, loot and saved progress.',
@@ -1837,6 +1865,7 @@ $ cat playerSave.json
     name: 'Job Application Tracker',
     category: 'Systems',
     flagship: false,
+    earlierLine: 'Python and SQLite command-line tool',
     date: '2026',
     subtitle: 'A command-line tool for keeping a job search organized.',
     tagline: 'Keep track of every job you applied for in one place on your own computer.',
@@ -1964,6 +1993,7 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     name: 'Jinterest',
     category: 'Full-stack',
     flagship: false,
+    earlierLine: 'Mood board with undo and redo, no framework',
     date: '2026',
     subtitle: 'A mood board built with vanilla JavaScript.',
     tagline: 'A mood board that remembers exactly how you left it.',
@@ -2073,8 +2103,14 @@ function redo() {
 
 /** Projects with a large card on the home page. */
 export const flagshipProjects = projects.filter((project) => project.flagship)
+/** The flagship shown wide above the others on the home page. */
+export const featuredProject = flagshipProjects.find((project) => project.featured) ?? flagshipProjects[0]
 /** The rest, listed compactly. */
 export const moreProjects = projects.filter((project) => !project.flagship)
+
+/** On the Work page: the projects with a row of their own, then the earlier course and practice projects. */
+export const listedProjects = moreProjects.filter((project) => !project.earlierLine)
+export const earlierProjects = moreProjects.filter((project) => project.earlierLine)
 
 /** The two strongest projects after the flagships, linked from the home page under "Also built". */
 export const spotlightProjects = moreProjects.slice(0, 2)

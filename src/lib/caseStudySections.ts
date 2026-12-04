@@ -3,25 +3,22 @@ import type { Project } from '@/data/projects'
 /** Every section a case study can have; each is also the section's HTML id. */
 export type SectionId =
   | 'what'
-  | 'does'
-  | 'works'
-  | 'media'
   | 'why'
+  | 'example'
+  | 'walkthrough'
+  | 'works'
   | 'built'
   | 'feedback'
   | 'code'
   | 'run'
+  | 'tests'
+  | 'media'
   | 'outcome'
-  | 'tradeoff'
-  | 'learned'
-  | 'next'
 
 export type CaseStudySection = {
   id: SectionId
   /** The table-of-contents entry. */
   label: string
-  /** `intro` sections sit full width above the article; `article` sections share the column beside the table of contents. */
-  placement: 'intro' | 'article'
 }
 
 /**
@@ -33,24 +30,23 @@ export type CaseStudySection = {
 export function caseStudySections(project: Project): CaseStudySection[] {
   const hasMedia = Boolean(project.video || project.screenshots || project.illustration)
   const sections: (CaseStudySection & { show: boolean })[] = [
-    { id: 'what', label: project.overviewTitle ?? 'What it is', placement: 'intro', show: Boolean(project.overview) },
-    { id: 'does', label: 'What it can do', placement: 'intro', show: Boolean(project.features) },
-    { id: 'works', label: 'How it works', placement: 'article', show: Boolean(project.howItWorks) },
+    { id: 'what', label: project.overviewTitle ?? 'What it is', show: Boolean(project.overview) },
+    { id: 'why', label: 'Why', show: Boolean(project.why) },
+    { id: 'example', label: project.evidence?.title ?? '', show: Boolean(project.evidence) },
+    // Behind a sign-in the walkthrough leads the page above this list instead.
     {
-      id: 'media',
-      label: project.video || project.screenshots ? 'Screenshots' : 'Illustration',
-      placement: 'article',
-      show: hasMedia,
+      id: 'walkthrough',
+      label: project.walkthroughLabel ?? 'See it without an account',
+      show: Boolean(project.walkthrough) && project.access?.kind !== 'account',
     },
-    { id: 'why', label: 'Why', placement: 'article', show: Boolean(project.why) },
-    { id: 'built', label: 'What I built', placement: 'article', show: true },
-    { id: 'feedback', label: 'After testing', placement: 'article', show: Boolean(project.feedback) },
-    { id: 'code', label: 'The code', placement: 'article', show: Boolean(project.snippet) },
-    { id: 'run', label: 'See it run', placement: 'article', show: Boolean(project.terminal) },
-    { id: 'outcome', label: 'Outcome', placement: 'article', show: true },
-    { id: 'tradeoff', label: 'The trade-off', placement: 'article', show: true },
-    { id: 'learned', label: 'What I learned', placement: 'article', show: true },
-    { id: 'next', label: 'Fix next', placement: 'article', show: true },
+    { id: 'works', label: 'How it works', show: true },
+    { id: 'built', label: 'What I built', show: true },
+    { id: 'feedback', label: 'After testing', show: Boolean(project.feedback) },
+    { id: 'code', label: 'The code', show: Boolean(project.snippet) },
+    { id: 'run', label: 'See it run', show: Boolean(project.terminal) },
+    { id: 'tests', label: 'What the tests prove', show: Boolean(project.testsProve) },
+    { id: 'media', label: project.video || project.screenshots ? 'Screens' : 'Illustration', show: hasMedia },
+    { id: 'outcome', label: 'Outcome and trade-off', show: true },
   ]
-  return sections.filter((section) => section.show).map(({ id, label, placement }) => ({ id, label, placement }))
+  return sections.filter((section) => section.show).map(({ id, label }) => ({ id, label }))
 }

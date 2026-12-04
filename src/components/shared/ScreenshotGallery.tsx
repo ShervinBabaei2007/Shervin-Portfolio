@@ -5,9 +5,10 @@ import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import type { Screenshot } from '@/data/projects'
+import { shotFrame } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
 
-type ScreenshotGalleryProps = { shots: Screenshot[]; projectName: string; layout?: 'stack' | 'strip' }
+type ScreenshotGalleryProps = { shots: Screenshot[]; projectName: string; layout?: 'stack' | 'strip' | 'grid' }
 
 /**
  * The screenshots as thumbnails; clicking one opens a viewer on this page (nothing navigates away).
@@ -63,16 +64,25 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
 
   return (
     <>
-      <div className={cn('m-0 grid gap-4', layout === 'strip' ? 'grid-cols-3 max-[620px]:gap-2' : 'grid-cols-1')}>
+      <div
+        className={cn(
+          'm-0 grid gap-4',
+          layout === 'strip' && 'grid-cols-3 max-[620px]:gap-2',
+          layout === 'stack' && 'grid-cols-1',
+          layout === 'grid' && 'grid-cols-1 gap-x-6 gap-y-8 min-[620px]:grid-cols-2',
+        )}
+      >
         {shots.map((item, i) => (
           <figure key={item.src} className="m-0 min-w-0 p-0">
             <button
               type="button"
               className={cn(
-                'group/shot relative grid w-full cursor-zoom-in place-items-center rounded-lg bg-background transition-shadow hover:ring-2 hover:ring-primary/60 [&_img]:block [&_img]:w-full [&_img]:object-contain',
-                layout === 'strip'
-                  ? 'min-h-[150px] max-[620px]:min-h-[140px] [&_img]:h-[clamp(190px,30svh,300px)] max-[620px]:[&_img]:h-[170px]'
-                  : 'min-h-[180px] max-[620px]:min-h-[220px] [&_img]:h-[clamp(190px,27svh,270px)] max-[620px]:[&_img]:h-[280px]',
+                'group/shot relative grid w-full cursor-zoom-in place-items-center rounded-lg bg-background transition-shadow hover:ring-2 hover:ring-primary/60 [&_img]:block',
+                layout === 'strip' &&
+                  'min-h-[150px] max-[620px]:min-h-[140px] [&_img]:h-[clamp(190px,30svh,300px)] [&_img]:w-full [&_img]:object-contain max-[620px]:[&_img]:h-[170px]',
+                layout === 'stack' &&
+                  'min-h-[180px] max-[620px]:min-h-[220px] [&_img]:h-[clamp(190px,27svh,270px)] [&_img]:w-full [&_img]:object-contain max-[620px]:[&_img]:h-[280px]',
+                layout === 'grid' && shotFrame,
               )}
               onClick={() => openAt(i)}
               aria-label={`Enlarge screenshot: ${item.caption}`}
@@ -81,7 +91,13 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
               <ResponsiveImage
                 src={item.src}
                 alt={item.alt}
-                sizes={layout === 'strip' ? '(max-width: 900px) 30vw, 380px' : '(max-width: 900px) 92vw, 380px'}
+                sizes={
+                  layout === 'strip'
+                    ? '(max-width: 900px) 30vw, 380px'
+                    : layout === 'grid'
+                      ? '(min-width: 1024px) 420px, (min-width: 620px) 46vw, 92vw'
+                      : '(max-width: 900px) 92vw, 380px'
+                }
               />
               <span
                 className="pointer-events-none absolute right-2 bottom-2 grid size-8 place-items-center rounded-full border bg-background/90 text-foreground shadow-sm transition-colors group-hover/shot:border-primary group-hover/shot:text-primary"

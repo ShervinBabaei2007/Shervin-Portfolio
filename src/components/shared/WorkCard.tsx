@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
-import type { Project } from '@/data/projects'
+import type { Project, Screenshot } from '@/data/projects'
 import { cn } from '@/lib/utils'
 
 // The three paper tones the stages cycle through, so neighbouring cards are told apart.
@@ -52,89 +52,161 @@ type WorkCardProps = {
   index: number
   /** h2 on the Work page, where the cards are the main content; h3 under a home-page section heading. */
   headingLevel?: 'h2' | 'h3'
+  /** Leave out the "My part" or proof line and the code link, for a narrow card that is just the essentials. */
+  brief?: boolean
 }
-
-// The access note beside a card's demo link, short enough to share its row; the full note is in the link's name and on
-// the case study.
-const shortNote = { open: 'No sign-up', guest: 'No sign-up, read-only', account: 'Sign-up required' } as const
 
 // The card's secondary links: underlined text, raised above the card's stretched link and tall enough to tap.
 const textLink =
   'relative z-[3] inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
 /**
+ * A card's picture: a tinted stage with the category and date, and the screenshot (or a code preview when there is
+ * none) offset to the bottom right. `className` sets the stage's shape; `screenshot` replaces the card's usual picture.
+ */
+export function WorkStage({
+  project,
+  index,
+  className,
+  screenshot,
+}: {
+  project: Project
+  index: number
+  className?: string
+  screenshot?: Screenshot
+}) {
+  const crop = screenshot ? undefined : project.cardShot
+  const shot = screenshot ?? (project.preview || crop ? undefined : (project.screenshots?.[0] ?? project.illustration))
+  return (
+    <div
+      className={cn(
+        'relative aspect-[16/10] overflow-hidden rounded-md',
+        className,
+        project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length],
+      )}
+    >
+      {/* The label stays light in both themes: it sits on the picture, not on the page. */}
+      <span
+        data-card-meta
+        className="absolute top-3.5 left-3.5 z-[2] rounded-full bg-[#f3f0ea]/[0.92] px-[11px] py-1.5 font-mono text-[12px] whitespace-nowrap text-[#1b1a18] shadow-[0_2px_10px_-4px_rgb(27_26_24/0.3)] backdrop-blur-sm max-[620px]:text-[13px]"
+      >
+        {project.category} · {cardDate(project.date)}
+      </span>
+      {shot && (
+        <ResponsiveImage
+          src={shot.src}
+          alt={shot.alt}
+          sizes="(min-width: 1100px) 620px, 92vw"
+          className={cn(
+            'absolute top-[10%] left-[8%] h-auto w-[96%] max-w-none rounded-tl-md',
+            project.cardStage === 'ink'
+              ? 'shadow-[0_30px_70px_-20px_rgb(0_0_0/0.7)]'
+              : 'shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]',
+            lift,
+          )}
+        />
+      )}
+      {crop && (
+        // A crop of a real screen, drawn at about the size it was captured so its text stays sharp: a wide crop sits
+        // across the stage, a tall one stands in it and runs off the bottom edge.
+        <div
+          className={cn(
+            'absolute',
+            crop.fit === 'portrait'
+              ? 'top-[12%] left-1/2 h-[min(118%,400px)] -translate-x-1/2 max-[620px]:top-[24%] [&_img]:h-full [&_img]:w-auto'
+              : 'top-[24%] left-[8%] w-[min(88%,440px)] max-[620px]:top-[30%] max-[620px]:left-[4%] max-[620px]:w-[92%] [&_img]:h-auto [&_img]:w-full',
+          )}
+        >
+          <div
+            className={cn(
+              'h-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block',
+              lift,
+            )}
+          >
+            {/* A phone gets the narrower crop when there is one, so its text stays readable at that width. */}
+            <div className={cn(crop.narrowSrc && 'max-[620px]:hidden')}>
+              <ResponsiveImage src={crop.src} alt={crop.alt} sizes="(min-width: 1100px) 490px, 88vw" />
+            </div>
+            {crop.narrowSrc && (
+              <div className="min-[621px]:hidden">
+                <ResponsiveImage src={crop.narrowSrc} alt={crop.alt} sizes="92vw" />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {project.preview && <CodePreview {...project.preview} />}
+    </div>
+  )
+}
+
+/** The main tools as quiet text, so the only pill-shaped thing on a card is its main action. */
+export function WorkTools({ project, limit = 4 }: { project: Project; limit?: number }) {
+  return (
+    <ul
+      className="m-0 flex list-none flex-wrap p-0 text-[14px] text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
+      aria-label={`${project.name} main tools`}
+    >
+      {project.mainStack.slice(0, limit).map((tool) => (
+        <li key={tool}>{tool}</li>
+      ))}
+    </ul>
+  )
+}
+
+/** A card's actions: the case study, the live app and the code (unless `noCode`). */
+export function WorkLinks({ project, noCode = false }: { project: Project; noCode?: boolean }) {
+  const source = noCode ? undefined : (project.github ?? project.teamRepo)
+  return (
+    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1">
+      <Link
+        to={`/work/${project.slug}`}
+        aria-label={`${project.name} case study`}
+        className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+      >
+        Case study <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+      {project.live && (
+        // What the live app needs is in the link's name and on the case study, not beside the link.
+        <a
+          href={project.live}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
+          className={textLink}
+        >
+          {project.access?.cta ?? 'Live app'} <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
+      {source && (
+        <a
+          href={source}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${project.name} source code on GitHub`}
+          className={textLink}
+        >
+          Code <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  )
+}
+
+/**
  * The picture card used on the home page and the Work page: a tinted stage with the category and date, the
  * screenshot (or a code preview when there is none) offset to the bottom right, then the name, one line, what I owned,
- * the main tools, and links to the case study, the live app (with what it needs to try) and the code.
+ * the main tools, and links to the case study, the live app and the code. A `brief` card
+ * leaves out what I owned and the code link.
  *
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
  */
-function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
+function WorkCard({ project, index, headingLevel = 'h3', brief = false }: WorkCardProps) {
   const Heading = headingLevel
-  const crop = project.cardShot
-  const shot = project.preview || crop ? undefined : (project.screenshots?.[0] ?? project.illustration)
-  const source = project.github ?? project.teamRepo
   return (
     <div className="group relative flex h-full min-w-0 flex-col gap-5 text-foreground">
-      <div
-        className={cn(
-          'relative aspect-[16/10] overflow-hidden rounded-md',
-          project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length],
-        )}
-      >
-        {/* The label stays light in both themes: it sits on the picture, not on the page. */}
-        <span
-          data-card-meta
-          className="absolute top-3.5 left-3.5 z-[2] rounded-full bg-[#f3f0ea]/[0.92] px-[11px] py-1.5 font-mono text-[12px] whitespace-nowrap text-[#1b1a18] shadow-[0_2px_10px_-4px_rgb(27_26_24/0.3)] backdrop-blur-sm max-[620px]:text-[13px]"
-        >
-          {project.category} · {cardDate(project.date)}
-        </span>
-        {shot && (
-          <ResponsiveImage
-            src={shot.src}
-            alt={shot.alt}
-            sizes="(min-width: 1100px) 620px, 92vw"
-            className={cn(
-              'absolute top-[10%] left-[8%] h-auto w-[96%] max-w-none rounded-tl-md',
-              project.cardStage === 'ink'
-                ? 'shadow-[0_30px_70px_-20px_rgb(0_0_0/0.7)]'
-                : 'shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]',
-              lift,
-            )}
-          />
-        )}
-        {crop && (
-          // A crop of a real screen, drawn at about the size it was captured so its text stays sharp: a wide crop sits
-          // across the stage, a tall one stands in it and runs off the bottom edge.
-          <div
-            className={cn(
-              'absolute',
-              crop.fit === 'portrait'
-                ? 'top-[12%] left-1/2 h-[min(118%,400px)] -translate-x-1/2 max-[620px]:top-[24%] [&_img]:h-full [&_img]:w-auto'
-                : 'top-[24%] left-[8%] w-[min(88%,440px)] max-[620px]:top-[30%] max-[620px]:left-[4%] max-[620px]:w-[92%] [&_img]:h-auto [&_img]:w-full',
-            )}
-          >
-            <div
-              className={cn(
-                'h-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block',
-                lift,
-              )}
-            >
-              {/* A phone gets the narrower crop when there is one, so its text stays readable at that width. */}
-              <div className={cn(crop.narrowSrc && 'max-[620px]:hidden')}>
-                <ResponsiveImage src={crop.src} alt={crop.alt} sizes="(min-width: 1100px) 490px, 88vw" />
-              </div>
-              {crop.narrowSrc && (
-                <div className="min-[621px]:hidden">
-                  <ResponsiveImage src={crop.narrowSrc} alt={crop.alt} sizes="92vw" />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-        {project.preview && <CodePreview {...project.preview} />}
-      </div>
+      <WorkStage project={project} index={index} />
       <div className="flex flex-col gap-2">
         <Heading className="m-0 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.03em]">
           <Link
@@ -146,61 +218,17 @@ function WorkCard({ project, index, headingLevel = 'h3' }: WorkCardProps) {
           </Link>
         </Heading>
         <p className="m-0 max-w-[52ch] text-base leading-normal text-text-body">{project.tagline}</p>
-        {project.signal ? (
-          <p className="m-0 max-w-[56ch] text-[15px] leading-normal text-foreground">
-            <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
-          </p>
-        ) : (
-          <p className="m-0 text-[15px] leading-normal text-foreground">{project.cardProof ?? project.result}</p>
-        )}
-        {/* The tools are quiet text, so the only pill-shaped thing on a card is its main action. */}
-        <ul
-          className="m-0 flex list-none flex-wrap p-0 text-[14px] text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
-          aria-label={`${project.name} main tools`}
-        >
-          {project.mainStack.slice(0, 4).map((tool) => (
-            <li key={tool}>{tool}</li>
+        {!brief &&
+          (project.signal ? (
+            <p className="m-0 max-w-[56ch] text-[15px] leading-normal text-foreground">
+              <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
+            </p>
+          ) : (
+            <p className="m-0 text-[15px] leading-normal text-foreground">{project.cardProof ?? project.result}</p>
           ))}
-        </ul>
+        <WorkTools project={project} />
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1">
-        <Link
-          to={`/work/${project.slug}`}
-          aria-label={`${project.name} case study`}
-          className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
-        >
-          Case study <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-        {project.live && (
-          <span className="flex flex-wrap items-center gap-x-2">
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
-              className={textLink}
-            >
-              {project.access?.cta ?? 'Live app'} <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-            {project.access && (
-              <span className="relative z-[3] font-mono text-[13px] text-muted-foreground">
-                {shortNote[project.access.kind]}
-              </span>
-            )}
-          </span>
-        )}
-        {source && (
-          <a
-            href={source}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${project.name} source code on GitHub`}
-            className={textLink}
-          >
-            Code <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        )}
-      </div>
+      <WorkLinks project={project} noCode={brief} />
     </div>
   )
 }

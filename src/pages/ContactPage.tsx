@@ -37,7 +37,7 @@ function ContactPage() {
       <PageHero
         id="contact-page-title"
         command="mail shervin"
-        width="medium"
+
         title={
           <>
             Have an interesting <span className="text-primary">problem?</span>
@@ -93,15 +93,10 @@ function ContactPage() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="flex min-w-0 flex-[7_1_420px] flex-col gap-6 rounded-lg bg-surface-hover p-[clamp(24px,3vw,40px)]">
-              <div>
-                <h2 className="m-0 text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none tracking-[-0.035em]">
-                  Send a message
-                </h2>
-                <p className="mt-2 mb-0 text-base text-text-body">
-                  Tell me about the role or the project. It goes straight to my inbox.
-                </p>
-              </div>
+            <div className="flex min-w-0 flex-[7_1_420px] flex-col gap-7 rounded-lg border border-foreground/15 bg-surface p-[clamp(24px,3vw,40px)] shadow-[0_24px_48px_-36px_var(--color-shadow)]">
+              <h2 className="m-0 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-none tracking-[-0.03em]">
+                Or send a message
+              </h2>
               <ContactForm />
             </div>
           </Reveal>

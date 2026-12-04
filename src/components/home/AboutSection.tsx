@@ -44,8 +44,7 @@ function AboutSection() {
         <div className="flex min-w-0 flex-[8_1_420px] flex-col gap-7">
           <Reveal>
             <p className="m-0 font-display text-[clamp(1.875rem,3.4vw,3.125rem)] leading-[1.08] font-medium tracking-[-0.035em] text-foreground">
-              I keep following the request because <span className="text-primary">“it works”</span> has never been
-              enough for me.
+              When something works, I still want to know <span className="text-primary">why.</span>
             </p>
           </Reveal>
           <Reveal delay={0.08}>

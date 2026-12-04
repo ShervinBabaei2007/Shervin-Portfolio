@@ -133,9 +133,9 @@ const faqs: Faq[] = [
     question: 'What are you looking for in a first role?',
     answer: (
       <>
-        {lead('A full-time junior developer role on a team where code review is part of the culture.')} I want to learn
-        how good teams build, test, and ship software. I am open to whatever role the team needs most, and I will take
-        on hard problems to get there.
+        {lead('A full-time developer role on a team where code review is part of the culture.')} I want to learn how
+        good teams build, test, and ship software. I am open to whatever role the team needs most, and I will take on
+        hard problems to get there.
       </>
     ),
   },

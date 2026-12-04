@@ -1,26 +1,15 @@
 import { ScanSearch } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { facts } from '@/data/facts'
 import { site } from '@/data/site'
 import { useUiStore } from '@/stores/ui'
 
-// Whole months from now until graduation, worded for the card. Computed after mount so the server render matches.
-function untilGraduation(now: Date) {
-  const [month, year] = site.graduation.split(' ')
-  const target = new Date(`${month} 1, ${year}`)
-  const months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth())
-  if (Number.isNaN(months) || months < 0) return null
-  return months > 1 ? `in ${months} months` : months === 1 ? 'next month' : 'this month'
-}
-
-/** One fact from 621px up: the label on the left, the value (and an optional detail line) on the right. */
-function Row({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
+/** One fact from 621px up: a quiet mono label on the left, the value in plain text on the right. */
+function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 border-b border-foreground/10 px-[18px] py-3 last:border-b-0">
+    <div className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline gap-4 border-b border-foreground/10 px-5 py-4 last:border-b-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="m-0 flex min-w-0 flex-col gap-[3px]">
-        <span className="flex items-center gap-2 text-foreground">{value}</span>
-        {detail && <span className="text-muted-foreground">{detail}</span>}
-      </dd>
+      <dd className="m-0 min-w-0 font-sans text-[16px] leading-[1.45] text-foreground">{value}</dd>
     </div>
   )
 }
@@ -33,16 +22,15 @@ const dot = (
 )
 
 /**
- * The dark ~/status panel in the hero: the role I want, where, graduation, and a quiet switch for inspect mode. On a
- * phone it is two lines, so the first project starts sooner.
+ * The dark ~/status panel in the hero: the role I want, graduation, the client project and the hackathon result, and
+ * a quiet switch for inspect mode. On a phone it is two lines, so the first project starts sooner.
  */
 function StatusCard() {
   const inspecting = useUiStore((state) => state.inspecting)
   const toggleInspect = useUiStore((state) => state.setInspecting)
-  const [graduation, setGraduation] = useState<string | null>(null)
-  useEffect(() => setGraduation(untilGraduation(new Date())), [])
   const cities = site.availability.area.replace(' and ', ' · ')
   const seeking = `Seeking ${site.availability.roles}`
+  const role = site.availability.roles.charAt(0).toUpperCase() + site.availability.roles.slice(1)
 
   return (
     <div
@@ -60,25 +48,17 @@ function StatusCard() {
         </p>
       </div>
       <div className="max-[620px]:hidden">
-        <div className="border-b border-foreground/10 px-[18px] py-3 text-muted-foreground">~/status</div>
+        <div className="flex items-center gap-2.5 border-b border-foreground/10 px-5 py-3 text-muted-foreground">
+          {dot}~/status
+        </div>
         <dl className="m-0">
+          <Row label="Seeking" value={`${role} in ${site.availability.area.replace(' and ', ' or ')}`} />
           <Row
-            label="status"
-            value={
-              <>
-                {dot}
-                {seeking}
-              </>
-            }
-            // Indented by the dot and its gap, so the cities line up with the words above them.
-            detail={<span className="pl-4">{cities}</span>}
+            label="Graduating"
+            value={`${site.graduation} · ${site.school} ${site.program.replace('Diploma in ', '')} · ${facts.gpa} average`}
           />
-          <Row label="based in" value={site.location} />
-          <Row
-            label="graduating"
-            value={site.graduation}
-            detail={`${site.school}${graduation ? ` · ${graduation}` : ''}`}
-          />
+          <Row label="Client work" value="Tu-Do, handed over to the Tri-Cities Chamber of Commerce" />
+          <Row label="Hackathon" value={`${facts.hackathon.placement} teams · ${facts.hackathon.name}`} />
         </dl>
         <button
           type="button"
