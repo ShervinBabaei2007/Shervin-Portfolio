@@ -37,8 +37,8 @@ export type Project = {
   category: 'Full-stack' | 'AI tools' | 'Systems' | 'Hackathon'
   /** Flagship projects get a large card on the home page; the rest are listed compactly. */
   flagship: boolean
-  /** The one flagship shown wide at the top of the home page's selected work, with these short proof points. */
-  featured?: string[]
+  /** The one flagship shown wide at the top of the home page's selected work; the line above its name, before the date. */
+  featured?: string
   /** "Worth a look" in the Work page's list of more projects: the one thing to open the case study for. */
   worthALook?: string
   /** A course or practice project, listed last on the Work page with this short line instead of a card. */
@@ -163,6 +163,7 @@ export const projects: Project[] = [
     name: 'Tu-Do',
     category: 'Full-stack',
     flagship: true,
+    featured: 'Client project · Team of 6',
     date: 'Sep – Dec 2026',
     kicker: 'Client project, team of six',
     subtitle:
@@ -363,11 +364,6 @@ export function readThemeChoice(): ThemeChoice {
     name: 'SignalDesk',
     category: 'Full-stack',
     flagship: true,
-    featured: [
-      'Blocks any feed link that points into a private network',
-      'A built-in health page shows failing feeds and fetch times',
-      '310 automated tests run on every change, with no API keys',
-    ],
     date: 'Nov 2026',
     subtitle: 'A news dashboard that groups reports of one event and shows where outlets agree and disagree.',
     tagline: 'See what news outlets agree on, and where their numbers differ, for the same event.',

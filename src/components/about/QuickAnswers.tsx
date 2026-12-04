@@ -22,10 +22,10 @@ const link = (to: string, label: string) => (
 
 const { skillmatch, hackathon } = facts
 
-// What an employer asks first: can you start, where do you fit, can you deliver, is the code tested, how do you
-// debug, do you use AI, what do you want, can I check it. Each answer is plain language: the claim, then the proof,
+// Most important first: can you start, where do you fit, what do you want, is the code tested, do you use AI, how do
+// you debug, can you deliver. Each answer is plain language: the claim, then the proof,
 // then a link. Figures come from src/data (facts, site, projects, notes), so they cannot drift from the rest of the
-// site. Do not claim more than the case studies and writeups do: the race-condition fix there is a proposed fix.
+// site. Do not claim more than the case studies and writeups do.
 const faqs: Faq[] = [
   {
     id: 'available',
@@ -41,31 +41,48 @@ const faqs: Faq[] = [
     question: 'What role would you fill on a team?',
     answer: (
       <>
-        {lead('I am a full-stack developer, so I can take either side of a feature.')} On {link('/work/tu-do', 'Tu-Do')}
-        , a client project for the Tri-Cities Chamber of Commerce, I was Lead Developer and Technical Lead on a team of
-        three developers and three designers. On {link('/work/skillmatch', 'SkillMatch')}, a team of{' '}
-        {skillmatch.teamSize}, I led backend and DevOps: {skillmatch.myMergedPrs} of the team’s{' '}
-        {skillmatch.teamMergedPrs} merged pull requests and {skillmatch.myCommits} of its {skillmatch.teamCommits}{' '}
-        commits were mine. On {link('/work/gitscribe', 'GitScribe')} I led the front end. On{' '}
-        {link('/work/network-growth-assistant', 'Network Growth Assistant')} I worked alone from design to deployment,
-        including an English and Canadian French version of every signed-in page. I am most useful where the two meet:
-        connecting a screen to the API and database behind it.
+        <p>
+          {lead(
+            'I’m a versatile full-stack developer who can take ownership of a feature from the user interface to the database.',
+          )}{' '}
+          My greatest strength is connecting different parts of a system and ensuring they work reliably together.
+        </p>
+        <p className="mt-3">
+          I’ve taken on different responsibilities depending on what my team needed. On {link('/work/tu-do', 'Tu-Do')},
+          a client project for the Tri-Cities Chamber of Commerce, I served as Lead Developer and Technical Lead,
+          collaborating with three designers and two other developers. On {link('/work/skillmatch', 'SkillMatch')}, I
+          led backend development and DevOps, contributing {skillmatch.myMergedPrs} of the team’s{' '}
+          {skillmatch.teamMergedPrs} merged pull requests. On {link('/work/gitscribe', 'GitScribe')}, I led frontend
+          development, while {link('/work/network-growth-assistant', 'Network Growth Assistant')} demonstrates my
+          ability to take a product from design to deployment independently.
+        </p>
+        <p className="mt-3">
+          I’m comfortable taking the lead when needed, supporting teammates, collaborating across disciplines and
+          adapting to different technical responsibilities. My goal is to be someone the team can rely on to solve
+          problems, take ownership and deliver reliable software.
+        </p>
       </>
     ),
   },
   {
-    id: 'deliver',
-    question: 'Can you deliver under a deadline?',
+    id: 'next',
+    question: 'What are you looking for in a first role?',
     answer: (
       <>
-        {lead(
-          <>
-            Yes. {link('/work/skillmatch', 'SkillMatch')} was built by a team of {skillmatch.teamSize} in four weeks and
-            shipped as a live app.
-          </>,
-        )}{' '}
-        {link('/work/gitscribe', 'GitScribe')} was built in 24 hours at {hackathon.name}, where I led the front end and
-        we placed in the {hackathon.placement.toLowerCase()} teams.
+        <p>
+          {lead(
+            'I’m looking for a full-time software developer role where I can contribute to meaningful projects, take ownership of my work, and grow alongside experienced engineers.',
+          )}
+        </p>
+        <p className="mt-3">
+          I value a team that encourages code reviews, collaboration, constructive feedback, and strong engineering
+          practices. I’m particularly interested in full-stack and backend development, where I can solve challenging
+          problems and build reliable, maintainable software.
+        </p>
+        <p className="mt-3">
+          I want to contribute from day one while continuously improving my technical skills, taking on greater
+          responsibilities, and becoming a developer my team can depend on.
+        </p>
       </>
     ),
   },
@@ -74,34 +91,26 @@ const faqs: Faq[] = [
     question: 'How do you make sure your code works?',
     answer: (
       <>
-        {lead('I write automated tests, so a change that breaks something gets caught straight away.')}{' '}
-        {link('/work/network-growth-assistant', 'Network Growth Assistant')}, my biggest solo project, has{' '}
-        {facts.tests.unit.toLocaleString('en-CA')} unit tests and {facts.tests.database} database tests, plus a browser
-        test suite that also scans for accessibility problems. I run all of it locally before every merge, and the
-        repository has no hosted CI. {link('/work/signaldesk', 'SignalDesk')} runs its tests in CI on GitHub Actions,
-        and my Python projects use pytest.
-      </>
-    ),
-  },
-  {
-    id: 'debug',
-    question: 'Tell me about a bug you tracked down.',
-    answer: (
-      <>
         <p>
-          {lead('SkillMatch: a race condition.')} The Attend button switched off once a workshop was full, which stops
-          one person from overbooking it. But two people could click at the same moment, both pass the seat check, and
-          both get the last seat. That is called a race condition. I traced it to the server never checking the seat
-          count itself, and wrote up the fix: one database update that checks the seat count and adds the person in the
-          same step.
+          {lead(
+            'I don’t assume code works just because it runs. I verify that it behaves as expected, handles edge cases and doesn’t break existing functionality.',
+          )}
         </p>
         <p className="mt-3">
-          {lead('Discord bot: a frozen event loop.')} One web request inside asynchronous code froze the whole bot while
-          the local AI model was thinking. Moving it onto a worker thread fixed it.
+          I use unit tests to verify individual functions, integration tests to check how different parts of an
+          application work together, and browser tests to validate real user journeys. When I fix a bug, I aim to add a
+          regression test so the same issue doesn’t return.
         </p>
         <p className="mt-3">
-          Read the full writeups: {link('/writeups/skillmatch-attend-race-condition', 'the SkillMatch race condition')}{' '}
-          and {link('/writeups/one-blocking-call-froze-my-bot', 'the frozen Discord bot')}.
+          For example, {link('/work/network-growth-assistant', 'Network Growth Assistant')} has{' '}
+          {facts.tests.unit.toLocaleString('en-CA')} unit tests, {facts.tests.database} database tests and a browser
+          test suite that includes accessibility checks. I run these locally before merging changes.{' '}
+          {link('/work/signaldesk', 'SignalDesk')} uses GitHub Actions to automatically run tests through continuous
+          integration.
+        </p>
+        <p className="mt-3">
+          My goal isn’t simply to have passing tests. It’s to build software that I can confidently change, maintain and
+          improve without introducing new problems.
         </p>
       </>
     ),
@@ -112,8 +121,10 @@ const faqs: Faq[] = [
     answer: (
       <>
         <p>
-          {lead('Yes, it is part of how I work.')} BCIT has taught us to use Claude Code, and I use AI in my day-to-day
-          coding.
+          {lead('Yes.')} I use Claude Code to plan features, explore unfamiliar code, investigate bugs, and draft tests
+          and refactors. I treat what it writes as a proposal: I read it, check it against alternatives, and verify it
+          with code review and tests before it ships. I also use it to challenge my own decisions, by asking for edge
+          cases and security problems I missed. What ships is my responsibility.
         </p>
         <p className="mt-3">
           I also build with it. {link('/work/gitscribe', 'GitScribe')}, where I led the front end, suggests a commit
@@ -129,34 +140,61 @@ const faqs: Faq[] = [
     ),
   },
   {
-    id: 'next',
-    question: 'What are you looking for in a first role?',
+    id: 'debug',
+    question: 'Tell me about a bug you tracked down.',
     answer: (
       <>
-        {lead('A full-time developer role on a team where code review is part of the culture.')} I want to learn how
-        good teams build, test, and ship software. I am open to whatever role the team needs most, and I will take on
-        hard problems to get there.
+        <p>
+          {lead(
+            'During client testing of Tu-Do, staff reported that the application randomly switched between light and dark mode.',
+          )}{' '}
+          The individual components worked, and our existing unit tests passed, so the cause wasn’t immediately obvious.
+        </p>
+        <p className="mt-3">
+          I traced how the application saved and loaded theme preferences and discovered that two components were using
+          different browser storage keys for the same setting. Depending on which component ran last, one could override
+          the other’s preference.
+        </p>
+        <p className="mt-3">
+          I centralized the theme logic, migrated existing preferences so users wouldn’t lose their settings, and added
+          regression tests to cover the conflicting values.
+        </p>
+        <p className="mt-3">
+          This taught me that individual components can work correctly while the application still fails when those
+          components interact. It also reinforced the importance of testing with real users, not just relying on
+          automated tests.
+        </p>
+        <p className="mt-3">{link('/writeups/tu-do-theme-switching-at-random', 'Read the full technical writeup')}</p>
       </>
     ),
   },
   {
-    id: 'verify',
-    question: 'How can I check what is on your site?',
+    id: 'deliver',
+    question: 'Can you deliver under a deadline?',
     answer: (
       <>
-        {lead('Every number about my projects is counted from a repository or its commit history, not estimated.')} Each{' '}
-        {link('/projects', 'project')} has a case study with its source code, and the SkillMatch team repository shows
-        exactly who wrote what. All my code is on{' '}
-        <a className={linkClass} href={site.github} target="_blank" rel="noreferrer">
-          GitHub
-        </a>
-        .
+        <p>
+          {lead(
+            'Yes. I manage tight deadlines by prioritizing essential features, breaking complex problems into manageable tasks, and focusing on delivering a reliable, working product.',
+          )}
+        </p>
+        <p className="mt-3">
+          On {link('/work/skillmatch', 'SkillMatch')}, our team of three built and deployed a full-stack application in
+          four weeks, with me leading backend development and DevOps. At {hackathon.name}, I led frontend development on{' '}
+          {link('/work/gitscribe', 'GitScribe')}, which we built in just 24 hours and placed in the top 6 out of 36
+          teams.
+        </p>
+        <p className="mt-3">
+          These experiences taught me how to manage competing priorities, adapt when challenges arise, and make
+          practical engineering decisions under pressure. I understand the importance of balancing speed, scope and
+          software quality to deliver on time without compromising essential functionality.
+        </p>
       </>
     ),
   },
 ]
 
-/** The eight questions a hiring manager asks first, one open at a time, the first open to start. */
+/** The seven questions a hiring manager asks first, one open at a time, the first open to start. */
 function QuickAnswers() {
   return (
     <Accordion type="single" collapsible defaultValue={faqs[0].id} className="border-t border-foreground/15">

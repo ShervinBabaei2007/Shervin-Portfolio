@@ -143,11 +143,11 @@ test('home shows the featured project, the other flagships, and links to every p
     'skillmatch',
     'network-growth-assistant',
   ])
-  expect(featuredProject.slug).toBe('signaldesk')
+  expect(featuredProject.slug).toBe('tu-do')
   const headings = page.locator('#work h3')
-  await expect(headings).toHaveText(['SignalDesk', 'Tu-Do', 'SkillMatch', 'Network Growth Assistant'])
-  // The cards say what each project is without a "My part" line.
-  await expect(page.locator('#work')).not.toContainText('My part')
+  await expect(headings).toHaveText(['Tu-Do', 'SignalDesk', 'SkillMatch', 'Network Growth Assistant'])
+  // Only the featured card has a "My part" line; the smaller cards say what each project is.
+  await expect(page.locator('#work').getByText('My part:')).toHaveCount(1)
   // Every flagship, team projects included, links to its case study; only the featured one links to its code here.
   for (const project of flagshipProjects)
     await expect(page.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
