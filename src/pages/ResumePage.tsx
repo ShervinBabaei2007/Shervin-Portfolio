@@ -76,6 +76,26 @@ function ResumePage() {
           </p>
         </header>
 
+        {/* Graduating in May 2027: education first says new grad before the projects show the work. */}
+        <section className={section} aria-labelledby="resume-education">
+          <h2 id="resume-education" className={sectionHeading}>
+            Education
+          </h2>
+          <div className={rowSplit}>
+            <strong className={rowTitle}>
+              {resume.education.school}
+              <span className="font-normal"> – {resume.education.program}</span>
+            </strong>
+            <span className={rowDate}>{resume.education.date}</span>
+          </div>
+          <p className={bodyRow}>
+            {resume.education.gpa} · {resume.education.award}
+          </p>
+          <p className={mutedRow}>
+            <b>Relevant coursework:</b> {resume.education.coursework}
+          </p>
+        </section>
+
         <section className={section} aria-labelledby="resume-projects">
           <h2 id="resume-projects" className={sectionHeading}>
             Selected Projects
@@ -143,25 +163,6 @@ function ResumePage() {
               </div>
             ))}
           </dl>
-        </section>
-
-        <section className={section} aria-labelledby="resume-education">
-          <h2 id="resume-education" className={sectionHeading}>
-            Education
-          </h2>
-          <div className={rowSplit}>
-            <strong className={rowTitle}>
-              {resume.education.school}
-              <span className="font-normal"> – {resume.education.program}</span>
-            </strong>
-            <span className={rowDate}>{resume.education.date}</span>
-          </div>
-          <p className={bodyRow}>
-            {resume.education.gpa} · {resume.education.award}
-          </p>
-          <p className={mutedRow}>
-            <b>Relevant coursework:</b> {resume.education.coursework}
-          </p>
         </section>
       </div>
       <p className="mt-8 mb-0 flex flex-wrap gap-x-6 gap-y-1 print:hidden">

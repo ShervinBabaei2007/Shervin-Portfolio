@@ -121,6 +121,15 @@ test.describe('the whole site', () => {
       expect.arrayContaining(['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']),
     )
   })
+
+  test('the resume PDF is served as a download, so phones save it instead of opening a viewer', () => {
+    const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[]
+    }
+    const resume = config.headers.find((rule) => rule.source === '/Shervin-Babaei-Resume.pdf')!
+    const disposition = resume.headers.find((header) => header.key === 'Content-Disposition')!
+    expect(disposition.value).toMatch(/^attachment;/)
+  })
 })
 
 test.describe('keyboard only', () => {

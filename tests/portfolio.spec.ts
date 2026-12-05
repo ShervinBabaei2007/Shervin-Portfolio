@@ -443,6 +443,18 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
   await expect(tabs).toBeHidden()
 })
 
+test('the resume links save the PDF rather than open it, from the search palette too', async ({ page }) => {
+  await page.goto('/')
+  await hydrated(page)
+  await page.waitForLoadState('networkidle')
+  for (const link of await page.locator('a[href="/Shervin-Babaei-Resume.pdf"]').all())
+    await expect(link).toHaveAttribute('download', 'Shervin-Babaei-Resume.pdf')
+  await page.getByRole('button', { name: 'Search portfolio' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('option', { name: /Download resume/ }).click()
+  expect((await download).suggestedFilename()).toBe('Shervin-Babaei-Resume.pdf')
+})
+
 test('toasts still appear even though the toast container loads after idle', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
@@ -2027,10 +2039,10 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume leads with projects, reads cleanly as text, and names the team on Tu-Do', async ({ page }) => {
+test('the resume leads with education, then projects, and reads cleanly as text', async ({ page }) => {
   await page.goto('/resume')
-  // Strongest evidence first: projects, then skills and education. No summary.
-  await expect(page.locator('main h2')).toHaveText(['Selected Projects', 'Technical Skills', 'Education'])
+  // A new grad: education first, then the projects and skills. No summary.
+  await expect(page.locator('main h2')).toHaveText(['Education', 'Selected Projects', 'Technical Skills'])
   const skills = page.getByRole('region', { name: 'Technical Skills' })
   await expect(skills).toContainText('Backend & APIs: Node.js')
   await expect(skills).toContainText('GitHub Actions (CI)')
@@ -2039,7 +2051,9 @@ test('the resume leads with projects, reads cleanly as text, and names the team 
   await expect(main).toContainText(
     'Led development on a six-person BCIT team, splitting the plan into phases with one branch per developer, and wrote 35 of the team’s 74 merged pull requests through handoff to the client.',
   )
-  await expect(main).toContainText('Teammates built the contract-reading prototype')
+  await expect(main).not.toContainText('Teammates built the contract-reading prototype')
+  await expect(main).toContainText('server-side request forgery (SSRF)')
+  await expect(main).toContainText('composite foreign keys')
   await expect(main).toContainText('Expected May 2027')
   await expect(main).toContainText('88% average')
   await expect(main).not.toContainText(/1,564/)

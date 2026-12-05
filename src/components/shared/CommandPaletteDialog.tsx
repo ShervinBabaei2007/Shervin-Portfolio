@@ -71,6 +71,14 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
     action()
   }
 
+  // Saves the resume rather than opening it in a tab: a link with `download`, clicked for the visitor.
+  const downloadResume = () => {
+    const link = document.createElement('a')
+    link.href = '/Shervin-Babaei-Resume.pdf'
+    link.download = 'Shervin-Babaei-Resume.pdf'
+    link.click()
+  }
+
   // Copies the email address and confirms (or explains the failure) with a toast.
   const copyEmail = async () => {
     try {
@@ -193,7 +201,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Actions">
-          <CommandItem onSelect={() => run(() => window.open('/Shervin-Babaei-Resume.pdf', '_blank'))}>
+          <CommandItem onSelect={() => run(downloadResume)}>
             <Download /> Download resume (PDF)
           </CommandItem>
           <CommandItem onSelect={() => run(() => void copyEmail())}>

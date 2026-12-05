@@ -46,7 +46,7 @@ export const resume = {
       role: 'Lead Developer',
       bullets: [
         `Led development on a six-person BCIT team, splitting the plan into phases with one branch per developer, and wrote ${tudoPrsLine} through handoff to the client.`,
-        'Built the contract review workflow in React and TypeScript, where staff approve, edit, or dismiss suggested tasks before they reach the shared calendar. Teammates built the contract-reading prototype.',
+        'Built the contract review workflow in React and TypeScript, where staff approve, edit, or dismiss suggested tasks before they reach the shared calendar.',
         'Unit-tested two-way sync between contract payments and calendar tasks, so completing either one updates the other.',
         'Traced a client-reported theme bug to conflicting browser storage keys, moved saved preferences to a single key without resetting them, and added regression tests.',
       ],
@@ -65,7 +65,7 @@ export const resume = {
       bullets: [
         'Built a Python and FastAPI pipeline that groups RSS reports about the same event, and a React dashboard for comparing coverage across outlets.',
         'Separated figures reported by only one outlet from real conflicts: a claim is flagged as disputed only when two or more outlets report values more than 5% apart.',
-        'Added private workspaces with feed URL validation that blocks private network addresses, and ran FastAPI integration tests in GitHub Actions CI.',
+        'Added private workspaces with feed URL validation that blocks private network addresses to mitigate server-side request forgery (SSRF), and ran FastAPI integration tests in GitHub Actions CI.',
       ],
     },
     {
@@ -80,6 +80,7 @@ export const resume = {
       stack: 'Next.js, TypeScript, PostgreSQL, Supabase, Playwright',
       role: 'Solo Developer',
       bullets: [
+        'Designed a relational schema in PostgreSQL with composite foreign keys so invitations can only reference candidates belonging to the same user.',
         'Implemented PostgreSQL row-level security and wrote pgTAP tests confirming authenticated users can access only their own records.',
         'Unit-tested the rule that pending, declined, or withdrawn invitations never count as connections, and wrote Playwright end-to-end tests with axe accessibility checks.',
       ],
