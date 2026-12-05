@@ -66,7 +66,7 @@ function BuiltPage() {
 
   return (
     <article aria-labelledby="built-title">
-      {/* The same entrance as the other pages (ASCII field, prompt, big title); the cards below keep this page's own look. */}
+      {/* The same entrance as the other pages (prompt, big title); the cards below keep this page's own look. */}
       <PageHero
         id="built-title"
         command="cat colophon.md"
@@ -82,7 +82,7 @@ function BuiltPage() {
           <Link className="text-foreground underline underline-offset-[3px] hover:text-primary" to="/">
             home page
           </Link>{' '}
-          (or use the button in its status card) to see how each part of it is built. Esc leaves inspect mode.
+          to see how each part of it is built. Esc leaves inspect mode.
         </p>
         {/* Inspect mode reads what is under a mouse pointer, so the button only shows for mouse users. */}
         <button

@@ -10,7 +10,6 @@ import {
   Plus,
 } from 'lucide-react'
 import ArticleLayout from '@/components/shared/ArticleLayout'
-import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import TableOfContents from '@/components/shared/TableOfContents'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { data, Link, useParams, type LoaderFunctionArgs } from 'react-router'
@@ -456,7 +455,6 @@ function CaseStudyPage() {
     <article aria-labelledby="case-study-title">
       {/* The top of the page: the title, the actions, a big look at the app, then the short answers. */}
       <div className="relative section-wrap pt-[clamp(20px,3vw,40px)] pb-[clamp(40px,5vw,64px)]">
-        <AsciiCanvas />
         <div className="relative">
           {/* Copying the link is a utility, so it sits small beside the breadcrumb rather than among the actions. */}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
