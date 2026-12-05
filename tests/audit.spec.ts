@@ -296,7 +296,7 @@ test.describe('small controls on touch screens', () => {
 })
 
 test.describe('animation', () => {
-  test('stops drawing frames while the animated sections are off screen', async ({ page }) => {
+  test('stops drawing frames once nothing is animating', async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __frames: number }
       w.__frames = 0
@@ -316,12 +316,11 @@ test.describe('animation', () => {
 
     await page.goto('/')
     await hydrated(page)
-    // At the top of the page the hero's ASCII field is on screen and animates (it starts once the browser is idle).
-    await page.waitForTimeout(1500)
-    expect(await frames(600)).toBeGreaterThan(10)
+    // Once the entrance has played, an idle page asks for no animation frames.
+    await page.waitForTimeout(2000)
+    expect(await frames(600)).toBeLessThan(8)
 
-    // Scrolled down to Contact, the field is off screen and stops asking for frames. The wait lets the sections that
-    // rise in on arrival (GSAP, about 1.3 s) finish, after which GSAP sleeps too.
+    // Scrolled down to Contact, the sections that rise in on arrival (GSAP, about 1.3 s) finish, then GSAP sleeps too.
     await page.locator('#contact-title').scrollIntoViewIfNeeded()
     await page.waitForTimeout(2000)
     expect(await frames(600)).toBeLessThan(8)

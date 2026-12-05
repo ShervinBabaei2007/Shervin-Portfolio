@@ -40,7 +40,7 @@ test('every case study links to its code and says what I would fix next, as the 
   }
 })
 
-test('hero states the role and offers two ways to act: the work, and the resume PDF', async ({ page }) => {
+test('hero states the role, leads to the work, and closes with a band of facts', async ({ page }) => {
   await page.goto('/')
   // The name is the H1, the first and largest thing on the page; the tagline sits under it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shervin Babaei.')
@@ -50,28 +50,23 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   await expect(tagline.locator('.sr-only')).toHaveText('down')
   await expect(tagline).toContainText('Full-stack developer who goes')
   await expect(tagline).toContainText('the stack.')
-  await expect(page.locator('#home')).toContainText('$ whoami')
-  await expect(page.locator('#home')).toContainText('Full-time developer roles in Vancouver or Toronto')
-  await expect(page.locator('#home')).not.toContainText(/co-op|internship/i)
-  // Inspect is a toggle button in the status card that reports its state.
-  await expect(page.locator('#home').getByRole('button', { name: /Inspect how this page is built/ })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  )
-  await expect(page.locator('#home').getByRole('link', { name: /See my work/ })).toHaveAttribute('href', '/#work')
-  await expect(page.locator('#home')).not.toContainText('shervinb22')
-  await expect(page.locator('#home').getByRole('link', { name: 'Download resume (PDF)' })).toHaveAttribute(
-    'href',
-    '/Shervin-Babaei-Resume.pdf',
-  )
+  const home = page.locator('#home')
+  await expect(home).toContainText('Vancouver or Toronto, from May 2027')
+  await expect(home.getByRole('term')).toContainText(['Open to full-time roles', 'Education', 'Tech lead', 'Hackathon'])
+  await expect(home).not.toContainText(/co-op|internship/i)
+  await expect(home.getByRole('link', { name: /See my work/ })).toHaveAttribute('href', '/#work')
+  await expect(home).not.toContainText('shervinb22')
+  // On a wide screen the resume is in the header, not repeated in the hero.
+  await expect(home.getByRole('link', { name: 'Download resume (PDF)' })).toBeHidden()
   // The header's Resume link shows from 960px up; below that it is in the phone menu.
   await page.setViewportSize({ width: 800, height: 900 })
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeHidden()
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeVisible()
-  // The first screen is name, tagline, actions and a short status card, so the selected work starts right after it.
-  await expect(page.locator('#home > dl')).toHaveCount(0)
-  await expect(page.locator('#home')).not.toContainText('49.2827')
+  // The hero fills the first screen, so the selected work starts below the fold.
+  const work = (await page.locator('#work').boundingBox())!
+  expect(work.y).toBeGreaterThanOrEqual(800 - 1)
+  await expect(home).not.toContainText('49.2827')
 })
 
 test('on a phone the hero leads with availability, stacks its two actions, and lists the highlights', async ({
@@ -81,17 +76,15 @@ test('on a phone the hero leads with availability, stacks its two actions, and l
   await page.goto('/')
   const home = page.locator('#home')
   await expect(home.getByText('Open to full-time roles · Vancouver or Toronto')).toBeVisible()
-  await expect(home.getByText('$ whoami')).toBeHidden()
   const work = await home.getByRole('link', { name: /See my work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Download resume (PDF)' }).boundingBox()
   expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
   expect(Math.round(resume!.width)).toBe(Math.round(work!.width))
-  const facts = home.getByRole('definition')
-  await expect(home.getByRole('term')).toHaveText(['Tech lead', 'Hackathon', 'Graduating'])
-  await expect(facts.last()).toContainText('May 2027')
+  await expect(home.getByLabel('Highlights').getByRole('term')).toHaveText(['Tech lead', 'Hackathon', 'Graduating'])
+  await expect(home.getByLabel('Highlights').getByRole('definition').last()).toContainText('May 2027')
 })
 
-test('I toggles inspect mode on and off, the status card button does too, and Esc leaves it', async ({ page }) => {
+test('I toggles inspect mode on and off, and Esc leaves it', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
   const inspecting = page.getByRole('status').filter({ hasText: 'Inspect mode' })
@@ -108,19 +101,14 @@ test('I toggles inspect mode on and off, the status card button does too, and Es
   await page.keyboard.type('i')
   await page.keyboard.press('Escape')
   await expect(inspecting).toHaveCount(0)
-  const button = page.locator('#home button[aria-pressed]')
-  await expect(button).toHaveAttribute('aria-pressed', 'false')
-  // The button works from the keyboard too.
-  await button.focus()
-  await page.keyboard.press('Enter')
+  await page.keyboard.press('i')
   await expect(inspecting).toBeVisible()
   await page.locator('#hero-title').hover()
   await page.keyboard.press('Escape')
   await expect(inspecting).toHaveCount(0)
-  await button.click()
-  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('i')
   await page.getByRole('button', { name: 'Exit · Esc' }).click()
-  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(inspecting).toHaveCount(0)
 
   await page.goto('/how-its-built')
   await expect(page.locator('main')).toContainText('to see how each part of it is built')
@@ -286,8 +274,7 @@ test('on a touch phone the desktop-only features are gone and long pages start w
   const page = await context.newPage()
   await page.goto('/')
   await hydrated(page)
-  // Inspect mode reads what is under a mouse pointer, so a touch screen gets neither the button nor the shortcut.
-  await expect(page.locator('#home button[aria-pressed]')).toBeHidden()
+  // Inspect mode reads what is under a mouse pointer, so a touch screen doesn't get the shortcut.
   await page.keyboard.press('i')
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
   // The custom cursor is for a mouse only, so the phone never loads it.
@@ -1859,6 +1846,7 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
   await expect(layer).toBeAttached()
   await page.locator('[data-project-card] a[data-cursor="view"]').first().hover()
   await expect(layer).toHaveAttribute('data-state', 'view')
+  await expect(layer.getByText('View →')).toHaveCSS('opacity', '1')
 })
 
 test('project cards name the case study, and put what the live app needs in its link name', async ({ page }) => {

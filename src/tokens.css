@@ -9,7 +9,7 @@
      (ink on terracotta, 5.8:1). --color-primary-text flips in the dark theme.
    - Field outlines (--color-input) clear 3:1 on the page and on a card; --color-border is decorative only.
    - Success and warning are text-safe in both themes.
-   - --color-highlight is the brighter terracotta used for decoration (the ASCII field, marks). It is never text. */
+   - --color-highlight is the brighter terracotta used for decoration (marks). It is never text. */
 
 @theme static {
   /* Canvas, surfaces, structure */

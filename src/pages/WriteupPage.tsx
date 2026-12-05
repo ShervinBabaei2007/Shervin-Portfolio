@@ -2,7 +2,6 @@ import { useEffect, type CSSProperties } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { data, Link, useParams, type LoaderFunctionArgs } from 'react-router'
 import ArticleLayout from '@/components/shared/ArticleLayout'
-import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import PageBreadcrumb from '@/components/shared/PageBreadcrumb'
 import NoteBody from '@/components/shared/NoteBody'
 import CopyLinkButton from '@/components/shared/CopyLinkButton'
@@ -38,9 +37,8 @@ function WriteupPage() {
 
   return (
     <article aria-labelledby="note-title">
-      {/* The top of the page: the ASCII field behind the project it comes from, the title, the summary and the byline. */}
+      {/* The top of the page: the project it comes from, the title, the summary and the byline. */}
       <div className="relative section-wrap pt-[clamp(28px,4vw,56px)] pb-[clamp(40px,5vw,64px)]">
-        <AsciiCanvas />
         <div className="relative">
           <PageBreadcrumb
             trail={[

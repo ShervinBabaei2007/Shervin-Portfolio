@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 /**
  * A terracotta dot that follows the mouse exactly, with a ring that eases after it. Over a small control (a nav link,
- * a pill, a chip) the ring lets go of the pointer and outlines the control instead; over a larger one it grows. Over a project card it fills and says "view". A click fills the ring and sends a pulse
+ * a pill, a chip) the ring lets go of the pointer and outlines the control instead; over a larger one it grows. Over a project card it becomes a dark "View →" pill. A click fills the ring and sends a pulse
  * out from its edge. Text fields, the screenshot magnifier and inspect mode get the native cursor back.
  *
  * Running text in the page (paragraphs, list items) gets the native I-beam too, so selecting text looks as expected.
@@ -206,11 +206,10 @@ function CustomCursor() {
       <div ref={ring} className="absolute top-0 left-0 will-change-transform">
         <div
           ref={shape}
-          className="grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] border-primary/50 transition-[width,height,border-radius,background-color,border-color,opacity,scale] duration-200 ease-out group-data-pressed:scale-[0.8] group-data-pressed:bg-primary/25 group-data-[state=hidden]:opacity-0 group-data-[state=hover]:size-12 group-data-[state=hover]:border-foreground/60 group-data-[state=hover]:bg-primary/10 group-data-[state=snap]:border-2 group-data-[state=snap]:border-primary group-data-[state=view]:size-[72px] group-data-[state=view]:border-primary group-data-[state=view]:bg-primary group-[[data-state=snap][data-pressed]]:scale-[0.94] group-[[data-state=snap][data-pressed]]:bg-primary/15 group-[[data-state=view][data-pressed]]:bg-primary"
-        >
-          <span className="font-mono text-[12px] text-primary-foreground opacity-0 transition-opacity duration-200 group-data-[state=view]:opacity-100">
-            view
-          </span>
+          className="size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-primary/50 transition-[width,height,border-radius,background-color,border-color,opacity,scale] duration-200 ease-out group-data-pressed:scale-[0.8] group-data-pressed:bg-primary/25 group-data-[state=hidden]:opacity-0 group-data-[state=hover]:size-12 group-data-[state=hover]:border-foreground/60 group-data-[state=hover]:bg-primary/10 group-data-[state=snap]:border-2 group-data-[state=snap]:border-primary group-data-[state=view]:opacity-0 group-[[data-state=snap][data-pressed]]:scale-[0.94] group-[[data-state=snap][data-pressed]]:bg-primary/15"
+        />
+        <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 scale-50 rounded-full bg-foreground px-3.5 py-1.5 text-[15px] font-medium whitespace-nowrap text-background opacity-0 transition-[opacity,scale] duration-200 ease-out group-data-[state=view]:scale-100 group-data-[state=view]:opacity-100 group-[[data-state=view][data-pressed]]:scale-[0.94]">
+          View →
         </div>
       </div>
       <div ref={dot} className="absolute top-0 left-0 will-change-transform">

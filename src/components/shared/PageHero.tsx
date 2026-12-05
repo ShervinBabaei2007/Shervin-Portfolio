@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react'
-import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import { cn } from '@/lib/utils'
 
 type PageHeroProps = {
@@ -20,14 +19,13 @@ type PageHeroProps = {
 
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
-/** The top of an inner page: the ASCII field behind a shell prompt, a large title and a lead line. */
+/** The top of an inner page: a shell prompt, a large title and a lead line. */
 function PageHero({ id, command, eyebrow, title, lead, children, size = 'large', aside }: PageHeroProps) {
   return (
     <section
       className="relative section-wrap pt-[clamp(48px,7vw,104px)] pb-[clamp(40px,5vw,72px)]"
       aria-labelledby={id}
     >
-      <AsciiCanvas />
       {/* The full width of the page, so the lead reads in two or three long lines rather than a narrow column. */}
       <div
         className={cn(
