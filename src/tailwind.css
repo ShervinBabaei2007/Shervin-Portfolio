@@ -276,7 +276,7 @@ html.lenis body {
 }
 
 /* The hero's staggered entrance (see Hero.tsx). It is CSS only, so the prerendered text is in the page from the start
-   and only its arrival is animated; reduced motion and print show it straight away. */
+   and only its arrival is animated; reduced motion, phones and print show it straight away. */
 @keyframes rise {
   from {
     opacity: 0;
@@ -295,7 +295,9 @@ html.lenis body {
   }
 }
 
-@media print {
+/* Chrome does not count invisible text as the largest contentful paint, so on a phone the fade-in pushed LCP back
+   until after the app's JavaScript had loaded (the deferred loader in prerender.mjs starts on the first LCP entry). */
+@media print, (max-width: 620px) {
   .rise {
     animation: none;
   }
