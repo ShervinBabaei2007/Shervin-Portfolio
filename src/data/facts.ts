@@ -5,10 +5,14 @@
 export const facts = {
   gpa: '88%',
   hackathon: { name: 'Hack the Break 2026', placement: 'Top 6 of 36', teams: 36 },
-  /** Network Growth Assistant, my solo project: counted in its test suites (see projects.ts). */
+  /** Network Growth Assistant, my solo project: `vitest run` and the pgTAP plans in supabase/tests (2026-12-04). */
   tests: { unit: 1564, database: 305 },
+  /** SignalDesk, solo: the latest GitHub Actions run (Nov 14, 2026) and the repository's commit count. */
+  signaldesk: { backendTests: 230, frontendTests: 99, commits: 67 },
   /** SkillMatch team repo (checked against the GitHub API, 2026-05-22 snapshot): my commits and merged PRs out of the team's. */
   skillmatch: { myCommits: 105, teamCommits: '199', myMergedPrs: 28, teamMergedPrs: 64, teamSize: 3 },
+  /** Tu-Do team repo (GitHub search for merged PRs, checked 2026-12-04): mine out of the team's. */
+  tudo: { myMergedPrs: 35, teamMergedPrs: 74 },
 } as const
 
 // Ready-made phrases built from the facts above, so every page words them the same way.
@@ -16,3 +20,6 @@ export const hackathonLine = `${facts.hackathon.placement} teams at ${facts.hack
 export const mergedPrsLine = `${facts.skillmatch.myMergedPrs} of ${facts.skillmatch.teamMergedPrs} merged PRs`
 export const unitTestsLine = `${facts.tests.unit.toLocaleString('en-CA')} unit tests`
 export const commitsLine = `${facts.skillmatch.myCommits} of ${facts.skillmatch.teamCommits} commits`
+export const tudoPrsLine = `${facts.tudo.myMergedPrs} of the team’s ${facts.tudo.teamMergedPrs} merged pull requests`
+export const signaldeskTestsLine = `${facts.signaldesk.backendTests} backend and ${facts.signaldesk.frontendTests} frontend tests`
+export const signaldeskTotalTests = facts.signaldesk.backendTests + facts.signaldesk.frontendTests

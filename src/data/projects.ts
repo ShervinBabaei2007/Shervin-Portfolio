@@ -1,10 +1,18 @@
 /*
- * Every claim here was checked against the project's source code and git
- * history (October 2026; Tu-Do in December 2026). If you change a claim, keep it something you can
+ * Every claim here was checked against the project's source code and git history (October 2026; Tu-Do, the test
+ * and commit counts and the code excerpts again in December 2026). If you change a claim, keep it something you can
  * point to in a repo, a commit, or a live demo during an interview.
  */
 
-import { commitsLine, facts, hackathonLine, mergedPrsLine } from './facts'
+import {
+  commitsLine,
+  facts,
+  hackathonLine,
+  mergedPrsLine,
+  signaldeskTestsLine,
+  signaldeskTotalTests,
+  tudoPrsLine,
+} from './facts'
 
 /** A real screenshot of the project, shown on its case study. */
 export type Screenshot = { src: string; alt: string; caption: string }
@@ -34,7 +42,7 @@ export type Contribution = string | { text: string; links: ProofLink[] }
 export type Project = {
   slug: string
   name: string
-  category: 'Full-stack' | 'AI tools' | 'Systems' | 'Hackathon'
+  category: 'Full-stack' | 'Frontend' | 'AI tools' | 'Systems' | 'Hackathon'
   /** Flagship projects get a large card on the home page; the rest are listed compactly. */
   flagship: boolean
   /** The one flagship shown wide at the top of the home page's selected work; the line above its name, before the date. */
@@ -161,7 +169,7 @@ export const projects: Project[] = [
   {
     slug: 'tu-do',
     name: 'Tu-Do',
-    category: 'Full-stack',
+    category: 'Frontend',
     flagship: true,
     featured: 'Client project · Team of 6',
     date: 'Sep – Dec 2026',
@@ -175,19 +183,17 @@ export const projects: Project[] = [
     summary:
       'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was Lead Developer and Technical Lead.',
     role: 'Lead Developer and Technical Lead, team of six',
-    team: 'A BCIT team of three developers and three designers. I led development; Tina Shabestari built the payment and renewal reminder dashboards.',
+    team: `A BCIT team of three developers and three designers. I led development, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
     highlight: 'Client project, handed over December 2026',
     result:
       'Handed over to the Chamber in December 2026, after a round of usability testing and a round of client testing',
     cardPart:
       'I led development and built the step where staff check each suggested task before it reaches the calendar.',
     signal: {
-      ownership:
-        'Led development, and connected contract upload to a staff review step, so the team checks suggested tasks before anything is saved.',
+      ownership: `Led development: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
       decision:
         'Make every contract payment a task on the shared calendar, kept in sync both ways, instead of a separate reminders list.',
-      evidence:
-        'Merged pull requests #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.',
+      evidence: `${tudoPrsLine}, among them #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.`,
     },
     audience: 'Sponsorship staff and interns at the Tri-Cities Chamber of Commerce',
     overviewTitle: 'The problem',
@@ -242,6 +248,10 @@ export const projects: Project[] = [
     },
     mine: [
       {
+        text: 'Set up how the team worked: a phased plan with one branch per person so four of us could build in parallel, a PR template that keeps the docs current, shared Claude Code rules that block pushes to main and reads of .env files, and Vitest with the first 46 unit tests.',
+        links: [{ label: 'PR #4', href: `${tudoRepo}/pull/4` }],
+      },
+      {
         text: 'Connected contract upload to a Review tasks step. Choosing a file opens a dialog of suggested tasks; staff save, edit or dismiss each one, and only the saved ones are created with the contract or event. I wrote the suggestion logic test-first.',
         links: [{ label: 'PR #41', href: `${tudoRepo}/pull/41` }],
       },
@@ -274,7 +284,7 @@ export const projects: Project[] = [
     outcome:
       'Handed over to the Tri-Cities Chamber of Commerce in December 2026; it is now theirs to use and build on. We have no usage or time-saved figures from the Chamber yet.',
     tradeoff:
-      'We kept Tu-Do frontend-only, with data saved in the browser, so the client could react to working screens within weeks instead of waiting on a database. The cost is that staff on different computers do not share data yet. The types refer to each other by id, like database tables, so the store can be swapped for database calls without changing the screens.',
+      'We kept Tu-Do’s data in the browser, with no database or API of its own (the only server code is Google sign-in), so the client could react to working screens within weeks instead of waiting on a database. The cost is that staff on different computers do not share data yet. The types refer to each other by id, like database tables, so the store can be swapped for database calls without changing the screens.',
     learned:
       'Our unit tests passed while staff still hit bugs, such as the theme switching because two keys each worked on their own. Testing with the people who will use the app found problems that code review did not.',
     next: 'Move the data from the browser to a shared database, building on a teammate’s Supabase prototype, so every staff member sees the same calendar. Then check the contract reader against more of the Chamber’s own agreements.',
@@ -374,9 +384,9 @@ export function readThemeChoice(): ThemeChoice {
       'A FastAPI and React app that reads RSS feeds, clusters reports into stories by headline wording (and by meaning when embeddings are on), compares claims across outlets, and tracks the health of its own pipeline.',
     role: 'Solo project, design to deployment',
     team: 'Built solo.',
-    highlight: '229 backend and 81 frontend tests, 65 commits, works with no API keys',
-    result: 'Built solo in nine days, with 310 automated tests and a dashboard of its own pipeline health',
-    cardProof: '310 automated tests · built solo in nine days',
+    highlight: `${signaldeskTestsLine}, ${facts.signaldesk.commits} commits, works with no API keys`,
+    result: `Built solo in nine days, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health`,
+    cardProof: `${signaldeskTotalTests} automated tests · built solo in nine days`,
     cardPart: 'I built all of it, from the pipeline that groups and compares reports to the React dashboard.',
     signal: {
       ownership:
@@ -429,13 +439,13 @@ export function readThemeChoice(): ThemeChoice {
       'Wrote the claim comparison: it picks sentences with figures, quotes or attributed statements, matches them across outlets by wording, and marks two outlets’ figures as disputed when they differ by more than 5%.',
       'Built private workspaces with signed, stateless tokens, per-visitor limits, and an SSRF guard (a check that stops the server fetching private addresses) on every feed a stranger adds.',
       'Added pipeline observability: run history, per-feed failures, p50 and p95 latency, and the page-read rate.',
-      'Built the React 19, Tailwind and shadcn/ui dashboard, wrote 229 backend and 81 frontend tests with fakes for the network and the model (they check, for example, that a source score is withheld when the evidence is thin, and that one visitor’s workspace feeds stay invisible to another), and set up Docker and GitHub Actions CI.',
+      `Built the React 19, Tailwind and shadcn/ui dashboard, wrote ${signaldeskTestsLine} with fakes for the network and the model (they check, for example, that a source score is withheld when the evidence is thin, and that one visitor’s workspace feeds stay invisible to another), and set up Docker and GitHub Actions CI.`,
     ],
     tradeoff:
       'Claim matching is by wording, not by meaning. It catches conflicting numbers well, but it misses two outlets saying the same thing in different words. Matching by meaning would be better, but it would need an embedding for every sentence, and I wanted the app to work offline.',
     learned:
       'When a tool compares sources, the honest part is what it refuses to say. Withholding a score on thin evidence and calling a claim “single” instead of “agreed” made the results smaller but more believable.',
-    next: 'Embed sentences instead of headlines so claims match by meaning, and make the rate limits shared across instances. Today they are kept in memory, so on serverless they are best-effort.',
+    next: 'Close the gap in the feed URL guard: it checks the addresses a name resolves to, then the HTTP client looks the name up again to connect, so a hostile DNS server could answer differently the second time (DNS rebinding). The fix is to connect only to the address that was checked, as Network Growth Assistant’s safe-fetch does, with a test that fakes a resolver changing its answer. After that, embed sentences instead of headlines so claims match by meaning, and share the rate limits across instances; today they are kept in memory, so on serverless they are best-effort.',
     architecture: [
       { label: 'RSS feeds', detail: 'Fetch, dedupe, analyse' },
       { label: 'Enrich + embed', detail: 'Page text, optional vectors' },
@@ -519,7 +529,7 @@ export function readThemeChoice(): ThemeChoice {
       href: 'https://github.com/ShervinBabaei2007/SignalDesk/blob/main/backend/app/netguard.py',
       language: 'python',
       caption:
-        'Strangers can add feed URLs, so the server checks every address before it fetches. A name that resolves to a private address is refused, and so is any redirect to one.',
+        'Strangers can add feed URLs, so the server checks every address before it fetches. A name that resolves to a private address is refused, and so is any redirect to one. The connection then looks the name up again, so a DNS answer that changes in between is not caught yet (see “What I’d fix next”).',
       code: `def check_url(url: str) -> None:
     """Raise UnsafeURL unless \`url\` is http(s) on a normal port and every address it resolves to is public."""
     parsed = urlparse(url)
@@ -568,7 +578,7 @@ export function readThemeChoice(): ThemeChoice {
     },
     overview: [
       'SkillMatch is a website for short workshops. Instructors can post a class, and students can find one, sign up, and leave a review afterwards.',
-      'It was a BCIT course project, built and shipped in four weeks.',
+      'It was a BCIT course project. Most of it was built in about four weeks, from late April to late May 2026.',
     ],
     features: [
       {
@@ -612,7 +622,7 @@ export function readThemeChoice(): ThemeChoice {
       'Replaced browser alert() errors with toast notifications and wrote a seed script for realistic workshop and user data.',
     ],
     tradeoff:
-      'Workshop capacity is checked in the interface, not enforced by the API. That was quick to build and gives instant feedback, but the attend route only checks that you are not already attending, so two people taking the last seat at the same moment would both get in. The API should be the source of truth for anything a user could race.',
+      'Workshop capacity is checked in the interface, not enforced by the API. That was quick to build and gives instant feedback, but the attend route only checks that you are not already attending, so two people taking the last seat at the same moment would both get in. Reviews have the same gap: the form only appears after you attend, but the review route does not check attendance. The API should be the source of truth for these rules.',
     learned:
       'Reading my own route back months later, I could see the gaps are on the server, not the screen. A disabled button is a hint; the rule has to live in the API.',
     next: 'Make the attend route atomic with a single conditional update (only add the user if the attendee count is still below the seat count), and fix the owner check, which compares an ObjectId to a string and so never matches. Then add integration tests for both.',
@@ -674,18 +684,36 @@ export function readThemeChoice(): ThemeChoice {
       href: 'https://github.com/ShervinBabaei2007/SkillMatch/blob/main/backend/routes/workshopRoutes.js',
       language: 'js',
       caption:
-        'What happens when someone presses Attend. It stops you from signing up twice, but it does not check whether the workshop is already full. That gap is explained in the trade-off below.',
+        'What happens when someone presses Attend. It stops you from signing up twice, but it never checks whether the workshop is full, and the owner check compares a string to an ObjectId, so it never matches. Both gaps are explained below.',
       code: `router.post('/:id/attend', protectRoute, async (req, res) => {
   try {
-    const workshop = await Workshop.findById(req.params.id);
+    const workshopId = req.params.id;
+
+    // Grabing the phone and email sent from Receipt.tsx
+    const { phone, email } = req.body;
+
+    // Updating the user's profile with the new contact info
+    if (phone || email) {
+      await User.findByIdAndUpdate(req.user._id, {
+        ...(phone && { phone }), // Only updates phone if it was provided
+        ...(email && { email }), // Only updates email if it was provided
+      });
+    }
+
+    // Processing Workshop Attendance
+    const workshop = await Workshop.findById(workshopId);
     if (!workshop) return res.status(404).json({ error: 'Not found' });
+    if (workshop.hostedBy.toString() === req.user._id)
+      return res.status(403).json({ error: 'You cannot attend your own workshop' });
     if (workshop.attendees.includes(req.user._id))
       return res.status(400).json({ error: 'Already attending' });
 
     workshop.attendees.push(req.user._id);
     await workshop.save();
+
     res.json(workshop);
   } catch (err) {
+    console.error('Attendance Error:', err);
     res.status(500).json({ error: 'Failed to attend' });
   }
 });`,
@@ -705,11 +733,11 @@ export function readThemeChoice(): ThemeChoice {
     summary:
       'A Next.js and Supabase app for growing a professional network and running a job search: a daily outreach queue, a research assistant that quotes its sources, verified job postings, and an applications board.',
     role: 'Solo project, design to deployment',
-    team: 'Built on my own. All 263 commits in the repository are mine.',
-    highlight: '1,564 unit tests, 305 database tests, 263 commits',
+    team: 'Built on my own. All 264 commits in the repository are mine.',
+    highlight: '1,564 unit tests, 305 database tests, 264 commits',
     result:
-      'Built solo over 263 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
-    cardProof: 'Solo · 263 commits · 1,564 unit tests',
+      'Built solo over 264 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
+    cardProof: 'Solo · 264 commits · 1,564 unit tests',
     cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
     signal: {
       ownership:
@@ -1095,15 +1123,19 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       href: 'https://github.com/ShervinBabaei2007/thinkboard/blob/main/backend/src/middleware/rateLimiter.js',
       language: 'js',
       caption:
-        'Every request goes through this check first. It counts requests and turns away any beyond 50 per minute. It counts everyone together, which is the trade-off described below.',
+        'Every request goes through this check first. It counts requests and turns away any beyond 50 per minute. It counts everyone together under one key, which is the trade-off described below. When no Upstash credentials are set, as in local development, the check is skipped.',
       code: `// config/upstash.js: 50 requests per 60 seconds, sliding window
-const rateLimit = new Ratelimit({
-  redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(50, "60 s"),
-});
+const rateLimit = enabled
+  ? new Ratelimit({
+      redis: Redis.fromEnv(),
+      limiter: Ratelimit.slidingWindow(50, "60 s"),
+    })
+  : null;
 
 // middleware/rateLimiter.js
 const ratelimiter = async (req, res, next) => {
+  if (!ratelimit) return next(); // Upstash not configured, skip rate limiting
+
   try {
     const { success } = await ratelimit.limit("my-rate-limit");
     if (!success) {
@@ -1113,6 +1145,7 @@ const ratelimiter = async (req, res, next) => {
     }
     next();
   } catch (error) {
+    console.log("Rate limit error", error);
     next(error);
   }
 };`,
@@ -1987,7 +2020,7 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
   {
     slug: 'jinterest',
     name: 'Jinterest',
-    category: 'Full-stack',
+    category: 'Frontend',
     flagship: false,
     earlierLine: 'Mood board with undo and redo, no framework',
     date: '2026',
