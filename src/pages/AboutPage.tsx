@@ -1,8 +1,9 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import GitHubActivity from '@/components/about/GitHubActivity'
-import QuickAnswers from '@/components/about/QuickAnswers'
+import QuickAnswers, { quickAnswerCount } from '@/components/about/QuickAnswers'
+import ToolCarousel from '@/components/about/ToolCarousel'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
@@ -11,6 +12,7 @@ import { projects } from '@/data/projects'
 import { site } from '@/data/site'
 import { projectsUsing, skillTabs } from '@/data/skills'
 import { portraitSrcSet } from '@/lib/portraits'
+import { cn } from '@/lib/utils'
 
 // public/about/portrait-*, all 4:5. Widths are the generated files, smallest first.
 const photos = [
@@ -105,6 +107,13 @@ const pullRequests = [
   },
 ]
 
+// On a phone the list starts with the first few, so the page does not open on a wall of pull requests.
+const phonePullRequests = 3
+
+// The last row on a phone: a plain link that reads like the rows of a list.
+const foldRow =
+  'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-[18px] text-foreground no-underline min-[720px]:hidden'
+
 // Each tool group with how many projects use at least one of its tools, most used first.
 const toolGroups = skillTabs
   .map((group) => {
@@ -118,9 +127,10 @@ function PortraitPicker() {
   const [active, setActive] = useState(0)
   const photo = photos[active]
   // The figure is at most 400px wide, and the page width minus its gutters on a phone.
-  const sizes = '(min-width: 900px) 400px, min(400px, calc(100vw - 32px))'
+  const sizes = '(min-width: 900px) 400px, calc(100vw - 32px)'
   return (
-    <figure className="m-0 w-full max-w-[400px] min-w-0 justify-self-center min-[900px]:justify-self-end">
+    // Stacked under 900px, the photo leads the page in a wide crop; the second photo is for the side-by-side layout.
+    <figure className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[899px]:order-first max-[899px]:max-w-none min-[900px]:justify-self-end">
       <picture key={photo.name}>
         <source type="image/avif" srcSet={portraitSrcSet(photo.name, photo.widths, 'avif')} sizes={sizes} />
         <source type="image/webp" srcSet={portraitSrcSet(photo.name, photo.widths, 'webp')} sizes={sizes} />
@@ -133,10 +143,10 @@ function PortraitPicker() {
           alt={photo.alt}
           fetchPriority={active === 0 ? 'high' : undefined}
           decoding="async"
-          className="block aspect-[4/5] w-full rounded-md bg-surface-hover object-cover"
+          className="block aspect-[4/5] w-full rounded-md bg-surface-hover object-cover max-[899px]:aspect-[4/3] max-[899px]:rounded-lg max-[899px]:object-[50%_30%]"
         />
       </picture>
-      <div role="group" aria-label="Choose a photo" className="mt-3 flex gap-2">
+      <div role="group" aria-label="Choose a photo" className="mt-3 flex gap-2 max-[899px]:hidden">
         {photos.map((thumb, index) => (
           <button
             key={thumb.name}
@@ -168,6 +178,7 @@ function PortraitPicker() {
 
 /** The About page: who I am beside my photo, how I work, my best pull requests, my tools, and quick answers. */
 function AboutPage() {
+  const [allPullRequests, setAllPullRequests] = useState(false)
   return (
     <>
       <PageHero
@@ -177,7 +188,26 @@ function AboutPage() {
         title="When something works, I still want to know why."
         lead={`I'm a ${site.school} ${site.program.replace('Diploma in ', '')} student in Vancouver, graduating in ${site.graduation} with an ${facts.gpa} average. I'm looking for a full-time developer role in Vancouver or Toronto, on a team where code review is part of the culture.`}
         aside={<PortraitPicker />}
-      />
+      >
+        {/* Beside the photo the header stays quiet; stacked on a narrow screen, it ends with the two next steps. */}
+        <div className="mt-7 grid grid-cols-2 gap-3 min-[900px]:hidden">
+          <Link
+            to="/resume"
+            className="inline-flex h-14 items-center justify-center rounded-full bg-foreground text-[16px] font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+          >
+            Resume
+          </Link>
+          <a
+            href={site.github}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-14 items-center justify-center gap-1.5 rounded-full border border-foreground/25 text-[16px] text-foreground no-underline transition-colors hover:border-foreground"
+          >
+            GitHub <ArrowUpRight size={16} aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </PageHero>
 
       <section className="section-wrap" aria-labelledby="story-title">
         <SectionHeading id="story-title" number="01" title="How I work" className="border-b-0 pb-0" />
@@ -214,10 +244,13 @@ function AboutPage() {
           className="mb-0"
         />
         <ul className="m-0 list-none p-0">
-          {pullRequests.map(({ repo, number, href, title, detail }) => (
+          {pullRequests.map(({ repo, number, href, title, detail }, index) => (
             <li
               key={href}
-              className="grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] gap-y-1.5 border-b border-foreground/15 py-5 min-[760px]:grid-cols-[10rem_minmax(0,1fr)]"
+              className={cn(
+                'grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] gap-y-1.5 border-b border-foreground/15 py-5 min-[760px]:grid-cols-[10rem_minmax(0,1fr)]',
+                !allPullRequests && index >= phonePullRequests && 'max-[719px]:hidden',
+              )}
             >
               <span className="pt-[3px] font-mono text-[13px] text-muted-foreground">
                 {repo} #{number}
@@ -238,61 +271,80 @@ function AboutPage() {
             </li>
           ))}
         </ul>
+        <button
+          type="button"
+          aria-expanded={allPullRequests}
+          onClick={() => setAllPullRequests((all) => !all)}
+          className="mt-6 h-14 w-full cursor-pointer rounded-full border border-foreground/25 bg-transparent text-[16px] text-foreground transition-colors active:bg-surface-hover min-[720px]:hidden"
+        >
+          {allPullRequests ? 'Show fewer pull requests' : `Show all ${pullRequests.length} pull requests`}
+        </button>
         <GitHubActivity className="mt-[clamp(56px,6vw,88px)]" />
       </section>
 
-      <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="tools" aria-labelledby="tools-title">
+      <section
+        className="section-wrap pt-[clamp(88px,10vw,144px)] max-[719px]:pt-16"
+        id="tools"
+        aria-labelledby="tools-title"
+      >
         <SectionHeading
           id="tools-title"
           number="03"
           title="Tools"
           aside="Every skill here shipped in a project."
-          className="mb-0"
+          className="mb-0 max-[719px]:hidden"
         />
-        {toolGroups.map((group) => (
-          <Reveal key={group.id}>
-            <div className="flex flex-wrap items-start gap-x-[clamp(24px,4vw,56px)] gap-y-4 border-b border-foreground/12 py-7">
-              <div className="min-w-0 flex-[2_1_240px]">
-                <h3 className="m-0 text-[22px] tracking-[-0.025em]">{group.label}</h3>
-                <p className="mt-1.5 mb-0 text-[15px] leading-normal text-muted-foreground">{group.summary}</p>
-              </div>
-              <ul className="m-0 flex min-w-0 flex-[4_1_360px] list-none flex-wrap gap-2 p-0">
-                {group.skills.map((skill) => (
-                  <li
-                    key={skill.name}
-                    className="rounded-full bg-surface-hover px-3 py-1.5 text-[15px] text-foreground"
-                  >
-                    {skill.name}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-[1_1_160px] flex-col gap-2">
-                <span className="font-mono text-[13px] text-muted-foreground">
-                  Used in {group.used} of {projects.length} projects
-                </span>
-                <div className="flex gap-0.5" aria-hidden="true">
-                  {projects.map((project, index) => (
-                    <span
-                      key={project.slug}
-                      className={`h-1.5 flex-1 rounded-[1px] ${index < group.used ? 'bg-highlight' : 'bg-foreground/12'}`}
-                    />
+        {/* Phones swipe through one card per group; wider screens list every group in rows. */}
+        <div className="min-[720px]:hidden">
+          <h2 className="m-0 mb-2 text-[2rem] leading-none tracking-[-0.04em]">Tools</h2>
+          <ToolCarousel groups={toolGroups} />
+        </div>
+        <div className="max-[719px]:hidden">
+          {toolGroups.map((group) => (
+            <Reveal key={group.id}>
+              <div className="flex flex-wrap items-start gap-x-[clamp(24px,4vw,56px)] gap-y-4 border-b border-foreground/12 py-7">
+                <div className="min-w-0 flex-[2_1_240px]">
+                  <h3 className="m-0 text-[22px] tracking-[-0.025em]">{group.label}</h3>
+                  <p className="mt-1.5 mb-0 text-[15px] leading-normal text-muted-foreground">{group.summary}</p>
+                </div>
+                <ul className="m-0 flex min-w-0 flex-[4_1_360px] list-none flex-wrap gap-2 p-0">
+                  {group.skills.map((skill) => (
+                    <li
+                      key={skill.name}
+                      className="rounded-full bg-surface-hover px-3 py-1.5 text-[15px] text-foreground"
+                    >
+                      {skill.name}
+                    </li>
                   ))}
+                </ul>
+                <div className="flex flex-[1_1_160px] flex-col gap-2">
+                  <span className="font-mono text-[13px] text-muted-foreground">
+                    Used in {group.used} of {projects.length} projects
+                  </span>
+                  <div className="flex gap-0.5" aria-hidden="true">
+                    {projects.map((project, index) => (
+                      <span
+                        key={project.slug}
+                        className={`h-1.5 flex-1 rounded-[1px] ${index < group.used ? 'bg-highlight' : 'bg-foreground/12'}`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </Reveal>
-        ))}
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       <section
-        className="section-wrap py-[clamp(88px,10vw,144px)]"
+        className="section-wrap py-[clamp(88px,10vw,144px)] max-[719px]:pt-16 max-[719px]:pb-14"
         id="quick-answers"
         aria-labelledby="quick-answers-title"
       >
-        <div className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8">
-          <div className="flex flex-[4_1_260px] flex-col gap-5">
+        <div className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8 max-[719px]:gap-y-4">
+          <div className="flex flex-[4_1_260px] flex-col gap-5 max-[719px]:gap-2">
             <div className="flex items-baseline gap-4">
-              <span className="font-mono text-[13px] text-muted-foreground">04</span>
+              <span className="font-mono text-[13px] text-muted-foreground max-[719px]:hidden">04</span>
               <h2
                 id="quick-answers-title"
                 className="m-0 text-[clamp(2rem,3.8vw,3.25rem)] leading-none tracking-[-0.04em]"
@@ -300,10 +352,15 @@ function AboutPage() {
                 Quick answers
               </h2>
             </div>
-            <p className="m-0 max-w-[36ch] text-base leading-[1.55] text-muted-foreground">
-              What a hiring manager usually wants to know first, answered up front.
-            </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
+            <div className="flex items-end justify-between gap-4">
+              <p className="m-0 max-w-[36ch] text-base leading-[1.55] text-muted-foreground">
+                What a hiring manager usually asks first.
+              </p>
+              <span className="flex-none font-mono text-[13px] text-muted-foreground min-[720px]:hidden">
+                {quickAnswerCount} questions
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] max-[719px]:hidden">
               <Link
                 to="/resume"
                 className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary"
@@ -322,6 +379,10 @@ function AboutPage() {
             <QuickAnswers />
           </div>
         </div>
+        <Link to="/how-its-built" className={cn(foldRow, 'mt-10 border-t')}>
+          How this site is built
+          <ArrowRight size={20} aria-hidden="true" className="flex-none" />
+        </Link>
       </section>
     </>
   )

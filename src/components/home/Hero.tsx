@@ -22,6 +22,16 @@ const highlights = [
   { label: 'hackathon', text: hackathonLine },
 ]
 
+// On a phone the status card gives way to this list under the buttons, with graduation added from the card.
+const phoneFacts = [
+  { label: 'Tech lead', text: highlights[0].text },
+  { label: 'Hackathon', text: hackathonLine },
+  { label: 'Graduating', text: `${site.graduation} · ${site.school} ${site.program.replace('Diploma in ', '')}` },
+]
+
+// "Open to full-time roles · Vancouver or Toronto": short enough for one line on a phone.
+const openTo = `Open to ${site.availability.roles.replace(' developer', '')} · ${site.availability.area.replace(' and ', ' or ')}`
+
 // Staggered entrance: the delay for the .rise rule in tailwind.css.
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
@@ -60,9 +70,21 @@ function Hero() {
       <p
         data-calm
         style={rise(0)}
-        className="rise relative mb-[clamp(24px,3vw,40px)] font-mono text-[13px] text-muted-foreground max-[620px]:mb-4"
+        className="rise relative mb-[clamp(24px,3vw,40px)] font-mono text-[13px] text-muted-foreground max-[620px]:hidden"
       >
         <span className="text-primary">~</span> $ whoami
+      </p>
+      {/* Phones lead with availability, the first thing a recruiter checks, in place of the prompt and status card. */}
+      <p
+        data-calm
+        style={rise(0)}
+        className="rise relative mb-5 hidden w-fit max-w-full items-center gap-2.5 rounded-2xl bg-surface-hover px-3.5 py-2 text-[14px] leading-snug text-foreground max-[620px]:flex"
+      >
+        <span
+          aria-hidden="true"
+          className="size-2 flex-none rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_20%,transparent)]"
+        />
+        {openTo}
       </p>
       <div className="relative flex flex-wrap items-start gap-[clamp(36px,5vw,80px)] max-[620px]:gap-6">
         <div className="flex min-w-0 flex-[7_1_480px] flex-col gap-[clamp(32px,4vw,48px)] max-[620px]:gap-6">
@@ -102,7 +124,7 @@ function Hero() {
               I&apos;m a {site.school} student working in React, TypeScript, Python and Node.js. Each case study says
               what I built, links to the code, and names what I&apos;d fix next.
             </p>
-            <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-[clamp(20px,3vw,48px)] gap-y-2.5 border-l-2 border-foreground pl-5 text-[15px] leading-snug">
+            <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-[clamp(20px,3vw,48px)] gap-y-2.5 border-l-2 border-foreground pl-5 text-[15px] leading-snug max-[620px]:hidden">
               {highlights.map(({ label, text }) => (
                 <div key={label} className="contents">
                   <dt className="font-mono text-[13px] text-muted-foreground">{label}</dt>
@@ -110,25 +132,39 @@ function Hero() {
                 </div>
               ))}
             </dl>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-[620px]:flex-col max-[620px]:items-stretch">
               <Link
                 to="/#work"
-                className="inline-flex h-12 items-center gap-2.5 rounded-full bg-foreground px-[22px] text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-foreground px-[22px] text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground max-[620px]:h-14 max-[620px]:text-[16px] max-[620px]:font-semibold"
               >
-                Selected work <span aria-hidden="true">↓</span>
+                See my work <span aria-hidden="true">↓</span>
               </Link>
               <a
                 href="/Shervin-Babaei-Resume.pdf"
                 download="Shervin-Babaei-Resume.pdf"
                 aria-label="Download resume (PDF)"
-                className="inline-flex min-h-11 items-center gap-2 text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary max-[620px]:h-12 max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/25 max-[620px]:px-5 max-[620px]:no-underline"
+                className="inline-flex min-h-11 items-center justify-center gap-2 text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary max-[620px]:h-14 max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/25 max-[620px]:text-[16px] max-[620px]:no-underline"
               >
-                Resume <Download size={16} aria-hidden="true" />
+                <span className="max-[620px]:hidden">Resume</span>
+                <span className="min-[621px]:hidden">Download resume (PDF)</span>
+                <Download size={16} aria-hidden="true" />
               </a>
             </div>
+            <dl className="m-0 hidden border-b border-foreground/15 max-[620px]:block" aria-label="Highlights">
+              {phoneFacts.map(({ label, text }) => (
+                <div key={label} className="border-t border-foreground/15 py-3.5">
+                  <dt className="font-mono text-[13px] text-muted-foreground">{label}</dt>
+                  <dd className="m-0 mt-1 text-[16px] leading-snug text-foreground">{text}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
-        <div data-calm style={rise(200)} className="rise mt-[0.12em] min-w-0 flex-[5_1_340px] self-start">
+        <div
+          data-calm
+          style={rise(200)}
+          className="rise mt-[0.12em] min-w-0 flex-[5_1_340px] self-start max-[620px]:hidden"
+        >
           <StatusCard />
         </div>
       </div>

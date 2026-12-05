@@ -1,8 +1,18 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, GitPullRequest, Github, Link2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  GitPullRequest,
+  Github,
+  Link2,
+  Plus,
+} from 'lucide-react'
 import ArticleLayout from '@/components/shared/ArticleLayout'
 import AsciiCanvas from '@/components/shared/AsciiCanvas'
 import TableOfContents from '@/components/shared/TableOfContents'
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { data, Link, useParams, type LoaderFunctionArgs } from 'react-router'
 import PageBreadcrumb from '@/components/shared/PageBreadcrumb'
 import CodeBlock from '@/components/shared/CodeBlock'
@@ -20,6 +30,8 @@ import { findProject, projects, type Contribution, type Project, type ProofLink 
 import { site } from '../data/site'
 
 const h2Class = 'm-0 text-[clamp(1.75rem,2.8vw,2.25rem)] leading-[1.1] tracking-[-0.035em]'
+// Below 720px each section folds behind its own button, which carries the heading instead.
+const sectionH2 = cn(h2Class, 'max-[719px]:hidden')
 const h3Class = 'm-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]'
 const bodyClass = 'mt-4 mb-0 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base'
 const factDt = 'font-mono text-[13px] text-muted-foreground'
@@ -134,6 +146,19 @@ function CaseStudyPage() {
   const viewProject = useVisitsStore((state) => state.viewProject)
   // Listed under "Recently viewed" in the search palette.
   useEffect(() => afterVisitsLoad(() => viewProject(project.slug)), [project.slug, viewProject])
+  // The sections open on a phone. All start folded; a link to one section opens it.
+  const [open, setOpen] = useState<string[]>([])
+  useEffect(() => {
+    const openLinked = () => {
+      const id = window.location.hash.slice(1)
+      setOpen((ids) => (id && !ids.includes(id) ? [...ids, id] : ids))
+    }
+    setOpen([])
+    openLinked()
+    window.addEventListener('hashchange', openLinked)
+    return () => window.removeEventListener('hashchange', openLinked)
+  }, [project.slug])
+  const toggle = (id: string) => setOpen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   const index = projects.indexOf(project)
   // No wrap-around: the first project has no previous one and the last has no next one, so those slots go back to the work list.
@@ -197,7 +222,7 @@ function CaseStudyPage() {
   const views: Record<SectionId, () => ReactNode> = {
     what: () => (
       <>
-        <h2 className={h2Class}>{project.overviewTitle ?? 'What it is'}</h2>
+        <h2 className={sectionH2}>{project.overviewTitle ?? 'What it is'}</h2>
         {overview.map((paragraph) => (
           <p key={paragraph} className={bodyClass}>
             {paragraph}
@@ -207,14 +232,14 @@ function CaseStudyPage() {
     ),
     why: () => (
       <>
-        <h2 className={h2Class}>Why</h2>
+        <h2 className={sectionH2}>Why</h2>
         <p className={bodyClass}>{project.why}</p>
       </>
     ),
     example: () =>
       project.evidence && (
         <>
-          <h2 className={h2Class}>{project.evidence.title}</h2>
+          <h2 className={sectionH2}>{project.evidence.title}</h2>
           {intro && <p className={bodyClass}>{intro.text}</p>}
           {/* Drawn no wider than the file itself, so the text in the crop stays sharp; phones get the narrower crop. */}
           <figure className="m-0 mt-6 rounded-md bg-stage-1 px-[clamp(16px,5%,48px)] py-[clamp(20px,4vw,40px)]">
@@ -248,14 +273,14 @@ function CaseStudyPage() {
       ),
     walkthrough: () => (
       <>
-        <h2 className={h2Class}>{project.walkthroughLabel ?? 'See it without an account'}</h2>
+        <h2 className={sectionH2}>{project.walkthroughLabel ?? 'See it without an account'}</h2>
         <p className={bodyClass}>{walkthroughIntro(project)}</p>
         <WalkthroughSteps project={project} wide={false} />
       </>
     ),
     works: () => (
       <>
-        <h2 className={h2Class}>How it works</h2>
+        <h2 className={sectionH2}>How it works</h2>
         <div
           data-theme="dark"
           className="mt-5 rounded-lg bg-[var(--ink-panel)] p-[clamp(18px,2.4vw,28px)] text-foreground"
@@ -278,7 +303,7 @@ function CaseStudyPage() {
     ),
     built: () => (
       <>
-        <h2 className={h2Class}>What I built</h2>
+        <h2 className={sectionH2}>What I built</h2>
         {/* Who else worked on it, unless the kicker's "Built solo" already says all there is. */}
         {!/^built (solo|on my own)\.$/i.test(project.team) && <p className={bodyClass}>{project.team}</p>}
         <NumberedRows rows={project.mine} />
@@ -313,7 +338,7 @@ function CaseStudyPage() {
     feedback: () =>
       project.feedback && (
         <>
-          <h2 className={h2Class}>After testing</h2>
+          <h2 className={sectionH2}>After testing</h2>
           <dl className="mt-4 mb-0 grid gap-4">
             {(
               [
@@ -334,7 +359,7 @@ function CaseStudyPage() {
     code: () =>
       project.snippet && (
         <>
-          <h2 className={h2Class}>The code</h2>
+          <h2 className={sectionH2}>The code</h2>
           <p className={bodyClass}>{project.snippet.caption}</p>
           <CodeBlock snippet={project.snippet} showCaption={false} showLink className="mt-5" />
         </>
@@ -342,14 +367,14 @@ function CaseStudyPage() {
     run: () =>
       project.terminal && (
         <>
-          <h2 className={h2Class}>See it run</h2>
+          <h2 className={sectionH2}>See it run</h2>
           <TerminalBlock title={project.terminal.title} transcript={project.terminal.transcript} />
         </>
       ),
     tests: () =>
       project.testsProve && (
         <>
-          <h2 className={h2Class}>What the tests prove</h2>
+          <h2 className={sectionH2}>What the tests prove</h2>
           <ul className="mt-4 mb-0 grid list-none gap-2.5 p-0">
             {project.testsProve.points.map((point) => (
               <li key={point} className="flex gap-3 text-base leading-normal text-foreground">
@@ -365,7 +390,7 @@ function CaseStudyPage() {
       ),
     media: () => (
       <>
-        <h2 className={h2Class}>{project.video || project.screenshots ? 'Screens' : 'Illustration'}</h2>
+        <h2 className={sectionH2}>{project.video || project.screenshots ? 'Screens' : 'Illustration'}</h2>
         {project.video && (
           <figure className="m-0 mt-5">
             <video
@@ -409,7 +434,7 @@ function CaseStudyPage() {
     ),
     outcome: () => (
       <div className="grid grid-cols-1 gap-x-[clamp(24px,4vw,48px)] gap-y-8 min-[760px]:grid-cols-2">
-        <h2 className="sr-only">Outcome and trade-off</h2>
+        <h2 className="sr-only max-[719px]:hidden">Outcome and trade-off</h2>
         {(
           [
             ['Outcome', project.outcome ?? project.result.replace(/\.?$/, '.')],
@@ -552,18 +577,55 @@ function CaseStudyPage() {
         {project.demo === 'rate-limiter' && <RateLimiterDemo />}
 
         <ArticleLayout
-          className="mt-[clamp(24px,3vw,40px)]"
+          className="mt-[clamp(24px,3vw,40px)] max-[719px]:gap-0"
           railSide="left"
-          rail={<TableOfContents items={sections.map(({ id, label }) => ({ id, label }))} />}
+          rail={
+            // On a phone the folded sections already list the page, so the contents list would only repeat them.
+            <div className="max-[719px]:hidden">
+              <TableOfContents items={sections.map(({ id, label }) => ({ id, label }))} />
+            </div>
+          }
         >
-          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(56px,7vw,88px)]">
-            {sections.map((section) => (
-              <section key={section.id} id={section.id} className="scroll-mt-24">
-                {views[section.id]()}
-              </section>
-            ))}
+          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(56px,7vw,88px)] max-[719px]:gap-0 max-[719px]:border-t max-[719px]:border-foreground/15">
+            {sections.map(({ id, label }) => {
+              const expanded = open.includes(id)
+              return (
+                <section
+                  key={id}
+                  id={id}
+                  className="scroll-mt-24 max-[719px]:border-b max-[719px]:border-foreground/15"
+                >
+                  <h2 className="m-0 text-[1.375rem] leading-[1.2] tracking-[-0.03em] min-[720px]:hidden">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={`${id}-body`}
+                      onClick={() => toggle(id)}
+                      className="flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent py-3 text-left text-foreground"
+                    >
+                      {label}
+                      <span
+                        aria-hidden="true"
+                        className="grid size-10 flex-none place-items-center rounded-full bg-surface-hover"
+                      >
+                        <Plus
+                          size={18}
+                          className={cn(
+                            'transition-transform duration-200 motion-reduce:transition-none',
+                            expanded && 'rotate-45',
+                          )}
+                        />
+                      </span>
+                    </button>
+                  </h2>
+                  <div id={`${id}-body`} className={cn('max-[719px]:pb-10', !expanded && 'max-[719px]:hidden')}>
+                    {views[id]()}
+                  </div>
+                </section>
+              )
+            })}
             {relatedNotes.length > 0 && (
-              <div className="grid gap-3">
+              <div className="grid gap-3 max-[719px]:mt-10">
                 {relatedNotes.map((note) => (
                   <Link
                     key={note.slug}
