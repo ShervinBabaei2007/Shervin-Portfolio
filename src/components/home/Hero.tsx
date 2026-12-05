@@ -99,8 +99,8 @@ function Hero() {
           </div>
           <div data-calm className="flex max-w-[680px] flex-col gap-7 max-[620px]:gap-5">
             <p className="m-0 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.6] text-pretty text-text-body">
-              I&apos;m a {site.school} student working in React, TypeScript, Python and Node.js. Every case study here
-              links to the pull requests and tests behind it.
+              I&apos;m a {site.school} student working in React, TypeScript, Python and Node.js. Each case study says
+              what I built, links to the code, and names what I&apos;d fix next.
             </p>
             <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-[clamp(20px,3vw,48px)] gap-y-2.5 border-l-2 border-foreground pl-5 text-[15px] leading-snug">
               {highlights.map(({ label, text }) => (

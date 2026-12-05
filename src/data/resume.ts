@@ -1,5 +1,5 @@
 import { site } from './site'
-import { facts } from './facts'
+import { facts, tudoPrsLine } from './facts'
 
 /** A labelled link on the resume. */
 export type ResumeLink = { label: string; href: string }
@@ -45,7 +45,7 @@ export const resume = {
       stack: 'Next.js, React, TypeScript, Vitest',
       role: 'Lead Developer',
       bullets: [
-        'Led development on a six-person BCIT team, planning implementation and reviewing pull requests through handoff to the client.',
+        `Led development on a six-person BCIT team, splitting the plan into phases with one branch per developer, and wrote ${tudoPrsLine} through handoff to the client.`,
         'Built the contract review workflow in React and TypeScript, where staff approve, edit, or dismiss suggested tasks before they reach the shared calendar. Teammates built the contract-reading prototype.',
         'Unit-tested two-way sync between contract payments and calendar tasks, so completing either one updates the other.',
         'Traced a client-reported theme bug to conflicting browser storage keys, moved saved preferences to a single key without resetting them, and added regression tests.',
@@ -59,7 +59,7 @@ export const resume = {
         { label: 'Repo', href: 'https://github.com/ShervinBabaei2007/SignalDesk' },
         { label: 'Case Study', href: `${site.url}/work/signaldesk` },
       ],
-      date: 'Oct 2026 – Nov 2026',
+      date: 'Nov 2026',
       stack: 'Python, FastAPI, React, TypeScript, PostgreSQL, Docker',
       role: 'Solo Developer',
       bullets: [
@@ -96,7 +96,7 @@ export const resume = {
       stack: 'React, Node.js, Express, MongoDB, JWT',
       role: 'Backend & DevOps Lead',
       bullets: [
-        'Built Express REST API endpoints with JWT authentication for workshop registration, post-attendance reviews, and publishing workshops to MongoDB.',
+        'Built Express REST API endpoints with JWT authentication for workshop registration, reviews, and publishing workshops to MongoDB.',
         'Debugged a receipt calculation that produced NaN prices, so each ticket showed its workshop’s correct price.',
       ],
     },

@@ -33,6 +33,13 @@ const hydrated = (page: Page) =>
     Object.keys(document.getElementById('root') ?? {}).some((key) => key.startsWith('__reactContainer')),
   )
 
+test('every case study links to its code and says what I would fix next, as the hero promises', () => {
+  for (const project of projects) {
+    expect(project.github ?? project.teamRepo, project.slug).toBeTruthy()
+    expect(project.next, project.slug).toBeTruthy()
+  }
+})
+
 test('hero states the role and offers two ways to act: the work, and the resume PDF', async ({ page }) => {
   await page.goto('/')
   // The name is the H1, the first and largest thing on the page; the tagline sits under it.
@@ -191,20 +198,15 @@ test('the About page tells the story, lists the tools, and answers employer ques
   // No resume or email buttons in the header; the photo sits beside the text.
   const hero = page.locator('section[aria-labelledby="about-page-title"]')
   await expect(hero.getByRole('link')).toHaveCount(0)
-  // Six short sections, in reading order.
+  // Three short sections, in reading order. Testing, AI, debugging and goals are answered once, in Quick answers.
   const story = page.locator('section[aria-labelledby="story-title"]')
-  await expect(story.locator('h3')).toHaveText([
-    'How I got here',
-    'How I debug',
-    'How I test',
-    'On a team',
-    'How I use AI tools',
-    'What I want next',
-  ])
-  await expect(story.getByRole('link', { name: /Read how I found it/ })).toHaveAttribute(
+  await expect(story.locator('h3')).toHaveText(['How I got here', 'Leading a team', 'Reviewing my own code'])
+  await expect(story.getByRole('link', { name: /Read the race condition/ })).toHaveAttribute(
     'href',
-    '/writeups/one-blocking-call-froze-my-bot',
+    '/writeups/skillmatch-attend-race-condition',
   )
+  // The home page tells the Discord bot story, so the About page does not repeat it.
+  await expect(page.getByText(/Discord bot once went silent/)).toHaveCount(0)
   // The pull requests lead with the open-source one, and each opens on GitHub.
   const pulls = page.locator('#pull-requests > ul > li')
   await expect(pulls).toHaveCount(6)
@@ -1899,7 +1901,7 @@ test('the resume leads with projects, reads cleanly as text, and names the team 
   const main = page.locator('main')
   await expect(main.locator('header')).toContainText('Vancouver, BC · Open to Toronto')
   await expect(main).toContainText(
-    'Led development on a six-person BCIT team, planning implementation and reviewing pull requests through handoff to the client.',
+    'Led development on a six-person BCIT team, splitting the plan into phases with one branch per developer, and wrote 35 of the team’s 74 merged pull requests through handoff to the client.',
   )
   await expect(main).toContainText('Teammates built the contract-reading prototype')
   await expect(main).toContainText('Expected May 2027')

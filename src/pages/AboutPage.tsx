@@ -6,7 +6,7 @@ import QuickAnswers from '@/components/about/QuickAnswers'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
-import { facts } from '@/data/facts'
+import { facts, tudoPrsLine } from '@/data/facts'
 import { projects } from '@/data/projects'
 import { site } from '@/data/site'
 import { projectsUsing, skillTabs } from '@/data/skills'
@@ -26,46 +26,28 @@ const photos = [
   },
 ] as const
 
-// In reading order: where I came from, how I work alone, with others and with AI, then what I want next.
+// Where I came from, how I lead, and how I check my own work. Testing, AI, debugging and what I want next are answered
+// once, under Quick answers, and the home page tells the Discord bot story, so none of them is repeated here.
 const stories: { title: string; text: ReactNode; link?: { to: string; label: string } }[] = [
   {
     title: 'How I got here',
     text: 'I got into software to understand how things actually work, not just use them. That took me from full-stack web (React, TypeScript, Node.js, PostgreSQL) into running local models through LM Studio and Ollama, and into C++, where I work through systems concepts to see what the machine is really doing.',
   },
   {
-    title: 'How I debug',
-    text: 'My Discord bot once went silent for everyone while the model was thinking. The cause was one HTTP request inside an async function, blocking the event loop. A worker thread fixed it, and taught me code can look async and still not be.',
-    link: { to: '/writeups/one-blocking-call-froze-my-bot', label: 'Read how I found it' },
-  },
-  {
-    title: 'How I test',
+    title: 'Leading a team',
     text: (
       <>
-        I&apos;d rather prove something works than assume it does. On Network Growth Assistant I wrote{' '}
-        {facts.tests.unit.toLocaleString('en-CA')} unit tests, including one that checks pending invitations never count
-        as connections. SignalDesk&apos;s 310 tests fake the network and the model, so GitHub Actions runs them on every
-        push with no keys.
+        On Tu-Do I was Lead Developer for a team of three developers and three designers, building for the Tri-Cities
+        Chamber of Commerce. I split the plan into phases with one branch per person, set up our first unit tests and
+        shared AI rules, and wrote {tudoPrsLine}, through usability testing, client testing and handover.
       </>
     ),
+    link: { to: '/work/tu-do', label: 'See what I built on Tu-Do' },
   },
   {
-    title: 'On a team',
-    text: (
-      <>
-        On Tu-Do I was technical lead for the Tri-Cities Chamber of Commerce, on a team of three developers and three
-        designers. When client testing turned up a theme that switched at random, I traced it to two storage keys and
-        fixed it. I also led backend and DevOps on SkillMatch, and the front end at {facts.hackathon.name}, where we
-        placed {facts.hackathon.placement}.
-      </>
-    ),
-  },
-  {
-    title: 'How I use AI tools',
-    text: 'I use Claude Code to scaffold tests, suggest refactors and review diffs. I decide the design, read and run every change before it merges, and I can walk you through any code linked on this site. Where a project leans on a language model at runtime, the case study says so and shows what happens when it is missing.',
-  },
-  {
-    title: 'What I want next',
-    text: 'I want to learn how good teams build, test and ship software, on a team where code review is part of the culture. I’m happy to take on the unglamorous problems to get there.',
+    title: 'Reviewing my own code',
+    text: 'Rereading SkillMatch’s attend route months later, I found a race: the seat limit only lived in a disabled button, so two people could take the last seat at once. I wrote up a one-query fix and the test that would prove it. It is not merged yet, and the case study says so.',
+    link: { to: '/writeups/skillmatch-attend-race-condition', label: 'Read the race condition' },
   },
 ]
 
