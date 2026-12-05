@@ -1,35 +1,36 @@
 import { Download } from 'lucide-react'
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { resume } from '../data/resume'
 
 /*
  * One plain, single-column document: no cards, icons or decoration, so it reads the same in a parser, on
- * screen and on paper. The print: variants also produce the downloadable PDF (npm run resume:pdf prints this
- * page). Type is 10pt in print and the PDF must fit on one page; cut content rather than shrink it. The @page
- * margins and the navy accent colour (--resume-accent) live in tailwind.css. Change these with the PDF in view.
+ * screen and on paper. It copies public/Shervin-Babaei-Resume.pdf: print: sizes are the PDF's point sizes and
+ * screen sizes are about 1.4x them. Colours and the font live on .resume-sheet in tailwind.css, next to the
+ * @page margins. The page must print on one US Letter page; cut content rather than shrink it.
  */
 // On phones, an invisible box around each link makes it big enough to tap.
 const tapTarget =
   "max-[620px]:relative max-[620px]:after:absolute max-[620px]:after:inset-y-[-12px] max-[620px]:after:inset-x-[-4px] max-[620px]:after:content-['']"
 const accent = 'text-[var(--resume-accent)]'
+const ink = 'text-[var(--resume-ink)]'
 const onwardLink =
   'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
-const link = cn(accent, 'font-semibold underline underline-offset-[3px]', tapTarget)
-const section = 'mt-8 print:mt-[12pt]'
+const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
+const section = 'mt-7 print:mt-[10pt]'
+// The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
   accent,
-  'mb-3 border-b border-[var(--resume-accent)] pb-1 text-[.8125rem] leading-[normal] font-bold tracking-[.1em] uppercase print:mb-[4pt] print:break-after-avoid print:pb-[1.5pt] print:text-[10pt]',
+  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-[15px] leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[5pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
 )
 // Plain strings, not cn: tailwind-merge would drop the leading-* when a text-* size follows it.
-const body = 'text-[.9375rem] leading-[1.55] print:text-[9pt] print:leading-[1.22]'
-const bodyRow = `mt-1 print:mt-0 ${body}`
-const mutedRow = `${bodyRow} text-muted-foreground`
+const body = 'text-[15px] leading-[1.5] print:text-[10.5pt] print:leading-[1.24]'
+const small = 'text-[14px] leading-[1.5] print:text-[10pt] print:leading-[1.24]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
-const rowTitle = 'text-[1rem] font-bold print:text-[10pt]'
-const rowDate = 'text-[.875rem] whitespace-nowrap text-muted-foreground print:text-[9.5pt]'
+const rowDate = `${small} whitespace-nowrap`
 
-/** The /resume page, which is also printed to make the downloadable PDF. */
+/** The /resume page, a copy of the downloadable PDF. */
 function ResumePage() {
   return (
     <article
@@ -49,29 +50,36 @@ function ResumePage() {
         </a>
       </div>
 
-      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 bg-surface px-12 pt-10 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:bg-transparent print:p-0 print:text-[10pt]">
+      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0">
         <header className="text-center">
           <h1
             id="resume-title"
-            className={cn(accent, 'text-[2.75rem] leading-[1.05] font-bold tracking-tight print:text-[26pt]')}
+            className={cn(
+              ink,
+              'font-[family-name:inherit] text-[38px] leading-[1.1] font-bold tracking-normal print:text-[27pt]',
+            )}
           >
             {resume.name}
           </h1>
-          <p className="mt-1.5 text-[1.25rem] text-muted-foreground print:mt-[2pt] print:text-[12.5pt]">
-            <span className="whitespace-nowrap">{resume.title} ·</span>{' '}
-            <span className="whitespace-nowrap">{resume.location}</span>
-          </p>
-          {/* The email on its own line under the title, then the profile links. */}
-          <p className="mt-2.5 text-[1rem] print:mt-[3pt] print:text-[10pt]">
-            <a className={link} href={`mailto:${resume.email}`}>
-              {resume.email}
-            </a>
-          </p>
-          <p className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[1rem] print:mt-[1pt] print:gap-x-[12pt] print:text-[10pt]">
-            {resume.links.map((item) => (
-              <a className={link} key={item.href} href={item.href} target="_blank" rel="noreferrer">
-                {item.label}
-              </a>
+          <p className="mt-1 text-[18px] font-bold print:mt-[2pt] print:text-[13pt]">{resume.title}</p>
+          <p className="mt-0.5 text-[15.5px] print:mt-[1pt] print:text-[11pt]">{resume.location}</p>
+          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[15px] print:mt-[3pt] print:gap-x-[9pt] print:text-[10.5pt]">
+            {resume.links.map((item, index) => (
+              <Fragment key={item.href}>
+                {index > 0 && (
+                  <span
+                    className="rounded-full border-[1.5px] border-[var(--resume-dot)] print:border-[1pt]"
+                    aria-hidden="true"
+                  />
+                )}
+                <a
+                  className={link}
+                  href={item.href}
+                  {...(item.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
+                >
+                  {item.label}
+                </a>
+              </Fragment>
             ))}
           </p>
         </header>
@@ -82,18 +90,13 @@ function ResumePage() {
             Education
           </h2>
           <div className={rowSplit}>
-            <strong className={rowTitle}>
-              {resume.education.school}
-              <span className="font-normal"> – {resume.education.program}</span>
-            </strong>
+            <strong className="text-[17px] font-bold print:text-[12pt]">{resume.education.school}</strong>
             <span className={rowDate}>{resume.education.date}</span>
           </div>
-          <p className={bodyRow}>
-            {resume.education.gpa} · {resume.education.award}
+          <p className={cn(body, 'mt-1 whitespace-pre-wrap print:mt-[2pt]')}>
+            {[resume.education.program, resume.education.gpa, resume.education.award].join('  |  ')}
           </p>
-          <p className={mutedRow}>
-            <b>Relevant coursework:</b> {resume.education.coursework}
-          </p>
+          <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>Coursework includes {resume.education.coursework}.</p>
         </section>
 
         <section className={section} aria-labelledby="resume-projects">
@@ -101,28 +104,31 @@ function ResumePage() {
             Selected Projects
           </h2>
           {resume.projects.map((project, index) => (
-            <div className={cn(index > 0 && 'mt-6 print:mt-[8pt]', 'print:break-inside-avoid')} key={project.name}>
+            <div className={cn(index > 0 && 'mt-5 print:mt-[8pt]', 'print:break-inside-avoid')} key={project.name}>
               {/* Title and date share the first row; role, tools and links share the second, so a long title can
                   never push the date down and the links always stay together on the right. */}
               <div className={rowSplit}>
-                <strong className={rowTitle}>
-                  {project.name}
-                  {project.detail && <span className="font-normal"> – {project.detail}</span>}
-                </strong>
+                <p className="min-w-0">
+                  <strong className="mr-3 text-[18px] font-bold print:mr-[9pt] print:text-[13pt]">
+                    {project.name}
+                  </strong>
+                  {project.detail && <span className={small}>{project.detail}</span>}
+                </p>
                 <span className={rowDate}>{project.date}</span>
               </div>
-              <div
-                className={cn(mutedRow, 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 print:mt-[1pt]')}
-              >
+              <div className={cn(small, 'mt-0.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1')}>
                 <p className="min-w-0 flex-1">
-                  {project.role && <span className="font-semibold text-foreground">{project.role} · </span>}
+                  {project.role && <b className="mr-3 font-bold print:mr-[10pt]">{project.role}</b>}
                   {project.stack}
                 </p>
                 {project.links && (
-                  <p className="flex flex-none flex-wrap gap-x-2.5 gap-y-1 whitespace-nowrap max-[620px]:basis-full">
+                  <p className="flex flex-none flex-wrap gap-x-4 gap-y-1 whitespace-nowrap max-[620px]:basis-full print:gap-x-[12pt]">
                     {project.links.map((item) => (
                       <a
-                        className={cn(link, 'inline-flex min-h-7 items-center print:min-h-0 pointer-coarse:min-h-11')}
+                        className={cn(
+                          link,
+                          'inline-flex min-h-7 items-center text-[13.5px] print:min-h-0 print:text-[9.5pt] pointer-coarse:min-h-11',
+                        )}
                         key={item.href}
                         href={item.href}
                         target="_blank"
@@ -134,9 +140,9 @@ function ResumePage() {
                   </p>
                 )}
               </div>
-              <ul className="mt-2 list-disc pl-5 print:mt-[2pt] print:pl-[13pt]">
+              <ul className="mt-1.5 list-disc pl-5 marker:text-[var(--resume-accent)] print:mt-[2pt] print:pl-[13pt]">
                 {project.bullets.map((bullet) => (
-                  <li key={bullet} className={cn(body, 'my-1 print:my-[0.25pt] print:leading-[1.25]')}>
+                  <li key={bullet} className={cn(body, 'my-1 print:my-[2pt]')}>
                     {bullet}
                   </li>
                 ))}
@@ -149,17 +155,21 @@ function ResumePage() {
           <h2 id="resume-skills" className={sectionHeading}>
             Technical Skills
           </h2>
-          <dl className="grid gap-2 print:gap-[1pt]">
+          <dl className="grid gap-1 print:gap-[2pt]">
             {resume.skills.map(([label, value]) => (
               <div
                 key={label}
                 className={cn(
                   body,
-                  'grid grid-cols-[11.5rem_1fr] gap-x-2 gap-y-0.5 max-[620px]:grid-cols-1 print:block',
+                  'grid grid-cols-[13rem_1fr] gap-x-2 gap-y-0.5 max-[620px]:grid-cols-1 print:grid-cols-[122pt_1fr]',
                 )}
               >
-                <dt className="font-bold print:inline">{label}: </dt>
-                <dd className="text-muted-foreground print:inline">{value}</dd>
+                {/* The hidden colon keeps "Label: skills" together when the page is read as plain text. */}
+                <dt className="font-bold">
+                  {label}
+                  <span className="sr-only">: </span>
+                </dt>
+                <dd>{value}</dd>
               </div>
             ))}
           </dl>

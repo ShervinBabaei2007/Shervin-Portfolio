@@ -1,5 +1,5 @@
 import { site } from './site'
-import { facts, tudoPrsLine } from './facts'
+import { facts } from './facts'
 
 /** A labelled link on the resume. */
 export type ResumeLink = { label: string; href: string }
@@ -17,18 +17,17 @@ export type ResumeProject = {
 }
 
 /*
- * Source for both the /resume page and the downloadable PDF
- * (`npm run resume:pdf` prints the page to public/Shervin-Babaei-Resume.pdf).
+ * The /resume page. Keep it word for word with public/Shervin-Babaei-Resume.pdf, which is now made
+ * outside this repo (`npm run resume:pdf` would overwrite it with a print of this page).
  * Every bullet matches the code and commit history of the linked repo.
  * Only list a skill if you can point to a project that uses it, and label coursework as coursework.
  */
 export const resume = {
   name: site.name,
   title: 'Full-Stack Developer',
-  location: `${site.location} · Open to Toronto`,
-  // Written out so it still reads on paper; shown on its own line under the title, above the profile links.
-  email: site.email,
+  location: site.location,
   links: [
+    { label: 'Email', href: `mailto:${site.email}` },
     { label: 'Portfolio', href: site.url },
     { label: 'GitHub', href: site.github },
     { label: 'LinkedIn', href: site.linkedin },
@@ -36,88 +35,84 @@ export const resume = {
   projects: [
     {
       name: 'Tu-Do',
-      detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce (BCIT client project)',
+      detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
       links: [
-        { label: 'Team Repo', href: 'https://github.com/Tinabcit/IDSP-3380-Group-6' },
-        { label: 'Case Study', href: `${site.url}/work/tu-do` },
+        { label: 'Code', href: 'https://github.com/Tinabcit/IDSP-3380-Group-6' },
+        { label: 'Case study', href: `${site.url}/work/tu-do` },
       ],
-      date: 'Sep 2026 – Dec 2026',
+      date: 'Sep – Dec 2026',
       stack: 'Next.js, React, TypeScript, Vitest',
-      role: 'Lead Developer',
+      role: 'Lead Developer, BCIT client project',
       bullets: [
-        `Led development on a six-person BCIT team, splitting the plan into phases with one branch per developer, and wrote ${tudoPrsLine} through handoff to the client.`,
-        'Built the contract review workflow in React and TypeScript, where staff approve, edit, or dismiss suggested tasks before they reach the shared calendar.',
-        'Unit-tested two-way sync between contract payments and calendar tasks, so completing either one updates the other.',
-        'Traced a client-reported theme bug to conflicting browser storage keys, moved saved preferences to a single key without resetting them, and added regression tests.',
+        'Led development on a six-person team, organizing work into phases and coordinating changes through Git branches and pull requests.',
+        'Reworked the React task review dialog to open after contract uploads so staff could edit, accept or dismiss suggestions before adding tasks to the calendar.',
+        'Wrote Vitest unit tests to verify that completing a payment or its calendar task keeps both records in sync.',
+        'Unified theme settings across screens and added regression tests to preserve preferences saved under the previous browser storage key.',
       ],
     },
     {
       name: 'SignalDesk',
-      detail: 'Dashboard that compares how news outlets report the same story',
+      detail: 'News coverage comparison dashboard',
       links: [
-        { label: 'Live App', href: 'https://signaldesk-lemon.vercel.app' },
-        { label: 'Repo', href: 'https://github.com/ShervinBabaei2007/SignalDesk' },
-        { label: 'Case Study', href: `${site.url}/work/signaldesk` },
+        { label: 'Live app', href: 'https://signaldesk-lemon.vercel.app' },
+        { label: 'Code', href: 'https://github.com/ShervinBabaei2007/SignalDesk' },
+        { label: 'Case study', href: `${site.url}/work/signaldesk` },
       ],
       date: 'Nov 2026',
       stack: 'Python, FastAPI, React, TypeScript, PostgreSQL, Docker',
       role: 'Solo Developer',
       bullets: [
-        'Built a Python and FastAPI pipeline that groups RSS reports about the same event, and a React dashboard for comparing coverage across outlets.',
-        'Separated figures reported by only one outlet from real conflicts: a claim is flagged as disputed only when two or more outlets report values more than 5% apart.',
-        'Added private workspaces with feed URL validation that blocks private network addresses to mitigate server-side request forgery (SSRF), and ran FastAPI integration tests in GitHub Actions CI.',
+        'Built a Python and FastAPI pipeline that groups RSS articles by event so readers can compare coverage across outlets in a React dashboard.',
+        'Added a rule-based comparison that flags conflicting figures only when at least two outlets report values more than 5% apart.',
+        'Validated feed URLs to block requests to private networks and mitigate server-side request forgery (SSRF).',
+        'Automated FastAPI integration tests with pytest and GitHub Actions.',
       ],
     },
     {
       name: 'Network Growth Assistant',
       detail: 'Networking and job-search tracker',
       links: [
-        { label: 'Live App', href: 'https://linkedin-network-growth-assistance.vercel.app' },
-        { label: 'Repo', href: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance' },
-        { label: 'Case Study', href: `${site.url}/work/network-growth-assistant` },
+        { label: 'Live app', href: 'https://linkedin-network-growth-assistance.vercel.app' },
+        { label: 'Code', href: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance' },
+        { label: 'Case study', href: `${site.url}/work/network-growth-assistant` },
       ],
       date: 'Oct 2026 – Present',
-      stack: 'Next.js, TypeScript, PostgreSQL, Supabase, Playwright',
+      stack: 'Next.js, TypeScript, PostgreSQL, Supabase',
       role: 'Solo Developer',
       bullets: [
         'Designed a relational schema in PostgreSQL with composite foreign keys so invitations can only reference candidates belonging to the same user.',
-        'Implemented PostgreSQL row-level security and wrote pgTAP tests confirming authenticated users can access only their own records.',
-        'Unit-tested the rule that pending, declined, or withdrawn invitations never count as connections, and wrote Playwright end-to-end tests with axe accessibility checks.',
+        'Applied row-level security (RLS) in Supabase and wrote pgTAP tests to check that users cannot read or modify each other’s records.',
+        'Added unit tests to keep pending, declined and withdrawn invitations out of connection counts. Integrated axe accessibility checks into Playwright end-to-end tests.',
       ],
     },
     {
       name: 'SkillMatch',
-      detail: 'Workshop marketplace (BCIT team project, three developers)',
+      detail: 'Workshop marketplace',
       links: [
-        { label: 'Live App', href: 'https://skillmatch-web.vercel.app/' },
-        { label: 'Team Repo', href: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD' },
-        { label: 'Case Study', href: `${site.url}/work/skillmatch` },
+        { label: 'Live app', href: 'https://skillmatch-web.vercel.app/' },
+        { label: 'Code', href: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD' },
+        { label: 'Case study', href: `${site.url}/work/skillmatch` },
       ],
-      date: 'Mar 2026 – May 2026',
-      stack: 'React, Node.js, Express, MongoDB, JWT',
-      role: 'Backend & DevOps Lead',
+      date: 'Mar – May 2026',
+      stack: 'Node.js, Express, MongoDB',
+      role: 'Backend & DevOps Lead, BCIT team project',
       bullets: [
-        'Built Express REST API endpoints with JWT authentication for workshop registration, reviews, and publishing workshops to MongoDB.',
-        'Debugged a receipt calculation that produced NaN prices, so each ticket showed its workshop’s correct price.',
+        'Built RESTful APIs in Node.js and Express with JWT authentication and MongoDB storage for publishing workshops, registering attendees and submitting reviews.',
+        'Passed the workshop price through checkout so receipt totals reflect the price and number of tickets.',
       ],
     },
   ] as ResumeProject[],
   skills: [
-    ['Languages', 'TypeScript, JavaScript, Python, SQL, HTML, CSS'],
-    ['Frontend', 'React, Next.js, Tailwind CSS'],
-    ['Backend & APIs', 'Node.js, Express, FastAPI, REST APIs, JWT authentication'],
-    ['Databases', 'PostgreSQL (row-level security), MongoDB, Supabase, SQLite, Redis'],
-    [
-      'Testing & Tools',
-      'Unit, integration, and end-to-end testing; Vitest, pytest, Playwright, axe, pgTAP; Git, GitHub Actions (CI), Docker',
-    ],
+    ['Languages & frontend', 'TypeScript, JavaScript, Python, SQL, HTML, CSS, React, Next.js'],
+    ['Backend & data', 'Node.js, Express, FastAPI, RESTful APIs, JWT, PostgreSQL, Supabase, MongoDB'],
+    ['Testing & delivery', 'Vitest, pytest, pgTAP, Playwright, axe, Git, GitHub Actions (CI), Docker'],
   ] as [string, string][],
   education: {
     school: 'British Columbia Institute of Technology (BCIT)',
     gpa: `${facts.gpa} average`,
     date: `Expected ${site.graduation}`,
     program: site.program,
-    coursework: 'Data Structures & Algorithms, Object-Oriented Programming, C# & ASP.NET, Agile Software Development',
-    award: `${facts.hackathon.placement} teams at ${facts.hackathon.name}`,
+    coursework: 'Data Structures & Algorithms, Object-Oriented Programming and Agile Software Development',
+    award: `${facts.hackathon.name}, ${facts.hackathon.placement.toLowerCase()} teams`,
   },
 }

@@ -201,28 +201,19 @@
 /* The resume prints on US Letter (see ResumePage.tsx); @page cannot be a utility. */
 @page {
   size: letter;
-  margin: 0.35in 0.45in;
+  margin: 0.3in 0.5in;
 }
 
-/* Resume colours: the site accent on screen, navy in print, and ink that always prints dark on white paper. */
+/* Resume colours and type, copied from the PDF: navy ink and teal accents on white paper in both themes. */
 .resume-sheet {
-  --resume-accent: #a83f1b;
-}
-
-[data-theme='dark'] .resume-sheet {
-  --resume-accent: #e0784f;
-}
-
-@media print {
-  .resume-sheet,
-  [data-theme='dark'] .resume-sheet {
-    --resume-accent: #1b3a6b;
-    --color-text-primary: #111827;
-    --color-text-body: #111827;
-    --color-text-muted: #374151;
-    --color-border: #9ca3af;
-    color: #111827;
-  }
+  --resume-ink: #15283b;
+  --resume-accent: #086962;
+  --resume-rule: #bacfcc;
+  --resume-dot: #809b99;
+  --color-focus-ring: var(--resume-accent);
+  background: #fff;
+  color: var(--resume-ink);
+  font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
 }
 
 @keyframes border-beam {

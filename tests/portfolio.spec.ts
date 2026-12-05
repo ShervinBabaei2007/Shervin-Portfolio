@@ -1207,7 +1207,7 @@ test('screenshots are served as AVIF to browsers that support it', async ({ page
   expect(avif.headers()['content-type']).toContain('image/avif')
 })
 
-test('printing the resume uses navy headings on white, even when the dark theme is on screen', async ({ browser }) => {
+test('the resume keeps the PDF’s navy ink on white, even when the dark theme is on screen', async ({ browser }) => {
   const context = await browser.newContext()
   await context.addInitScript(() => localStorage.setItem('color-scheme', 'dark'))
   const page = await context.newPage()
@@ -1222,7 +1222,7 @@ test('printing the resume uses navy headings on white, even when the dark theme 
         page: getComputedStyle(document.documentElement).backgroundColor,
       })),
     )
-    .toEqual({ heading: 'rgb(27, 58, 107)', page: 'rgb(255, 255, 255)' })
+    .toEqual({ heading: 'rgb(21, 40, 59)', page: 'rgb(255, 255, 255)' })
   await context.close()
 })
 
@@ -1949,10 +1949,10 @@ test('the search box has a name, and an exact project name ranks first', async (
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
 })
 
-test('the resume header shows the email address and short profile links, all clickable', async ({ page }) => {
+test('the resume header shows short Email and profile links, all clickable, as on the PDF', async ({ page }) => {
   await page.goto('/resume')
   const header = page.locator('main header')
-  await expect(header.getByRole('link', { name: 'shervinb22@gmail.com', exact: true })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
     'href',
     'mailto:shervinb22@gmail.com',
   )
@@ -2044,13 +2044,14 @@ test('the resume leads with education, then projects, and reads cleanly as text'
   // A new grad: education first, then the projects and skills. No summary.
   await expect(page.locator('main h2')).toHaveText(['Education', 'Selected Projects', 'Technical Skills'])
   const skills = page.getByRole('region', { name: 'Technical Skills' })
-  await expect(skills).toContainText('Backend & APIs: Node.js')
+  await expect(skills).toContainText('Backend & data: Node.js')
   await expect(skills).toContainText('GitHub Actions (CI)')
   const main = page.locator('main')
-  await expect(main.locator('header')).toContainText('Vancouver, BC · Open to Toronto')
+  await expect(main.locator('header')).toContainText('Vancouver, BC')
   await expect(main).toContainText(
-    'Led development on a six-person BCIT team, splitting the plan into phases with one branch per developer, and wrote 35 of the team’s 74 merged pull requests through handoff to the client.',
+    'Led development on a six-person team, organizing work into phases and coordinating changes through Git branches and pull requests.',
   )
+  await expect(main).toContainText('Hack the Break 2026, top 6 of 36 teams')
   await expect(main).not.toContainText('Teammates built the contract-reading prototype')
   await expect(main).toContainText('server-side request forgery (SSRF)')
   await expect(main).toContainText('composite foreign keys')
