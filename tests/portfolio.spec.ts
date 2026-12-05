@@ -51,15 +51,14 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   await expect(tagline).toContainText('Full-stack developer who goes')
   await expect(tagline).toContainText('the stack.')
   await expect(page.locator('#home')).toContainText('$ whoami')
-  await expect(page.locator('#home')).toContainText('Seeking full-time developer roles')
-  await expect(page.locator('#home')).toContainText('Vancouver · Toronto')
+  await expect(page.locator('#home')).toContainText('Full-time developer roles in Vancouver or Toronto')
   await expect(page.locator('#home')).not.toContainText(/co-op|internship/i)
   // Inspect is a toggle button in the status card that reports its state.
   await expect(page.locator('#home').getByRole('button', { name: /Inspect how this page is built/ })).toHaveAttribute(
     'aria-pressed',
     'false',
   )
-  await expect(page.locator('#home').getByRole('link', { name: /Selected work/ })).toHaveAttribute('href', '/#work')
+  await expect(page.locator('#home').getByRole('link', { name: /See my work/ })).toHaveAttribute('href', '/#work')
   await expect(page.locator('#home')).not.toContainText('shervinb22')
   await expect(page.locator('#home').getByRole('link', { name: 'Download resume (PDF)' })).toHaveAttribute(
     'href',
@@ -73,6 +72,23 @@ test('hero states the role and offers two ways to act: the work, and the resume 
   // The first screen is name, tagline, actions and a short status card, so the selected work starts right after it.
   await expect(page.locator('#home > dl')).toHaveCount(0)
   await expect(page.locator('#home')).not.toContainText('49.2827')
+})
+
+test('on a phone the hero leads with availability, stacks its two actions, and lists the highlights', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const home = page.locator('#home')
+  await expect(home.getByText('Open to full-time roles · Vancouver or Toronto')).toBeVisible()
+  await expect(home.getByText('$ whoami')).toBeHidden()
+  const work = await home.getByRole('link', { name: /See my work/ }).boundingBox()
+  const resume = await home.getByRole('link', { name: 'Download resume (PDF)' }).boundingBox()
+  expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
+  expect(Math.round(resume!.width)).toBe(Math.round(work!.width))
+  const facts = home.getByRole('definition')
+  await expect(home.getByRole('term')).toHaveText(['Tech lead', 'Hackathon', 'Graduating'])
+  await expect(facts.last()).toContainText('May 2027')
 })
 
 test('I toggles inspect mode on and off, the status card button does too, and Esc leaves it', async ({ page }) => {
@@ -187,6 +203,43 @@ test('home shows the featured project, the other flagships, and links to every p
   await expect(page).toHaveURL(/\/projects$/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Everything')
   await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
+})
+
+test('on a phone the About page leads with the photo and keeps the long lists short', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/about')
+  await hydrated(page)
+  const hero = page.locator('section[aria-labelledby="about-page-title"]')
+  const photo = (await hero.locator('figure img').first().boundingBox())!
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+  expect(photo.y + photo.height).toBeLessThan(title.y)
+  await expect(hero.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume')
+  await expect(hero.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', site.github)
+  // Three pull requests show first; the button brings in the rest.
+  const pulls = page.locator('#pull-requests > ul > li')
+  await expect(pulls.nth(2)).toBeVisible()
+  await expect(pulls.nth(3)).toBeHidden()
+  await page.getByRole('button', { name: 'Show all 6 pull requests' }).click()
+  await expect(pulls.nth(5)).toBeVisible()
+  // The tools are a row of cards to swipe through, with dots that jump to a card and say which one is showing.
+  const tools = page.getByRole('list', { name: 'Tool groups, swipe for more' })
+  await expect(tools.getByRole('listitem', { name: /^Languages, 1 of/ })).toBeVisible()
+  await expect(page.getByText('Used in', { exact: false }).first()).toBeHidden()
+  const dots = page.getByRole('group', { name: 'Choose a tool group' })
+  await expect(dots.getByRole('button', { name: 'Languages' })).toHaveAttribute('aria-current', 'true')
+  await dots.getByRole('button', { name: 'Backend' }).click()
+  await expect(dots.getByRole('button', { name: 'Backend' })).toHaveAttribute('aria-current', 'true')
+  await expect(tools.getByText('FastAPI')).toBeInViewport()
+  // The quick answers are a numbered list, the first open, each ending in one button to the evidence.
+  const available = page.getByRole('button', { name: 'Are you available, and where?' })
+  await expect(available).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#quick-answers').getByRole('link', { name: 'Read my resume' })).toBeVisible()
+  await page.getByRole('button', { name: 'Have you worked with AI?' }).click()
+  await expect(page.getByRole('link', { name: 'Read how that check works' })).toBeVisible()
+  await expect(page.locator('#quick-answers').getByRole('link', { name: /How this site is built/ })).toHaveAttribute(
+    'href',
+    '/how-its-built',
+  )
 })
 
 test('the About page tells the story, lists the tools, and answers employer questions', async ({ page }) => {
@@ -369,6 +422,25 @@ test('the phone menu opens on tap, navigates, and returns focus to its button', 
   await page.keyboard.press('Escape')
   await expect(nav).toBeHidden()
   await expect(button).toBeFocused()
+})
+
+test('on a phone a tab bar reaches the main pages and the menu holds only the rest', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/writeups')
+  await hydrated(page)
+  const tabs = page.getByRole('navigation', { name: 'Pages' })
+  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Work', 'Writeups', 'About', 'Contact'])
+  await expect(tabs.getByRole('link', { name: 'Writeups' })).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
+  await expect(menu.getByRole('link')).toHaveCount(3)
+  for (const label of ['Home', 'Work', 'Writeups', 'About', 'Contact'])
+    await expect(menu.getByRole('link', { name: label, exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await tabs.getByRole('link', { name: 'Work' }).click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(tabs).toBeHidden()
 })
 
 test('toasts still appear even though the toast container loads after idle', async ({ page, context }) => {
@@ -915,31 +987,33 @@ test('large screenshots offer a small copy and reserve their space', async ({ pa
   await expect(image).toHaveAttribute('height', /\d+/)
 })
 
-test('rate-limiter demo: a burst hits 429, and per-visitor keys isolate the other visitor', async ({ page }) => {
+test('rate-limiter demo: a burst locks out the other visitor, and per-visitor keys keep them apart', async ({
+  page,
+}) => {
   // The limiter's 10-second windows line up with the real clock, so a burst near the end of a window could spill
   // into the next one. Start the page's clock half a second into a window, which leaves plenty of time for the test.
   await page.clock.install({ time: new Date('2026-01-01T00:00:00.500Z') })
   await page.goto('/work/thinkboard')
   await hydrated(page)
   const demo = page.locator('[data-limiter-demo]')
-  // The burst sends 15 requests 70 ms apart; run the clock past the last one so none lands after the next click.
-  await demo.getByRole('button', { name: 'Burst 15 requests' }).click()
+  const responseOf = (visitor: 'a' | 'b') => demo.locator(`[data-visitor="${visitor}"] [data-response]`)
+  // The burst sends 10 requests 70 ms apart; run the clock past the last one so none lands after the next click.
+  await demo.getByRole('button', { name: 'Send a burst of 10' }).click()
   await page.clock.runFor(1100)
-  await expect(demo.locator('[data-limiter-log] li[data-limited]').first()).toBeVisible({ timeout: 5000 })
-  await expect(demo.getByRole('meter').first()).toHaveAttribute('aria-valuenow', '10')
+  await expect(demo.getByRole('meter', { name: 'Visitor A: requests left' })).toHaveAttribute('aria-valuenow', '0')
+  // Shared key: Visitor B's budget is gone too, and their request is refused.
+  await expect(demo.getByRole('meter', { name: 'Visitor B: requests left' })).toHaveAttribute('aria-valuenow', '0')
+  await demo.getByRole('button', { name: 'Send 1 request' }).click()
+  await expect(responseOf('b')).toContainText('429')
 
-  // Shared key: the other visitor is blocked by your burst.
-  await demo.getByRole('button', { name: 'Other visitor sends 1' }).click()
-  await expect(demo.locator('[data-limiter-log] li').first()).toContainText('Another visitor')
-  await expect(demo.locator('[data-limiter-log] li').first()).toContainText('429')
-
-  // Per-visitor keys: the same burst no longer affects them.
-  await demo.getByLabel(/One key per visitor/).check()
-  await demo.getByRole('button', { name: 'Burst 15 requests' }).click()
+  // Per-visitor keys: the same burst no longer affects Visitor B.
+  await demo.getByText('One key per visitor', { exact: true }).click()
+  await expect(demo.getByRole('radio', { name: 'One key per visitor' })).toBeChecked()
+  await demo.getByRole('button', { name: 'Send a burst of 10' }).click()
   await page.clock.runFor(1100)
-  await expect(demo.locator('[data-limiter-log] li[data-limited]').first()).toBeVisible({ timeout: 5000 })
-  await demo.getByRole('button', { name: 'Other visitor sends 1' }).click()
-  await expect(demo.locator('[data-limiter-log] li').first()).toContainText('200 OK')
+  await expect(demo.getByRole('meter', { name: 'Visitor B: requests left' })).toHaveAttribute('aria-valuenow', '10')
+  await demo.getByRole('button', { name: 'Send 1 request' }).click()
+  await expect(responseOf('b')).toContainText('200 OK')
 })
 
 test('writeups: listed on the writeups page, own pages, linked from case studies', async ({ page }) => {
@@ -1380,7 +1454,7 @@ test('projects page shows the flagships as cards, more projects as rows, then ea
   await page.goto('/projects')
   // Every project is on the page once.
   await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
-  const main = page.getByRole('region', { name: 'Main projects' })
+  const main = page.getByRole('region', { name: 'Featured projects' })
   await expect(main.locator('h2')).toHaveText([
     featuredProject.name,
     ...flagshipProjects.filter((project) => project !== featuredProject).map((project) => project.name),
@@ -1403,6 +1477,46 @@ test('projects page shows the flagships as cards, more projects as rows, then ea
       `/work/${project.slug}`,
     )
   await expect(page.getByRole('link', { name: /View more on GitHub/ })).toHaveAttribute('href', /github\.com/)
+  // The phone tabs are only for narrow screens; here every group is listed at once.
+  await expect(page.getByRole('tablist', { name: 'Project groups' })).toBeHidden()
+})
+
+test('on a phone the projects page shows one group at a time behind tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/projects')
+  await hydrated(page)
+  const tabs = page.getByRole('tablist', { name: 'Project groups' })
+  await expect(tabs.getByRole('tab')).toHaveText([
+    `Featured ${flagshipProjects.length}`,
+    `More ${listedProjects.length}`,
+    `Archive ${earlierProjects.length}`,
+  ])
+  await expect(page.getByRole('heading', { name: featuredProject.name })).toBeVisible()
+  await expect(page.getByRole('link', { name: `${listedProjects[0].name} case study` })).toBeHidden()
+  await tabs.getByRole('tab', { name: /More/ }).click()
+  await expect(page.getByRole('link', { name: `${listedProjects[0].name} case study` })).toBeVisible()
+  await expect(page.getByRole('heading', { name: featuredProject.name })).toBeHidden()
+  await tabs.getByRole('tab', { name: /Archive/ }).click()
+  await expect(page.getByRole('link', { name: new RegExp(earlierProjects[0].name) })).toBeVisible()
+})
+
+test('on a phone each case study section folds behind its heading, and a link to one opens it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/work/skillmatch')
+  await hydrated(page)
+  const built = page.getByRole('button', { name: 'What I built' })
+  await expect(built).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#built-body')).toBeHidden()
+  await built.click()
+  await expect(built).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#built-body')).toBeVisible()
+  await page.goto('/work/skillmatch#outcome')
+  await hydrated(page)
+  await expect(page.getByRole('button', { name: 'Outcome and trade-off' })).toHaveAttribute('aria-expanded', 'true')
+  // On a wide screen the sections are always open and keep their plain headings.
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(page.locator('#built-body')).toBeVisible()
+  await expect(built).toBeHidden()
 })
 
 test('writeups are listed newest first, grouped by month, with totals at the top', async ({ page }) => {
@@ -1458,12 +1572,34 @@ test('writeups have a table of contents that jumps to a heading', async ({ page 
   await expect(page.getByRole('button', { name: /Copy link/ })).toBeVisible()
 })
 
+test('on a phone the footer band is a short status, one big action and four tiles', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/about')
+  await hydrated(page)
+  const band = page.locator('#contact')
+  await expect(band.getByText('Open to full-time roles')).toBeVisible()
+  await expect(band.getByRole('link', { name: /Send a message/ })).toHaveAttribute('href', '/contact')
+  const tiles = band.getByRole('list', { name: 'Ways to reach me' })
+  await expect(tiles.getByRole('listitem')).toHaveCount(4)
+  await expect(tiles.getByRole('link', { name: /Resume/ })).toHaveAttribute('href', '/Shervin-Babaei-Resume.pdf')
+  await expect(tiles.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', site.linkedin)
+  await expect(tiles.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', site.github)
+  await expect(tiles.getByRole('button', { name: /Email/ })).toBeVisible()
+  await expect(band.getByRole('list', { name: 'Profiles and resume' })).toBeHidden()
+  await expect(page.getByRole('navigation', { name: 'Footer' })).toBeHidden()
+})
+
 test('back to top appears after scrolling and returns to the top', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
   const button = page.getByRole('button', { name: 'Back to top', includeHidden: true })
   await expect(button).toHaveAttribute('aria-hidden', 'true')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2))
+  await expect(button).toHaveAttribute('aria-hidden', 'false')
+  // At the very end the footer's own "Back to top" link takes over, so the button gets out of its way.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(button).toHaveAttribute('aria-hidden', 'true')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2))
   await expect(button).toHaveAttribute('aria-hidden', 'false')
   await button.click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5)

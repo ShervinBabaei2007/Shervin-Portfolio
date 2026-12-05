@@ -31,7 +31,11 @@ function LazyToaster({ scheme }: { scheme: Scheme }) {
   }, [])
   return ready ? (
     <Suspense fallback={null}>
-      <Toaster theme={scheme} />
+      <Toaster
+        theme={scheme}
+        offset={{ bottom: 'calc(24px + var(--tab-bar-height))' }}
+        mobileOffset={{ bottom: 'calc(16px + var(--tab-bar-height))' }}
+      />
     </Suspense>
   ) : null
 }

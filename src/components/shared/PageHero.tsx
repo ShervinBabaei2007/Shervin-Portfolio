@@ -5,7 +5,9 @@ import { cn } from '@/lib/utils'
 type PageHeroProps = {
   id: string
   /** The shell command shown above the title, for example "ls ./work". */
-  command: string
+  command?: string
+  /** Shown above the title in place of the command, such as the 404 badge. */
+  eyebrow?: ReactNode
   title: ReactNode
   lead?: ReactNode
   /** Extra lines under the lead, such as counts. */
@@ -19,7 +21,7 @@ type PageHeroProps = {
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
 /** The top of an inner page: the ASCII field behind a shell prompt, a large title and a lead line. */
-function PageHero({ id, command, title, lead, children, size = 'large', aside }: PageHeroProps) {
+function PageHero({ id, command, eyebrow, title, lead, children, size = 'large', aside }: PageHeroProps) {
   return (
     <section
       className="relative section-wrap pt-[clamp(48px,7vw,104px)] pb-[clamp(40px,5vw,72px)]"
@@ -35,14 +37,20 @@ function PageHero({ id, command, title, lead, children, size = 'large', aside }:
         )}
       >
         <div data-calm>
-          <p className="rise m-0 font-mono text-[13px] text-muted-foreground">
-            <span className="text-primary">~</span> $ {command}
-          </p>
+          {/* With the picture stacked above, the title follows it directly. */}
+          {eyebrow ? (
+            <div className="rise m-0 font-mono text-[13px] text-muted-foreground">{eyebrow}</div>
+          ) : (
+            <p className={cn('rise m-0 font-mono text-[13px] text-muted-foreground', aside && 'max-[899px]:hidden')}>
+              <span className="text-primary">~</span> $ {command}
+            </p>
+          )}
           <h1
             id={id}
             style={rise(80)}
             className={cn(
               'rise mt-5 mb-0 font-[650] tracking-[-0.045em]',
+              aside && 'max-[899px]:mt-0',
               size === 'large'
                 ? 'text-[clamp(2.875rem,6vw,5.875rem)] leading-[0.95]'
                 : 'text-[clamp(2.5rem,5.2vw,5rem)] leading-[0.98]',

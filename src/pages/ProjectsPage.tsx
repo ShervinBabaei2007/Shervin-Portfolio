@@ -1,8 +1,10 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import WorkCard from '@/components/shared/WorkCard'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { facts } from '@/data/facts'
 import { earlierProjects, featuredProject, flagshipProjects, listedProjects, type Project } from '@/data/projects'
 import { site } from '@/data/site'
@@ -11,7 +13,18 @@ import { outlinePill } from '@/lib/surfaces'
 // The featured project leads, then the other flagships in the order of projects.ts.
 const cards = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
 
-const tierLabel = 'm-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground'
+// On a phone the page shows one group at a time behind these tabs; from 720px up every group is listed in turn.
+const tiers = [
+  { value: 'featured', label: 'Featured', count: cards.length },
+  { value: 'more', label: 'More', count: listedProjects.length },
+  { value: 'archive', label: 'Archive', count: earlierProjects.length },
+] as const
+type Tier = (typeof tiers)[number]['value']
+// Inactive panels stay mounted, so wider screens and the prerendered HTML still hold every project. Each panel
+// is full of links, so the panel itself is not a tab stop.
+const panelClass = 'outline-none data-[state=inactive]:max-[719px]:hidden'
+
+const tierLabel = 'm-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground max-[719px]:sr-only'
 const rowLink =
   'inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
@@ -78,6 +91,7 @@ function ProjectRow({ project }: { project: Project }) {
 
 /** The Work page: the flagships as picture cards, a list of more projects, then earlier course and practice work. */
 function ProjectsPage() {
+  const [tier, setTier] = useState<Tier>('featured')
   return (
     <>
       <PageHero
@@ -86,56 +100,86 @@ function ProjectsPage() {
         title="Everything I've built"
         lead="The full set, from a client app for the Tri-Cities Chamber of Commerce to a Discord bot. Each one has a case study on what I built, what broke and what I would change."
       />
-      <div className="section-wrap pb-[clamp(88px,10vw,144px)]">
-        <section aria-label="Main projects" className="border-t border-foreground/15 pt-[clamp(32px,4vw,48px)]">
-          <ul className="m-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[1030px]:grid-cols-2">
-            {cards.map((project, index) => (
-              <li key={project.slug} data-project-card className="min-w-0">
-                <WorkCard project={project} index={index} headingLevel="h2" />
-              </li>
-            ))}
-          </ul>
-        </section>
+      <Tabs
+        value={tier}
+        onValueChange={(value) => setTier(value as Tier)}
+        className="section-wrap block pb-[clamp(88px,10vw,144px)]"
+      >
+        <TabsList
+          aria-label="Project groups"
+          className="mb-6 grid w-full grid-cols-3 gap-1 rounded-full bg-surface-hover p-1 min-[720px]:hidden"
+        >
+          {tiers.map(({ value, label, count }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="min-h-11 justify-center gap-1.5 rounded-full border border-transparent text-[15px] text-text-body data-[state=active]:border-foreground data-[state=active]:bg-background data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-[0_6px_16px_-10px_var(--color-shadow)]"
+            >
+              {label} <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-        <section aria-labelledby="more-projects-title" className="mt-[clamp(64px,8vw,104px)]">
-          <h2 id="more-projects-title" className={tierLabel}>
-            More projects · {listedProjects.length}
-          </h2>
-          <ul className="m-0 mt-4 list-none border-b border-foreground/15 p-0">
-            {listedProjects.map((project) => (
-              <ProjectRow key={project.slug} project={project} />
-            ))}
-          </ul>
-        </section>
+        <TabsContent value="featured" forceMount tabIndex={-1} className={panelClass}>
+          <section
+            aria-label="Featured projects"
+            className="border-t border-foreground/15 pt-[clamp(32px,4vw,48px)] max-[719px]:border-t-0 max-[719px]:pt-0"
+          >
+            <ul className="m-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[1030px]:grid-cols-2">
+              {cards.map((project, index) => (
+                <li key={project.slug} data-project-card className="min-w-0">
+                  <WorkCard project={project} index={index} headingLevel="h2" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </TabsContent>
 
-        <section aria-labelledby="earlier-projects-title" className="mt-[clamp(56px,7vw,88px)]">
-          <h2 id="earlier-projects-title" className={tierLabel}>
-            Earlier projects
-          </h2>
-          <p className="mt-2 mb-0 text-[15px] text-text-body">Course and practice projects, kept for the record.</p>
-          <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-x-[clamp(20px,3vw,40px)] p-0 min-[720px]:grid-cols-2 min-[1030px]:grid-cols-3">
-            {earlierProjects.map((project) => (
-              <li key={project.slug} data-project-card className="border-b border-foreground/15">
-                <Link
-                  to={`/work/${project.slug}`}
-                  className="group flex min-h-11 items-start justify-between gap-4 py-4 text-[15px] leading-normal text-text-body no-underline"
-                >
-                  <span>
-                    <b className="font-semibold text-foreground transition-colors group-hover:text-primary">
-                      {project.name}
-                    </b>{' '}
-                    · {project.earlierLine}
-                  </span>
-                  <ArrowRight
-                    size={15}
-                    aria-hidden="true"
-                    className="mt-1 flex-none text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TabsContent value="more" forceMount tabIndex={-1} className={panelClass}>
+          <section aria-labelledby="more-projects-title" className="mt-[clamp(64px,8vw,104px)] max-[719px]:mt-0">
+            <h2 id="more-projects-title" className={tierLabel}>
+              More projects · {listedProjects.length}
+            </h2>
+            <ul className="m-0 mt-4 list-none border-b border-foreground/15 p-0 max-[719px]:mt-0">
+              {listedProjects.map((project) => (
+                <ProjectRow key={project.slug} project={project} />
+              ))}
+            </ul>
+          </section>
+        </TabsContent>
+
+        <TabsContent value="archive" forceMount tabIndex={-1} className={panelClass}>
+          <section aria-labelledby="earlier-projects-title" className="mt-[clamp(56px,7vw,88px)] max-[719px]:mt-0">
+            <h2 id="earlier-projects-title" className={tierLabel}>
+              Earlier projects
+            </h2>
+            <p className="mt-2 mb-0 text-[15px] text-text-body max-[719px]:mt-0">
+              Course and practice projects, kept for the record.
+            </p>
+            <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-x-[clamp(20px,3vw,40px)] p-0 min-[720px]:grid-cols-2 min-[1030px]:grid-cols-3">
+              {earlierProjects.map((project) => (
+                <li key={project.slug} data-project-card className="border-b border-foreground/15">
+                  <Link
+                    to={`/work/${project.slug}`}
+                    className="group flex min-h-11 items-start justify-between gap-4 py-4 text-[15px] leading-normal text-text-body no-underline"
+                  >
+                    <span>
+                      <b className="font-semibold text-foreground transition-colors group-hover:text-primary">
+                        {project.name}
+                      </b>{' '}
+                      · {project.earlierLine}
+                    </span>
+                    <ArrowRight
+                      size={15}
+                      aria-hidden="true"
+                      className="mt-1 flex-none text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </TabsContent>
 
         <Reveal>
           <div className="mt-[clamp(56px,7vw,88px)] flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-lg bg-surface-hover px-[clamp(20px,3vw,32px)] py-[clamp(20px,2.6vw,28px)]">
@@ -145,7 +189,7 @@ function ProjectsPage() {
             </a>
           </div>
         </Reveal>
-      </div>
+      </Tabs>
     </>
   )
 }

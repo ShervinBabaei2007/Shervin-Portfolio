@@ -4,8 +4,9 @@ import { toast } from '@/lib/toast'
 import { useCopy } from '@/hooks/useCopy'
 import { useVancouverClock } from '@/hooks/useVancouverClock'
 import { site } from '@/data/site'
+import { cn } from '@/lib/utils'
 
-// The site's pages, listed in the footer row.
+// The site's pages, listed in the footer row. Phones reach them from the tab bar and menu instead.
 const footerLinks = [
   { to: '/projects', label: 'Work' },
   { to: '/writeups', label: 'Writeups' },
@@ -20,21 +21,71 @@ const profiles = [
   { label: 'Resume, PDF', href: '/Shervin-Babaei-Resume.pdf', download: 'Shervin-Babaei-Resume.pdf' },
 ]
 
+const area = site.availability.area.replace(' and ', ' or ')
+// "Open to full-time roles": the phone band's short status line.
+const openTo = `Open to ${site.availability.roles.replace(' developer', '')}`
+
+// A phone tile: what it is on the first line, what tapping it does on the second.
+const tile =
+  'flex min-h-[72px] w-full cursor-pointer flex-col items-start justify-center gap-1 rounded-xl border-0 bg-foreground/[0.07] px-4 py-3 text-left text-[16px] text-foreground no-underline transition-colors active:bg-foreground/[0.14]'
+const tileHint = 'flex items-center gap-1 font-mono text-[13px] text-muted-foreground'
+
 /** "Copy email", confirmed in place and with a toast (or explained, when the clipboard is blocked). */
-function CopyEmail() {
+function useCopyEmail() {
   const { copied, copy } = useCopy()
   const onClick = async () => {
     if (await copy(site.email)) toast.success('Email copied', { description: site.email })
     else toast.error('Could not copy', { description: `Email me at ${site.email}` })
   }
+  return { copied, onClick: () => void onClick() }
+}
+
+function CopyEmail() {
+  const { copied, onClick } = useCopyEmail()
   return (
     <button
       type="button"
-      onClick={() => void onClick()}
+      onClick={onClick}
       className="h-12 cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 font-mono text-[13px] text-foreground transition-colors hover:bg-foreground hover:text-background"
     >
       {copied ? 'Copied' : 'Copy email'}
     </button>
+  )
+}
+
+/** The phone version of the ways to reach me: four tiles, two by two. */
+function ContactTiles() {
+  const { copied, onClick } = useCopyEmail()
+  return (
+    <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 min-[621px]:hidden" aria-label="Ways to reach me">
+      <li>
+        <button type="button" onClick={onClick} className={tile}>
+          Email
+          <span className={tileHint}>{copied ? 'Copied' : 'Tap to copy'}</span>
+        </button>
+      </li>
+      <li>
+        <a href="/Shervin-Babaei-Resume.pdf" download="Shervin-Babaei-Resume.pdf" className={tile}>
+          Resume
+          <span className={tileHint}>
+            PDF <Download size={13} aria-hidden="true" />
+          </span>
+        </a>
+      </li>
+      {profiles
+        .filter((profile) => !profile.download)
+        .map(({ label, href }) => (
+          <li key={label}>
+            <a href={href} target="_blank" rel="noreferrer" className={tile}>
+              {label}
+              <span className={tileHint}>
+                Opens <ArrowUpRight size={13} aria-hidden="true" />
+                <span className="sr-only">in a new tab</span>
+              </span>
+            </a>
+          </li>
+        ))}
+    </ul>
   )
 }
 
@@ -48,42 +99,58 @@ function SiteFooter() {
   const full = pathname !== '/contact'
 
   return (
-    <footer data-theme="dark" className="bg-[var(--ink-panel)] text-foreground print:hidden">
+    <footer data-theme="dark" className="bg-[var(--ink-panel)] pb-[var(--tab-bar-height)] text-foreground print:hidden">
       <div
-        className={`section-wrap flex flex-col gap-[clamp(48px,6vw,88px)] ${full ? 'pt-[clamp(88px,10vw,144px)]' : ''}`}
+        className={cn(
+          'section-wrap flex flex-col gap-[clamp(48px,6vw,88px)] max-[620px]:gap-8',
+          full && 'pt-[clamp(88px,10vw,144px)] max-[620px]:pt-14',
+        )}
       >
         {full && (
-          <section id="contact" aria-labelledby="contact-title" className="flex flex-col gap-[clamp(48px,6vw,88px)]">
-            <div className="flex flex-col gap-[clamp(24px,3vw,40px)]">
+          <section
+            id="contact"
+            aria-labelledby="contact-title"
+            className="flex flex-col gap-[clamp(48px,6vw,88px)] max-[620px]:gap-2.5"
+          >
+            <div className="flex flex-col gap-[clamp(24px,3vw,40px)] max-[620px]:gap-4">
+              <p className="m-0 hidden items-center gap-2.5 font-mono text-[13px] text-muted-foreground max-[620px]:flex">
+                <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
+                {openTo}
+              </p>
               <h2
                 id="contact-title"
-                className="m-0 text-[clamp(2.75rem,7vw,7rem)] leading-[0.95] font-[650] tracking-[-0.045em]"
+                className="m-0 text-[clamp(2.75rem,7vw,7rem)] leading-[0.95] font-[650] tracking-[-0.045em] max-[620px]:text-[2.375rem] max-[620px]:leading-[1.02]"
               >
                 Have an interesting <span className="text-primary">problem?</span>
               </h2>
-              <p className="m-0 max-w-[64ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.6] text-muted-foreground">
-                Open to {site.availability.roles} in {site.availability.area.replace(' and ', ' or ')}. Graduating{' '}
-                {site.school}, {site.graduation}. Tell me what you&apos;re building and I&apos;ll reply within two
-                business days.
+              <p className="m-0 max-w-[64ch] text-[clamp(1.0625rem,1.4vw,1.1875rem)] leading-[1.6] text-muted-foreground max-[620px]:hidden">
+                Open to {site.availability.roles} in {area}. Graduating {site.school}, {site.graduation}. Tell me what
+                you&apos;re building and I&apos;ll reply within two business days.
               </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <p className="m-0 hidden text-[17px] leading-[1.6] text-muted-foreground max-[620px]:block">
+                {area}. Graduating {site.school}, {site.graduation}. I reply within two business days.
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-[620px]:mt-2">
                 <Link
                   to="/contact"
-                  className="inline-flex h-12 items-center gap-2.5 rounded-full bg-foreground px-[22px] text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                  className="inline-flex h-12 items-center gap-2.5 rounded-full bg-foreground px-[22px] text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground max-[620px]:h-14 max-[620px]:w-full max-[620px]:justify-center max-[620px]:bg-primary-fill max-[620px]:text-[17px] max-[620px]:font-semibold max-[620px]:text-primary-foreground"
                 >
                   Send a message <span aria-hidden="true">→</span>
                 </Link>
                 <a
                   href={`mailto:${site.email}`}
-                  className="inline-flex h-12 items-center rounded-full border border-foreground/25 px-5 font-mono text-[13px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+                  className="inline-flex h-12 items-center rounded-full border border-foreground/25 px-5 font-mono text-[13px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background max-[620px]:hidden"
                 >
                   Email me
                 </a>
-                <CopyEmail />
+                <span className="contents max-[620px]:hidden">
+                  <CopyEmail />
+                </span>
               </div>
             </div>
+            <ContactTiles />
             <ul
-              className="m-0 flex list-none flex-wrap border-t border-foreground/15 p-0"
+              className="m-0 flex list-none flex-wrap border-t border-foreground/15 p-0 max-[620px]:hidden"
               aria-label="Profiles and resume"
             >
               {profiles.map(({ label, href, download }) => (
@@ -105,8 +172,8 @@ function SiteFooter() {
             </ul>
           </section>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-foreground/15 pt-6 pb-10 font-mono text-[13px] text-muted-foreground">
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-foreground/15 pt-6 pb-10 font-mono text-[13px] text-muted-foreground max-[620px]:flex-nowrap max-[620px]:pt-4 max-[620px]:pb-6">
+          <span className="max-[620px]:hidden">
             Made in Vancouver / 2026
             {clock && (
               <>
@@ -115,7 +182,18 @@ function SiteFooter() {
               </>
             )}
           </span>
-          <nav className="flex flex-wrap gap-x-5" aria-label="Footer">
+          {/* Phones keep it short: the city and its time. */}
+          <span className="hidden whitespace-nowrap max-[620px]:inline">
+            Vancouver
+            {/* The city already says the time zone, so the label after the time is left off. */}
+            {clock && (
+              <>
+                {' '}
+                · <time>{clock.short.replace(/\s\S+$/, '')}</time>
+              </>
+            )}
+          </span>
+          <nav className="flex flex-wrap gap-x-5 max-[620px]:hidden" aria-label="Footer">
             {footerLinks.map(({ to, label }) => (
               <Link
                 key={to}
@@ -127,7 +205,7 @@ function SiteFooter() {
             ))}
           </nav>
           <a
-            className="inline-flex min-h-11 items-center text-muted-foreground no-underline hover:text-foreground"
+            className="inline-flex min-h-11 flex-none items-center text-muted-foreground no-underline hover:text-foreground max-[620px]:text-foreground"
             href="#main"
           >
             Back to top ↑

@@ -4,7 +4,7 @@ import { facts } from '@/data/facts'
 import { site } from '@/data/site'
 import { useUiStore } from '@/stores/ui'
 
-/** One fact from 621px up: a quiet mono label on the left, the value in plain text on the right. */
+/** One fact: a quiet mono label on the left, the value in plain text on the right. */
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline gap-4 border-b border-foreground/10 px-5 py-4 last:border-b-0">
@@ -23,13 +23,11 @@ const dot = (
 
 /**
  * The dark ~/status panel in the hero: the role I want, graduation, the client project and the hackathon result, and
- * a quiet switch for inspect mode. On a phone it is two lines, so the first project starts sooner.
+ * a quiet switch for inspect mode. Hidden on a phone, where the hero lists these facts itself.
  */
 function StatusCard() {
   const inspecting = useUiStore((state) => state.inspecting)
   const toggleInspect = useUiStore((state) => state.setInspecting)
-  const cities = site.availability.area.replace(' and ', ' · ')
-  const seeking = `Seeking ${site.availability.roles}`
   const role = site.availability.roles.charAt(0).toUpperCase() + site.availability.roles.slice(1)
 
   return (
@@ -37,17 +35,7 @@ function StatusCard() {
       data-theme="dark"
       className="overflow-hidden rounded-lg bg-[var(--ink-panel)] font-mono text-[13px] leading-[1.45] text-foreground shadow-[0_24px_48px_-40px_rgb(27_26_24/0.35)]"
     >
-      {/* Phones: the target role, then cities and graduation on one line. */}
-      <div className="hidden px-4 py-3 font-sans max-[620px]:block">
-        <p className="m-0 flex items-center gap-2.5 text-[15px] font-medium text-foreground">
-          {dot}
-          {seeking}
-        </p>
-        <p className="m-0 mt-0.5 pl-[18px] text-[14px] text-muted-foreground">
-          {cities} · Graduating {site.graduation}
-        </p>
-      </div>
-      <div className="max-[620px]:hidden">
+      <div>
         <div className="flex items-center gap-2.5 border-b border-foreground/10 px-5 py-3 text-muted-foreground">
           {dot}~/status
         </div>

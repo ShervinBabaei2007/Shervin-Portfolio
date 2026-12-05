@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /*
@@ -17,48 +16,56 @@ import { cn } from '@/lib/utils'
 const LIMIT = 10
 const WINDOW_MS = 10_000
 
-type Client = 'you' | 'other'
-type Mode = 'shared' | 'per-client'
-type LogEntry = { id: number; client: Client; status: 200 | 429; remaining: number }
+type Visitor = 'a' | 'b'
+type Mode = 'shared' | 'per-visitor'
+type Response = { status: 200 | 429; remaining: number }
 // Request counts per rate-limit key, then per window number.
 type Buckets = Map<string, Map<number, number>>
 
-// Shared class names for the radio labels, action buttons and meters.
-const modeLabel = 'inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold'
-const modeInput = 'size-[18px] accent-primary'
-const actionClass = 'h-11 rounded-full px-5 text-[15px] font-normal'
-// The outlined pills, filled with ink on hover like the other outlined buttons on the site.
-const outlineClass = 'border-foreground/25 bg-transparent hover:bg-foreground hover:text-background'
-const meterTrack = 'mt-2 h-3 overflow-hidden rounded-full bg-canvas'
-const meterFill = 'block h-full transition-[width] duration-200 ease-linear'
+const visitors: { id: Visitor; name: string; action: string; count: number }[] = [
+  { id: 'a', name: 'Visitor A', action: `Send a burst of ${LIMIT}`, count: LIMIT },
+  { id: 'b', name: 'Visitor B', action: 'Send 1 request', count: 1 },
+]
 
-// How each simulated client is named in the log.
-const label: Record<Client, string> = { you: 'You', other: 'Another visitor' }
+const modes: { id: Mode; label: string; explain: string }[] = [
+  {
+    id: 'shared',
+    label: 'One shared key',
+    explain: `How ThinkBoard shipped: every visitor draws from one budget of ${LIMIT} requests per window. Let Visitor A burst, then try Visitor B.`,
+  },
+  {
+    id: 'per-visitor',
+    label: 'One key per visitor',
+    explain: `The fix: each visitor gets a budget of ${LIMIT} of their own. Burst Visitor A again, and Visitor B still gets through.`,
+  },
+]
 
 // The text shown for a response status.
 const statusText = (status: 200 | 429) => (status === 200 ? '200 OK' : '429 Too Many Requests')
 
-/** The sliding-window count for a key at a moment, with the pieces of the formula for display. */
+/** The sliding-window count for a key at a moment. */
 function estimate(buckets: Buckets, key: string, now: number) {
   const counts = buckets.get(key) ?? new Map<number, number>()
   const index = Math.floor(now / WINDOW_MS)
   const elapsed = (now % WINDOW_MS) / WINDOW_MS
   const current = counts.get(index) ?? 0
   const previous = counts.get(index - 1) ?? 0
-  const weighted = Math.floor((1 - elapsed) * previous)
-  return { counts, index, elapsed, current, previous, weighted, total: weighted + current }
+  return { counts, index, current, total: Math.floor((1 - elapsed) * previous) + current }
 }
 
-/** The interactive demo: send requests as yourself or another visitor and watch the shared key lock everyone out. */
+/**
+ * The interactive demo: two visitors and a choice of rate-limit key. With one shared key, Visitor A's burst locks
+ * Visitor B out; with a key per visitor, it does not.
+ */
 function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
   const [mode, setMode] = useState<Mode>('shared')
   const [now, setNow] = useState<number | null>(null)
-  const [log, setLog] = useState<LogEntry[]>([])
+  const [last, setLast] = useState<Partial<Record<Visitor, Response>>>({})
+  const [announcement, setAnnouncement] = useState('')
   const buckets = useRef<Buckets>(new Map())
-  const nextId = useRef(0)
   const timers = useRef<number[]>([])
 
-  // Clock for the progress bars, ticking every 200 ms. Starts after mount so server and client HTML match.
+  // Clock for the meters, ticking every 200 ms. Starts after mount so server and client HTML match.
   useEffect(() => {
     setNow(Date.now())
     const tick = window.setInterval(() => setNow(Date.now()), 200)
@@ -68,228 +75,160 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
     }
   }, [])
 
-  // The bug: in shared mode every client is counted under the same key.
-  const keyFor = useCallback((client: Client) => (mode === 'shared' ? 'my-rate-limit' : `ip:${client}`), [mode])
+  // The bug: in shared mode every visitor is counted under the same key.
+  const keyFor = useCallback((visitor: Visitor) => (mode === 'shared' ? 'my-rate-limit' : `ip:${visitor}`), [mode])
 
-  // Simulates one request: counts it if under the limit, and logs the response (keeping the newest 8).
+  // Simulates one request: counts it if under the limit, and records the response.
   const send = useCallback(
-    (client: Client) => {
+    (visitor: Visitor) => {
       const at = Date.now()
-      const key = keyFor(client)
+      const key = keyFor(visitor)
       const state = estimate(buckets.current, key, at)
-      let status: 200 | 429 = 429
-      let remaining = 0
+      let response: Response = { status: 429, remaining: 0 }
       if (state.total < LIMIT) {
         state.counts.set(state.index, state.current + 1)
         buckets.current.set(key, state.counts)
-        status = 200
-        remaining = LIMIT - (state.total + 1)
+        response = { status: 200, remaining: LIMIT - (state.total + 1) }
       }
-      setLog((entries) => [{ id: nextId.current++, client, status, remaining }, ...entries].slice(0, 8))
+      setLast((previous) => ({ ...previous, [visitor]: response }))
+      setAnnouncement(`${visitor === 'a' ? 'Visitor A' : 'Visitor B'}: ${statusText(response.status)}`)
       setNow(at)
     },
     [keyFor],
   )
 
-  // Sends `count` requests from you, 70 ms apart.
-  const burst = (count: number) => {
-    for (let i = 0; i < count; i += 1) timers.current.push(window.setTimeout(() => send('you'), i * 70))
+  // Sends `count` requests, 70 ms apart.
+  const fire = (visitor: Visitor, count: number) => {
+    for (let i = 0; i < count; i += 1) timers.current.push(window.setTimeout(() => send(visitor), i * 70))
   }
 
-  // Cancels pending burst requests and clears all counts and the log, optionally switching mode.
+  // Cancels pending requests and clears all counts, optionally switching mode.
   const reset = (nextMode: Mode = mode) => {
     timers.current.forEach((timer) => window.clearTimeout(timer))
     timers.current = []
     buckets.current = new Map()
-    setLog([])
+    setLast({})
+    setAnnouncement('')
     setMode(nextMode)
   }
 
-  // One meter per key in use: one shared key, or one for each visitor.
-  const meters: { key: string; title: string }[] =
-    mode === 'shared'
-      ? [{ key: 'my-rate-limit', title: 'Key "my-rate-limit" (everyone)' }]
-      : [
-          { key: 'ip:you', title: 'Key for you' },
-          { key: 'ip:other', title: 'Key for the other visitor' },
-        ]
-
-  const latest = log[0]
-  // On phones the buttons share the row; in the lab (compact) they each take a full row.
-  const narrowFill = compact ? 'max-[620px]:flex-[1_1_100%]' : 'max-[620px]:flex-auto'
+  const nextWindow = now === null ? null : Math.ceil((WINDOW_MS - (now % WINDOW_MS)) / 1000)
 
   return (
     <section
+      data-theme="dark"
       className={cn(
-        'mt-9 rounded-md bg-surface-hover p-[clamp(20px,2.6vw,36px)]',
-        compact && 'mt-[clamp(32px,4vw,48px)]',
+        'mt-9 rounded-2xl bg-[var(--ink-panel)] p-[clamp(16px,2.6vw,32px)] text-foreground',
+        compact && 'mt-0',
       )}
       aria-labelledby="limiter-demo-title"
       data-limiter-demo
     >
-      <div>
-        <h2
-          id="limiter-demo-title"
-          // tailwind-merge drops an earlier leading-* when a later text-* size follows, so leading goes last.
-          className={cn(
-            'm-0 text-[1.5rem] tracking-[-0.03em]',
-            compact && 'text-[clamp(1.55rem,1.3rem+.8vw,2rem)]',
-            'leading-[1.1]',
-          )}
-        >
-          Can you lock out another visitor?
-        </h2>
-        <p className="mt-2 mb-0 max-w-[60ch] leading-[1.6] text-text-body">
-          This is the same sliding-window rule ThinkBoard runs in Redis, scaled to {LIMIT} requests per{' '}
-          {WINDOW_MS / 1000} seconds. Start with the shared key, burst your requests, then ask another visitor to send
-          one.
-        </p>
-      </div>
-
-      <fieldset className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-0 p-0">
-        <legend className="mb-2 p-0 font-mono text-[13px] leading-[normal] text-muted-foreground">
-          Rate-limit key
-        </legend>
-        <label className={modeLabel}>
-          <input
-            className={modeInput}
-            type="radio"
-            name="limiter-mode"
-            checked={mode === 'shared'}
-            onChange={() => reset('shared')}
-          />
-          One shared key <span className="font-normal text-muted-foreground">(ThinkBoard today)</span>
-        </label>
-        <label className={modeLabel}>
-          <input
-            className={modeInput}
-            type="radio"
-            name="limiter-mode"
-            checked={mode === 'per-client'}
-            onChange={() => reset('per-client')}
-          />
-          One key per visitor <span className="font-normal text-muted-foreground">(the fix)</span>
-        </label>
-      </fieldset>
-
-      <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-        <Button
-          type="button"
-          size="lg"
-          className={cn(
-            actionClass,
-            'bg-foreground text-background hover:bg-primary-fill hover:text-primary-foreground',
-            narrowFill,
-          )}
-          onClick={() => send('you')}
-        >
-          Send 1 request
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className={cn(actionClass, outlineClass, narrowFill)}
-          onClick={() => burst(15)}
-        >
-          Burst 15 requests
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className={cn(actionClass, outlineClass, narrowFill)}
-          onClick={() => send('other')}
-        >
-          Other visitor sends 1
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          className={cn(
-            'h-11 rounded-full border border-foreground/25 bg-transparent px-5 font-mono text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground',
-            narrowFill,
-          )}
-          onClick={() => reset()}
-        >
-          Reset
-        </Button>
-      </div>
-
-      <div
-        className={cn(
-          'mt-[22px] grid grid-cols-1 gap-x-7 gap-y-[18px]',
-          meters.length === 2 && 'min-[621px]:grid-cols-2',
-        )}
+      <h2
+        id="limiter-demo-title"
+        className={cn('m-0 mb-4 text-[1.5rem] leading-[1.1] tracking-[-0.03em]', compact && 'sr-only')}
       >
-        {meters.map((meter) => {
-          const state = now === null ? null : estimate(buckets.current, meter.key, now)
-          const used = state ? Math.min(state.total, LIMIT) : 0
+        Can you lock out another visitor?
+      </h2>
+
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="sr-only">Rate-limit key</legend>
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-foreground/[0.08] p-1">
+          {modes.map(({ id, label }) => (
+            <label
+              key={id}
+              className="flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center text-[15px] leading-tight text-text-body transition-colors has-checked:bg-foreground has-checked:font-semibold has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+            >
+              <input
+                type="radio"
+                name="limiter-mode"
+                className="sr-only"
+                checked={mode === id}
+                onChange={() => reset(id)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p className="mt-4 mb-0 max-w-[62ch] text-[15px] leading-[1.6] text-muted-foreground">
+        {modes.find((item) => item.id === mode)!.explain}
+      </p>
+
+      <div className="mt-4 grid gap-3 min-[621px]:grid-cols-2">
+        {visitors.map(({ id, name, action, count }) => {
+          const state = now === null ? null : estimate(buckets.current, keyFor(id), now)
+          const left = state ? LIMIT - Math.min(state.total, LIMIT) : LIMIT
+          const response = last[id]
           return (
-            <div key={meter.key}>
-              <div className="flex justify-between gap-3 text-[.9375rem]">
-                <b>{meter.title}</b>
-                <span className="font-mono text-meta leading-[normal] whitespace-nowrap text-muted-foreground">
-                  {used} / {LIMIT} used
+            <div key={id} className="rounded-xl bg-foreground/[0.07] p-4" data-visitor={id}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="m-0 text-[17px] font-semibold tracking-[-0.01em]">{name}</h3>
+                <span
+                  className={cn('font-mono text-[13px] text-muted-foreground', left === 0 && 'text-primary')}
+                  data-left
+                >
+                  {left} left
                 </span>
               </div>
               <div
-                className={meterTrack}
+                className="mt-3 grid grid-cols-10 gap-1"
                 role="meter"
-                aria-label={`${meter.title}: requests counted`}
+                aria-label={`${name}: requests left`}
                 aria-valuemin={0}
                 aria-valuemax={LIMIT}
-                aria-valuenow={used}
+                aria-valuenow={left}
               >
-                <span className={cn(meterFill, 'bg-primary')} style={{ width: `${(used / LIMIT) * 100}%` }} />
+                {Array.from({ length: LIMIT }, (_, index) => (
+                  <span
+                    key={index}
+                    className={cn(
+                      'h-2 rounded-[2px] transition-colors duration-200',
+                      index < left ? 'bg-foreground/45' : 'bg-foreground/10',
+                    )}
+                  />
+                ))}
               </div>
-              <p className="mt-2 font-mono text-label leading-[1.5] [overflow-wrap:anywhere] text-muted-foreground">
-                {state
-                  ? `floor((1 − ${state.elapsed.toFixed(2)}) × ${state.previous} previous) + ${state.current} current = ${state.total}`
-                  : 'Waiting for the first request'}
+              <button
+                type="button"
+                onClick={() => fire(id, count)}
+                className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-primary-fill text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active"
+              >
+                {action}
+              </button>
+              <p
+                className={cn(
+                  'mt-3 mb-0 min-h-5 font-mono text-[13px]',
+                  response?.status === 429 ? 'text-primary' : 'text-muted-foreground',
+                )}
+                data-response
+                data-limited={response?.status === 429 ? '' : undefined}
+              >
+                {response
+                  ? `${statusText(response.status)}${response.status === 200 ? ` · ${response.remaining} left` : ''}`
+                  : 'No requests yet'}
               </p>
             </div>
           )
         })}
-        <div className="col-span-full font-mono text-label leading-[normal] text-muted-foreground" aria-hidden="true">
-          <span>Current window</span>
-          <div className={cn(meterTrack, 'h-1.5')}>
-            <span
-              className={cn(meterFill, 'bg-muted-foreground')}
-              style={{ width: `${now === null ? 0 : ((now % WINDOW_MS) / WINDOW_MS) * 100}%` }}
-            />
-          </div>
-        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <button
+          type="button"
+          onClick={() => reset()}
+          className="h-12 flex-[1_1_220px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-[16px] text-foreground transition-colors hover:border-foreground"
+        >
+          Reset the window
+        </button>
+        <span className="font-mono text-[13px] text-muted-foreground" aria-hidden="true">
+          {nextWindow === null ? `${WINDOW_MS / 1000} s windows` : `New window in ${nextWindow} s`}
+        </span>
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {latest ? `${label[latest.client]}: ${statusText(latest.status)}` : ''}
+        {announcement}
       </p>
-      <ol
-        className="mt-[22px] grid list-none border-t p-0 text-[.875rem]"
-        aria-label="Recent responses"
-        data-limiter-log
-      >
-        {log.length === 0 && (
-          <li className="block border-b px-0.5 py-2 text-muted-foreground">Responses appear here.</li>
-        )}
-        {log.map((entry) => (
-          <li
-            key={entry.id}
-            className="grid grid-cols-[minmax(120px,.8fr)_1.4fr_.8fr] gap-3 border-b px-0.5 py-2 max-[620px]:grid-cols-[1fr_auto]"
-            data-limited={entry.status === 429 ? '' : undefined}
-          >
-            <span className="max-[620px]:col-span-full max-[620px]:text-muted-foreground">{label[entry.client]}</span>
-            <b className="font-mono text-[.875rem] leading-[normal] font-normal text-primary">
-              {statusText(entry.status)}
-            </b>
-            <span className="text-right text-muted-foreground">
-              {entry.status === 200 ? `${entry.remaining} left` : 'blocked'}
-            </span>
-          </li>
-        ))}
-      </ol>
     </section>
   )
 }

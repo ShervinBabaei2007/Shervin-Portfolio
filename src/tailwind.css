@@ -24,6 +24,8 @@
   --gutter: clamp(20px, 4vw, 48px);
   --content-max: 1264px;
   --target: 44px; /* minimum comfortable touch target */
+  /* The phone tab bar along the bottom (below 960px); fixed corner widgets and the footer clear it. */
+  --tab-bar-height: 0px;
 
   /* Small-text scale. Phones get one step larger, because small text is hardest to read there. */
   --type-label: 0.75rem; /* mono labels, chips, dates, code bar, counters */
@@ -46,6 +48,12 @@
   --space-block: 2.5rem; /* between blocks inside a section */
   --space-card: 2rem; /* gap between cards */
   --pad-card: 1.75rem; /* inside a card */
+}
+
+@media (max-width: 959px) {
+  :root {
+    --tab-bar-height: calc(64px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 620px) {
@@ -436,12 +444,14 @@ html.lenis body {
 }
 
 /* The sticky header: translucent canvas with a blur where the browser supports it, solid canvas where it does not. */
-.site-header {
+.site-header,
+.site-tab-bar {
   background: var(--color-canvas);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header {
+  .site-header,
+  .site-tab-bar {
     background: var(--color-nav-background);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);

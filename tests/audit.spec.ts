@@ -270,10 +270,12 @@ test.describe('small controls on touch screens', () => {
     await page.goto('/work/skillmatch')
     await hydrated(page)
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
-    const copyCode = await page.locator('#code button').first().boundingBox()
+    await page.getByRole('button', { name: 'The code' }).tap()
+    const copyCode = await page.locator('#code-body button').first().boundingBox()
     expect(copyCode!.height).toBeGreaterThanOrEqual(43.5)
     await page.goto('/projects')
     await hydrated(page)
+    await page.getByRole('tab', { name: /More/ }).tap()
     const caseStudy = await page.getByRole('link', { name: 'GitScribe case study' }).boundingBox()
     expect(caseStudy!.height).toBeGreaterThanOrEqual(43.5)
     await page.goto('/contact')
@@ -377,7 +379,11 @@ test.describe('the rail beside writeups and case studies', () => {
       await page.setViewportSize({ width, height: 900 })
       for (const path of [writeup, '/work/skillmatch', '/work/gitscribe']) {
         await page.goto(path)
-        await expect(page.getByRole('navigation', { name: 'On this page' }), `${path} at ${width}`).toHaveCount(1)
+        // On a phone a case study's folded sections list the page themselves, so it has no contents list.
+        const expected = width < 720 && path.startsWith('/work/') ? 0 : 1
+        await expect(page.getByRole('navigation', { name: 'On this page' }), `${path} at ${width}`).toHaveCount(
+          expected,
+        )
       }
     }
   })
