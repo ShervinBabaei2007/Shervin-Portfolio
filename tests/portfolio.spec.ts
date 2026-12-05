@@ -682,8 +682,11 @@ test.describe('typography', () => {
             const size = parseFloat(style.fontSize)
             const family = style.fontFamily.split(',')[0].replace(/["']/g, '')
             if (size < min) problems.push(`${size}px "${text.slice(0, 30)}"`)
-            if (!['Geist Variable', 'Bricolage Grotesque Variable', 'JetBrains Mono Variable'].includes(family))
-              problems.push(`font ${family} "${text.slice(0, 30)}"`)
+            // The resume sheet copies the PDF, which is set in Arial.
+            const fonts = element.closest('.resume-sheet')
+              ? ['Arial']
+              : ['Geist Variable', 'Bricolage Grotesque Variable', 'JetBrains Mono Variable']
+            if (!fonts.includes(family)) problems.push(`font ${family} "${text.slice(0, 30)}"`)
           }
           const loaded = ['Geist Variable', 'Bricolage Grotesque Variable', 'JetBrains Mono Variable'].every((font) =>
             document.fonts.check(`16px "${font}"`),
