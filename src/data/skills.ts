@@ -105,16 +105,11 @@ export const skillTabs: SkillGroup[] = [
   },
   {
     id: 'ai',
-    label: 'Applied AI & Tooling',
-    summary: 'Local models, retrieval, and an AI coding agent.',
+    label: 'Applied AI',
+    summary: 'Local models and retrieval.',
     skills: [
       { name: 'Ollama', category: 'AI', note: 'Local models for generation and embeddings.' },
       { name: 'LangChain', category: 'AI', note: 'PDF loading, chunking and retrieval.' },
-      {
-        name: 'Claude Code',
-        category: 'AI',
-        note: 'AI coding agent for building, testing and reviewing changes.',
-      },
     ],
   },
 ]
@@ -129,6 +124,40 @@ export const projectsUsing = (skill: string) => {
   const names = stackNames.get(skill) ?? [skill]
   return projects.filter((project) => project.stack.some((item) => names.includes(item)))
 }
+
+/**
+ * The About page's toolkit: the stack I reach for first, then everything else by where I have used it. C++ is the
+ * CPU scheduling simulator on GitHub, which is not a case study, so it has no tile in `skillTabs`.
+ */
+export const toolkit = {
+  core: {
+    title: 'Core stack',
+    summary: 'What I reach for first, from the interface to the database.',
+    items: ['TypeScript', 'Python', 'React', 'Next.js', 'Node.js', 'FastAPI', 'PostgreSQL'],
+  },
+  groups: [
+    {
+      id: 'backend',
+      title: 'Backend & data',
+      summary: 'APIs, realtime connections and where the data lives.',
+      items: ['Express', 'MongoDB', 'Redis', 'Supabase', 'REST APIs', 'WebSockets', 'SQLite'],
+    },
+    {
+      id: 'delivery',
+      title: 'Testing & delivery',
+      summary: 'Proving it works, then shipping it.',
+      items: ['Docker', 'GitHub Actions', 'Vitest', 'pytest', 'Playwright', 'Azure', 'Vercel'],
+    },
+    {
+      id: 'more',
+      title: 'Additional experience',
+      summary: 'Used in at least one project or repository.',
+      items: ['C++', 'Nginx', 'Figma', 'Tailwind CSS', 'shadcn/ui'],
+      /** Claude Code: Tu-Do's shared rules (PR #4). LM Studio: Discord AI Bridge. ChromaDB and RAG: Ollama RAG. OpenAI: GitScribe. */
+      ai: ['Claude Code', 'Ollama', 'LM Studio', 'LangChain', 'ChromaDB', 'RAG', 'OpenAI API'],
+    },
+  ],
+} as const
 
 /** What this site itself is built and checked with (shown beside the project skills). */
 export const siteStack = [

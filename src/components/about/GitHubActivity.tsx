@@ -101,17 +101,11 @@ function GitHubActivity({ className }: { className?: string }) {
         className={cn('rounded-md border border-foreground/10 bg-card p-[clamp(20px,2.6vw,36px)]', className)}
         data-github
       >
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div>
-            <h3 className="m-0 flex items-center gap-3 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.1] tracking-[-0.03em]">
-              <Github className="size-[0.85em]" aria-hidden="true" /> Commit history
-            </h3>
-            <p className="mt-2 mb-0 max-w-[60ch] text-[15px] leading-[1.6] text-text-body">
-              Every public commit I authored over the last year, in my own repositories and team projects
-              {capped ? ' (the year holds more than GitHub search could return, so this is a lower bound)' : ''}. Days
-              follow my local time when each commit was made. Open the full history to see them day by day.
-            </p>
-          </div>
+        {/* The title shares a row with the source; the description gets the card's full width under both. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h3 className="m-0 flex items-center gap-3 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.1] tracking-[-0.03em]">
+            <Github className="size-[0.85em]" aria-hidden="true" /> Commit history
+          </h3>
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 font-mono text-label text-muted-foreground">
               <span
@@ -130,24 +124,21 @@ function GitHubActivity({ className }: { className?: string }) {
             </a>
           </div>
         </div>
+        <p className="mt-3 mb-0 text-[15px] leading-[1.65] text-pretty text-text-body">
+          Every public commit I authored over the last year, in my own repositories and team projects
+          {capped ? ' (the year holds more than GitHub search could return, so this is a lower bound)' : ''}. Days
+          follow my local time when each commit was made. Open the full history to see them day by day.
+        </p>
 
-        <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
-          {/* [label, value] pairs; the PR count is left out when the snapshot has none. */}
+        {/* A quiet line rather than big tiles: the projects and pull requests above are the proof, not the counts. */}
+        <dl className="mt-4 mb-0 flex flex-wrap gap-x-8 gap-y-2">
           {[
-            ['Commits', `${stats.total.toLocaleString('en-CA')}${capped ? '+' : ''}`],
             ...(mergedPrs === null ? [] : [['PRs merged', mergedPrs.toLocaleString('en-CA')]]),
-            ['Active days', stats.activeDays.toLocaleString('en-CA')],
-            [
-              'Active weeks',
-              <span key="w">
-                {stats.activeWeeks}{' '}
-                <span className="text-base font-medium text-muted-foreground">of {stats.weeks}</span>
-              </span>,
-            ],
+            ['Commits', `${stats.total.toLocaleString('en-CA')}${capped ? '+' : ''}`],
           ].map(([label, value]) => (
-            <div key={label as string} className="bg-card px-4 py-3">
+            <div key={label} data-stat={label} className="flex items-baseline gap-2">
               <dt className="font-mono text-label tracking-wide text-muted-foreground uppercase">{label}</dt>
-              <dd className="mt-1 text-2xl leading-none font-semibold tabular-nums">{value}</dd>
+              <dd className="m-0 text-base font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>

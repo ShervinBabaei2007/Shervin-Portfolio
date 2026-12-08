@@ -60,7 +60,7 @@ const cards = [
     name: 'home',
     kicker: 'VANCOUVER, BC / BCIT',
     title: site.name,
-    subtitle: 'Full-stack developer who goes down the stack: React, Node, Redis, and a language model running locally.',
+    subtitle: `I build software. I care how it works. Full-stack developer in Vancouver, graduating from ${site.school} in ${site.graduation}.`,
     result: 'Top 6 of 36 teams, Hack the Break 2026',
   },
   ...projects.map((project) => ({

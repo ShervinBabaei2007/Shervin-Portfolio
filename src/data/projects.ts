@@ -186,7 +186,8 @@ export const projects: Project[] = [
     team: `A BCIT team of three developers and three designers. I led development, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
     highlight: 'Client project, handed over December 2026',
     result:
-      'Handed over to the Chamber in December 2026, after a round of usability testing and a round of client testing',
+      'Led development for a six-person team, set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
+    cardProof: 'Led a team of six · fixed all seven client-reported issues · handed over December 2026',
     cardPart:
       'I led development and built the step where staff check each suggested task before it reaches the calendar.',
     signal: {
@@ -385,8 +386,10 @@ export function readThemeChoice(): ThemeChoice {
     role: 'Solo project, design to deployment',
     team: 'Built solo.',
     highlight: `${signaldeskTestsLine}, ${facts.signaldesk.commits} commits, works with no API keys`,
-    result: `Built solo in nine days, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health`,
-    cardProof: `${signaldeskTotalTests} automated tests · built solo in nine days`,
+    result:
+      'An end-to-end news platform with a guard against unsafe network requests, private workspaces per visitor, claim comparisons that show their evidence, and a page that monitors its own pipeline',
+    cardProof: 'Blocks unsafe fetches · private workspaces · explainable claim comparisons',
+    outcome: `Built solo in nine days, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health.`,
     cardPart: 'I built all of it, from the pipeline that groups and compares reports to the React dashboard.',
     signal: {
       ownership:
@@ -591,8 +594,10 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     team: `Three-person BCIT team with Clayton Liang and Ky Thai. I was the most active committer: ${commitsLine} and ${mergedPrsLine}.`,
     highlight: `${mergedPrsLine}, ${commitsLine}`,
     result:
-      'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace',
-    cardProof: 'Owned registration, reviews and workshop publishing',
+      'Fixed a workshop overbooking race with one atomic database update, pinned by a test in which eight sign-ups for the last seat at the same moment end in exactly one booking',
+    cardProof: 'Fixed an overbooking race: eight sign-ups for one seat, exactly one booking',
+    outcome:
+      'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace.',
     cardPart: 'I built registration, reviews and workshop publishing, and the Express routes behind them.',
     signal: {
       ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
@@ -785,8 +790,10 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     role: 'Solo project, design to deployment',
     team: `Built on my own. All ${facts.networkGrowth.commits} commits in the repository are mine.`,
     highlight: `1,564 unit tests, 305 database tests, ${facts.networkGrowth.commits} commits`,
-    result: `Built solo over ${facts.networkGrowth.commits} commits, with 1,564 unit tests, including one that checks pending invitations never count as connections`,
-    cardProof: `Solo · ${facts.networkGrowth.commits} commits · 1,564 unit tests`,
+    result:
+      'A networking and job-search platform with explainable matching, row-level security on every table, and checks that keep AI-written text from inventing facts',
+    cardProof: 'Explainable matching · row-level security · AI text checked for invented facts',
+    outcome: `Built solo over ${facts.networkGrowth.commits} commits, with 1,564 unit tests, including one that checks pending invitations never count as connections.`,
     cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
     signal: {
       ownership:

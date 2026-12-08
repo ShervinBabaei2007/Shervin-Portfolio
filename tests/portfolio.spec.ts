@@ -45,11 +45,10 @@ test('hero states the role, leads to the work, and closes with a band of facts',
   // The name is the H1, the first and largest thing on the page; the tagline sits under it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shervin Babaei.')
   await expect(page.getByRole('heading', { level: 1, name: 'Shervin Babaei' })).toBeVisible()
-  // The tagline's "down" is written twice in the markup: once for screen readers, once as animated letters.
+  // The tagline is two short sentences, the second in the accent colour.
   const tagline = page.locator('#hero-title + p')
-  await expect(tagline.locator('.sr-only')).toHaveText('down')
-  await expect(tagline).toContainText('Full-stack developer who goes')
-  await expect(tagline).toContainText('the stack.')
+  await expect(tagline).toHaveText('I build software. I care how it works.')
+  await expect(tagline.locator('.text-primary')).toHaveText('I care how it works.')
   const home = page.locator('#home')
   await expect(home).toContainText('Vancouver or Toronto, from May 2027')
   await expect(home.getByRole('term')).toContainText(['Open to full-time roles', 'Education', 'Tech lead', 'Hackathon'])
@@ -221,20 +220,17 @@ test('on a phone the About page leads with the photo and keeps the long lists sh
   await expect(pulls.nth(3)).toBeHidden()
   await page.getByRole('button', { name: 'Show all 6 pull requests' }).click()
   await expect(pulls.nth(5)).toBeVisible()
-  // The tools are a row of cards to swipe through, with dots that jump to a card and say which one is showing.
-  const tools = page.getByRole('list', { name: 'Tool groups, swipe for more' })
-  await expect(tools.getByRole('listitem', { name: /^Languages, 1 of/ })).toBeVisible()
-  await expect(page.getByText('Used in', { exact: false }).first()).toBeHidden()
-  const dots = page.getByRole('group', { name: 'Choose a tool group' })
-  await expect(dots.getByRole('button', { name: 'Languages' })).toHaveAttribute('aria-current', 'true')
-  await dots.getByRole('button', { name: 'Backend' }).click()
-  await expect(dots.getByRole('button', { name: 'Backend' })).toHaveAttribute('aria-current', 'true')
-  await expect(tools.getByText('FastAPI')).toBeInViewport()
-  // The quick answers are a numbered list, the first open, each ending in one button to the evidence.
+  // The toolkit wraps to the phone's width instead of scrolling sideways.
+  const tools = page.locator('#tools')
+  await expect(tools.getByText('FastAPI', { exact: true })).toBeVisible()
+  const toolsBox = (await tools.boundingBox())!
+  expect(toolsBox.x + toolsBox.width).toBeLessThanOrEqual(390)
+  // The quick answers are a numbered list, all closed at first, each ending in one button to the evidence.
   const available = page.getByRole('button', { name: 'Are you available, and where?' })
-  await expect(available).toHaveAttribute('aria-expanded', 'true')
+  await expect(available).toHaveAttribute('aria-expanded', 'false')
+  await available.click()
   await expect(page.locator('#quick-answers').getByRole('link', { name: 'Read my resume' })).toBeVisible()
-  await page.getByRole('button', { name: 'Have you worked with AI?' }).click()
+  await page.getByRole('button', { name: 'How do you use AI in your work?' }).click()
   await expect(page.getByRole('link', { name: 'Read how that check works' })).toBeVisible()
   await expect(page.locator('#quick-answers').getByRole('link', { name: /How this site is built/ })).toHaveAttribute(
     'href',
@@ -248,24 +244,54 @@ test('the About page tells the story, lists the tools, and answers employer ques
   await expect(page).toHaveURL(/\/about$/)
   await expect(page).toHaveTitle(/^About \|/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('When something works, I still want to know why.')
-  // No resume or email buttons in the header; the photo sits beside the text.
+  // The header ends with the resume and GitHub; the photo sits beside the text.
   const hero = page.locator('section[aria-labelledby="about-page-title"]')
-  await expect(hero.getByRole('link')).toHaveCount(0)
-  // Three short sections, in reading order. Testing, AI, debugging and goals are answered once, in Quick answers.
-  const story = page.locator('section[aria-labelledby="story-title"]')
-  await expect(story.locator('h3')).toHaveText(['How I got here', 'Leading a team', 'Reviewing my own code'])
-  await expect(story.getByRole('link', { name: /Read the race condition/ })).toHaveAttribute(
+  await expect(hero.getByRole('link')).toHaveText(['Resume', /GitHub/])
+  // The sections, in the order a hiring manager reads them.
+  await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([
+    'Engineering in practice',
+    'How I think',
+    'Selected contributions',
+    'Technical toolkit',
+    'GitHub activity',
+    'Quick answers',
+  ])
+  // Achievements rather than activity counts, each opening the work behind it.
+  const achievements = page.locator('#engineering li')
+  await expect(achievements).toHaveCount(4)
+  await expect(achievements.first().getByRole('link')).toHaveAttribute('href', '/work/tu-do')
+  await expect(achievements.nth(2).getByRole('link')).toHaveAttribute('target', '_blank')
+  const principles = page.locator('#how-i-think h3')
+  await expect(principles).toHaveText([
+    'Understand before abstracting.',
+    'Correctness beyond the happy path.',
+    'Build for the next developer.',
+  ])
+  await expect(page.locator('#how-i-think').getByRole('link', { name: 'SkillMatch' })).toHaveAttribute(
     'href',
     '/writeups/skillmatch-attend-race-condition',
   )
   // The home page tells the Discord bot story, so the About page does not repeat it.
   await expect(page.getByText(/Discord bot once went silent/)).toHaveCount(0)
-  // The pull requests lead with the open-source one, and each opens on GitHub.
+  // Three pull requests lead, starting with the open-source one; the button brings in the rest.
   const pulls = page.locator('#pull-requests > ul > li')
   await expect(pulls).toHaveCount(6)
   await expect(pulls.first()).toContainText('Crawlee #4163')
   await expect(pulls.first().getByRole('link')).toHaveAttribute('href', 'https://github.com/apify/crawlee/pull/4163')
-  await expect(page.getByText(`Used in ${projects.length} projects`)).toBeVisible()
+  await expect(pulls.nth(3)).toBeHidden()
+  // The core stack leads, then a card per group; AI tools sit under Additional experience, not the core stack.
+  await expect(page.locator('#tools h3')).toHaveText([
+    'Core stack',
+    'Backend & data',
+    'Testing & delivery',
+    'Additional experience',
+  ])
+  await expect(page.locator('#tools li').first()).toHaveText('TypeScript')
+  const additional = page.locator('#tools [data-slot="card"]').last()
+  await expect(additional.getByRole('heading', { name: 'AI & tooling' })).toBeVisible()
+  await expect(additional.getByText('Claude Code', { exact: true })).toBeVisible()
+  await expect(page.locator('#tools [data-slot="card"]').first()).not.toContainText('Claude Code')
+  await expect(page.locator('#connect')).toHaveCount(0)
   await hydrated(page)
   // Two photos, and the one in the red polo is not among them.
   const photos = page.getByRole('group', { name: 'Choose a photo' }).getByRole('button')
@@ -273,9 +299,18 @@ test('the About page tells the story, lists the tools, and answers employer ques
   await expect(page.locator('img[alt*="red polo"]')).toHaveCount(0)
   await photos.nth(1).click()
   await expect(photos.nth(1)).toHaveAttribute('aria-pressed', 'true')
+  // Eight questions, none open until asked, and opening one closes the other.
+  const questions = page.locator('#quick-answers').getByRole('button', { expanded: false })
+  await expect(questions).toHaveCount(8)
   const first = page.getByRole('button', { name: 'Are you available, and where?' })
+  await expect(first).toHaveAttribute('aria-expanded', 'false')
+  await first.click()
   await expect(first).toHaveAttribute('aria-expanded', 'true')
-  await page.getByRole('button', { name: 'Have you worked with AI?' }).click()
+  await page.getByRole('button', { name: 'How do you think about security?' }).click()
+  await expect(page.getByRole('link', { name: 'Read how the link check works' })).toHaveAttribute(
+    'href',
+    '/writeups/fetching-links-you-dont-trust',
+  )
   await expect(first).toHaveAttribute('aria-expanded', 'false')
 })
 
@@ -1682,11 +1717,12 @@ test('on a phone every project card on the projects page fits inside the screen'
   }
 })
 
-test('the commit history card shows merged PRs and active days, with no streak', async ({ page }) => {
+test('the commit history card leads with merged PRs and keeps the activity counts quiet', async ({ page }) => {
   await page.goto('/about')
   const card = page.locator('[data-github]')
-  await expect(card.getByText('PRs merged', { exact: true })).toBeVisible()
-  await expect(card.getByText('Active days', { exact: true })).toBeVisible()
+  await expect(card.locator('dt')).toHaveText(['PRs merged', 'Commits'])
+  await expect(card.getByText('Active days')).toHaveCount(0)
+  await expect(card.getByText('Active weeks')).toHaveCount(0)
   await expect(card.getByText('Longest streak')).toHaveCount(0)
 })
 
@@ -1753,7 +1789,7 @@ test('commit history keeps the full-year totals when the live request adds the n
   await page.goto('/about')
   const activity = page.locator('[data-github]')
   await expect(activity).toContainText('Live from GitHub')
-  const commits = activity.locator('dl > div').first().locator('dd')
+  const commits = activity.locator('[data-stat="Commits"] dd')
   await expect.poll(async () => Number((await commits.innerText()).replace(/[,+]/g, ''))).toBeGreaterThan(100)
 })
 

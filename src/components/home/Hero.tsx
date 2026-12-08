@@ -7,14 +7,6 @@ import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
-// Each letter of "down" drops and tilts by its own amount on hover.
-const drops = [
-  { y: '0.24em', r: '-10deg' },
-  { y: '0.32em', r: '8deg' },
-  { y: '0.18em', r: '-4deg' },
-  { y: '0.36em', r: '12deg' },
-]
-
 const program = `${site.school} ${site.program.replace('Diploma in ', '')}`
 
 // The dark band along the bottom of the hero, from 621px up.
@@ -111,19 +103,7 @@ function Hero() {
             style={rise(170)}
             className="rise m-0 font-display text-[clamp(1.75rem,3.2vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-foreground"
           >
-            Full-stack developer who goes <span className="sr-only">down</span>
-            <span aria-hidden="true" className="inline-flex cursor-s-resize text-primary">
-              {'down'.split('').map((letter, index) => (
-                <span
-                  key={index}
-                  className="inline-block transition-transform duration-700 ease-[cubic-bezier(.3,1.8,.45,1)] hover:[transform:translateY(var(--y))_rotate(var(--r))]"
-                  style={{ '--y': drops[index].y, '--r': drops[index].r } as CSSProperties}
-                >
-                  {letter}
-                </span>
-              ))}
-            </span>{' '}
-            the stack.
+            I build software. <span className="text-primary">I care how it works.</span>
           </p>
         </div>
         <div

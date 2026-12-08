@@ -13,8 +13,8 @@ export const facts = {
   signaldesk: { backendTests: 233, frontendTests: 99, commits: 68 },
   /** SkillMatch team repo (checked against the GitHub API, 2026-05-22 snapshot): my commits and merged PRs out of the team's. */
   skillmatch: { myCommits: 105, teamCommits: '199', myMergedPrs: 28, teamMergedPrs: 64, teamSize: 3 },
-  /** Tu-Do team repo (GitHub search for merged PRs, checked 2026-12-04): mine out of the team's. */
-  tudo: { myMergedPrs: 35, teamMergedPrs: 74 },
+  /** Tu-Do team repo (GitHub search for merged PRs, checked 2026-12-04): mine out of the team's. Client fixes: PR #61. */
+  tudo: { myMergedPrs: 35, teamMergedPrs: 74, teamSize: 6, clientIssues: 7 },
 } as const
 
 // Ready-made phrases built from the facts above, so every page words them the same way.

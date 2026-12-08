@@ -22,11 +22,11 @@ const link = (to: string, label: string) => (
 
 const { skillmatch, hackathon, tudo, signaldesk } = facts
 
-// Most important first: can you start, where do you fit, what do you want, is the code tested, do you use AI, how do
-// you debug, can you deliver. Each answer is the claim, then the proof, then one button to the fullest evidence, and
-// each topic is answered here only: the "How I work" cards above cover background, leadership and code review.
-// Figures come from src/data, so they cannot drift from the rest of the site. Do not claim more than the case studies
-// and writeups do.
+// Most important first: can you start, where do you fit, what do you want, is the code tested, is it secure, how do you
+// use AI, how do you debug, can you deliver. Each answer is the claim, then the proof, then one button to the fullest
+// evidence, and each topic is answered here only: "Engineering in practice" and "How I think" above cover leadership
+// and principles. Figures come from src/data, so they cannot drift from the rest of the site. Do not claim more than
+// the case studies and writeups do.
 const faqs: Faq[] = [
   {
     id: 'available',
@@ -34,7 +34,7 @@ const faqs: Faq[] = [
     lead: availabilityLine(),
     body: (
       <p>
-        I graduate from BCIT in {site.graduation} with an {facts.gpa} academic average.
+        I graduate from {site.school}’s {site.program} in {site.graduation} with an {facts.gpa} academic average.
       </p>
     ),
     cta: { to: '/resume', label: 'Read my resume' },
@@ -47,10 +47,10 @@ const faqs: Faq[] = [
       <>
         <p>Most of my work is TypeScript and React on the front, with Node.js or Python APIs behind it.</p>
         <p>
-          I have done that in three setups. I led development on Tu-Do, a client project where {tudo.myMergedPrs} of the
-          team’s {tudo.teamMergedPrs} merged pull requests are mine. On {link('/work/skillmatch', 'SkillMatch')} I wrote
-          the Express routes behind registration, reviews and publishing ({skillmatch.myMergedPrs} of{' '}
-          {skillmatch.teamMergedPrs} merged pull requests). I built {link('/work/signaldesk', 'SignalDesk')} and{' '}
+          I have done it in three setups: leading development on {link('/work/tu-do', 'Tu-Do')}, a client project (
+          {tudo.myMergedPrs} of the team’s {tudo.teamMergedPrs} merged pull requests); writing the Express routes for
+          registration, reviews and publishing on {link('/work/skillmatch', 'SkillMatch')} ({skillmatch.myMergedPrs} of{' '}
+          {skillmatch.teamMergedPrs}); and building {link('/work/signaldesk', 'SignalDesk')} and{' '}
           {link('/work/network-growth-assistant', 'Network Growth Assistant')} alone, from the database to deployment.
         </p>
       </>
@@ -60,7 +60,7 @@ const faqs: Faq[] = [
   {
     id: 'next',
     question: 'What are you looking for in a first role?',
-    lead: 'A full-time developer role, ideally full-stack or backend.',
+    lead: 'A full-time developer role, ideally full-stack or backend, on a team that reviews code.',
     body: (
       <p>
         I want to own features from the start, have my code reviewed by engineers with more experience than me, and
@@ -76,24 +76,42 @@ const faqs: Faq[] = [
     body: (
       <>
         <p>
-          On Network Growth Assistant that is {facts.tests.unit.toLocaleString('en-CA')} unit tests,{' '}
-          {facts.tests.database} tests that run inside the database, and Playwright browser tests with accessibility
-          checks. One unit test fails if a pending invitation ever counts as a connection. GitHub Actions runs the unit
-          tests on every push; the database and browser tests need a local Supabase, so I run those before merging.
+          Network Growth Assistant has {facts.tests.unit.toLocaleString('en-CA')} unit tests, {facts.tests.database}{' '}
+          tests that run inside the database, and Playwright browser tests with accessibility checks. One unit test
+          fails if a pending invitation ever counts as a connection.
         </p>
         <p>
           {link('/work/signaldesk', 'SignalDesk')}’s {signaldesk.backendTests} backend and {signaldesk.frontendTests}{' '}
-          frontend tests fake the network and the model, so GitHub Actions runs them on every push with no API keys.
-          Tests do not catch everything: Tu-Do’s usability and client testing found bugs our unit tests had passed.
+          frontend tests fake the network and the model, so CI runs them on every push with no API keys. Tests don’t
+          catch everything, though: Tu-Do’s client testing found bugs our unit tests had passed.
         </p>
       </>
     ),
     cta: { to: '/work/network-growth-assistant', label: 'See Network Growth Assistant' },
   },
   {
+    id: 'security',
+    question: 'How do you think about security?',
+    lead: 'I keep each risky path in one place, then write tests that try to break it.',
+    body: (
+      <>
+        <p>
+          Network Growth Assistant and SignalDesk both fetch links that strangers can influence. Every outside request
+          goes through one function that refuses private addresses, connects to the exact address it checked, and checks
+          every redirect, so a link cannot make the server visit its own network.
+        </p>
+        <p>
+          Data is scoped in the database, not only in the interface: row-level security on every Network Growth
+          Assistant table, and a SignalDesk test that one visitor’s workspace feeds stay invisible to another.
+        </p>
+      </>
+    ),
+    cta: { to: '/writeups/fetching-links-you-dont-trust', label: 'Read how the link check works' },
+  },
+  {
     id: 'ai',
-    question: 'Have you worked with AI?',
-    lead: 'Yes, as a tool and inside products.',
+    question: 'How do you use AI in your work?',
+    lead: 'As a tool I check, and inside products with guardrails.',
     body: (
       <>
         <p>
@@ -102,10 +120,9 @@ const faqs: Faq[] = [
           through any code linked on this site.
         </p>
         <p>
-          In {link('/work/network-growth-assistant', 'Network Growth Assistant')}, every message the app drafts must
-          pass a check so it cannot claim something the record does not back up, such as saying we have met. Most of
-          those messages come from fixed templates, not a model. I also run local models through LM Studio and Ollama,
-          and built a {link('/work/discord-ai-bridge', 'Discord bot')} around one.
+          In {link('/work/network-growth-assistant', 'Network Growth Assistant')}, every drafted message must pass a
+          check so it cannot claim something the record doesn’t back up, such as saying we have met. I also run local
+          models through LM Studio and Ollama, and built a {link('/work/discord-ai-bridge', 'Discord bot')} around one.
         </p>
       </>
     ),
@@ -116,15 +133,12 @@ const faqs: Faq[] = [
     question: 'Tell me about a bug you tracked down.',
     lead: 'In client testing, Chamber staff said Tu-Do switched between light and dark mode at random.',
     body: (
-      <>
-        <p>Each piece worked on its own and our unit tests passed.</p>
-        <p>
-          The Settings page saved the theme under one browser storage key, while the theme menu and the startup script
-          read another, so whichever ran last won. I moved every read and write into one module with one key, carried
-          over values saved under the old key so nobody lost their choice, and added tests for how the saved choice is
-          picked. It shipped in pull request #61 with the other six client-testing fixes.
-        </p>
-      </>
+      <p>
+        Each piece worked on its own and our unit tests passed. The Settings page saved the theme under one storage key,
+        while the theme menu and startup script read another, so whichever ran last won. I moved every read and write
+        into one module with one key, carried over old values so nobody lost their choice, and added tests. It shipped
+        in pull request #61 with the other six client-testing fixes.
+      </p>
     ),
     cta: { to: '/writeups/tu-do-theme-switching-at-random', label: 'Read the full writeup' },
   },
@@ -135,10 +149,9 @@ const faqs: Faq[] = [
     body: (
       <>
         <p>
-          Our team of three built SkillMatch in about four weeks of active work, late April to late May 2026; I wrote
-          the backend routes for registration, reviews and publishing. At {hackathon.name} our team built{' '}
-          {link('/work/gitscribe', 'GitScribe')} in 24 hours and placed in the {hackathon.placement.toLowerCase()}{' '}
-          teams; I built sign-in, navigation and the profile screens.
+          Our team of three built SkillMatch in about four weeks of active work, late April to late May 2026. At{' '}
+          {hackathon.name} we built {link('/work/gitscribe', 'GitScribe')} in 24 hours and placed in the{' '}
+          {hackathon.placement.toLowerCase()} teams; I built sign-in, navigation and the profile screens.
         </p>
         <p>
           {link('/work/tu-do', 'Tu-Do')} was handed over to the Chamber in December 2026, after a round of usability
@@ -153,11 +166,11 @@ const faqs: Faq[] = [
 export const quickAnswerCount = faqs.length
 
 /**
- * The seven questions a hiring manager asks first, as a numbered card. One is open at a time, the first to start; the
- * open question's header turns dark so it is easy to find again.
+ * The questions a hiring manager asks first, as a numbered card. All start closed so the list reads as a menu; one is
+ * open at a time, and the open question's header turns dark so it is easy to find again.
  */
 function QuickAnswers() {
-  const [open, setOpen] = useState(faqs[0].id)
+  const [open, setOpen] = useState('')
   return (
     <div className="overflow-hidden rounded-2xl border border-foreground/12 bg-surface shadow-[0_24px_48px_-36px_var(--color-shadow)]">
       <Accordion type="single" collapsible value={open} onValueChange={setOpen}>
