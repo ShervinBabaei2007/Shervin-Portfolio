@@ -1,8 +1,11 @@
 {
-  "fetchedAt": "2026-12-04T21:00:24.594Z",
-  "mergedPrs": 83,
+  "fetchedAt": "2026-12-08T22:03:54.428Z",
+  "mergedPrs": 90,
   "capped": false,
   "days": {
+    "2026-12-08": 7,
+    "2026-12-05": 5,
+    "2026-12-04": 4,
     "2026-12-03": 3,
     "2026-12-02": 4,
     "2026-12-01": 15,
@@ -114,6 +117,54 @@
   },
   "commits": [
     {
+      "sha": "ecb6ba5",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "content: say the SignalDesk, SkillMatch and ThinkBoard fixes are done, with commits",
+      "date": "2026-12-08T13:59:42.000-07:00"
+    },
+    {
+      "sha": "f6f08cb",
+      "repo": "ShervinBabaei2007/Network-Growth-Assistance",
+      "message": "docs: put the CI badge back now that the lean workflow runs on GitHub",
+      "date": "2026-12-08T13:59:42.000-07:00"
+    },
+    {
+      "sha": "f3633a6",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat: recruiter links in the hero, leaner About, SEO and header hardening",
+      "date": "2026-12-08T13:38:43.000-07:00"
+    },
+    {
+      "sha": "ce8f3d2",
+      "repo": "ShervinBabaei2007/Network-Growth-Assistance",
+      "message": "ci: bring back a lean workflow with only the checks that need no services",
+      "date": "2026-12-08T13:25:41.000-07:00"
+    },
+    {
+      "sha": "7a84117",
+      "repo": "ShervinBabaei2007/thinkboard",
+      "message": "Rate-limit each visitor separately and answer 400 for missing fields",
+      "date": "2026-12-08T13:24:17.000-07:00"
+    },
+    {
+      "sha": "109983a",
+      "repo": "ShervinBabaei2007/SkillMatch",
+      "message": "Make attending a workshop atomic so the last seat cannot be taken twice",
+      "date": "2026-12-08T13:23:17.000-07:00"
+    },
+    {
+      "sha": "0437a86",
+      "repo": "ShervinBabaei2007/SignalDesk",
+      "message": "Pin feed requests to the checked address to close the DNS rebinding gap",
+      "date": "2026-12-08T13:20:58.000-07:00"
+    },
+    {
+      "sha": "c04668c",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "fix(perf): show first-screen text at once on phones so LCP is not delayed (#37)",
+      "date": "2026-12-05T13:39:33.000-08:00"
+    },
+    {
       "sha": "6d32eb5",
       "repo": "Tinabcit/IDSP-3380-Group-6",
       "message": "Bring dev up to date with main",
@@ -130,42 +181,6 @@
       "repo": "Tinabcit/IDSP-3380-Group-6",
       "message": "Remove the mockup and bug screenshots from docs before handover",
       "date": "2026-12-03T00:42:19.000-07:00"
-    },
-    {
-      "sha": "4dfb849",
-      "repo": "Tinabcit/IDSP-3380-Group-6",
-      "message": "Sync main into dev automatically after every push to main (#69)",
-      "date": "2026-12-02T18:05:37.000-07:00"
-    },
-    {
-      "sha": "52f36f2",
-      "repo": "Tinabcit/IDSP-3380-Group-6",
-      "message": "Merge pull request #68 from Tinabcit/dev",
-      "date": "2026-12-02T17:58:18.000-07:00"
-    },
-    {
-      "sha": "fe98428",
-      "repo": "Tinabcit/IDSP-3380-Group-6",
-      "message": "Merge pull request #67 from Tinabcit/sync/main-into-dev",
-      "date": "2026-12-02T17:55:41.000-07:00"
-    },
-    {
-      "sha": "9cb88c7",
-      "repo": "Tinabcit/IDSP-3380-Group-6",
-      "message": "Merge pull request #66 from Tinabcit/features/remove-docs-images",
-      "date": "2026-12-02T17:52:05.000-07:00"
-    },
-    {
-      "sha": "9c471f7",
-      "repo": "ShervinBabaei2007/Shervin-Portfolio",
-      "message": "feat(resume): tailor for junior full-stack roles (#29)",
-      "date": "2026-12-01T22:32:27.000-07:00"
-    },
-    {
-      "sha": "7f7a296",
-      "repo": "Tinabcit/IDSP-3380-Group-6",
-      "message": "Merge pull request #64 from Tinabcit/features/readme-remove-demo",
-      "date": "2026-12-01T11:43:21.000-07:00"
     }
   ]
 }
