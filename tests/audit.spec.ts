@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { contactLimits, contactTopics, emailPattern } from '../src/data/contact'
 import { site } from '../src/data/site'
+import { DESCRIPTION_MAX, getPageMeta, staticRoutes } from '../src/seo'
 
 /** The app's script starts just after the first paint, so wait for React to take over before interacting. */
 const hydrated = (page: Page) =>
@@ -111,6 +112,27 @@ test.describe('the whole site', () => {
     }
   })
 
+  test('every page has a description search results show whole, and well-formed structured data', () => {
+    for (const route of staticRoutes) {
+      const meta = getPageMeta(route)
+      expect(meta.description.length, route).toBeLessThanOrEqual(DESCRIPTION_MAX)
+      expect(meta.description.length, route).toBeGreaterThan(50)
+      expect(meta.jsonLd.length, route).toBeGreaterThan(0)
+      for (const node of meta.jsonLd) {
+        expect(node['@context'], route).toBe('https://schema.org')
+        expect(typeof node['@type'], route).toBe('string')
+      }
+    }
+    // Case studies and writeups carry a breadcrumb trail back through their index page.
+    const trail = (route: string) => getPageMeta(route).jsonLd.find((node) => node['@type'] === 'BreadcrumbList')
+    expect(JSON.stringify(trail('/work/signaldesk'))).toContain(`${site.url}/projects`)
+    expect(JSON.stringify(trail('/writeups/sliding-window-rate-limiting'))).toContain(`${site.url}/writeups`)
+    expect(getPageMeta('/work/signaldesk').jsonLd[0]).toMatchObject({
+      '@type': 'SoftwareSourceCode',
+      codeRepository: 'https://github.com/ShervinBabaei2007/SignalDesk',
+    })
+  })
+
   test('security headers are configured for every route', () => {
     const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
       headers: { source: string; headers: { key: string; value: string }[] }[]
@@ -118,8 +140,19 @@ test.describe('the whole site', () => {
     const everything = config.headers.find((rule) => rule.source === '/(.*)')!
     const keys = everything.headers.map((header) => header.key)
     expect(keys).toEqual(
-      expect.arrayContaining(['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']),
+      expect.arrayContaining([
+        'X-Content-Type-Options',
+        'Referrer-Policy',
+        'X-Frame-Options',
+        'Permissions-Policy',
+        'Content-Security-Policy',
+        'Cross-Origin-Opener-Policy',
+      ]),
     )
+    // No script-src: each prerendered page embeds its own inline hydration data, so scripts are not restricted here.
+    const csp = everything.headers.find((header) => header.key === 'Content-Security-Policy')!.value
+    for (const directive of ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'"])
+      expect(csp).toContain(directive)
   })
 
   test('the resume PDF is served as a download, so phones save it instead of opening a viewer', () => {

@@ -24,12 +24,30 @@ const person = {
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Vancouver', addressRegion: 'BC', addressCountry: 'CA' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'British Columbia Institute of Technology' },
+  image: `${site.url}/about/portrait-c-720.jpg`,
   sameAs: [site.github, site.linkedin],
   knowsAbout: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'Redis', 'Python'],
 }
 
 // Adds the schema.org header every standalone JSON-LD block needs.
 const withContext = (node: Record<string, unknown>) => ({ '@context': 'https://schema.org', ...node })
+
+/** Home, then each crumb in order, as the breadcrumb trail search results show under the title. */
+const breadcrumbs = (...crumbs: { name: string; path: string }[]) =>
+  withContext({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: `${site.url}${crumb.path === '/' ? '' : crumb.path}`,
+    })),
+  })
+
+/** Search results cut descriptions at about 160 characters, so longer ones end at a word, with an ellipsis. */
+export const DESCRIPTION_MAX = 160
+const clip = (text: string) =>
+  text.length <= DESCRIPTION_MAX ? text : `${text.slice(0, DESCRIPTION_MAX - 1).replace(/[\s,;:.]+\S*$/, '')}…`
 
 /** Every URL that gets prerendered and listed in the sitemap. */
 export const staticRoutes = [
@@ -47,6 +65,11 @@ export const staticRoutes = [
 
 /** The title, description, share image and structured data for a URL (unknown URLs get the 404 meta). */
 export function getPageMeta(pathname: string): PageMeta {
+  const meta = pageMeta(pathname)
+  return { ...meta, description: clip(meta.description) }
+}
+
+function pageMeta(pathname: string): PageMeta {
   // Drop trailing slashes so /resume/ and /resume share one entry; the home page stays '/'.
   const path = pathname.replace(/\/+$/, '') || '/'
   // Share images are generated into public/og by `npm run og:images`.
@@ -70,7 +93,7 @@ export function getPageMeta(pathname: string): PageMeta {
       path,
       image: image('home'),
       type: 'profile',
-      jsonLd: [withContext(person)],
+      jsonLd: [withContext({ '@type': 'ProfilePage', url: `${site.url}${path}`, mainEntity: person })],
     }
   }
 
@@ -157,9 +180,12 @@ export function getPageMeta(pathname: string): PageMeta {
           headline: note.title,
           description: note.summary,
           datePublished: note.date,
+          dateModified: note.date,
+          image: image(`writeup-${note.slug}`),
           url: `${site.url}${path}`,
           author: { '@id': `${site.url}/#person`, '@type': 'Person', name: site.name },
         }),
+        breadcrumbs({ name: 'Writeups', path: '/writeups' }, { name: note.title, path }),
       ],
     }
   }
@@ -167,6 +193,7 @@ export function getPageMeta(pathname: string): PageMeta {
   const slug = path.startsWith('/work/') ? path.slice('/work/'.length) : undefined
   const project = findProject(slug)
   if (project) {
+    const repository = project.github ?? project.teamRepo
     return {
       title: `${project.name} case study | ${site.name}`,
       description: `${project.subtitle} ${project.highlight}.`,
@@ -175,14 +202,17 @@ export function getPageMeta(pathname: string): PageMeta {
       type: 'article',
       jsonLd: [
         withContext({
-          '@type': 'CreativeWork',
+          '@type': repository ? 'SoftwareSourceCode' : 'CreativeWork',
           name: project.name,
           description: project.summary,
           url: `${site.url}${path}`,
+          image: image(project.slug),
           author: { '@id': `${site.url}/#person` },
           keywords: project.stack.join(', '),
+          ...(repository ? { codeRepository: repository } : {}),
           ...(project.live ? { sameAs: project.live } : {}),
         }),
+        breadcrumbs({ name: 'Work', path: '/projects' }, { name: project.name, path }),
         withContext(person),
       ],
     }

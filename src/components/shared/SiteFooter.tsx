@@ -12,13 +12,15 @@ const footerLinks = [
   { to: '/writeups', label: 'Writeups' },
   { to: '/lab', label: 'Lab' },
   { to: '/about', label: 'About' },
+  { to: '/resume', label: 'Resume' },
   { to: '/contact', label: 'Contact' },
+  { to: '/how-its-built', label: "How it's built" },
 ]
 
 const profiles = [
   { label: 'LinkedIn', href: site.linkedin },
   { label: 'GitHub', href: site.github },
-  { label: 'Resume, PDF', href: '/Shervin-Babaei-Resume.pdf', download: 'Shervin-Babaei-Resume.pdf' },
+  { label: 'Resume, PDF', href: site.resume.href, download: site.resume.filename },
 ]
 
 const area = site.availability.area.replace(' and ', ' or ')
@@ -65,7 +67,7 @@ function ContactTiles() {
         </button>
       </li>
       <li>
-        <a href="/Shervin-Babaei-Resume.pdf" download="Shervin-Babaei-Resume.pdf" className={tile}>
+        <a href={site.resume.href} download={site.resume.filename} className={tile}>
           Resume
           <span className={tileHint}>
             PDF <Download size={13} aria-hidden="true" />
@@ -164,7 +166,10 @@ function SiteFooter() {
                     {download ? (
                       <Download size={18} aria-hidden="true" />
                     ) : (
-                      <ArrowUpRight size={18} aria-hidden="true" />
+                      <>
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </>
                     )}
                   </a>
                 </li>
@@ -174,7 +179,7 @@ function SiteFooter() {
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-foreground/15 pt-6 pb-10 font-mono text-[13px] text-muted-foreground max-[620px]:flex-nowrap max-[620px]:pt-4 max-[620px]:pb-6">
           <span className="max-[620px]:hidden">
-            Made in Vancouver / 2026
+            Made in Vancouver / {__BUILD_YEAR__}
             {clock && (
               <>
                 {' '}

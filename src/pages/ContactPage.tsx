@@ -13,8 +13,8 @@ const routes = [
   {
     label: 'Resume',
     detail: 'Download PDF',
-    href: '/Shervin-Babaei-Resume.pdf',
-    download: 'Shervin-Babaei-Resume.pdf',
+    href: site.resume.href,
+    download: site.resume.filename,
   },
 ]
 

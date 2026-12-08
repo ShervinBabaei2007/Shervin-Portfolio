@@ -55,6 +55,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
         : []),
     ],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    // The footer's year: fixed at build time, so the server render and the hydrated page always agree.
+    define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
     build: {
       ...(analyze ? { outDir: 'dist-analyze' } : {}),
       // The manifest maps each page's source file to its chunk, for modulepreload links.

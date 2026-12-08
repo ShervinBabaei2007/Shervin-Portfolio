@@ -56,8 +56,14 @@ test('hero states the role, leads to the work, and closes with a band of facts',
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /See my work/ })).toHaveAttribute('href', '/#work')
   await expect(home).not.toContainText('shervinb22')
-  // On a wide screen the resume is in the header, not repeated in the hero.
+  // Beside the one button: the resume and both profiles as quiet links, so none of them waits for the footer.
   await expect(home.getByRole('link', { name: 'Download resume (PDF)' })).toBeHidden()
+  await expect(home.getByRole('link', { name: 'Resume (PDF)', exact: true })).toHaveAttribute(
+    'download',
+    site.resume.filename,
+  )
+  await expect(home.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', site.github)
+  await expect(home.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', site.linkedin)
   // The header's Resume link shows from 960px up; below that it is in the phone menu.
   await page.setViewportSize({ width: 800, height: 900 })
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeHidden()
@@ -82,6 +88,12 @@ test('on a phone the hero leads with availability, stacks its two actions, and l
   expect(Math.round(resume!.width)).toBe(Math.round(work!.width))
   await expect(home.getByLabel('Highlights').getByRole('term')).toHaveText(['Tech lead', 'Hackathon', 'Graduating'])
   await expect(home.getByLabel('Highlights').getByRole('definition').last()).toContainText('May 2027')
+  // The profiles sit on one line under the two buttons; the resume is already the second button.
+  await expect(home.getByRole('link', { name: 'Resume (PDF)', exact: true })).toBeHidden()
+  const github = (await home.getByRole('link', { name: /^GitHub/ }).boundingBox())!
+  const linkedin = (await home.getByRole('link', { name: /^LinkedIn/ }).boundingBox())!
+  expect(github.y).toBeGreaterThan(resume!.y + resume!.height - 1)
+  expect(Math.abs(github.y - linkedin.y)).toBeLessThan(2)
 })
 
 test('I toggles inspect mode on and off, and Esc leaves it', async ({ page }) => {
@@ -253,7 +265,7 @@ test('the About page tells the story, lists the tools, and answers employer ques
   await expect(pulls).toHaveCount(6)
   await expect(pulls.first()).toContainText('Crawlee #4163')
   await expect(pulls.first().getByRole('link')).toHaveAttribute('href', 'https://github.com/apify/crawlee/pull/4163')
-  await expect(page.getByText(`Used in ${projects.length} of ${projects.length} projects`)).toBeVisible()
+  await expect(page.getByText(`Used in ${projects.length} projects`)).toBeVisible()
   await hydrated(page)
   // Two photos, and the one in the red polo is not among them.
   const photos = page.getByRole('group', { name: 'Choose a photo' }).getByRole('button')

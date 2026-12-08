@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
-import { Download } from 'lucide-react'
+import { ArrowUpRight, Download } from 'lucide-react'
 import { Link } from 'react-router'
 import { facts, hackathonLine } from '@/data/facts'
 import { site } from '@/data/site'
@@ -38,10 +38,18 @@ const openTo = `Open to ${roles} · ${area}`
 // Until a start date is set in site.ts, roles start after graduation.
 const startsFrom = `${area}, from ${site.availability.from || site.graduation}`
 
+const profiles = [
+  { label: 'GitHub', href: site.github },
+  { label: 'LinkedIn', href: site.linkedin },
+]
+
+const quietLink =
+  'inline-flex min-h-11 items-center gap-1.5 text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+
 // Staggered entrance: the delay for the .rise rule in tailwind.css.
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
-/** The top of the home page: who I am, one line on what I do, the two main actions, and a dark band of facts. */
+/** The top of the home page: who I am, one line on what I do, the main action with the resume and profiles beside it, and a dark band of facts. */
 function Hero() {
   // In the UI store, so another page (How this site is built) can send a visitor here with inspect mode already on.
   const inspecting = useUiStore((state) => state.inspecting)
@@ -124,8 +132,8 @@ function Hero() {
           className="rise mt-[clamp(24px,3vw,40px)] flex max-w-[600px] flex-col gap-[clamp(28px,3vw,40px)] max-[620px]:gap-5"
         >
           <p className="m-0 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.7] text-pretty text-text-body">
-            I&apos;m a {site.school} student working in React, TypeScript, Python and Node.js. Each case study says what
-            I built, links to the code, and names what I&apos;d fix next.
+            I build full-stack apps in React, TypeScript, Python and Node.js. Each case study links to the code and
+            names what I&apos;d fix next.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-[620px]:flex-col max-[620px]:items-stretch">
             <Link
@@ -134,10 +142,25 @@ function Hero() {
             >
               See my work <span aria-hidden="true">↓</span>
             </Link>
-            {/* Larger screens have the resume in the header. */}
+            {/* The resume and both profiles stay quiet beside the one button; a phone gets the resume as a button below. */}
+            <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 p-0 text-[15px] max-[620px]:order-last max-[620px]:justify-center">
+              <li className="max-[620px]:hidden">
+                <a href={site.resume.href} download={site.resume.filename} className={quietLink}>
+                  Resume (PDF) <Download size={14} aria-hidden="true" />
+                </a>
+              </li>
+              {profiles.map(({ label, href }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noreferrer" className={quietLink}>
+                    {label} <ArrowUpRight size={14} aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
             <a
-              href="/Shervin-Babaei-Resume.pdf"
-              download="Shervin-Babaei-Resume.pdf"
+              href={site.resume.href}
+              download={site.resume.filename}
               aria-label="Download resume (PDF)"
               className="hidden h-14 items-center justify-center gap-2 rounded-full border border-foreground/25 text-[16px] text-foreground no-underline hover:text-primary max-[620px]:inline-flex"
             >

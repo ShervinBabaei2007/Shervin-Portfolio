@@ -3,6 +3,7 @@ import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { resume } from '../data/resume'
+import { site } from '@/data/site'
 
 /*
  * One plain, single-column document: no cards, icons or decoration, so it reads the same in a parser, on
@@ -42,8 +43,8 @@ function ResumePage() {
           <span className="text-primary">~</span> $ cat resume.pdf
         </p>
         <a
-          href="/Shervin-Babaei-Resume.pdf"
-          download="Shervin-Babaei-Resume.pdf"
+          href={site.resume.href}
+          download={site.resume.filename}
           className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
         >
           Download PDF <Download size={16} aria-hidden="true" />

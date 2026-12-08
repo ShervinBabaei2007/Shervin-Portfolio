@@ -657,9 +657,9 @@ export function readThemeChoice(): ThemeChoice {
       note: 'The end of that registration flow. It fixed NaN errors in the receipt’s price calculation so the ticket price matches the workshop’s, added View Receipt buttons to the profile, and made the attend route save the attendee’s phone and email.',
     },
     cardShot: {
-      src: '/projects/skillmatch-registration-card.webp',
-      alt: 'The top of SkillMatch’s workshop registration form: Name, Birthday, Age, City, Email and Phone Number fields.',
-      caption: 'Registration form',
+      src: '/projects/skillmatch-dashboard-card.webp',
+      alt: 'The top of SkillMatch’s dashboard on a phone: a search bar and a featured Packaging Design Workshop card with its date, address and host.',
+      caption: 'Featured workshops',
       fit: 'portrait',
     },
     screenshots: [

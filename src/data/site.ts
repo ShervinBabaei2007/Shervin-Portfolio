@@ -17,6 +17,8 @@ export const site = {
   /** This site's own repository (`owner/repo`). Its commits are counted but not listed under "Recent work". */
   siteRepo: 'ShervinBabaei2007/Shervin-Portfolio',
   linkedin: 'https://www.linkedin.com/in/shervin-babaei/',
+  /** The PDF in public/, and the name it saves under. vercel.json sets the same name in Content-Disposition. */
+  resume: { href: '/Shervin-Babaei-Resume.pdf', filename: 'Shervin-Babaei-Resume.pdf' },
   school: 'BCIT',
   program: 'Diploma in Full-Stack Web Development',
   graduation: 'May 2027',

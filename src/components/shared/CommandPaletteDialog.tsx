@@ -74,8 +74,8 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // Saves the resume rather than opening it in a tab: a link with `download`, clicked for the visitor.
   const downloadResume = () => {
     const link = document.createElement('a')
-    link.href = '/Shervin-Babaei-Resume.pdf'
-    link.download = 'Shervin-Babaei-Resume.pdf'
+    link.href = site.resume.href
+    link.download = site.resume.filename
     link.click()
   }
 

@@ -76,7 +76,7 @@ const sectionOwner: Record<string, string> = {
 const socials = [
   { label: 'GitHub', href: site.github, Icon: Github, external: true },
   { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin, external: true },
-  { label: 'Resume PDF', href: '/Shervin-Babaei-Resume.pdf', Icon: Download, download: 'Shervin-Babaei-Resume.pdf' },
+  { label: 'Resume PDF', href: site.resume.href, Icon: Download, download: site.resume.filename },
 ]
 
 /** The sticky header: wordmark, links, search, the Settings menu, the resume and, on phones, the menu button. */
@@ -157,8 +157,8 @@ function SiteHeader() {
             {scheme === 'dark' ? <Moon /> : <Sun />}
           </Button>
           <a
-            href="/Shervin-Babaei-Resume.pdf"
-            download="Shervin-Babaei-Resume.pdf"
+            href={site.resume.href}
+            download={site.resume.filename}
             aria-label="Download resume (PDF)"
             className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-[15px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background max-[959px]:hidden"
           >

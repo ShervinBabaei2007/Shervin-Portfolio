@@ -8,7 +8,6 @@ import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
 import { facts, tudoPrsLine } from '@/data/facts'
-import { projects } from '@/data/projects'
 import { site } from '@/data/site'
 import { projectsUsing, skillTabs } from '@/data/skills'
 import { portraitSrcSet } from '@/lib/portraits'
@@ -33,7 +32,8 @@ const photos = [
 const stories: { title: string; text: ReactNode; link?: { to: string; label: string } }[] = [
   {
     title: 'How I got here',
-    text: 'I got into software to understand how things actually work, not just use them. That took me from full-stack web (React, TypeScript, Node.js, PostgreSQL) into running local models through LM Studio and Ollama, and into C++, where I work through systems concepts to see what the machine is really doing.',
+    text: 'I started with full-stack web: React, TypeScript, Node.js and PostgreSQL. Wanting to see what sits under an API call took me to running models on my own machine (my Discord bot talks to LM Studio, my RAG tool to Ollama), then to C++, where I wrote a CPU scheduling simulator that reads real Windows processes.',
+    link: { to: '/projects', label: 'See every project' },
   },
   {
     title: 'Leading a team',
@@ -317,19 +317,9 @@ function AboutPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="flex flex-[1_1_160px] flex-col gap-2">
-                  <span className="font-mono text-[13px] text-muted-foreground">
-                    Used in {group.used} of {projects.length} projects
-                  </span>
-                  <div className="flex gap-0.5" aria-hidden="true">
-                    {projects.map((project, index) => (
-                      <span
-                        key={project.slug}
-                        className={`h-1.5 flex-1 rounded-[1px] ${index < group.used ? 'bg-highlight' : 'bg-foreground/12'}`}
-                      />
-                    ))}
-                  </div>
-                </div>
+                <span className="flex-[1_1_160px] pt-1 font-mono text-[13px] text-muted-foreground">
+                  Used in {group.used} {group.used === 1 ? 'project' : 'projects'}
+                </span>
               </div>
             </Reveal>
           ))}

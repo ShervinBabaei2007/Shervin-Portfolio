@@ -260,6 +260,17 @@
       }
     ]
   },
+  "/projects/skillmatch-dashboard-card.webp": {
+    "width": 336,
+    "height": 400,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/skillmatch-dashboard-card-240.webp",
+        "width": 240
+      }
+    ]
+  },
   "/projects/skillmatch-dashboard.webp": {
     "width": 477,
     "height": 1287,
@@ -267,17 +278,6 @@
     "variants": [
       {
         "src": "/projects/skillmatch-dashboard-240.webp",
-        "width": 240
-      }
-    ]
-  },
-  "/projects/skillmatch-registration-card.webp": {
-    "width": 304,
-    "height": 400,
-    "avif": true,
-    "variants": [
-      {
-        "src": "/projects/skillmatch-registration-card-240.webp",
         "width": 240
       }
     ]
