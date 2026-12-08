@@ -134,7 +134,7 @@ function pageMeta(pathname: string): PageMeta {
     return {
       title: `Rate-limiter lab | ${site.name}`,
       description:
-        'An interactive rate-limiter demo that reproduces a real bug from my ThinkBoard project: one shared key lets one visitor use up the whole request budget.',
+        'An interactive rate-limiter demo that reproduces a real bug from my ThinkBoard project: one shared key let one visitor use up the whole request budget, and the per-visitor fix.',
       path,
       image: image('home'),
       type: 'website',

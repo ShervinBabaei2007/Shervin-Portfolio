@@ -11,7 +11,7 @@ const story = [
   },
   {
     title: 'What changed in my model',
-    text: "A rate limiter is only fair if its identity matches the thing you're trying to protect. The algorithm was fine; my key was wrong.",
+    text: "A rate limiter is only fair if its identity matches the thing you're trying to protect. The algorithm was fine; my key was wrong. ThinkBoard now keys each visitor by IP address.",
   },
 ]
 
@@ -46,7 +46,7 @@ function LabPage() {
         <div className="mt-[clamp(24px,4vw,48px)] flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
           <p className="m-0 max-w-[64ch] text-base leading-[1.6] text-text-body max-[620px]:hidden">
             The interesting part isn&apos;t the mistake. It&apos;s being able to reproduce it, explain the system behind
-            it, and name the better design.
+            it, and ship the better design.
           </p>
           <Link
             to="/work/thinkboard"

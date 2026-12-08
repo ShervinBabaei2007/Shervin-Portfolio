@@ -36,7 +36,7 @@ const modes: { id: Mode; label: string; explain: string }[] = [
   {
     id: 'per-visitor',
     label: 'One key per visitor',
-    explain: `The fix: each visitor gets a budget of ${LIMIT} of their own. Burst Visitor A again, and Visitor B still gets through.`,
+    explain: `The fix, now in ThinkBoard: each visitor gets a budget of ${LIMIT} of their own. Burst Visitor A again, and Visitor B still gets through.`,
   },
 ]
 

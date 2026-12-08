@@ -438,6 +438,15 @@ export function readThemeChoice(): ThemeChoice {
       'Wrote story clustering with Jaccard and overlap rules over stemmed headline words, a 48-hour gap limit, and optional embedding similarity with a stricter split for groups over 25 reports.',
       'Wrote the claim comparison: it picks sentences with figures, quotes or attributed statements, matches them across outlets by wording, and marks two outlets’ figures as disputed when they differ by more than 5%.',
       'Built private workspaces with signed, stateless tokens, per-visitor limits, and an SSRF guard (a check that stops the server fetching private addresses) on every feed a stranger adds.',
+      {
+        text: 'Closed the DNS rebinding gap in that guard (a hostile DNS server answering one address for the check and another for the connection): each request now connects to the exact address that was checked, keeping the name for the Host header and the HTTPS certificate check, with tests that fake a resolver changing its answer.',
+        links: [
+          {
+            label: 'Commit',
+            href: 'https://github.com/ShervinBabaei2007/SignalDesk/commit/0437a86aaf92582fb537fc9ed7beefc732fe7289',
+          },
+        ],
+      },
       'Added pipeline observability: run history, per-feed failures, p50 and p95 latency, and the page-read rate.',
       `Built the React 19, Tailwind and shadcn/ui dashboard, wrote ${signaldeskTestsLine} with fakes for the network and the model (they check, for example, that a source score is withheld when the evidence is thin, and that one visitor’s workspace feeds stay invisible to another), and set up Docker and GitHub Actions CI.`,
     ],
@@ -445,7 +454,7 @@ export function readThemeChoice(): ThemeChoice {
       'Claim matching is by wording, not by meaning. It catches conflicting numbers well, but it misses two outlets saying the same thing in different words. Matching by meaning would be better, but it would need an embedding for every sentence, and I wanted the app to work offline.',
     learned:
       'When a tool compares sources, the honest part is what it refuses to say. Withholding a score on thin evidence and calling a claim “single” instead of “agreed” made the results smaller but more believable.',
-    next: 'Close the gap in the feed URL guard: it checks the addresses a name resolves to, then the HTTP client looks the name up again to connect, so a hostile DNS server could answer differently the second time (DNS rebinding). The fix is to connect only to the address that was checked, as Network Growth Assistant’s safe-fetch does, with a test that fakes a resolver changing its answer. After that, embed sentences instead of headlines so claims match by meaning, and share the rate limits across instances; today they are kept in memory, so on serverless they are best-effort.',
+    next: 'Embed sentences instead of headlines so claims match by meaning, and share the rate limits across instances; today they are kept in memory, so on serverless they are best-effort.',
     architecture: [
       { label: 'RSS feeds', detail: 'Fetch, dedupe, analyse' },
       { label: 'Enrich + embed', detail: 'Page text, optional vectors' },
@@ -529,9 +538,9 @@ export function readThemeChoice(): ThemeChoice {
       href: 'https://github.com/ShervinBabaei2007/SignalDesk/blob/main/backend/app/netguard.py',
       language: 'python',
       caption:
-        'Strangers can add feed URLs, so the server checks every address before it fetches. A name that resolves to a private address is refused, and so is any redirect to one. The connection then looks the name up again, so a DNS answer that changes in between is not caught yet (see “What I’d fix next”).',
-      code: `def check_url(url: str) -> None:
-    """Raise UnsafeURL unless \`url\` is http(s) on a normal port and every address it resolves to is public."""
+        'Strangers can add feed URLs, so the server checks every address before it fetches: a name that resolves to a private address is refused, and so is any redirect to one. The request then goes to the exact address that was checked, so a DNS answer that changes between the check and the connection cannot reach a private host.',
+      code: `def resolve_public(url: str) -> str:
+    """Check \`url\` like :func:\`check_url\` and return one of the public addresses it resolved to."""
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise UnsafeURL("Only public http(s) URLs are allowed")
@@ -545,9 +554,24 @@ export function readThemeChoice(): ThemeChoice {
         infos = socket.getaddrinfo(parsed.hostname, port or 443, proto=socket.IPPROTO_TCP)
     except OSError:
         raise UnsafeURL("That host could not be resolved") from None
+    # Take each resolved IP from the sockaddr tuple, stripping any IPv6 zone id ("%eth0").
     addresses = {info[4][0].split("%")[0] for info in infos}
     if not addresses or not all(ipaddress.ip_address(a).is_global for a in addresses):
-        raise UnsafeURL("That address is not public")`,
+        raise UnsafeURL("That address is not public")
+    return sorted(addresses)[0]
+
+
+def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_bytes: int = 3_000_000) -> httpx.Response:
+    """GET \`url\`, validating the URL and every redirect hop, and reading at most \`max_bytes\`."""
+    # trust_env=False: a proxy from the environment would look the name up again itself.
+    with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False) as client:
+        # The first request plus up to MAX_REDIRECTS hops, each re-checked before it is requested.
+        for _ in range(MAX_REDIRECTS + 1):
+            target, host_header = _pinned(url, resolve_public(url))
+            request = client.build_request("GET", target, headers={**(headers or {}), "Host": host_header},
+                                           extensions={"sni_hostname": urlparse(url).hostname})
+            resp = client.send(request, stream=True)
+            # ... then follow redirects (each one goes back through resolve_public) and cap the body size`,
     },
   },
   {
@@ -620,12 +644,21 @@ export function readThemeChoice(): ThemeChoice {
       'Added capacity feedback: the attendance card changes colour at 75% and 90% full, and the Attend button is disabled once a workshop is full.',
       'Worked on first-load latency by preloading key routes, splitting React and UI libraries into separately cached chunks, and pinging MongoDB Atlas every five minutes so the first request of the day is less likely to hit a cold database connection.',
       'Replaced browser alert() errors with toast notifications and wrote a seed script for realistic workshop and user data.',
+      {
+        text: 'Months later, in my copy of the repo, made attending atomic: one conditional update that adds you only while a seat is left, so the last seat cannot be taken twice. It also fixed the host check (an ObjectId compared to a string) and added the backend’s first tests, in which eight people attending a one-seat workshop at once leaves exactly one attendee.',
+        links: [
+          {
+            label: 'Commit',
+            href: 'https://github.com/ShervinBabaei2007/SkillMatch/commit/109983a1e4e2b88d2c0019c3a965ae45e5308793',
+          },
+        ],
+      },
     ],
     tradeoff:
-      'Workshop capacity is checked in the interface, not enforced by the API. That was quick to build and gives instant feedback, but the attend route only checks that you are not already attending, so two people taking the last seat at the same moment would both get in. Reviews have the same gap: the form only appears after you attend, but the review route does not check attendance. The API should be the source of truth for these rules.',
+      'We first checked workshop capacity only in the interface. That was quick to build and gave instant feedback, but the attend route only checked that you were not already attending, so two people taking the last seat at the same moment would both get in. I have since moved that rule into one database update. Reviews still have the same kind of gap: the form only appears after you attend, but the review route does not check attendance.',
     learned:
       'Reading my own route back months later, I could see the gaps are on the server, not the screen. A disabled button is a hint; the rule has to live in the API.',
-    next: 'Make the attend route atomic with a single conditional update (only add the user if the attendee count is still below the seat count), and fix the owner check, which compares an ObjectId to a string and so never matches. Then add integration tests for both.',
+    next: 'Give the review route the same treatment: add a review only when the user is in the attendee list, in the same query, with a test. Then run the new backend tests on every push.',
     architecture: [
       { label: 'React + Vite', detail: 'TypeScript SPA, lazy routes' },
       { label: 'Express API', detail: 'Vercel service at /_/backend' },
@@ -684,7 +717,7 @@ export function readThemeChoice(): ThemeChoice {
       href: 'https://github.com/ShervinBabaei2007/SkillMatch/blob/main/backend/routes/workshopRoutes.js',
       language: 'js',
       caption:
-        'What happens when someone presses Attend. It stops you from signing up twice, but it never checks whether the workshop is full, and the owner check compares a string to an ObjectId, so it never matches. Both gaps are explained below.',
+        'What happens when someone presses Attend, after the fix. The seat check, the host check and the duplicate check are all part of one update, so two requests at the same moment cannot both pass them. If nothing is updated, a second lookup only works out which answer to give.',
       code: `router.post('/:id/attend', protectRoute, async (req, res) => {
   try {
     const workshopId = req.params.id;
@@ -700,18 +733,35 @@ export function readThemeChoice(): ThemeChoice {
       });
     }
 
-    // Processing Workshop Attendance
-    const workshop = await Workshop.findById(workshopId);
-    if (!workshop) return res.status(404).json({ error: 'Not found' });
-    if (workshop.hostedBy.toString() === req.user._id)
+    // One conditional update, so two people can never both take the last seat: the user is only added if they
+    // are not the host, not already attending, and the attendee count is still below the seat count. Seats is
+    // stored as a string; a missing or non-numeric value means no limit, as before.
+    const userId = req.user._id;
+    const workshop = await Workshop.findOneAndUpdate(
+      {
+        _id: workshopId,
+        hostedBy: { $ne: userId },
+        attendees: { $ne: userId },
+        $expr: {
+          $lt: [
+            { $size: '$attendees' },
+            { $convert: { input: '$seats', to: 'int', onError: Number.MAX_SAFE_INTEGER, onNull: Number.MAX_SAFE_INTEGER } },
+          ],
+        },
+      },
+      { $push: { attendees: userId } },
+      { returnDocument: 'after' },
+    );
+    if (workshop) return res.json(workshop);
+
+    // The update matched nothing: look the workshop up once to say why.
+    const existing = await Workshop.findById(workshopId);
+    if (!existing) return res.status(404).json({ error: 'Not found' });
+    if (existing.hostedBy?.equals(userId))
       return res.status(403).json({ error: 'You cannot attend your own workshop' });
-    if (workshop.attendees.includes(req.user._id))
+    if (existing.attendees.some((id) => id.equals(userId)))
       return res.status(400).json({ error: 'Already attending' });
-
-    workshop.attendees.push(req.user._id);
-    await workshop.save();
-
-    res.json(workshop);
+    return res.status(409).json({ error: 'This workshop is full' });
   } catch (err) {
     console.error('Attendance Error:', err);
     res.status(500).json({ error: 'Failed to attend' });
@@ -733,11 +783,10 @@ export function readThemeChoice(): ThemeChoice {
     summary:
       'A Next.js and Supabase app for growing a professional network and running a job search: a daily outreach queue, a research assistant that quotes its sources, verified job postings, and an applications board.',
     role: 'Solo project, design to deployment',
-    team: 'Built on my own. All 264 commits in the repository are mine.',
-    highlight: '1,564 unit tests, 305 database tests, 264 commits',
-    result:
-      'Built solo over 264 commits, with 1,564 unit tests, including one that checks pending invitations never count as connections',
-    cardProof: 'Solo · 264 commits · 1,564 unit tests',
+    team: `Built on my own. All ${facts.networkGrowth.commits} commits in the repository are mine.`,
+    highlight: `1,564 unit tests, 305 database tests, ${facts.networkGrowth.commits} commits`,
+    result: `Built solo over ${facts.networkGrowth.commits} commits, with 1,564 unit tests, including one that checks pending invitations never count as connections`,
+    cardProof: `Solo · ${facts.networkGrowth.commits} commits · 1,564 unit tests`,
     cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
     signal: {
       ownership:
@@ -819,6 +868,7 @@ export function readThemeChoice(): ThemeChoice {
       'Playwright',
       'axe-core',
       'Git',
+      'GitHub Actions',
       'Claude Code',
     ],
     mainStack: ['Next.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Playwright'],
@@ -1029,9 +1079,9 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'A MERN notes app with create, edit, and delete, plus a Redis sliding-window rate limiter that returns HTTP 429 and a matching screen in the UI.',
     role: 'Solo project',
     team: 'Built on my own.',
-    highlight: '50 requests per 60 seconds, then HTTP 429',
-    result: 'Refuses extra requests after 50 a minute, so it cannot be overloaded',
-    cardProof: 'Refuses extra requests after 50 a minute',
+    highlight: '50 requests per visitor per 60 seconds, then HTTP 429',
+    result: 'Refuses a visitor’s requests after 50 a minute, so no one can overload it for everyone else',
+    cardProof: 'Refuses a visitor’s requests after 50 a minute',
     preview: {
       file: '~/thinkboard',
       lines: ['$ open mern-thinkboard-plum.vercel.app', '# refuses extra requests after 50 a minute'],
@@ -1067,7 +1117,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     howItWorks: [
       'You press a button on the page, such as Save.',
       'The page sends your request to the server.',
-      'The server first asks a counting service whether there have been too many requests in the last minute. The limit is 50.',
+      'The server first asks a counting service whether you have sent too many requests in the last minute. The limit is 50 for each visitor.',
       'If there have been too many, the server says no and the page shows the slow-down screen.',
       'If not, the server saves the change to the database.',
       'The page updates and a small message confirms what happened.',
@@ -1078,13 +1128,22 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'Added Upstash Redis sliding-window rate limiting as Express middleware: 50 requests per 60 seconds, then HTTP 429.',
       'Handled 429 in the interface with a dedicated rate-limited screen instead of a generic error.',
       'Required title and content in both the form and the Mongoose schema, and added toast messages so every create, edit, and delete reports its result.',
+      {
+        text: 'Later fixed the fairness bug the lab on this site reproduces: the limiter now keys each visitor by IP address instead of one shared key, and a note missing a field gets a 400 naming it instead of a generic 500, with tests that need no database or Redis account.',
+        links: [
+          {
+            label: 'Commit',
+            href: 'https://github.com/ShervinBabaei2007/thinkboard/commit/7a84117d60c2c2c10e8b00ea8c547182e6b784e8',
+          },
+        ],
+      },
     ],
     outcome:
       'A working notes app where every action gives clear feedback, and the API protects itself (and the Upstash free tier) from bursts of requests.',
     tradeoff:
-      'The limiter uses one fixed key, so all visitors share a single 50-request budget. That kept the code to a few lines and protects the free-tier quota, but one busy client can lock everyone out. Keying by IP address or user would isolate them, at the cost of more Redis keys.',
+      'The limiter first used one fixed key, so all visitors shared a single 50-request budget. That kept the code to a few lines and protected the free-tier quota, but one busy client could lock everyone out. It now keys by IP address, which isolates visitors at the cost of one Redis key each. Visitors behind one shared address, such as an office network, still share a budget.',
     learned: 'A rate limiter is only as fair as its key. Choosing what to count matters as much as the limit itself.',
-    next: 'Key the limiter by IP, and return 400 with the field name when Mongoose validation fails. Right now a missing title falls through to a generic 500.',
+    next: 'Run the new backend tests on every push, and show the field named in the 400 answer next to that field in the form instead of in a general message.',
     architecture: [
       { label: 'React + Tailwind', detail: 'Axios client, toasts' },
       { label: 'Rate limiter', detail: 'Upstash Redis, sliding window' },
@@ -1123,7 +1182,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       href: 'https://github.com/ShervinBabaei2007/thinkboard/blob/main/backend/src/middleware/rateLimiter.js',
       language: 'js',
       caption:
-        'Every request goes through this check first. It counts requests and turns away any beyond 50 per minute. It counts everyone together under one key, which is the trade-off described below. When no Upstash credentials are set, as in local development, the check is skipped.',
+        'Every request goes through this check first. It counts each visitor’s requests and turns away any beyond 50 per minute. It used to count everyone together under one key, "my-rate-limit"; the lab below shows what that did. When no Upstash credentials are set, as in local development, the check is skipped.',
       code: `// config/upstash.js: 50 requests per 60 seconds, sliding window
 const rateLimit = enabled
   ? new Ratelimit({
@@ -1133,22 +1192,37 @@ const rateLimit = enabled
   : null;
 
 // middleware/rateLimiter.js
-const ratelimiter = async (req, res, next) => {
-  if (!ratelimit) return next(); // Upstash not configured, skip rate limiting
+// The visitor's address. On Vercel the platform overwrites x-forwarded-for, so its first entry is the client;
+// anywhere else the header could be sent by the client itself, so the socket address is used instead.
+export function clientIp(req) {
+  const forwarded = process.env.VERCEL && req.headers["x-forwarded-for"];
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return req.ip || req.socket?.remoteAddress || "unknown";
+}
 
-  try {
-    const { success } = await ratelimit.limit("my-rate-limit");
-    if (!success) {
-      return res.status(429).json({
-        message: "Too many requests, please try again later",
-      });
+// Each visitor gets their own window: one shared key let a single visitor use up everyone's requests.
+export function createRateLimiter(limiter) {
+  return async (req, res, next) => {
+    if (!limiter) return next(); // Upstash not configured, skip rate limiting
+
+    try {
+      const { success } = await limiter.limit(\`notes:\${clientIp(req)}\`);
+
+      if (!success) {
+        return res.status(429).json({
+          message: "Too many requests, please try again later",
+        });
+      }
+
+      next();
+    } catch (error) {
+      console.log("Rate limit error", error);
+      next(error);
     }
-    next();
-  } catch (error) {
-    console.log("Rate limit error", error);
-    next(error);
-  }
-};`,
+  };
+}
+
+export default createRateLimiter(ratelimit);`,
     },
   },
   {

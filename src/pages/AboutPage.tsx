@@ -48,7 +48,7 @@ const stories: { title: string; text: ReactNode; link?: { to: string; label: str
   },
   {
     title: 'Reviewing my own code',
-    text: 'Rereading SkillMatch’s attend route months later, I found a race: the seat limit only lived in a disabled button, so two people could take the last seat at once. I wrote up a one-query fix and the test that would prove it. It is not merged yet, and the case study says so.',
+    text: 'Rereading SkillMatch’s attend route months later, I found a race: the seat limit only lived in a disabled button, so two people could take the last seat. I wrote it up, then fixed it with one atomic query and a test that sends eight sign-ups for a single seat at the same moment.',
     link: { to: '/writeups/skillmatch-attend-race-condition', label: 'Read the race condition' },
   },
 ]

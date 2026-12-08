@@ -78,8 +78,8 @@ const faqs: Faq[] = [
         <p>
           On Network Growth Assistant that is {facts.tests.unit.toLocaleString('en-CA')} unit tests,{' '}
           {facts.tests.database} tests that run inside the database, and Playwright browser tests with accessibility
-          checks. One unit test fails if a pending invitation ever counts as a connection. I run these locally; that
-          repository has no hosted CI.
+          checks. One unit test fails if a pending invitation ever counts as a connection. GitHub Actions runs the unit
+          tests on every push; the database and browser tests need a local Supabase, so I run those before merging.
         </p>
         <p>
           {link('/work/signaldesk', 'SignalDesk')}’s {signaldesk.backendTests} backend and {signaldesk.frontendTests}{' '}

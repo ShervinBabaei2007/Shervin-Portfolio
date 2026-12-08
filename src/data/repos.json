@@ -14,16 +14,16 @@
         "typescript"
       ],
       "stars": 0,
-      "pushedAt": "2026-11-22T02:07:43Z",
+      "pushedAt": "2026-12-08T20:43:24Z",
       "createdAt": "2026-10-10T04:58:52Z",
-      "commits": 264,
+      "commits": 265,
       "thumbnail": "/repos/Network-Growth-Assistance.webp",
       "score": 18.1
     },
     {
       "name": "SignalDesk",
       "url": "https://github.com/ShervinBabaei2007/SignalDesk",
-      "description": "AI-powered News Intelligence and Cross-Source Analysis Platform",
+      "description": "Reads dozens of news sites, groups the reports that cover the same event, and shows where outlets agree and where they differ.",
       "language": "Python",
       "homepage": "https://signaldesk-lemon.vercel.app",
       "topics": [
@@ -34,9 +34,9 @@
         "typescript"
       ],
       "stars": 0,
-      "pushedAt": "2026-11-14T23:04:52Z",
+      "pushedAt": "2026-12-08T20:43:17Z",
       "createdAt": "2026-11-14T01:32:41Z",
-      "commits": 67,
+      "commits": 68,
       "thumbnail": "/repos/SignalDesk.webp",
       "score": 15.4
     },
@@ -78,6 +78,26 @@
       "score": 13.1
     },
     {
+      "name": "thinkboard",
+      "url": "https://github.com/ShervinBabaei2007/thinkboard",
+      "description": "A notes app with a REST API that stays steady under load: rate limiting, checks on both ends, and a cache in front of the database.",
+      "language": "JavaScript",
+      "homepage": "https://mern-thinkboard-plum.vercel.app",
+      "topics": [
+        "express",
+        "mongodb",
+        "nodejs",
+        "react",
+        "redis"
+      ],
+      "stars": 0,
+      "pushedAt": "2026-12-08T20:43:22Z",
+      "createdAt": "2026-03-28T17:32:16Z",
+      "commits": 19,
+      "thumbnail": "/repos/thinkboard.webp",
+      "score": 12.5
+    },
+    {
       "name": "linklocker",
       "url": "https://github.com/ShervinBabaei2007/linklocker",
       "description": "A link shortener running on a real server: HTTPS, a reverse proxy, click tracking and Google sign-in.",
@@ -98,29 +118,9 @@
       "score": 12.5
     },
     {
-      "name": "thinkboard",
-      "url": "https://github.com/ShervinBabaei2007/thinkboard",
-      "description": "A notes app with a REST API that stays steady under load: rate limiting, checks on both ends, and a cache in front of the database.",
-      "language": "JavaScript",
-      "homepage": "https://mern-thinkboard-plum.vercel.app",
-      "topics": [
-        "express",
-        "mongodb",
-        "nodejs",
-        "react",
-        "redis"
-      ],
-      "stars": 0,
-      "pushedAt": "2026-11-10T14:47:27Z",
-      "createdAt": "2026-03-28T17:32:16Z",
-      "commits": 18,
-      "thumbnail": "/repos/thinkboard.webp",
-      "score": 12.4
-    },
-    {
       "name": "SkillMatch",
       "url": "https://github.com/ShervinBabaei2007/SkillMatch",
-      "description": "Full-stack educational marketplace with JWT-based RBAC, GitHub Actions/Jira CI/CD, and automated Vercel deployments. Built in a 4-week Agile sprint.",
+      "description": "A workshop board where instructors post sessions and students claim a seat, with waitlists, QR check-in and a separate view for each role.",
       "language": "TypeScript",
       "homepage": "https://skillmatch-web.vercel.app/",
       "topics": [
@@ -131,11 +131,11 @@
         "typescript"
       ],
       "stars": 0,
-      "pushedAt": "2026-11-10T03:46:29Z",
+      "pushedAt": "2026-12-08T20:43:20Z",
       "createdAt": "2026-05-22T18:23:25Z",
-      "commits": 15,
+      "commits": 16,
       "thumbnail": "/repos/SkillMatch.webp",
-      "score": 12.1
+      "score": 12.2
     },
     {
       "name": "warriors-path",

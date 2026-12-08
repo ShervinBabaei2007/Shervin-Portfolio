@@ -34,7 +34,7 @@ const rows: Row[] = [
     to: '/lab',
     label: 'ThinkBoard · interactive',
     title: 'Can one visitor use up everyone’s requests?',
-    text: 'I gave every visitor the same rate-limit key. Try the two-visitor demo to see what happened.',
+    text: 'I gave every visitor the same rate-limit key. Try the two-visitor demo to see what happened, and how the fix behaves.',
     action: 'Try it',
   },
 ]

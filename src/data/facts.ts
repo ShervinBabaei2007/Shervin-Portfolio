@@ -7,8 +7,10 @@ export const facts = {
   hackathon: { name: 'Hack the Break 2026', placement: 'Top 6 of 36', teams: 36 },
   /** Network Growth Assistant, my solo project: `vitest run` and the pgTAP plans in supabase/tests (2026-12-04). */
   tests: { unit: 1564, database: 305 },
-  /** SignalDesk, solo: the latest GitHub Actions run (Nov 14, 2026) and the repository's commit count. */
-  signaldesk: { backendTests: 230, frontendTests: 99, commits: 67 },
+  /** Network Growth Assistant: the repository's commit count, every one mine (git log, 2026-12-08). */
+  networkGrowth: { commits: 265 },
+  /** SignalDesk, solo: the latest GitHub Actions run (Dec 8, 2026, run 48156983734) and the repository's commit count. */
+  signaldesk: { backendTests: 233, frontendTests: 99, commits: 68 },
   /** SkillMatch team repo (checked against the GitHub API, 2026-05-22 snapshot): my commits and merged PRs out of the team's. */
   skillmatch: { myCommits: 105, teamCommits: '199', myMergedPrs: 28, teamMergedPrs: 64, teamSize: 3 },
   /** Tu-Do team repo (GitHub search for merged PRs, checked 2026-12-04): mine out of the team's. */

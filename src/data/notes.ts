@@ -51,7 +51,7 @@ const entries: Note[] = [
         type: 'p',
         text: 'SkillMatch shows how full a workshop is and disables the Attend button once every seat is taken. It looks correct when you click through it alone. The problem only appears when two people act at nearly the same moment.',
       },
-      { type: 'h2', text: 'What the route does today' },
+      { type: 'h2', text: 'What the route did' },
       {
         type: 'code',
         language: 'js',
@@ -65,7 +65,7 @@ await workshop.save();                                        // 3. write`,
       },
       {
         type: 'p',
-        text: 'The route reads the workshop, decides in JavaScript, then writes. Between step 1 and step 3, another request can run the same three steps. The server never checks the seat count at all; the only capacity check lives in the React component that disables the button.',
+        text: 'The route read the workshop, decided in JavaScript, then wrote. Between step 1 and step 3, another request could run the same three steps. The server never checked the seat count at all; the only capacity check lived in the React component that disables the button.',
       },
       { type: 'h2', text: 'How two people both get the last seat' },
       {
@@ -89,7 +89,7 @@ await workshop.save();                                        // 3. write`,
       {
         type: 'code',
         language: 'js',
-        file: 'backend/routes/workshopRoutes.js (proposed)',
+        file: 'backend/routes/workshopRoutes.js (the fix as I first proposed it)',
         code: `const workshop = await Workshop.findOneAndUpdate(
   {
     _id: req.params.id,
@@ -115,12 +115,17 @@ res.json(workshop);`,
       { type: 'h2', text: 'A second bug the rewrite fixes' },
       {
         type: 'p',
-        text: 'The current owner check is `workshop.hostedBy.toString() === req.user._id`. The left side is a string and the right side is an ObjectId, so strict equality is always false and hosts can attend their own workshops. Moving the check into the query as `hostedBy: { $ne: req.user._id }` lets MongoDB compare ObjectIds properly.',
+        text: 'The old owner check was `workshop.hostedBy.toString() === req.user._id`. The left side is a string and the right side is an ObjectId, so strict equality was always false and hosts could attend their own workshops. Moving the check into the query as `hostedBy: { $ne: req.user._id }` lets MongoDB compare ObjectIds properly.',
       },
-      { type: 'h2', text: 'How I would test it' },
+      { type: 'h2', text: 'How I tested it' },
       {
         type: 'p',
-        text: 'Create a workshop with one seat, then fire two attend requests with `Promise.all` from two different users. Exactly one should get 200 and the other 409. Before the fix, both get 200. A test like that is worth more than any amount of reasoning about timing, because it fails loudly when someone later “simplifies” the query back into read-then-write.',
+        text: 'The test creates a workshop with one seat and eight users, then fires all eight attend requests at once with `Promise.all`, against a real MongoDB started in memory. Exactly one gets 200 and the other seven get 409. Run against the old route, the test fails. A test like that is worth more than any amount of reasoning about timing, because it fails loudly when someone later “simplifies” the query back into read-then-write.',
+      },
+      { type: 'h2', text: 'Update, December 2026: fixed' },
+      {
+        type: 'p',
+        text: 'The fix is now in my copy of the repository (commit `109983a`, linked from the SkillMatch case study). Two details changed from the proposal above. `$convert` with a fallback replaces `$toInt`, so a workshop with no seat count still has no limit instead of making the query fail. And when the update matches nothing, the route looks the workshop up once more only to choose the answer: 404, 403 for the host, 400 if you are already attending, or 409 if it is full. The receipt screen now shows that reason instead of treating every answer as success.',
       },
     ],
   },
@@ -136,7 +141,7 @@ res.json(workshop);`,
     body: [
       {
         type: 'p',
-        text: 'ThinkBoard limits its API to 50 requests per 60 seconds with one line: `Ratelimit.slidingWindow(50, "60 s")`. When I wrote it, “sliding window” just sounded better than “fixed window”. This note is what I found when I read the script that `@upstash/ratelimit` runs inside Redis.',
+        text: 'ThinkBoard limits its API to 50 requests per visitor per 60 seconds with one line: `Ratelimit.slidingWindow(50, "60 s")`. When I wrote it, “sliding window” just sounded better than “fixed window”. This note is what I found when I read the script that `@upstash/ratelimit` runs inside Redis.',
       },
       { type: 'h2', text: 'The problem with a fixed window' },
       {
@@ -179,7 +184,11 @@ redis.call("INCRBY", currentKey, 1)           -- allowed, count it`,
       { type: 'h2', text: 'What it taught me about my own code' },
       {
         type: 'p',
-        text: 'The algorithm was never ThinkBoard’s weak point. The key was. I pass the fixed string `"my-rate-limit"`, so every visitor shares one budget of 50. The case study page has a simulation of this exact script where you can watch one visitor’s burst lock out another, then switch to one key per visitor and see the fix.',
+        text: 'The algorithm was never ThinkBoard’s weak point. The key was. I passed the fixed string `"my-rate-limit"`, so every visitor shared one budget of 50. The case study page has a simulation of this exact script where you can watch one visitor’s burst lock out another, then switch to one key per visitor and see the fix.',
+      },
+      {
+        type: 'p',
+        text: 'Update, December 2026: ThinkBoard now does that. The key is `notes:` followed by the visitor’s IP address (commit `7a84117`, linked from the case study). On Vercel the address comes from `x-forwarded-for`, which the platform sets itself; anywhere else that header could be sent by the client, so the socket address is used instead.',
       },
     ],
   },
@@ -501,7 +510,7 @@ const linkCreationLimiter = rateLimit({
       },
       {
         type: 'p',
-        text: 'A limit per visitor only works if the app can tell visitors apart. Without the proxy setting, everyone would look like `127.0.0.1`, so all visitors would share one budget of 20. It is the same kind of mistake as the shared key in my ThinkBoard limiter, with a different cause.',
+        text: 'A limit per visitor only works if the app can tell visitors apart. Without the proxy setting, everyone would look like `127.0.0.1`, so all visitors would share one budget of 20. It is the same kind of mistake as the shared key ThinkBoard’s limiter used to have, with a different cause.',
       },
       { type: 'h2', text: 'Place 2: the sign-in cookie' },
       {
