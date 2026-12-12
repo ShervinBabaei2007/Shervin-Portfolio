@@ -17,8 +17,8 @@ export type ResumeProject = {
 }
 
 /*
- * The /resume page. Keep it word for word with public/Shervin-Babaei-Resume.pdf, which is now made
- * outside this repo (`npm run resume:pdf` would overwrite it with a print of this page).
+ * The /resume page. Keep it word for word with public/Shervin-Babaei-Resume.pdf, which is a print of this
+ * page (`npm run build && npm run resume:pdf`).
  * Every bullet matches the code and commit history of the linked repo.
  * Only list a skill if you can point to a project that uses it, and label coursework as coursework.
  */
@@ -32,6 +32,8 @@ export const resume = {
     { label: 'GitHub', href: site.github },
     { label: 'LinkedIn', href: site.linkedin },
   ] satisfies ResumeLink[],
+  summary:
+    'Vancouver-based full-stack developer studying Full-Stack Web Development at BCIT and graduating in May 2027. Experienced in building real-world applications using React, TypeScript, Node.js, Python, and PostgreSQL, with a focus on software engineering, backend systems, REST APIs, and AI integration. Combines strong problem-solving, team collaboration, and independent learning to build reliable, secure, and user-focused software for everyday use.',
   projects: [
     {
       name: 'Tu-Do',
@@ -44,10 +46,9 @@ export const resume = {
       stack: 'Next.js, React, TypeScript, Vitest',
       role: 'Lead Developer, BCIT client project',
       bullets: [
-        'Led development on a six-person team, organizing work into phases and coordinating changes through Git branches and pull requests.',
-        'Reworked the React task review dialog to open after contract uploads so staff could edit, accept or dismiss suggestions before adding tasks to the calendar.',
-        'Wrote Vitest unit tests to verify that completing a payment or its calendar task keeps both records in sync.',
-        'Unified theme settings across screens and added regression tests to preserve preferences saved under the previous browser storage key.',
+        'Led development on a six-person team, merging 35 of the team’s 74 pull requests and setting up one Git branch per developer, a PR template, and a Vitest suite so four developers built in parallel.',
+        'Built a React and TypeScript review dialog in Next.js that opens after each contract upload, so staff can edit, keep, or dismiss suggested tasks before they reach the shared sponsorship calendar.',
+        'Resolved all 7 client-reported issues in one pull request, and wrote Vitest unit tests that keep every contract payment and its calendar task in sync, plus regression tests for saved theme settings.',
       ],
     },
     {
@@ -62,10 +63,9 @@ export const resume = {
       stack: 'Python, FastAPI, React, TypeScript, PostgreSQL, Docker',
       role: 'Solo Developer',
       bullets: [
-        'Built a Python and FastAPI pipeline that groups RSS articles by event so readers can compare coverage across outlets in a React dashboard.',
-        'Added a rule-based comparison that flags conflicting figures only when at least two outlets report values more than 5% apart.',
-        'Validated feed URLs to block requests to private networks and mitigate server-side request forgery (SSRF).',
-        'Automated FastAPI integration tests with pytest and GitHub Actions.',
+        'Engineered a Python and FastAPI pipeline that clusters RSS articles into stories by headline wording, so readers can compare one event’s coverage across outlets in a React and TypeScript dashboard.',
+        'Implemented a rule-based claim comparison in Python that flags conflicting figures only when two or more outlets differ by over 5%, showing each outlet’s figure as evidence instead of a single verdict.',
+        'Blocked server-side request forgery (SSRF) by validating every feed URL against private IP ranges, and automated 233 backend pytest tests and 99 frontend tests that run in a GitHub Actions CI workflow.',
       ],
     },
     {
@@ -80,9 +80,9 @@ export const resume = {
       stack: 'Next.js, TypeScript, PostgreSQL, Supabase',
       role: 'Solo Developer',
       bullets: [
-        'Designed a relational schema in PostgreSQL with composite foreign keys so invitations can only reference candidates belonging to the same user.',
-        'Applied row-level security (RLS) in Supabase and wrote pgTAP tests to check that users cannot read or modify each other’s records.',
-        'Added unit tests to keep pending, declined and withdrawn invitations out of connection counts. Integrated axe accessibility checks into Playwright end-to-end tests.',
+        'Designed a PostgreSQL schema with composite foreign keys so an invitation can only reference candidates owned by the same user, enforcing data ownership in the database layer instead of in app code.',
+        'Enabled Supabase row-level security (RLS) on every table and wrote 305 SQL database tests that prove one signed-in user cannot read, edit, or delete another user’s rows in shared PostgreSQL tables.',
+        'Wrote Vitest unit tests that keep pending, declined, and withdrawn invitations out of connection counts, and added automated axe-core accessibility checks to the Playwright end-to-end (E2E) test suite.',
       ],
     },
     {
@@ -97,22 +97,22 @@ export const resume = {
       stack: 'Node.js, Express, MongoDB',
       role: 'Backend & DevOps Lead, BCIT team project',
       bullets: [
-        'Built RESTful APIs in Node.js and Express with JWT authentication and MongoDB storage for publishing workshops, registering attendees and submitting reviews.',
-        'Passed the workshop price through checkout so receipt totals reflect the price and number of tickets.',
+        'Built RESTful Node.js and Express APIs with JWT-protected routes and MongoDB storage for publishing workshops, registering attendees, and posting reviews, merging 28 of the team’s 64 pull requests.',
+        'Fixed a last-seat overbooking race in a fork of the app with one atomic MongoDB update, verified by a Node.js test in which 8 simultaneous sign-ups for a one-seat workshop end in exactly one booking.',
       ],
     },
   ] as ResumeProject[],
   skills: [
-    ['Languages & frontend', 'TypeScript, JavaScript, Python, SQL, HTML, CSS, React, Next.js'],
-    ['Backend & data', 'Node.js, Express, FastAPI, RESTful APIs, JWT, PostgreSQL, Supabase, MongoDB'],
-    ['Testing & delivery', 'Vitest, pytest, pgTAP, Playwright, axe, Git, GitHub Actions (CI), Docker'],
+    ['Languages & frontend', 'JavaScript, TypeScript, Python, SQL, React, Next.js, HTML5, CSS3, Tailwind CSS'],
+    ['Backend & databases', 'Node.js, REST APIs, PostgreSQL, Express, MongoDB, FastAPI, Redis, Supabase'],
+    ['Tools & testing', 'Git, GitHub, Docker, GitHub Actions (CI), Playwright, pytest, Vitest, Vercel, Figma'],
   ] as [string, string][],
   education: {
     school: 'British Columbia Institute of Technology (BCIT)',
     gpa: `${facts.gpa} average`,
     date: `Expected ${site.graduation}`,
     program: site.program,
-    coursework: 'Data Structures & Algorithms, Object-Oriented Programming and Agile Software Development',
-    award: `${facts.hackathon.name}, ${facts.hackathon.placement.toLowerCase()} teams`,
+    coursework: 'Agile Software Development (Scrum), Web Databases (MySQL), Object-Oriented Programming',
+    award: `${facts.hackathon.name} hackathon, ${facts.hackathon.placement.toLowerCase()} teams`,
   },
 }

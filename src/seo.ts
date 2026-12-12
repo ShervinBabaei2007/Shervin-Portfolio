@@ -24,7 +24,7 @@ const person = {
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Vancouver', addressRegion: 'BC', addressCountry: 'CA' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'British Columbia Institute of Technology' },
-  image: `${site.url}/about/portrait-c-720.jpg`,
+  image: `${site.url}/about/portrait-a-480.jpg`,
   sameAs: [site.github, site.linkedin],
   knowsAbout: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'Redis', 'Python'],
 }

@@ -19,15 +19,15 @@ const ink = 'text-[var(--resume-ink)]'
 const onwardLink =
   'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
-const section = 'mt-7 print:mt-[10pt]'
+const section = 'mt-7 print:mt-[9pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
   accent,
   "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-[15px] leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[5pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
 )
 // Plain strings, not cn: tailwind-merge would drop the leading-* when a text-* size follows it.
-const body = 'text-[15px] leading-[1.5] print:text-[10.5pt] print:leading-[1.24]'
-const small = 'text-[14px] leading-[1.5] print:text-[10pt] print:leading-[1.24]'
+const body = 'text-[15px] leading-[1.5] print:text-[10.5pt] print:leading-[1.2]'
+const small = 'text-[14px] leading-[1.5] print:text-[10pt] print:leading-[1.2]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
 const rowDate = `${small} whitespace-nowrap`
 
@@ -51,7 +51,7 @@ function ResumePage() {
         </a>
       </div>
 
-      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0">
+      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.2]">
         <header className="text-center">
           <h1
             id="resume-title"
@@ -63,16 +63,19 @@ function ResumePage() {
             {resume.name}
           </h1>
           <p className="mt-1 text-[18px] font-bold print:mt-[2pt] print:text-[13pt]">{resume.title}</p>
-          <p className="mt-0.5 text-[15.5px] print:mt-[1pt] print:text-[11pt]">{resume.location}</p>
+          {/* The location leads the contact line, which keeps the summary on the same single page. On a phone it
+              takes its own line, so no dot is left hanging where the line wraps. */}
           <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[15px] print:mt-[3pt] print:gap-x-[9pt] print:text-[10.5pt]">
+            <span className="max-[620px]:basis-full">{resume.location}</span>
             {resume.links.map((item, index) => (
               <Fragment key={item.href}>
-                {index > 0 && (
-                  <span
-                    className="rounded-full border-[1.5px] border-[var(--resume-dot)] print:border-[1pt]"
-                    aria-hidden="true"
-                  />
-                )}
+                <span
+                  className={cn(
+                    'rounded-full border-[1.5px] border-[var(--resume-dot)] print:border-[1pt]',
+                    index === 0 && 'max-[620px]:hidden',
+                  )}
+                  aria-hidden="true"
+                />
                 <a
                   className={link}
                   href={item.href}
@@ -85,6 +88,13 @@ function ResumePage() {
           </p>
         </header>
 
+        <section className={section} aria-labelledby="resume-summary">
+          <h2 id="resume-summary" className={sectionHeading}>
+            Professional Summary
+          </h2>
+          <p className={body}>{resume.summary}</p>
+        </section>
+
         {/* Graduating in May 2027: education first says new grad before the projects show the work. */}
         <section className={section} aria-labelledby="resume-education">
           <h2 id="resume-education" className={sectionHeading}>
@@ -94,10 +104,18 @@ function ResumePage() {
             <strong className="text-[17px] font-bold print:text-[12pt]">{resume.education.school}</strong>
             <span className={rowDate}>{resume.education.date}</span>
           </div>
-          <p className={cn(body, 'mt-1 whitespace-pre-wrap print:mt-[2pt]')}>
-            {[resume.education.program, resume.education.gpa, resume.education.award].join('  |  ')}
+          {/* The program and average share a row like the school and date; the rest read as "Label: value" lines,
+              the same pattern as the skills. */}
+          <div className={cn(rowSplit, 'mt-0.5 print:mt-[1pt]')}>
+            <span className={body}>{resume.education.program}</span>
+            <span className={rowDate}>{resume.education.gpa}</span>
+          </div>
+          <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
+            <b className="font-bold">Relevant coursework:</b> {resume.education.coursework}
           </p>
-          <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>Coursework includes {resume.education.coursework}.</p>
+          <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
+            <b className="font-bold">Award:</b> {resume.education.award}
+          </p>
         </section>
 
         <section className={section} aria-labelledby="resume-projects">
@@ -105,7 +123,7 @@ function ResumePage() {
             Selected Projects
           </h2>
           {resume.projects.map((project, index) => (
-            <div className={cn(index > 0 && 'mt-5 print:mt-[8pt]', 'print:break-inside-avoid')} key={project.name}>
+            <div className={cn(index > 0 && 'mt-5 print:mt-[6pt]', 'print:break-inside-avoid')} key={project.name}>
               {/* Title and date share the first row; role, tools and links share the second, so a long title can
                   never push the date down and the links always stay together on the right. */}
               <div className={rowSplit}>
@@ -143,7 +161,7 @@ function ResumePage() {
               </div>
               <ul className="mt-1.5 list-disc pl-5 marker:text-[var(--resume-accent)] print:mt-[2pt] print:pl-[13pt]">
                 {project.bullets.map((bullet) => (
-                  <li key={bullet} className={cn(body, 'my-1 print:my-[2pt]')}>
+                  <li key={bullet} className={cn(body, 'my-1 print:my-[1pt]')}>
                     {bullet}
                   </li>
                 ))}
@@ -158,19 +176,9 @@ function ResumePage() {
           </h2>
           <dl className="grid gap-1 print:gap-[2pt]">
             {resume.skills.map(([label, value]) => (
-              <div
-                key={label}
-                className={cn(
-                  body,
-                  'grid grid-cols-[13rem_1fr] gap-x-2 gap-y-0.5 max-[620px]:grid-cols-1 print:grid-cols-[122pt_1fr]',
-                )}
-              >
-                {/* The hidden colon keeps "Label: skills" together when the page is read as plain text. */}
-                <dt className="font-bold">
-                  {label}
-                  <span className="sr-only">: </span>
-                </dt>
-                <dd>{value}</dd>
+              // One line of running text per row, not two columns, so a resume parser keeps each label with its skills.
+              <div key={label} className={body}>
+                <dt className="inline font-bold">{label}:</dt> <dd className="inline">{value}</dd>
               </div>
             ))}
           </dl>

@@ -2,6 +2,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bug,
+  ChevronLeft,
+  ChevronRight,
   Database,
   FlaskConical,
   GitBranch,
@@ -15,7 +17,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import GitHubActivity from '@/components/about/GitHubActivity'
 import QuickAnswers, { quickAnswerCount } from '@/components/about/QuickAnswers'
@@ -31,17 +33,20 @@ import { toolkit } from '@/data/skills'
 import { portraitSrcSet } from '@/lib/portraits'
 import { cn } from '@/lib/utils'
 
-// public/about/portrait-*, all 4:5. Widths are the generated files, smallest first.
+// public/about/portrait-*, all 4:5. Widths are the generated files, smallest first. `wideCrop` frames the head in the
+// 4:3 crop used under 900px, where each photo's face sits at a different height.
 const photos = [
   {
     name: 'portrait-c',
     alt: 'Shervin Babaei in an olive zip hoodie on a rocky shoreline, with the water and the bay behind him',
     widths: [480, 720],
+    wideCrop: 'max-[899px]:object-[50%_18%]',
   },
   {
     name: 'portrait-a',
     alt: 'Shervin Babaei outdoors in a grey hoodie, in front of a carved wooden totem',
     widths: [320, 480],
+    wideCrop: 'max-[899px]:object-[50%_42%]',
   },
 ] as const
 
@@ -207,55 +212,113 @@ const groupIcons: Record<(typeof toolkit.groups)[number]['id'], LucideIcon> = {
   more: Wrench,
 }
 
-/** The photo, with a thumbnail for each to switch between them. */
-function PortraitPicker() {
+const arrowButton =
+  'grid size-11 cursor-pointer place-items-center rounded-full border border-foreground/20 bg-transparent text-foreground transition-colors hover:border-foreground disabled:cursor-default disabled:opacity-35 disabled:hover:border-foreground/20'
+
+/** The photos as a carousel: swipe, scroll sideways, or use the arrows and dots, and each photo snaps into place. */
+function PortraitCarousel() {
   const [active, setActive] = useState(0)
-  const photo = photos[active]
+  const track = useRef<HTMLDivElement>(null)
   // The figure is at most 400px wide, and the page width minus its gutters on a phone.
   const sizes = '(min-width: 900px) 400px, calc(100vw - 32px)'
+  const show = (index: number) => {
+    const element = track.current
+    if (!element) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    element.scrollTo({ left: index * element.clientWidth, behavior: reduced ? 'auto' : 'smooth' })
+  }
+  // The photo nearest the start is the current one, however the visitor got there.
+  const onScroll = () => {
+    const element = track.current
+    if (element) setActive(Math.round(element.scrollLeft / element.clientWidth))
+  }
   return (
-    // Stacked under 900px, the photo leads the page in a wide crop; the second photo is for the side-by-side layout.
-    <figure className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[899px]:order-first max-[899px]:max-w-none min-[900px]:justify-self-end">
-      <picture key={photo.name}>
-        <source type="image/avif" srcSet={portraitSrcSet(photo.name, photo.widths, 'avif')} sizes={sizes} />
-        <source type="image/webp" srcSet={portraitSrcSet(photo.name, photo.widths, 'webp')} sizes={sizes} />
-        <img
-          src={`/about/${photo.name}-${photo.widths[1]}.jpg`}
-          srcSet={portraitSrcSet(photo.name, photo.widths, 'jpg')}
-          sizes={sizes}
-          width={photo.widths[1]}
-          height={photo.widths[1] * 1.25}
-          alt={photo.alt}
-          fetchPriority={active === 0 ? 'high' : undefined}
-          decoding="async"
-          className="block aspect-[4/5] w-full rounded-md bg-surface-hover object-cover max-[899px]:aspect-[4/3] max-[899px]:rounded-lg max-[899px]:object-[50%_30%]"
-        />
-      </picture>
-      <div role="group" aria-label="Choose a photo" className="mt-3 flex gap-2 max-[899px]:hidden">
-        {photos.map((thumb, index) => (
-          <button
-            key={thumb.name}
-            type="button"
-            aria-pressed={index === active}
-            aria-label={`Photo ${index + 1}`}
-            onClick={() => setActive(index)}
-            className="h-14 flex-1 cursor-pointer overflow-hidden rounded-[4px] border-2 border-transparent bg-surface-hover p-0 aria-pressed:border-foreground"
+    // Stacked under 900px, the carousel leads the page in a wide crop.
+    <figure
+      aria-roledescription="carousel"
+      aria-label="Photos of Shervin"
+      className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[899px]:order-first max-[899px]:max-w-none min-[900px]:justify-self-end"
+    >
+      <div
+        ref={track}
+        onScroll={onScroll}
+        role="region"
+        aria-label="Photos. Scrolls sideways."
+        // A scrollable area must be reachable by keyboard (WCAG 2.1.1); the arrow keys then move between photos.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-md bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-[899px]:rounded-lg [&::-webkit-scrollbar]:hidden"
+      >
+        {photos.map((photo, index) => (
+          <div
+            key={photo.name}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${photos.length}`}
+            className="w-full flex-none snap-center snap-always"
           >
-            {/* A 240px copy: the buttons draw each photo about 130px wide. */}
-            <picture className="block size-full">
-              <source type="image/avif" srcSet={`/about/${thumb.name}-240.avif`} />
+            <picture>
+              <source type="image/avif" srcSet={portraitSrcSet(photo.name, photo.widths, 'avif')} sizes={sizes} />
+              <source type="image/webp" srcSet={portraitSrcSet(photo.name, photo.widths, 'webp')} sizes={sizes} />
               <img
-                src={`/about/${thumb.name}-240.webp`}
-                alt=""
-                width={240}
-                height={300}
-                loading="lazy"
+                src={`/about/${photo.name}-${photo.widths[1]}.jpg`}
+                srcSet={portraitSrcSet(photo.name, photo.widths, 'jpg')}
+                sizes={sizes}
+                width={photo.widths[1]}
+                height={photo.widths[1] * 1.25}
+                alt={photo.alt}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                loading={index === 0 ? undefined : 'lazy'}
                 decoding="async"
-                className="block size-full object-cover object-[50%_22%]"
+                draggable={false}
+                className={cn(
+                  'block aspect-[4/5] w-full object-cover select-none max-[899px]:aspect-[4/3]',
+                  photo.wideCrop,
+                )}
               />
             </picture>
-          </button>
+          </div>
         ))}
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div role="group" aria-label="Choose a photo" className="flex">
+          {photos.map((photo, index) => (
+            <button
+              key={photo.name}
+              type="button"
+              aria-label={`Photo ${index + 1}`}
+              aria-current={index === active ? 'true' : undefined}
+              onClick={() => show(index)}
+              className="group grid h-11 min-w-8 cursor-pointer place-items-center border-0 bg-transparent p-0"
+            >
+              {/* The current photo's dot stretches into a bar; the button around it stays touch-sized. */}
+              <span
+                aria-hidden="true"
+                className="block h-2 w-2 rounded-full bg-foreground/25 transition-[width,background-color] duration-300 group-hover:bg-foreground/50 group-aria-[current=true]:w-6 group-aria-[current=true]:bg-foreground"
+              />
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-label="Previous photo"
+            disabled={active === 0}
+            onClick={() => show(active - 1)}
+            className={arrowButton}
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next photo"
+            disabled={active === photos.length - 1}
+            onClick={() => show(active + 1)}
+            className={arrowButton}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </figure>
   )
@@ -330,7 +393,7 @@ function AboutPage() {
         size="medium"
         title="When something works, I still want to know why."
         lead={`I'm Shervin, a full-stack developer based in ${site.availability.home} with a curiosity for what happens beneath the interface.`}
-        aside={<PortraitPicker />}
+        aside={<PortraitCarousel />}
       >
         <div className="mt-5 grid max-w-[64ch] gap-4 text-base leading-[1.65] text-text-body [&_p]:m-0">
           <p>

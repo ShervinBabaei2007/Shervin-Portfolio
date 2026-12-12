@@ -294,11 +294,20 @@ test('the About page tells the story, lists the tools, and answers employer ques
   await expect(page.locator('#connect')).toHaveCount(0)
   await hydrated(page)
   // Two photos, and the one in the red polo is not among them.
+  // They sit in a carousel: the dots, the arrows and scrolling sideways all move between them.
   const photos = page.getByRole('group', { name: 'Choose a photo' }).getByRole('button')
   await expect(photos).toHaveCount(2)
   await expect(page.locator('img[alt*="red polo"]')).toHaveCount(0)
-  await photos.nth(1).click()
-  await expect(photos.nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(photos.nth(0)).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('button', { name: 'Previous photo' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Next photo' }).click()
+  await expect(photos.nth(1)).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('button', { name: 'Next photo' })).toBeDisabled()
+  await photos.nth(0).click()
+  await expect(photos.nth(0)).toHaveAttribute('aria-current', 'true')
+  const track = page.getByRole('region', { name: 'Photos. Scrolls sideways.' })
+  await track.evaluate((element) => element.scrollTo({ left: element.clientWidth }))
+  await expect(photos.nth(1)).toHaveAttribute('aria-current', 'true')
   // Eight questions, none open until asked, and opening one closes the other.
   const questions = page.locator('#quick-answers').getByRole('button', { expanded: false })
   await expect(questions).toHaveCount(8)
@@ -2078,19 +2087,27 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume leads with education, then projects, and reads cleanly as text', async ({ page }) => {
+test('the resume leads with a summary and education, then projects, and reads cleanly as text', async ({ page }) => {
   await page.goto('/resume')
-  // A new grad: education first, then the projects and skills. No summary.
-  await expect(page.locator('main h2')).toHaveText(['Education', 'Selected Projects', 'Technical Skills'])
+  // A new grad: a short summary and education first, then the projects and skills.
+  await expect(page.locator('main h2')).toHaveText([
+    'Professional Summary',
+    'Education',
+    'Selected Projects',
+    'Technical Skills',
+  ])
+  await expect(page.getByRole('region', { name: 'Professional Summary' })).toContainText(
+    'Vancouver-based full-stack developer studying Full-Stack Web Development at BCIT and graduating in May 2027.',
+  )
   const skills = page.getByRole('region', { name: 'Technical Skills' })
-  await expect(skills).toContainText('Backend & data: Node.js')
+  await expect(skills).toContainText('Backend & databases: Node.js')
   await expect(skills).toContainText('GitHub Actions (CI)')
+  await expect(skills).not.toContainText(/pgTAP|axe/)
   const main = page.locator('main')
   await expect(main.locator('header')).toContainText('Vancouver, BC')
-  await expect(main).toContainText(
-    'Led development on a six-person team, organizing work into phases and coordinating changes through Git branches and pull requests.',
-  )
-  await expect(main).toContainText('Hack the Break 2026, top 6 of 36 teams')
+  await expect(main).toContainText('Led development on a six-person team, merging 35 of the team’s 74 pull requests')
+  await expect(main).toContainText('Award: Hack the Break 2026 hackathon, top 6 of 36 teams')
+  await expect(main).toContainText('Relevant coursework: Agile Software Development (Scrum)')
   await expect(main).not.toContainText('Teammates built the contract-reading prototype')
   await expect(main).toContainText('server-side request forgery (SSRF)')
   await expect(main).toContainText('composite foreign keys')

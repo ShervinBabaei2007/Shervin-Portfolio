@@ -79,7 +79,7 @@ const photos = [
   },
 ]
 
-// The photo picker's buttons draw each photo about 130px wide, so a 240px copy covers 2x screens.
+// The photo picker's buttons draw each photo 72px wide at 4:5, so a 240px copy covers 3x screens.
 const THUMB = 240
 
 /** Writes the picker thumbnail of one photo as AVIF and WebP. */
