@@ -100,11 +100,11 @@ function AgentShowcase() {
         </p>
         <ol className="m-0 mt-5 flex list-none flex-wrap items-center gap-2 p-0" aria-label="Skill lifecycle order">
           {skillChain.map((step, index) => (
-            <li key={step} className="flex items-center gap-2">
+            <li key={step} className="flex max-w-full min-w-0 items-center gap-2">
               <Badge
                 variant="outline"
                 className={cn(
-                  'h-8 px-3 font-mono text-[13px] font-normal',
+                  'min-h-8 max-w-full px-3 py-1 text-center font-mono text-[13px] leading-snug font-normal whitespace-normal',
                   step.startsWith('/')
                     ? 'border-primary/30 bg-primary/5 text-primary'
                     : 'border-foreground/15 bg-surface-hover text-foreground',
