@@ -90,7 +90,7 @@ const socials = [
 const navLinkClass =
   'inline-flex h-9 items-center rounded-full px-3.5 text-nav-text no-underline transition-colors hover:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-nav-active'
 const menuLinkClass =
-  'flex min-h-11 items-center rounded-md px-3 text-[15px] text-foreground no-underline transition-colors hover:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-primary'
+  'flex min-h-11 items-center rounded-md px-3 text-control text-foreground no-underline transition-colors hover:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-primary'
 
 /** The Engineering disclosure: a native button with expanded state, ordinary links, Escape and focus return. */
 function EngineeringMenu({
@@ -219,7 +219,7 @@ function SiteHeader() {
     <>
       <header className="site-header sticky top-0 z-20 grid min-h-[var(--header-height)] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-nav-border px-[max(var(--gutter),calc((100%-var(--content-max))/2))] max-[959px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-6 print:hidden">
         <Link
-          className="inline-flex min-h-11 items-center justify-self-start font-display text-[15px] font-bold tracking-[-0.02em] text-foreground no-underline min-[360px]:text-[17px] min-[960px]:text-[18px]"
+          className="inline-flex min-h-11 items-center justify-self-start font-display text-control font-bold tracking-[-0.02em] text-foreground no-underline min-[360px]:text-body min-[960px]:text-lead"
           to="/"
           aria-label="Shervin Babaei, home"
         >
@@ -231,7 +231,7 @@ function SiteHeader() {
           </span>
         </Link>
         {/* The page links sit alone in the middle; the tools (search, theme, resume) are grouped quietly on the right. */}
-        <nav className="justify-self-center text-[15px] max-[959px]:hidden" aria-label="Main navigation">
+        <nav className="justify-self-center text-control max-[959px]:hidden" aria-label="Main navigation">
           <ul className="m-0 flex list-none items-center gap-1 p-0">
             {primaryLinks.map((link) => (
               <li key={link.to}>
@@ -267,7 +267,7 @@ function SiteHeader() {
             href={site.resume.href}
             download={site.resume.filename}
             aria-label="Download resume (PDF)"
-            className="inline-flex h-11 items-center gap-1 rounded-full px-2 text-[13px] text-foreground no-underline transition-colors hover:bg-surface-hover max-[359px]:w-11 max-[359px]:justify-center min-[380px]:gap-1.5 min-[380px]:px-3 min-[380px]:text-[15px] min-[960px]:hidden"
+            className="inline-flex h-11 items-center gap-1 rounded-full px-2 text-label text-foreground no-underline transition-colors hover:bg-surface-hover max-[359px]:w-11 max-[359px]:justify-center min-[380px]:gap-1.5 min-[380px]:px-3 min-[380px]:text-control min-[960px]:hidden"
           >
             <span className="max-[359px]:sr-only">Resume</span> <Download size={15} aria-hidden="true" />
           </a>
@@ -275,7 +275,7 @@ function SiteHeader() {
             href={site.resume.href}
             download={site.resume.filename}
             aria-label="Download resume (PDF)"
-            className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-[15px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background max-[959px]:hidden"
+            className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-control text-foreground no-underline transition-colors hover:bg-foreground hover:text-background max-[959px]:hidden"
           >
             Resume <Download size={15} aria-hidden="true" />
           </a>
@@ -335,7 +335,7 @@ function SiteHeader() {
             key={to}
             to={to}
             aria-current={tabCurrent(to)}
-            className="group relative flex h-16 flex-col items-center justify-center gap-1 text-[13px] leading-none text-nav-text no-underline transition-colors active:text-foreground aria-[current]:font-medium aria-[current]:text-primary"
+            className="group relative flex h-16 flex-col items-center justify-center gap-1 text-label leading-none text-nav-text no-underline transition-colors active:text-foreground aria-[current]:font-medium aria-[current]:text-primary"
           >
             <span
               aria-hidden="true"

@@ -124,7 +124,7 @@ function GitHubActivity({ className }: { className?: string }) {
             </a>
           </div>
         </div>
-        <p className="mt-3 mb-0 text-[15px] leading-[1.65] text-pretty text-text-body">
+        <p className="mt-3 mb-0 text-control leading-[1.65] text-pretty text-text-body">
           Every public commit I authored over the last year, in my own repositories and team projects
           {capped ? ' (the year holds more than GitHub search could return, so this is a lower bound)' : ''}. Days
           follow my local time when each commit was made. Open the full history to see them day by day.

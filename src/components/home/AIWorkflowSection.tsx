@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Reveal from '@/components/shared/Reveal'
 
 const secondaryLink =
-  'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
 /** The AI workflow preview: a two-column band with the workflow story on the left and one release-review example on the right. */
 function AIWorkflowSection() {
@@ -30,7 +30,7 @@ function AIWorkflowSection() {
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   to="/ai-workflow"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
                 >
                   Explore my workflow <ArrowRight size={16} aria-hidden="true" />
                 </Link>
@@ -44,13 +44,13 @@ function AIWorkflowSection() {
               className="rounded-xl border border-foreground/15 bg-surface p-[clamp(24px,2.6vw,32px)]"
               aria-label="Release review example"
             >
-              <p className="m-0 font-mono text-[13px] tracking-[0.08em] text-primary uppercase">
+              <p className="m-0 font-mono text-label tracking-[0.08em] text-primary uppercase">
                 Traceback · Release review
               </p>
               <h3 className="mt-3 mb-0 text-[clamp(1.4rem,2.2vw,1.75rem)] leading-[1.15] tracking-[-0.03em]">
                 I caught three gaps before release.
               </h3>
-              <p className="mt-3 mb-0 text-[15px] leading-[1.6] text-text-body">
+              <p className="mt-3 mb-0 text-control leading-[1.6] text-text-body">
                 I checked the completed plan against the code, tests, and build output.
               </p>
               <div className="my-5 border-t border-foreground/15" />

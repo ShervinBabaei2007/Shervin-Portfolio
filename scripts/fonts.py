@@ -1,7 +1,7 @@
 """Trims the self-hosted variable fonts to the weights the site uses, so each visit downloads less.
 
 The Latin subsets come from the @fontsource-variable packages; this keeps every glyph and narrows the weight axis
-(Geist and JetBrains Mono to 400-700, Bricolage Grotesque to 500-700, keeping its optical-size axis), then writes
+(Geist, JetBrains Mono and Source Sans 3 to 400-700, Bricolage Grotesque to 500-700, keeping its optical-size axis), then writes
 WOFF2 files to src/assets/fonts/, which src/fonts.css loads. Re-run after upgrading a font package or using a new
 weight. Requires fontTools with brotli: pip install fonttools brotli
 Usage: python -I scripts/fonts.py
@@ -26,6 +26,7 @@ fonts = [
         (500, 700),
     ),
     ("jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", "jetbrains-mono-latin-wght-400-700.woff2", (400, 700)),
+    ("source-sans-3/files/source-sans-3-latin-wght-normal.woff2", "source-sans-3-latin-wght-400-700.woff2", (400, 700)),
 ]
 
 out.mkdir(parents=True, exist_ok=True)

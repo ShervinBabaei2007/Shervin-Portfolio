@@ -23,12 +23,12 @@ function ProjectApplications() {
                     {project?.name ?? application.slug}
                   </h3>
                 </CardTitle>
-                <CardDescription className="font-mono text-[13px] leading-[1.5] text-primary">
+                <CardDescription className="font-mono text-label leading-[1.5] text-primary">
                   {application.role}
                 </CardDescription>
               </CardHeader>
               <CardContent className="px-5">
-                <ul className="m-0 grid list-disc gap-1.5 pl-5 text-[15px] leading-[1.6] text-text-body">
+                <ul className="m-0 grid list-disc gap-1.5 pl-5 text-control leading-[1.6] text-text-body">
                   {application.points.map((point) => (
                     <li key={point}>{point}</li>
                   ))}

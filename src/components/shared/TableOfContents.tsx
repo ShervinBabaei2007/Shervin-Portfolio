@@ -24,13 +24,13 @@ function TableOfContents({ items }: { items: ContentsItem[] }) {
   if (items.length < 3) return null
   return (
     <nav aria-label="On this page" className="border-t border-foreground/15 pt-4 print:hidden">
-      <p className="m-0 mb-2 font-mono text-[13px] text-muted-foreground max-lg:hidden">On this page</p>
+      <p className="m-0 mb-2 font-mono text-label text-muted-foreground max-lg:hidden">On this page</p>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md bg-surface-hover px-4 text-left font-mono text-[13px] text-foreground lg:hidden"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md bg-surface-hover px-4 text-left font-mono text-label text-foreground lg:hidden"
       >
         <span>
           On this page <span className="text-muted-foreground">· {items.length} sections</span>
@@ -51,13 +51,13 @@ function TableOfContents({ items }: { items: ContentsItem[] }) {
                 aria-current={current ? 'location' : undefined}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  'grid min-h-[var(--target)] grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2 text-[15px] no-underline transition-colors pointer-fine:min-h-9',
+                  'grid min-h-[var(--target)] grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2 text-control no-underline transition-colors pointer-fine:min-h-9',
                   current
                     ? 'bg-surface-hover font-medium text-foreground'
                     : 'text-muted-foreground hover:bg-surface-hover hover:text-foreground',
                 )}
               >
-                <span className="font-mono text-[13px] text-primary tabular-nums">
+                <span className="font-mono text-label text-primary tabular-nums">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span>{item.label}</span>

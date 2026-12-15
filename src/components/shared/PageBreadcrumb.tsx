@@ -14,7 +14,7 @@ type Crumb = { label: string; to: string }
 /** Breadcrumb trail at the top of a detail page, ending with the current page's name. */
 function PageBreadcrumb({ trail, current }: { trail: Crumb[]; current: string }) {
   return (
-    <Breadcrumb className="py-2.5 font-mono [&_ol]:text-[13px]">
+    <Breadcrumb className="py-2.5 font-mono [&_ol]:text-label">
       <BreadcrumbList>
         {trail.map((crumb, index) => (
           <Fragment key={crumb.to}>

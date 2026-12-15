@@ -33,7 +33,7 @@ export const site = {
     term: '' as string,
     home: 'Vancouver',
     roles: 'full-time developer roles',
-    area: 'all regions',
+    area: 'relocation across Canada',
   },
 }
 

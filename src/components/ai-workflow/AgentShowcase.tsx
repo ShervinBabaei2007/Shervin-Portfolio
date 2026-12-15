@@ -18,21 +18,21 @@ function SkillCard({ skill, open, onToggle }: { skill: ReusableSkill; open: bool
         <div className="flex flex-wrap items-start justify-between gap-2">
           <CardTitle>
             <h3 className="m-0 flex flex-wrap items-center gap-2 font-display text-[1.25rem] leading-tight font-semibold tracking-[-0.02em]">
-              <Badge variant="secondary" className="font-mono text-[14px] text-primary">
+              <Badge variant="secondary" className="font-mono text-meta text-primary">
                 {skill.command}
               </Badge>
               {skill.name}
             </h3>
           </CardTitle>
-          <Badge variant="outline" className="font-mono text-[13px] text-muted-foreground">
+          <Badge variant="outline" className="font-mono text-label text-muted-foreground">
             commit {skill.commitSha.slice(0, 7)}
           </Badge>
         </div>
-        <p className="m-0 text-[15px] leading-[1.6] text-text-body">{skill.purpose}</p>
-        <p className="m-0 font-mono text-[13px] leading-[1.55] text-muted-foreground">{skill.lifecycle}</p>
+        <p className="m-0 text-control leading-[1.6] text-text-body">{skill.purpose}</p>
+        <p className="m-0 font-mono text-label leading-[1.55] text-muted-foreground">{skill.lifecycle}</p>
       </CardHeader>
       <CardContent className="px-5">
-        <ul className="m-0 grid list-none gap-1.5 p-0 text-[15px] leading-[1.55] text-text-body">
+        <ul className="m-0 grid list-none gap-1.5 p-0 text-control leading-[1.55] text-text-body">
           {skill.notes.map((note) => (
             <li key={note} className="flex items-start gap-2">
               <Check size={15} aria-hidden="true" className="mt-1 flex-none text-primary" />
@@ -48,7 +48,7 @@ function SkillCard({ skill, open, onToggle }: { skill: ReusableSkill; open: bool
           aria-controls={`skill-definition-${skill.id}`}
           onClick={onToggle}
           variant={open ? 'default' : 'outline'}
-          className="min-h-11 rounded-full px-4 text-[14px]"
+          className="min-h-11 rounded-full px-4 text-meta"
         >
           <FileText aria-hidden="true" />
           {open ? 'Hide original skill file' : 'Inspect original skill file'}
@@ -59,12 +59,12 @@ function SkillCard({ skill, open, onToggle }: { skill: ReusableSkill; open: bool
           onClick={() => void copy(skill.definition)}
           aria-label={`Copy ${skill.command} skill definition`}
           variant="secondary"
-          className="min-h-11 rounded-full px-4 text-[14px]"
+          className="min-h-11 rounded-full px-4 text-meta"
         >
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? 'Copied' : 'Copy'}
         </Button>
-        <Button asChild variant="link" size="sm" className="min-h-11 px-1 text-[14px]">
+        <Button asChild variant="link" size="sm" className="min-h-11 px-1 text-meta">
           <a href={skill.sourceUrl} target="_blank" rel="noreferrer">
             {skill.sourcePath.split('/').slice(-2).join('/')} <ArrowUpRight aria-hidden="true" />
             <span className="sr-only"> (opens GitHub in a new tab)</span>
@@ -90,7 +90,7 @@ function AgentShowcase() {
           <h3 id="skills-title" className="m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight tracking-[-0.03em]">
             Four reusable skills
           </h3>
-          <Badge variant="secondary" className="font-mono text-[13px]">
+          <Badge variant="secondary" className="font-mono text-label">
             4 skills
           </Badge>
         </div>
@@ -104,7 +104,7 @@ function AgentShowcase() {
               <Badge
                 variant="outline"
                 className={cn(
-                  'min-h-8 max-w-full px-3 py-1 text-center font-mono text-[13px] leading-snug font-normal whitespace-normal',
+                  'min-h-8 max-w-full px-3 py-1 text-center font-mono text-label leading-snug font-normal whitespace-normal',
                   step.startsWith('/')
                     ? 'border-primary/30 bg-primary/5 text-primary'
                     : 'border-foreground/15 bg-surface-hover text-foreground',
@@ -138,14 +138,12 @@ function AgentShowcase() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-foreground/15 bg-surface-hover px-4 py-3">
               <div className="min-w-0">
-                <p className="m-0 font-mono text-[13px] font-semibold text-primary">
+                <p className="m-0 font-mono text-label font-semibold text-primary">
                   Original {skill.command} skill file
                 </p>
-                <p className="mt-0.5 mb-0 font-mono text-[13px] break-words text-muted-foreground">
-                  {skill.sourcePath}
-                </p>
+                <p className="mt-0.5 mb-0 font-mono text-label break-words text-muted-foreground">{skill.sourcePath}</p>
               </div>
-              <Badge variant="outline" className="font-mono text-[13px] text-muted-foreground">
+              <Badge variant="outline" className="font-mono text-label text-muted-foreground">
                 commit {skill.commitSha.slice(0, 7)}
               </Badge>
             </div>
@@ -153,7 +151,7 @@ function AgentShowcase() {
               tabIndex={0}
               aria-label={`Original ${skill.command} skill definition`}
               data-theme="dark"
-              className="m-0 max-h-[360px] w-full max-w-full min-w-0 overflow-auto bg-[var(--ink-panel)] p-4 font-mono text-[13px] leading-[1.7] whitespace-pre text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="m-0 max-h-[360px] w-full max-w-full min-w-0 overflow-auto bg-[var(--ink-panel)] p-4 font-mono text-label leading-[1.7] whitespace-pre text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <code>{skill.definition}</code>
             </pre>
@@ -168,7 +166,7 @@ function AgentShowcase() {
               <h3 id="agents-title" className="m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight tracking-[-0.03em]">
                 Eight specialized agents
               </h3>
-              <Badge variant="secondary" className="font-mono text-[13px]">
+              <Badge variant="secondary" className="font-mono text-label">
                 5 core · 3 optional
               </Badge>
             </div>
@@ -182,7 +180,7 @@ function AgentShowcase() {
             aria-pressed={showOptional}
             onClick={() => setShowOptional((value) => !value)}
             variant="outline"
-            className="min-h-11 rounded-full px-4 text-[14px]"
+            className="min-h-11 rounded-full px-4 text-meta"
           >
             <Bot aria-hidden="true" />
             {showOptional ? 'Show core agents only' : 'Show all 8 agents'}
@@ -197,23 +195,23 @@ function AgentShowcase() {
                     <span className="block font-display text-[1.2rem] leading-tight font-semibold tracking-[-0.02em]">
                       {agent.name}
                     </span>
-                    <span className="mt-1 block text-[15px] leading-[1.55] text-text-body">{agent.description}</span>
+                    <span className="mt-1 block text-control leading-[1.55] text-text-body">{agent.description}</span>
                   </span>
                   <span className="flex flex-none flex-col items-end gap-2">
-                    <Badge variant={agent.core ? 'default' : 'secondary'} className="font-mono text-[13px]">
+                    <Badge variant={agent.core ? 'default' : 'secondary'} className="font-mono text-label">
                       {agent.core ? 'Core' : 'Optional'}
                     </Badge>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-foreground/20 bg-surface-hover px-2 py-1 font-mono text-[13px] text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-foreground/20 bg-surface-hover px-2 py-1 font-mono text-label text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
                       Details + <ChevronDown size={13} aria-hidden="true" />
                     </span>
-                    <span className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-[13px] text-primary group-open:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-label text-primary group-open:inline-flex">
                       Close − <ChevronDown size={13} aria-hidden="true" className="rotate-180" />
                     </span>
                   </span>
                 </summary>
-                <dl className="mx-5 grid gap-3 border-t border-foreground/15 pt-4 text-[15px] leading-[1.6]">
+                <dl className="mx-5 grid gap-3 border-t border-foreground/15 pt-4 text-control leading-[1.6]">
                   <div>
-                    <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
+                    <dt className="m-0 font-mono text-label tracking-wide text-muted-foreground uppercase">
                       Responsibilities
                     </dt>
                     <dd className="mt-1 mb-0">
@@ -226,30 +224,28 @@ function AgentShowcase() {
                   </div>
                   <div className="grid gap-3 min-[560px]:grid-cols-2">
                     <div>
-                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
-                        Inputs
-                      </dt>
+                      <dt className="m-0 font-mono text-label tracking-wide text-muted-foreground uppercase">Inputs</dt>
                       <dd className="mt-1 mb-0 text-text-body">{agent.inputs.join(' · ')}</dd>
                     </div>
                     <div>
-                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">Tools</dt>
-                      <dd className="mt-1 mb-0 font-mono text-[14px] text-text-body">{agent.tools}</dd>
+                      <dt className="m-0 font-mono text-label tracking-wide text-muted-foreground uppercase">Tools</dt>
+                      <dd className="mt-1 mb-0 font-mono text-meta text-text-body">{agent.tools}</dd>
                     </div>
                     <div>
-                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
+                      <dt className="m-0 font-mono text-label tracking-wide text-muted-foreground uppercase">
                         Expected output
                       </dt>
                       <dd className="mt-1 mb-0 text-text-body">{agent.outputs}</dd>
                     </div>
                     <div>
-                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
+                      <dt className="m-0 font-mono text-label tracking-wide text-muted-foreground uppercase">
                         Restrictions
                       </dt>
                       <dd className="mt-1 mb-0 text-text-body">{agent.restrictions}</dd>
                     </div>
                   </div>
                   <div>
-                    <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
+                    <dt className="m-0 font-mono text-label tracking-wide text-muted-foreground uppercase">
                       Human verification required
                     </dt>
                     <dd className="mt-1 mb-0 text-text-body">{agent.humanVerification}</dd>
@@ -264,14 +260,14 @@ function AgentShowcase() {
                   </Button>
                 </div>
                 <details className="mx-5 mt-4 mb-5 rounded-lg border border-foreground/15 bg-surface-hover">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 font-mono text-[13px] text-foreground transition-colors hover:bg-surface hover:text-primary [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 font-mono text-label text-foreground transition-colors hover:bg-surface hover:text-primary [&::-webkit-details-marker]:hidden">
                     Original agent definition
                     <ChevronDown size={14} aria-hidden="true" className="text-muted-foreground" />
                   </summary>
                   <pre
                     tabIndex={0}
                     data-theme="dark"
-                    className="m-3 max-h-[260px] overflow-auto rounded-md bg-[var(--ink-panel)] p-3 font-mono text-[13px] leading-[1.7] whitespace-pre text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="m-3 max-h-[260px] overflow-auto rounded-md bg-[var(--ink-panel)] p-3 font-mono text-label leading-[1.7] whitespace-pre text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <code>{agent.definition}</code>
                   </pre>
@@ -284,15 +280,15 @@ function AgentShowcase() {
           <Card className="border-foreground/15 bg-surface py-5 shadow-none">
             <CardHeader className="px-5">
               <CardTitle>
-                <h4 className="m-0 flex items-center gap-2 text-[16px] font-semibold">
-                  <Badge variant="secondary" className="font-mono text-[13px]">
+                <h4 className="m-0 flex items-center gap-2 text-control font-semibold">
+                  <Badge variant="secondary" className="font-mono text-label">
                     Useful
                   </Badge>
                   When agents help
                 </h4>
               </CardTitle>
             </CardHeader>
-            <CardContent className="px-5 text-[15px] leading-[1.65] text-text-body">
+            <CardContent className="px-5 text-control leading-[1.65] text-text-body">
               Bounded, repeatable checks such as lint, build and test reports, coverage gaps, diff summaries, stale
               docs, and focused security scans. They are useful because their reports can be checked against the
               repository.
@@ -301,15 +297,15 @@ function AgentShowcase() {
           <Card className="border-foreground/15 bg-surface py-5 shadow-none">
             <CardHeader className="px-5">
               <CardTitle>
-                <h4 className="m-0 flex items-center gap-2 text-[16px] font-semibold">
-                  <Badge variant="outline" className="font-mono text-[13px]">
+                <h4 className="m-0 flex items-center gap-2 text-control font-semibold">
+                  <Badge variant="outline" className="font-mono text-label">
                     Human decision
                   </Badge>
                   When they do not help
                 </h4>
               </CardTitle>
             </CardHeader>
-            <CardContent className="px-5 text-[15px] leading-[1.65] text-text-body">
+            <CardContent className="px-5 text-control leading-[1.65] text-text-body">
               Deciding product scope, choosing an architecture, judging user needs, or fixing findings without
               oversight. Conventional tooling (lint, type checks, tests, CI) is cheaper and more reliable for
               deterministic checks, and human review is still needed. Configured agents are not proof they ran on every

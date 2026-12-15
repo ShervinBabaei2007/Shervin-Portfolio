@@ -515,7 +515,7 @@ export const projects: Project[] = [
     name: 'Tu-Do',
     cover: {
       src: '/projects/tu-do-1600.webp',
-      alt: 'Cover illustration: a desk calendar with a checked date beside a signed sponsor contract.',
+      alt: 'Cover illustration: a desk calendar with a checked date beside a signed contract and a pen.',
     },
     limits: [
       'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
@@ -548,7 +548,7 @@ export const projects: Project[] = [
     category: 'Frontend',
     flagship: true,
     date: 'Sep – Dec 2026',
-    kicker: 'Client project, team of six',
+    kicker: 'Client project, six-person team',
     subtitle:
       'A sponsorship tracker for the Tri-Cities Chamber of Commerce: upload a signed agreement, check what it asks for, and every payment and promise lands on one calendar.',
     tagline:
@@ -556,19 +556,19 @@ export const projects: Project[] = [
     nonTechnicalSummary:
       'The Chamber’s sponsorship payments and promises were spread across contracts, spreadsheets and e-blasts, so one could be missed. Tu-Do turns each signed agreement into dated tasks on a calendar that staff and interns share.',
     summary:
-      'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was Lead Developer and Technical Lead.',
-    role: 'Lead Developer and Technical Lead, team of six',
-    team: `A BCIT team of three developers and three designers. I led development, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
+      'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was Development Lead.',
+    role: 'Development Lead, six-person team',
+    team: `A BCIT team of three developers and three designers. I was Development Lead, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
     highlight: 'Client project, handed over December 2026',
     result:
-      'Led development for a six-person team, set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
-    cardProof: 'Led a team of six · fixed all seven client-reported issues · handed over December 2026',
+      'Development Lead on a six-person team: set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
+    cardProof: 'Development Lead, six-person team · fixed all seven client-reported issues · handed over December 2026',
     cardPart:
-      'I led development and built the step where staff check each suggested task before it reaches the calendar.',
+      'As Development Lead, I built the step where staff check each suggested task before it reaches the calendar.',
     signal: {
       problem:
         'Chamber staff tracked sponsor payments and promises by hand across contracts, spreadsheets and e-blasts, so details could be missed.',
-      ownership: `Led development: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
+      ownership: `As Development Lead: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
       decision:
         'Make every contract payment a task on the shared calendar, kept in sync both ways, instead of a separate reminders list.',
       evidence: `${tudoPrsLine}, among them #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.`,
@@ -752,7 +752,7 @@ export function readThemeChoice(): ThemeChoice {
     name: 'SignalDesk',
     cover: {
       src: '/projects/signaldesk-1600.webp',
-      alt: 'Cover illustration: two newspapers side by side with matching lines linked.',
+      alt: 'Cover illustration: stacked newspapers with highlighted lines.',
     },
     limits: [
       'The public demo is read-only; choose “Browse read-only” to see sample stories.',
@@ -1439,7 +1439,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     name: 'GitScribe',
     cover: {
       src: '/projects/gitscribe-1600.webp',
-      alt: 'Cover illustration: code windows pointing to a chat bubble with a commit graph.',
+      alt: 'Cover illustration: a code window beside a quill pen and a suggested message card.',
     },
     limits: [
       'Built in 24 hours at Hack the Break 2026; my part was sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path.',
@@ -1574,7 +1574,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     name: 'ThinkBoard',
     cover: {
       src: '/projects/thinkboard-1600.webp',
-      alt: 'Cover illustration: a pencil writing on stacked notes.',
+      alt: 'Cover illustration: notes pinned to a board beside an open notebook and a pencil.',
     },
     limits: [
       'The interactive lab uses 10 requests per 10-second window; ThinkBoard uses 50 requests per 60 seconds. Both run the same sliding-window script.',
@@ -1763,7 +1763,7 @@ export default createRateLimiter(ratelimit);`,
     name: 'LinkLocker',
     cover: {
       src: '/projects/linklocker-1600.webp',
-      alt: 'Cover illustration: a chain link over a browser window with a download arrow.',
+      alt: 'Cover illustration: a ribbon press squeezing a chain link into a short card.',
     },
     limits: [
       'Everything runs on one Azure VM with Nginx and PM2; there is no redundancy if the VM goes down.',
@@ -1908,7 +1908,7 @@ app.post("/api/links", requireAuth, async (req, res) => {
     name: 'Discord AI Bridge',
     cover: {
       src: '/projects/discord-ai-bridge-1600.webp',
-      alt: 'Cover illustration: a laptop showing Discord and AI icons with chat bubbles.',
+      alt: 'Cover illustration: a desktop device linked by a cable to a chat window.',
     },
     limits: [
       'The local model runs in LM Studio; answers need that server running on my machine.',
@@ -2485,7 +2485,7 @@ wss.on("connection", (ws) => {
     name: 'Warrior’s Path',
     cover: {
       src: '/projects/warriors-path-1600.webp',
-      alt: 'Cover illustration: an armoured knight with a treasure chest beside a terminal window.',
+      alt: 'Cover illustration: a knight’s helmet and sword beside a terminal window.',
     },
     limits: [
       'Known issue: the save menu prints “saved successfully” before the file is written, so a failed write can still report success. Moving the message after the write and adding a failed-save test is the planned fix; it remains open in the project.',
@@ -2653,7 +2653,7 @@ $ cat playerSave.json
     name: 'Job Application Tracker',
     cover: {
       src: '/projects/job-application-tracker-1600.webp',
-      alt: 'Cover illustration: a briefcase and a checklist beside a résumé.',
+      alt: 'Cover illustration: a clipboard of applications beside a resume, pen and coffee cup.',
     },
     limits: [
       'Command-line only: data stays in a local SQLite file and is harder to use on a phone.',
@@ -2804,7 +2804,7 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     name: 'Jinterest',
     cover: {
       src: '/projects/jinterest-1600.webp',
-      alt: 'Cover illustration: overlapping photos and colour swatches on a mood board.',
+      alt: 'Cover illustration: a mood board of image cards being arranged by hand.',
     },
     limits: [
       'Undo stores a snapshot of the whole board on every change, so memory grows with each step.',

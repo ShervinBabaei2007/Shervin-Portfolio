@@ -16,18 +16,18 @@ const tapTarget =
 const accent = 'text-[var(--resume-accent)]'
 const ink = 'text-[var(--resume-ink)]'
 const onwardLink =
-  'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
+  'inline-flex min-h-11 items-center text-control text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
 const headerLink = cn(link, 'inline-flex min-h-6 items-center print:min-h-0')
 const section = 'mt-7 print:mt-[6pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
   accent,
-  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-[15px] leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[3pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
+  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-control leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[3pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
 )
 // Plain strings, not cn: tailwind-merge would drop the leading-* when a text-* size follows it.
-const body = 'text-[15px] leading-[1.5] print:text-[10.5pt] print:leading-[1.14]'
-const small = 'text-[14px] leading-[1.5] print:text-[10pt] print:leading-[1.14]'
+const body = 'text-control leading-[1.5] print:text-[10.5pt] print:leading-[1.14]'
+const small = 'text-meta leading-[1.5] print:text-[10pt] print:leading-[1.14]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
 const rowDate = `${small} whitespace-nowrap`
 const emailLink = resume.links.find((item) => item.href.startsWith('mailto:'))
@@ -99,13 +99,13 @@ function ResumePage() {
       aria-labelledby="resume-title"
     >
       <div className="flex flex-wrap items-center justify-between gap-3.5 print:hidden">
-        <p className="m-0 font-mono text-[13px] text-muted-foreground">
+        <p className="m-0 font-mono text-label text-muted-foreground">
           <span className="text-primary">~</span> $ cat resume.pdf
         </p>
         <a
           href={active.href}
           download={active.filename}
-          className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+          className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
         >
           Download PDF <Download size={16} aria-hidden="true" />
         </a>
@@ -115,11 +115,11 @@ function ResumePage() {
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p
             id="resume-versions-title"
-            className="m-0 font-display text-[18px] font-semibold tracking-[-0.02em] text-foreground"
+            className="m-0 font-display text-lead font-semibold tracking-[-0.02em] text-foreground"
           >
             Resume versions
           </p>
-          <p className="m-0 text-[14px] text-muted-foreground">
+          <p className="m-0 text-meta text-muted-foreground">
             All three are one page. Full-Stack Developer is the default.
           </p>
         </div>
@@ -142,21 +142,21 @@ function ResumePage() {
                   aria-pressed={selected}
                   className="min-h-11 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary"
                 >
-                  <span className="flex flex-wrap items-center gap-2 font-display text-[17px] leading-tight font-semibold tracking-[-0.02em]">
+                  <span className="flex flex-wrap items-center gap-2 font-display text-body leading-tight font-semibold tracking-[-0.02em]">
                     {variant.label}
                     {selected && (
-                      <span className="rounded-full bg-primary-fill px-2 py-0.5 font-mono text-[13px] leading-none font-medium text-primary-foreground">
+                      <span className="rounded-full bg-primary-fill px-2 py-0.5 font-mono text-label leading-none font-medium text-primary-foreground">
                         Selected
                       </span>
                     )}
                   </span>
-                  <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">{variant.note}</span>
+                  <span className="mt-1 block text-label leading-snug text-muted-foreground">{variant.note}</span>
                 </button>
                 <a
                   href={variant.href}
                   download={variant.filename}
                   aria-label={`Download ${variant.label} PDF`}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-[14px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
                 >
                   Download <Download size={14} aria-hidden="true" />
                 </a>
@@ -178,9 +178,9 @@ function ResumePage() {
             >
               {resume.name}
             </h1>
-            <p className="mt-1 text-[18px] font-bold print:mt-[2pt] print:text-[12pt]">{active.label}</p>
-            <p className="mt-1.5 text-[14px] print:mt-[3pt] print:text-[10pt]">
-              {resume.location} | Open to all regions
+            <p className="mt-1 text-lead font-bold print:mt-[2pt] print:text-[12pt]">{active.label}</p>
+            <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">
+              {resume.location} | Open to relocation across Canada
             </p>
             {emailLink && (
               <p className="mt-1 text-[13.5px] print:mt-[2pt] print:text-[9.5pt]">
@@ -218,7 +218,7 @@ function ResumePage() {
               Education
             </h2>
             <div className={rowSplit}>
-              <strong className="text-[17px] font-bold print:text-[12pt]">{resume.education.school}</strong>
+              <strong className="text-body font-bold print:text-[12pt]">{resume.education.school}</strong>
               <span className={rowDate}>{resume.education.date}</span>
             </div>
             <div className={cn(rowSplit, 'mt-0.5 print:mt-[1pt]')}>
@@ -237,7 +237,7 @@ function ResumePage() {
             <div>
               <div className={rowSplit}>
                 <p className="min-w-0">
-                  <strong className="mr-3 text-[18px] font-bold print:mr-[9pt] print:text-[13pt]">
+                  <strong className="mr-3 text-lead font-bold print:mr-[9pt] print:text-[13pt]">
                     {active.experience.name}
                   </strong>
                   <span className={small}>| {active.experience.detail}</span>
@@ -266,7 +266,7 @@ function ResumePage() {
                     never push the date down and the links always stay together on the right. */}
                 <div className={rowSplit}>
                   <p className="min-w-0">
-                    <strong className="mr-3 text-[18px] font-bold print:mr-[9pt] print:text-[13pt]">
+                    <strong className="mr-3 text-lead font-bold print:mr-[9pt] print:text-[13pt]">
                       {project.name}
                     </strong>
                     {project.detail && <span className={small}>| {project.detail}</span>}

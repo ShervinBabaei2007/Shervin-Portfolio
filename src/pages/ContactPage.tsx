@@ -19,7 +19,7 @@ const routes = [
 ]
 
 const rowClass = 'flex items-center justify-between gap-4 border-b border-foreground/15 py-[22px]'
-const labelClass = 'block font-mono text-[13px] text-muted-foreground'
+const labelClass = 'block font-mono text-label text-muted-foreground'
 const valueClass = 'block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] font-semibold tracking-[-0.025em]'
 
 /** The Contact page: every way to reach me on the left, the form on the right. */
@@ -63,7 +63,7 @@ function ContactPage() {
                   type="button"
                   onClick={() => void copyEmail()}
                   aria-label={copied ? 'Email copied' : 'Copy email'}
-                  className="h-11 flex-none cursor-pointer rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-[13px] text-foreground transition-colors hover:bg-foreground hover:text-background"
+                  className="h-11 flex-none cursor-pointer rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-label text-foreground transition-colors hover:bg-foreground hover:text-background"
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
@@ -97,7 +97,7 @@ function ContactPage() {
                   </a>
                 ),
               )}
-              <p className="mt-6 mb-0 font-mono text-[13px] text-muted-foreground">
+              <p className="mt-6 mb-0 font-mono text-label text-muted-foreground">
                 {site.location}
                 {clock && ` · local time ${clock.short.split(' ')[0]}`}
               </p>

@@ -75,9 +75,9 @@ function DocDisclosure({
           <span className="block font-display text-[clamp(1.15rem,1.7vw,1.35rem)] leading-tight font-semibold tracking-[-0.02em] text-foreground">
             {title}
           </span>
-          <span className="mt-1 block text-[15px] leading-[1.55] text-text-body">{summary}</span>
+          <span className="mt-1 block text-control leading-[1.55] text-text-body">{summary}</span>
         </span>
-        <span className="flex flex-none items-center gap-1.5 rounded-full border border-foreground/20 bg-surface-hover px-3 py-1.5 font-mono text-[13px] text-foreground group-open:border-primary/30 group-open:bg-primary/10 group-open:text-primary">
+        <span className="flex flex-none items-center gap-1.5 rounded-full border border-foreground/20 bg-surface-hover px-3 py-1.5 font-mono text-label text-foreground group-open:border-primary/30 group-open:bg-primary/10 group-open:text-primary">
           <span className="group-open:hidden">Open</span>
           <span className="hidden group-open:inline">Close</span>
           <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />
@@ -112,7 +112,7 @@ function AIWorkflow() {
         className="z-10 border-b border-foreground/15 bg-surface min-[1440px]:sticky min-[1440px]:top-[var(--header-height)]"
       >
         <div className="section-wrap flex items-center gap-5">
-          <span className="hidden shrink-0 items-center self-stretch font-mono text-[13px] font-semibold tracking-[0.08em] text-muted-foreground uppercase min-[900px]:inline-flex">
+          <span className="hidden shrink-0 items-center self-stretch font-mono text-label font-semibold tracking-[0.08em] text-muted-foreground uppercase min-[900px]:inline-flex">
             On this page
           </span>
           <span aria-hidden="true" className="hidden h-8 w-px shrink-0 bg-foreground/20 min-[900px]:block" />
@@ -126,7 +126,7 @@ function AIWorkflow() {
                     href={href}
                     aria-current={active ? 'location' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-14 items-center text-[15px] font-medium whitespace-nowrap no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      'relative inline-flex min-h-14 items-center text-control font-medium whitespace-nowrap no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                       active
                         ? 'text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:content-[""]'
                         : 'text-foreground hover:text-primary',
@@ -162,7 +162,7 @@ function AIWorkflow() {
                       <span className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary">
                         <Icon size={20} aria-hidden="true" />
                       </span>
-                      <span className="font-mono text-[13px] text-muted-foreground">
+                      <span className="font-mono text-label text-muted-foreground">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                     </div>
@@ -222,7 +222,7 @@ function AIWorkflow() {
           aside="Traceback and Tu-Do, from first requirements to release."
         />
         <ProjectApplications />
-        <p className="mt-8 mb-0 text-[15px] leading-[1.65] text-muted-foreground">
+        <p className="mt-8 mb-0 text-control leading-[1.65] text-muted-foreground">
           More engineering writeups are listed under{' '}
           <Link
             to="/writeups"

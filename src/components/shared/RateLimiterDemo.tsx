@@ -201,7 +201,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
         Can you lock out another visitor?
       </h2>
 
-      <p className="mt-0 mb-4 max-w-[64ch] text-[14px] leading-[1.6] text-muted-foreground">
+      <p className="mt-0 mb-4 max-w-[64ch] text-meta leading-[1.6] text-muted-foreground">
         This lab uses {LIMIT} requests per 10-second window. ThinkBoard originally used 50 requests per 60 seconds; the
         smaller budget makes the limit easy to reach by clicking.
       </p>
@@ -212,7 +212,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
           {modes.map(({ id, label }) => (
             <label
               key={id}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center text-[15px] leading-tight text-text-body transition-colors has-checked:bg-foreground has-checked:font-semibold has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
+              className="flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center text-control leading-tight text-text-body transition-colors has-checked:bg-foreground has-checked:font-semibold has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring"
             >
               <input
                 type="radio"
@@ -226,7 +226,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
           ))}
         </div>
       </fieldset>
-      <p className="mt-4 mb-0 max-w-[62ch] text-[15px] leading-[1.6] text-muted-foreground">
+      <p className="mt-4 mb-0 max-w-[62ch] text-control leading-[1.6] text-muted-foreground">
         {modes.find((item) => item.id === mode)!.explain}
       </p>
 
@@ -238,9 +238,9 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
           return (
             <div key={id} className="rounded-xl bg-foreground/[0.07] p-4" data-visitor={id}>
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="m-0 text-[17px] font-semibold tracking-[-0.01em]">{name}</h3>
+                <h3 className="m-0 text-body font-semibold tracking-[-0.01em]">{name}</h3>
                 <span
-                  className={cn('font-mono text-[13px] text-muted-foreground', left === 0 && 'text-primary')}
+                  className={cn('font-mono text-label text-muted-foreground', left === 0 && 'text-primary')}
                   data-left
                 >
                   {left} left
@@ -267,13 +267,13 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
               <button
                 type="button"
                 onClick={() => fire(id, count)}
-                className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-primary-fill text-[16px] font-semibold text-primary-foreground transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active"
+                className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-primary-fill text-control font-semibold text-primary-foreground transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active"
               >
                 {action}
               </button>
               <p
                 className={cn(
-                  'mt-3 mb-0 min-h-5 font-mono text-[13px]',
+                  'mt-3 mb-0 min-h-5 font-mono text-label',
                   response?.status === 429 ? 'text-primary' : 'text-muted-foreground',
                 )}
                 data-response
@@ -292,7 +292,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => reset()}
-          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-[16px] text-foreground transition-colors hover:border-foreground"
+          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground"
         >
           Reset the window
         </button>
@@ -300,28 +300,28 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
           type="button"
           aria-pressed={manual}
           onClick={toggleManual}
-          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-[16px] text-foreground transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground/[0.1]"
+          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground/[0.1]"
         >
           Manual clock {manual ? 'on' : 'off'}
         </button>
         <button
           type="button"
           onClick={advanceWindow}
-          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-[16px] text-foreground transition-colors hover:border-foreground"
+          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground"
         >
           Advance one full window
         </button>
-        <span className="font-mono text-[13px] text-muted-foreground" aria-hidden="true">
+        <span className="font-mono text-label text-muted-foreground" aria-hidden="true">
           {nextWindow === null ? `${WINDOW_MS / 1000} s windows` : `New window in ${nextWindow} s`}
         </span>
       </div>
 
       {history.length > 0 && (
         <div className="mt-5 border-t border-foreground/15 pt-4">
-          <h3 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">
+          <h3 className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground">
             Recent responses (kept on this device)
           </h3>
-          <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 font-mono text-[13px] text-text-body">
+          <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 font-mono text-label text-text-body">
             {history.slice(-4).map((line, index) => (
               <li key={`${line}-${index}`}>{line}</li>
             ))}

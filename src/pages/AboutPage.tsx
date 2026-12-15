@@ -46,9 +46,9 @@ const { hackathon, tudo } = facts
 const achievements: { icon: LucideIcon; value: string; label: string; detail: string; to: string }[] = [
   {
     icon: Users,
-    value: `${tudo.teamSize}-person`,
+    value: 'Development Lead',
     label: 'Team leadership',
-    detail: 'Lead Developer on Tu-Do, a client project for the Tri-Cities Chamber of Commerce',
+    detail: `${tudo.teamSize}-person team · Tu-Do for the Tri-Cities Chamber of Commerce`,
     to: '/work/tu-do',
   },
   {
@@ -188,7 +188,7 @@ const beyondTheCode: string[] = []
 
 // The last row on a phone: a plain link that reads like the rows of a list.
 const foldRow =
-  'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-[18px] text-foreground no-underline min-[720px]:hidden'
+  'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-lead text-foreground no-underline min-[720px]:hidden'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -232,7 +232,7 @@ function ToolBadges({ items }: { items: readonly string[] }) {
     <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
       {items.map((item) => (
         <li key={item}>
-          <Badge variant="secondary" className="h-8 rounded-md px-2.5 text-[14px] font-normal text-foreground">
+          <Badge variant="secondary" className="h-8 rounded-md px-2.5 text-meta font-normal text-foreground">
             {item}
           </Badge>
         </li>
@@ -263,8 +263,8 @@ function AchievementCard({ icon: Icon, value, label, detail, to }: (typeof achie
       <span className="font-display text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums transition-colors duration-200 group-hover:text-primary">
         {value}
       </span>
-      <span className="mt-2 text-[17px] font-semibold tracking-[-0.01em]">{label}</span>
-      <span className="text-[15px] leading-normal text-muted-foreground group-hover:text-text-body">{detail}</span>
+      <span className="mt-2 text-body font-semibold tracking-[-0.01em]">{label}</span>
+      <span className="text-control leading-normal text-muted-foreground group-hover:text-text-body">{detail}</span>
     </>
   )
   return !external ? (
@@ -304,7 +304,7 @@ function AboutPage() {
             databases, security and automated testing.
           </p>
           <p>
-            I’ve led development on a real client project, contributed to open-source software, and built applications
+            I was Development Lead on a real client project, contributed to open-source software, and built applications
             that have taught me as much about engineering decisions as they have about code.
           </p>
           <p>
@@ -315,7 +315,7 @@ function AboutPage() {
         <div className="mt-7 grid grid-cols-2 gap-3 min-[900px]:flex">
           <Link
             to="/resume"
-            className="inline-flex h-14 items-center justify-center rounded-full bg-foreground px-7 text-[16px] font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground min-[900px]:h-12"
+            className="inline-flex h-14 items-center justify-center rounded-full bg-foreground px-7 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground min-[900px]:h-12"
           >
             Resume
           </Link>
@@ -323,7 +323,7 @@ function AboutPage() {
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-14 items-center justify-center gap-1.5 rounded-full border border-foreground/25 px-7 text-[16px] text-foreground no-underline transition-colors hover:border-foreground min-[900px]:h-12"
+            className="inline-flex h-14 items-center justify-center gap-1.5 rounded-full border border-foreground/25 px-7 text-control text-foreground no-underline transition-colors hover:border-foreground min-[900px]:h-12"
           >
             GitHub <ArrowUpRight size={16} aria-hidden="true" />
             <span className="sr-only"> (opens in a new tab)</span>
@@ -358,7 +358,7 @@ function AboutPage() {
                 <Icon size={22} aria-hidden="true" className="text-primary" />
                 <h3 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.03em]">{title}</h3>
                 <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
-                <p className="m-0 mt-auto pt-1 font-mono text-[13px] leading-[1.7] text-muted-foreground">
+                <p className="m-0 mt-auto pt-1 font-mono text-label leading-[1.7] text-muted-foreground">
                   Evidence: {proof}.
                 </p>
               </div>
@@ -398,7 +398,7 @@ function AboutPage() {
               hidden={!allPullRequests && index >= featuredPullRequests}
               className="grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] gap-y-1.5 border-b border-foreground/15 py-5 min-[760px]:grid-cols-[10rem_minmax(0,1fr)]"
             >
-              <span className="pt-[3px] font-mono text-[13px] text-muted-foreground">
+              <span className="pt-[3px] font-mono text-label text-muted-foreground">
                 {repo} #{number}
               </span>
               <div className="min-w-0">
@@ -406,13 +406,13 @@ function AboutPage() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-baseline gap-1.5 font-display text-[1.125rem] leading-snug font-semibold tracking-[-0.02em] text-foreground no-underline hover:text-primary hover:underline hover:underline-offset-4"
+                  className="inline-flex items-baseline gap-1.5 font-display text-lead leading-snug font-semibold tracking-[-0.02em] text-foreground no-underline hover:text-primary hover:underline hover:underline-offset-4"
                 >
                   {title}
                   <ArrowUpRight size={15} aria-hidden="true" className="flex-none translate-y-[2px]" />
                   <span className="sr-only"> (opens GitHub)</span>
                 </a>
-                <p className="mt-1.5 mb-0 max-w-[80ch] text-[15px] leading-[1.6] text-text-body">{detail}</p>
+                <p className="mt-1.5 mb-0 max-w-[80ch] text-control leading-[1.6] text-text-body">{detail}</p>
               </div>
             </li>
           ))}
@@ -421,7 +421,7 @@ function AboutPage() {
           type="button"
           aria-expanded={allPullRequests}
           onClick={() => setAllPullRequests((all) => !all)}
-          className="mt-6 h-14 w-full cursor-pointer rounded-full border border-foreground/25 bg-transparent px-7 text-[16px] text-foreground transition-colors hover:border-foreground active:bg-surface-hover min-[720px]:h-12 min-[720px]:w-auto"
+          className="mt-6 h-14 w-full cursor-pointer rounded-full border border-foreground/25 bg-transparent px-7 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover min-[720px]:h-12 min-[720px]:w-auto"
         >
           {allPullRequests ? 'Show fewer pull requests' : `Show all ${pullRequests.length} pull requests`}
         </button>
@@ -430,7 +430,7 @@ function AboutPage() {
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary"
           >
             More activity on GitHub <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only"> (opens in a new tab)</span>
@@ -459,9 +459,9 @@ function AboutPage() {
                       </span>
                       <div className="grid min-w-0 gap-1">
                         <CardTitle>
-                          <h3 className="m-0 text-[18px] tracking-[-0.02em]">{title}</h3>
+                          <h3 className="m-0 text-lead tracking-[-0.02em]">{title}</h3>
                         </CardTitle>
-                        <CardDescription className="text-[14px] leading-snug">{summary}</CardDescription>
+                        <CardDescription className="text-meta leading-snug">{summary}</CardDescription>
                       </div>
                     </CardHeader>
                     <Separator className="bg-foreground/10" />
@@ -476,14 +476,14 @@ function AboutPage() {
           <details className="group rounded-xl border border-foreground/15 bg-surface">
             <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 text-left transition-colors hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
               <span className="min-w-0">
-                <span className="block font-display text-[18px] font-semibold tracking-[-0.02em] text-foreground">
+                <span className="block font-display text-lead font-semibold tracking-[-0.02em] text-foreground">
                   Additional technologies
                 </span>
-                <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">
+                <span className="mt-0.5 block text-meta leading-snug text-muted-foreground">
                   More tools I have used in projects and public repositories.
                 </span>
               </span>
-              <span className="flex flex-none items-center gap-2 font-mono text-[13px] text-muted-foreground">
+              <span className="flex flex-none items-center gap-2 font-mono text-label text-muted-foreground">
                 Show
                 <ChevronDown
                   size={16}
@@ -495,7 +495,7 @@ function AboutPage() {
             <div className="grid gap-5 border-t border-foreground/15 p-5">
               {toolkit.additional.map(({ title, items }) => (
                 <div key={title}>
-                  <h4 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">
+                  <h4 className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground">
                     {title}
                   </h4>
                   <div className="mt-3">
@@ -529,7 +529,7 @@ function AboutPage() {
         <div className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8 max-[719px]:gap-y-4">
           <div className="flex flex-[4_1_260px] flex-col gap-5 max-[719px]:gap-2">
             <div className="flex items-baseline gap-4">
-              <span className="font-mono text-[13px] text-muted-foreground max-[719px]:hidden">{pad(5 + after)}</span>
+              <span className="font-mono text-label text-muted-foreground max-[719px]:hidden">{pad(5 + after)}</span>
               <h2
                 id="quick-answers-title"
                 className="m-0 text-[clamp(2rem,3.8vw,3.25rem)] leading-none tracking-[-0.04em]"
@@ -541,11 +541,11 @@ function AboutPage() {
               <p className="m-0 max-w-[36ch] text-base leading-[1.55] text-muted-foreground">
                 What a hiring manager usually asks first.
               </p>
-              <span className="flex-none font-mono text-[13px] text-muted-foreground min-[720px]:hidden">
+              <span className="flex-none font-mono text-label text-muted-foreground min-[720px]:hidden">
                 {quickAnswerCount} questions
               </span>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] max-[719px]:hidden">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-control max-[719px]:hidden">
               <Link
                 to="/resume"
                 className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary"

@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 
 /**
  * A terracotta dot that follows the mouse exactly, with a ring that eases after it. Over a small control (a nav link,
- * a pill, a chip) the ring lets go of the pointer and outlines the control instead; over a larger one it grows. Over a project card it becomes a dark "View →" pill. A click fills the ring and sends a pulse
- * out from its edge. Text fields, the screenshot magnifier and inspect mode get the native cursor back.
+ * a pill, a chip) the ring lets go of the pointer and outlines the control instead; over a larger one it grows. Over a project card it becomes a "View →" pill. A click fills the ring and sends a pulse
+ * out from its edge. Text fields, the screenshot magnifier and inspect mode get the native cursor back. Over a dark
+ * panel the whole cursor takes the dark theme colours, so it stays visible against the dark background.
  *
  * Running text in the page (paragraphs, list items) gets the native I-beam too, so selecting text looks as expected.
  *
@@ -110,7 +111,13 @@ function CustomCursor() {
     /** Points the ring at what is under the pointer: the pointer itself, or the outline of a small control. */
     const update = (element: Element | null) => {
       const { state, target, text } = resolve(element)
-      if (layer.current) layer.current.dataset.state = state
+      if (layer.current) {
+        layer.current.dataset.state = state
+        // Dark panels (ink cards, code blocks, the footer) carry data-theme="dark". Give the cursor those tokens there,
+        // so its ring and pill stay bright instead of drawing dark ink on a dark surface.
+        if (element?.closest('[data-theme="dark"]')) layer.current.dataset.theme = 'dark'
+        else layer.current.removeAttribute('data-theme')
+      }
       root.toggleAttribute('data-cursor-text', Boolean(text))
       const outline = shape.current?.style
       if (state === 'snap' && target && outline) {
@@ -211,7 +218,7 @@ function CustomCursor() {
           ref={shape}
           className="size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-primary/50 transition-[width,height,border-radius,background-color,border-color,opacity,scale] duration-200 ease-out group-data-pressed:scale-[0.8] group-data-pressed:bg-primary/25 group-data-[state=hidden]:opacity-0 group-data-[state=hover]:size-12 group-data-[state=hover]:border-foreground/60 group-data-[state=hover]:bg-primary/10 group-data-[state=snap]:border-2 group-data-[state=snap]:border-primary group-data-[state=view]:opacity-0 group-[[data-state=snap][data-pressed]]:scale-[0.94] group-[[data-state=snap][data-pressed]]:bg-primary/15"
         />
-        <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 scale-50 rounded-full bg-foreground px-3.5 py-1.5 text-[15px] font-medium whitespace-nowrap text-background opacity-0 transition-[opacity,scale] duration-200 ease-out group-data-[state=view]:scale-100 group-data-[state=view]:opacity-100 group-[[data-state=view][data-pressed]]:scale-[0.94]">
+        <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 scale-50 rounded-full bg-foreground px-3.5 py-1.5 text-control font-medium whitespace-nowrap text-background opacity-0 transition-[opacity,scale] duration-200 ease-out group-data-[state=view]:scale-100 group-data-[state=view]:opacity-100 group-[[data-state=view][data-pressed]]:scale-[0.94]">
           View →
         </div>
       </div>

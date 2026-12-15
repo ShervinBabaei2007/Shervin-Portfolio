@@ -22,8 +22,8 @@ function formatRunDate(value: string) {
 function FlowStep({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
     <li className="grid gap-3 border-t border-foreground/10 pt-5 first:border-t-0 first:pt-0">
-      <h5 className="m-0 flex items-center gap-2.5 font-mono text-[13px] font-normal tracking-wide text-muted-foreground uppercase">
-        <span className="grid size-7 flex-none place-items-center rounded-full border border-primary/30 bg-primary/10 font-mono text-[13px] font-semibold text-primary">
+      <h5 className="m-0 flex items-center gap-2.5 font-mono text-label font-normal tracking-wide text-muted-foreground uppercase">
+        <span className="grid size-7 flex-none place-items-center rounded-full border border-primary/30 bg-primary/10 font-mono text-label font-semibold text-primary">
           {number}
         </span>
         {title}
@@ -60,10 +60,10 @@ function VerificationPipeline() {
                 />
                 <CardHeader className="gap-2 px-5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
+                    <span className="font-mono text-label tracking-wide text-muted-foreground uppercase">
                       Step {index + 1} of {verificationStates.length}
                     </span>
-                    <Badge variant="secondary" className="font-mono text-[13px] text-primary">
+                    <Badge variant="secondary" className="font-mono text-label text-primary">
                       {String(index + 1).padStart(2, '0')}
                     </Badge>
                   </div>
@@ -72,12 +72,12 @@ function VerificationPipeline() {
                       {state.label}
                     </h4>
                   </CardTitle>
-                  <CardDescription className="text-[15px] leading-snug font-medium text-foreground">
+                  <CardDescription className="text-control leading-snug font-medium text-foreground">
                     {state.meaning}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-3 px-5">
-                  <ul className="m-0 grid list-none gap-1.5 p-0 text-[15px] leading-[1.55] text-text-body">
+                  <ul className="m-0 grid list-none gap-1.5 p-0 text-control leading-[1.55] text-text-body">
                     {state.checks.map((check) => (
                       <li key={check} className="flex items-start gap-2">
                         <Check size={15} aria-hidden="true" className="mt-1 flex-none text-primary" />
@@ -86,7 +86,7 @@ function VerificationPipeline() {
                     ))}
                   </ul>
                   <Separator className="bg-foreground/10" />
-                  <p className="m-0 font-mono text-[13px] leading-[1.55] text-muted-foreground">{state.example}</p>
+                  <p className="m-0 font-mono text-label leading-[1.55] text-muted-foreground">{state.example}</p>
                 </CardContent>
               </Card>
             </li>
@@ -100,17 +100,17 @@ function VerificationPipeline() {
             <span className="block font-display text-[clamp(1.15rem,1.7vw,1.35rem)] leading-tight font-semibold tracking-[-0.02em] text-foreground">
               What each verification layer proves
             </span>
-            <span className="mt-1 block text-[15px] leading-[1.55] text-text-body">
+            <span className="mt-1 block text-control leading-[1.55] text-text-body">
               Seven layers, and the limit of each one.
             </span>
           </span>
-          <span className="flex flex-none items-center gap-1.5 rounded-full border border-foreground/20 bg-surface-hover px-3 py-1.5 font-mono text-[13px] text-foreground group-open:border-primary/30 group-open:bg-primary/10 group-open:text-primary">
+          <span className="flex flex-none items-center gap-1.5 rounded-full border border-foreground/20 bg-surface-hover px-3 py-1.5 font-mono text-label text-foreground group-open:border-primary/30 group-open:bg-primary/10 group-open:text-primary">
             <span className="group-open:hidden">Open</span>
             <span className="hidden group-open:inline">Close</span>
             <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />
           </span>
         </summary>
-        <p className="m-0 border-t border-b border-foreground/15 bg-surface-hover px-4 py-2 text-[13px] text-muted-foreground min-[720px]:hidden">
+        <p className="m-0 border-t border-b border-foreground/15 bg-surface-hover px-4 py-2 text-label text-muted-foreground min-[720px]:hidden">
           Scroll the table sideways to see all columns.
         </p>
         <div
@@ -121,17 +121,17 @@ function VerificationPipeline() {
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
         >
-          <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
+          <table className="w-full min-w-[640px] border-collapse text-left text-control">
             <caption className="sr-only">What each verification layer proves and does not prove</caption>
             <thead>
               <tr className="bg-surface-hover">
-                <th scope="col" className="px-4 py-3 font-mono text-[13px] font-normal text-muted-foreground uppercase">
+                <th scope="col" className="px-4 py-3 font-mono text-label font-normal text-muted-foreground uppercase">
                   Verification layer
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-[13px] font-normal text-muted-foreground uppercase">
+                <th scope="col" className="px-4 py-3 font-mono text-label font-normal text-muted-foreground uppercase">
                   What it proves
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-[13px] font-normal text-muted-foreground uppercase">
+                <th scope="col" className="px-4 py-3 font-mono text-label font-normal text-muted-foreground uppercase">
                   What it does not prove
                 </th>
               </tr>
@@ -169,7 +169,7 @@ function VerificationPipeline() {
             <summary className="flex cursor-pointer list-none flex-col gap-4 bg-surface px-5 py-5 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[720px]:px-6 [&::-webkit-details-marker]:hidden">
               <span className="flex flex-wrap items-start justify-between gap-3">
                 <span className="grid min-w-0 gap-1.5">
-                  <span className="font-mono text-[13px] tracking-wide text-primary uppercase">
+                  <span className="font-mono text-label tracking-wide text-primary uppercase">
                     Snapshot {snapshotIndex + 1} of {benchmarkSnapshots.length}
                   </span>
                   <span className="font-display text-[1.3rem] leading-tight font-semibold tracking-[-0.02em] text-foreground">
@@ -177,33 +177,33 @@ function VerificationPipeline() {
                   </span>
                 </span>
                 <span className="flex flex-none items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-card px-3 py-1.5 font-mono text-[13px] text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-card px-3 py-1.5 font-mono text-label text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
                     Open snapshot <ChevronDown size={14} aria-hidden="true" />
                   </span>
-                  <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-[13px] text-primary group-open:inline-flex">
+                  <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-label text-primary group-open:inline-flex">
                     Close snapshot <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
                   </span>
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-[13px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-label text-muted-foreground">
                   <CalendarDays size={13} aria-hidden="true" className="text-primary" />
                   Recorded {formatRunDate(snapshot.runDate)}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-[13px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-label text-muted-foreground">
                   <GitCommit size={13} aria-hidden="true" className="text-primary" />
                   Commit <span className="text-foreground">{snapshot.commit.slice(0, 7)}</span>
                 </span>
               </span>
               <span className="grid gap-1">
-                <span className="font-mono text-[13px] tracking-wide text-primary uppercase">In short</span>
-                <span className="block text-[16px] leading-[1.65] text-foreground">{snapshot.summary}</span>
+                <span className="font-mono text-label tracking-wide text-primary uppercase">In short</span>
+                <span className="block text-control leading-[1.65] text-foreground">{snapshot.summary}</span>
               </span>
             </summary>
             <div className="border-t border-foreground/15 px-5 py-6 min-[720px]:px-6">
               <ol className="m-0 grid list-none gap-5 p-0">
                 <FlowStep number={1} title="How it was tested">
-                  <p className="m-0 text-[15px] leading-[1.65] text-text-body">{snapshot.method}</p>
+                  <p className="m-0 text-control leading-[1.65] text-text-body">{snapshot.method}</p>
                 </FlowStep>
                 <FlowStep number={2} title="What the run found">
                   <ul className="m-0 grid list-none gap-2 p-0 min-[760px]:grid-cols-2">
@@ -217,14 +217,14 @@ function VerificationPipeline() {
                             'min-[760px]:col-span-2',
                         )}
                       >
-                        <span className="min-w-0 text-[14px] leading-snug font-medium text-foreground">
+                        <span className="min-w-0 text-meta leading-snug font-medium text-foreground">
                           {metric.label}
                         </span>
                         <strong className="font-display text-[1.25rem] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-primary tabular-nums">
                           {metric.value}
                         </strong>
                         {metric.detail && (
-                          <span className="col-start-1 font-mono text-[13px] leading-snug text-muted-foreground">
+                          <span className="col-start-1 font-mono text-label leading-snug text-muted-foreground">
                             {metric.detail}
                           </span>
                         )}
@@ -235,7 +235,7 @@ function VerificationPipeline() {
                 <FlowStep number={3} title="What it does not prove">
                   <ul className="m-0 grid list-none gap-2.5 p-0">
                     {snapshot.limitations.map((limit) => (
-                      <li key={limit} className="flex items-start gap-3 text-[15px] leading-[1.6] text-text-body">
+                      <li key={limit} className="flex items-start gap-3 text-control leading-[1.6] text-text-body">
                         <span aria-hidden="true" className="mt-[9px] size-1.5 flex-none rounded-full bg-primary" />
                         {limit}
                       </li>

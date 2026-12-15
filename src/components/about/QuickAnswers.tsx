@@ -48,7 +48,7 @@ const faqs: Faq[] = [
         <p>Most of my work is TypeScript and React on the front, with Node.js or Python APIs behind it.</p>
         <p>
           I have done it in four setups: building {link('/work/traceback', 'Traceback')} alone, from the deterministic
-          pipeline to a published VS Code extension; leading development on {link('/work/tu-do', 'Tu-Do')}, a client
+          pipeline to a published VS Code extension; as Development Lead on {link('/work/tu-do', 'Tu-Do')}, a client
           project ({tudo.myMergedPrs} of the team’s {tudo.teamMergedPrs} merged pull requests); writing the Express
           routes for registration, reviews and publishing on {link('/work/skillmatch', 'SkillMatch')} (
           {skillmatch.myMergedPrs} of {skillmatch.teamMergedPrs}); and building {link('/work/signaldesk', 'SignalDesk')}{' '}
@@ -188,7 +188,7 @@ function QuickAnswers() {
                 data-theme={expanded ? 'dark' : undefined}
                 className="grid grid-cols-[2rem_minmax(0,1fr)_2.25rem] items-center gap-3 rounded-none px-[clamp(16px,2.4vw,24px)] py-4 font-display text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-[1.25] font-semibold tracking-[-0.02em] text-pretty text-foreground hover:text-primary data-[state=open]:bg-[var(--ink-panel)] data-[state=open]:hover:text-foreground [&>svg]:hidden"
               >
-                <span aria-hidden="true" className="font-mono text-[13px] font-normal tracking-normal text-primary">
+                <span aria-hidden="true" className="font-mono text-label font-normal tracking-normal text-primary">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 {question}
@@ -203,14 +203,14 @@ function QuickAnswers() {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="grid gap-3 pt-5 pr-[clamp(16px,2.4vw,24px)] pb-6 pl-[calc(clamp(16px,2.4vw,24px)+2rem+0.75rem)] text-base leading-[1.65] text-text-body [&_p]:m-0">
-                <p className="font-display text-[1.125rem] leading-[1.35] font-semibold tracking-[-0.015em] text-foreground">
+                <p className="font-display text-lead leading-[1.35] font-semibold tracking-[-0.015em] text-foreground">
                   {lead}
                 </p>
                 {body}
                 {cta && (
                   <Link
                     to={cta.to}
-                    className="mt-2 inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                    className="mt-2 inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
                   >
                     {cta.label} <ArrowRight size={16} aria-hidden="true" />
                   </Link>

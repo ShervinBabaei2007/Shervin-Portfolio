@@ -26,7 +26,7 @@ function SectionHeading({ id, number, title, aside, large = false, className }: 
         )}
       >
         <div className="flex items-baseline gap-4">
-          <span className="font-mono text-[13px] text-muted-foreground">{number}</span>
+          <span className="font-mono text-label text-muted-foreground">{number}</span>
           <h2
             id={id}
             className={cn(
@@ -39,7 +39,7 @@ function SectionHeading({ id, number, title, aside, large = false, className }: 
             {title}
           </h2>
         </div>
-        {aside && <p className="m-0 max-w-[460px] text-[15px] leading-[1.5] text-muted-foreground">{aside}</p>}
+        {aside && <p className="m-0 max-w-[460px] text-control leading-[1.5] text-muted-foreground">{aside}</p>}
       </div>
     </Reveal>
   )

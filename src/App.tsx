@@ -141,7 +141,7 @@ export function PageError() {
       className="section-wrap pt-[clamp(48px,7vw,104px)] pb-[clamp(88px,10vw,144px)]"
       aria-labelledby="page-error-title"
     >
-      <p className="m-0 font-mono text-[13px] text-muted-foreground">
+      <p className="m-0 font-mono text-label text-muted-foreground">
         <span className="text-primary">~</span> $ reload
       </p>
       <h1
@@ -156,7 +156,7 @@ export function PageError() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="inline-flex h-12 cursor-pointer items-center rounded-full border-0 bg-foreground px-[22px] text-[15px] text-background transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+        className="inline-flex h-12 cursor-pointer items-center rounded-full border-0 bg-foreground px-[22px] text-control text-background transition-colors hover:bg-primary-fill hover:text-primary-foreground"
       >
         Reload the page
       </button>

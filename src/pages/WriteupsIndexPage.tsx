@@ -36,7 +36,7 @@ const preview = (summary: string) => summary.match(/[^.!?]+[.!?]+/)?.[0]?.trim()
 
 const subjectButton = (active: boolean) =>
   cn(
-    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-[15px] transition-colors',
+    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-control transition-colors',
     active
       ? 'border-foreground font-medium text-foreground'
       : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -49,7 +49,7 @@ function WriteupCard({ note }: { note: Note }) {
       className="flex h-full flex-col justify-between gap-10 rounded-md bg-surface-hover p-[clamp(22px,2.2vw,28px)] text-foreground no-underline transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)]"
     >
       <span className="flex flex-col gap-3.5">
-        <span className="flex justify-between gap-3 font-mono text-[13px] text-muted-foreground">
+        <span className="flex justify-between gap-3 font-mono text-label text-muted-foreground">
           <span>{projectName(note.project)}</span>
           <span className="flex gap-3">
             <ReadTag slug={note.slug} />
@@ -59,14 +59,14 @@ function WriteupCard({ note }: { note: Note }) {
         <span className="font-display text-[clamp(1.3125rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
           {note.title}
         </span>
-        <span className="text-[15px] leading-normal text-text-body">{preview(note.summary)}</span>
-        <span className="flex flex-wrap gap-x-2 font-mono text-[13px] text-muted-foreground">
+        <span className="text-control leading-normal text-text-body">{preview(note.summary)}</span>
+        <span className="flex flex-wrap gap-x-2 font-mono text-label text-muted-foreground">
           {note.subjects.map((subject) => (
             <span key={subject}>{subject}</span>
           ))}
         </span>
       </span>
-      <span className="flex justify-between gap-3 font-mono text-[13px]">
+      <span className="flex justify-between gap-3 font-mono text-label">
         <time dateTime={note.date} className="text-muted-foreground">
           {formatDay(note.date)}
         </time>
@@ -114,7 +114,7 @@ function WriteupsIndexPage() {
               ] as const
             ).map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse gap-1">
-                <dt className="font-mono text-[13px] text-muted-foreground">{label}</dt>
+                <dt className="font-mono text-label text-muted-foreground">{label}</dt>
                 <dd className="m-0 font-display text-[clamp(2.25rem,4vw,3rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">
                   {value}
                 </dd>
@@ -129,7 +129,7 @@ function WriteupsIndexPage() {
           aria-label="Filter by subject"
           className="flex flex-wrap items-center gap-x-5 gap-y-0 border-y border-foreground/15 py-1"
         >
-          <span className="font-mono text-[13px] text-muted-foreground">Subject</span>
+          <span className="font-mono text-label text-muted-foreground">Subject</span>
           <button
             type="button"
             aria-pressed={subject === null}
@@ -137,7 +137,7 @@ function WriteupsIndexPage() {
             className={subjectButton(subject === null)}
           >
             All{' '}
-            <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">{notes.length}</span>
+            <span className="font-mono text-label font-normal text-muted-foreground tabular-nums">{notes.length}</span>
           </button>
           {subjects.map(({ subject: name, count }) => (
             <button
@@ -148,12 +148,12 @@ function WriteupsIndexPage() {
               className={subjectButton(subject === name)}
             >
               {name}{' '}
-              <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">{count}</span>
+              <span className="font-mono text-label font-normal text-muted-foreground tabular-nums">{count}</span>
             </button>
           ))}
         </div>
         <p
-          className="mt-5 mb-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-text-body"
+          className="mt-5 mb-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-control text-text-body"
           role="status"
           aria-live="polite"
         >
@@ -174,7 +174,7 @@ function WriteupsIndexPage() {
               <h2 className="m-0 text-[clamp(1.625rem,2.6vw,2.25rem)] leading-none tracking-[-0.035em]">
                 {group.month}
               </h2>
-              <span className="font-mono text-[13px] text-muted-foreground">{plural(group.notes.length)}</span>
+              <span className="font-mono text-label text-muted-foreground">{plural(group.notes.length)}</span>
             </div>
             <ul className="m-0 grid list-none grid-cols-1 gap-[clamp(16px,2vw,24px)] p-0 min-[700px]:grid-cols-2 min-[1030px]:grid-cols-3">
               {group.notes.map((note, index) => (

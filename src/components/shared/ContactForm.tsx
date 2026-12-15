@@ -167,7 +167,7 @@ function ContactForm() {
 
   return (
     <form className="flex flex-1 flex-col text-left" noValidate onSubmit={onSubmit}>
-      <p className="m-0 mb-5 text-[14px] text-muted-foreground">
+      <p className="m-0 mb-5 text-meta text-muted-foreground">
         All fields are required.{' '}
         <span className="text-primary" aria-hidden="true">
           *
@@ -264,7 +264,7 @@ function ContactForm() {
             <FieldLabel htmlFor="contact-message">
               Message <span aria-hidden="true">*</span>
             </FieldLabel>
-            <FieldDescription className="shrink-0 font-mono text-[13px]" aria-live="off">
+            <FieldDescription className="shrink-0 font-mono text-label" aria-live="off">
               {values.message.length} / {MESSAGE_MAX}
             </FieldDescription>
           </div>
@@ -318,7 +318,7 @@ function ContactForm() {
               'Send message'
             )}
           </Button>
-          <p className="m-0 text-[15px] text-muted-foreground">
+          <p className="m-0 text-control text-muted-foreground">
             Sent straight to my inbox. I reply within two business days.
           </p>
         </div>

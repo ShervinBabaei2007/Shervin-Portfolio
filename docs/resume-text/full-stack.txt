@@ -1,11 +1,11 @@
                                        Shervin Babaei
                                              Full-Stack Developer
-                                        Vancouver, BC | Open to all regions
+                                Vancouver, BC | Open to relocation across Canada
                                               shervinb22@gmail.com
                                           Portfolio | GitHub | LinkedIn
 PROFESSIONAL SUMMARY
-Full-stack developer with hands-on experience in React, TypeScript, Python and PostgreSQL. Led development on
-a six-person client project, published a VS Code debugging extension, and contributed a merged documentation fix
+Full-stack developer with hands-on experience in React, TypeScript, Python and PostgreSQL. Development Lead on a
+six-person client project, published a VS Code debugging extension, and contributed a merged documentation fix
 to Crawlee. Graduating from BCIT in May 2027.
 EDUCATION
 British Columbia Institute of Technology (BCIT)                                                   Expected May 2027
@@ -13,8 +13,8 @@ Diploma in Full-Stack Web Development                                           
 Award: Hack the Break 2026 hackathon, top 6 of 36 teams
 EXPERIENCE
 Tu-Do | Sponsorship tracker for the Tri-Cities Chamber of Commerce                                     Sep – Dec 2026
-Lead Developer, BCIT client project    | Next.js, React, TypeScript, Vitest                     Code | Case study
-• Led development on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git
+Development Lead, BCIT client project    | Next.js, React, TypeScript, Vitest                     Code | Case study
+• Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git
   workflow, PR template and first Vitest unit tests; authored 35 of 74 merged pull requests.
 • Built a Next.js and TypeScript Review tasks dialog so Chamber staff can keep, edit or dismiss sponsorship tasks
   suggested by uploaded agreements before saving them to the calendar.

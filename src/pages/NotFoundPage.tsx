@@ -23,12 +23,12 @@ function NotFoundPage() {
         <div className="grid max-w-[560px] gap-10">
           <Link
             to="/"
-            className="inline-flex h-12 items-center justify-center gap-2.5 justify-self-start rounded-full bg-foreground px-[22px] text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground max-[620px]:h-14 max-[620px]:justify-self-stretch max-[620px]:text-[16px] max-[620px]:font-semibold"
+            className="inline-flex h-12 items-center justify-center gap-2.5 justify-self-start rounded-full bg-foreground px-[22px] text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground max-[620px]:h-14 max-[620px]:justify-self-stretch max-[620px]:text-control max-[620px]:font-semibold"
           >
             <span aria-hidden="true">←</span> Go to the home page
           </Link>
           <nav aria-label="Where to go instead">
-            <p className="m-0 mb-3 font-mono text-[13px] text-muted-foreground">Or go straight to</p>
+            <p className="m-0 mb-3 font-mono text-label text-muted-foreground">Or go straight to</p>
             <ul className="m-0 list-none border-t border-foreground/15 p-0">
               {onward.map(({ to, label }) => (
                 <li key={to} className="border-b border-foreground/15">

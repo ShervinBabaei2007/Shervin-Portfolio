@@ -1,11 +1,11 @@
                                        Shervin Babaei
                                               Frontend Developer
-                                         Vancouver, BC | Open to all regions
+                                 Vancouver, BC | Open to relocation across Canada
                                                shervinb22@gmail.com
                                            Portfolio | GitHub | LinkedIn
 PROFESSIONAL SUMMARY
 Frontend-focused full-stack developer building accessible React and Next.js user interfaces with TypeScript and
-Tailwind CSS. Shipped a VS Code extension and responsive dashboards, and led a six-person client project.
+Tailwind CSS. Shipped a VS Code extension and responsive dashboards, and was Development Lead on a six-person client project.
 Graduating from BCIT in May 2027.
 EDUCATION
 British Columbia Institute of Technology (BCIT)                                                    Expected May 2027
@@ -13,10 +13,10 @@ Diploma in Full-Stack Web Development                                           
 Award: Hack the Break 2026 hackathon, top 6 of 36 teams
 EXPERIENCE
 Tu-Do | Sponsorship tracker for the Tri-Cities Chamber of Commerce                                      Sep – Dec 2026
-Lead Developer, BCIT client project    | Next.js, React, TypeScript, Vitest                 Code | Case study
+Development Lead, BCIT client project    | Next.js, React, TypeScript, Vitest                 Code | Case study
 • Created the Review tasks dialog in Next.js, React and TypeScript, turning uploaded agreement suggestions into a
   clear keep, edit or dismiss step before saving.
-• Led development on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, applying usability
+• Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, applying usability
   testing and client feedback and resolving all seven client-reported issues.
 • Wrote Vitest tests for saved theme preferences and contract payment sync, and authored 35 of 74 merged pull
   requests on the project.

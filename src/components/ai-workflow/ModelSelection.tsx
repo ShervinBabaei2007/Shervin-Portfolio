@@ -41,17 +41,17 @@ function ModelSelection() {
             <li className="flex items-center gap-3 rounded-lg border border-foreground/15 bg-surface-hover px-4 py-3">
               <Cpu size={20} aria-hidden="true" className="flex-none text-primary" />
               <span>
-                <span className="block font-mono text-[13px] tracking-wide text-muted-foreground uppercase">GPU</span>
-                <span className="block text-[15px] font-medium text-foreground">NVIDIA RTX 4060 Laptop GPU</span>
+                <span className="block font-mono text-label tracking-wide text-muted-foreground uppercase">GPU</span>
+                <span className="block text-control font-medium text-foreground">NVIDIA RTX 4060 Laptop GPU</span>
               </span>
             </li>
             <li className="flex items-center gap-3 rounded-lg border border-foreground/15 bg-surface-hover px-4 py-3">
               <HardDrive size={20} aria-hidden="true" className="flex-none text-primary" />
               <span>
-                <span className="block font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
+                <span className="block font-mono text-label tracking-wide text-muted-foreground uppercase">
                   System memory
                 </span>
-                <span className="block text-[15px] font-medium text-foreground">64 GB RAM</span>
+                <span className="block text-control font-medium text-foreground">64 GB RAM</span>
               </span>
             </li>
           </ul>
@@ -77,26 +77,24 @@ function ModelSelection() {
                   </CardTitle>
                   <Badge
                     variant={choice.setting === 'Local inference' ? 'secondary' : 'outline'}
-                    className="font-mono text-[13px]"
+                    className="font-mono text-label"
                   >
                     {choice.setting}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="grid gap-3 px-5">
-                <p className="m-0 text-[15px] leading-[1.6] text-text-body">
+                <p className="m-0 text-control leading-[1.6] text-text-body">
                   <span className="font-semibold text-foreground">Used for:</span> {choice.usedFor}
                 </p>
-                <p className="m-0 text-[15px] leading-[1.6] text-text-body">
+                <p className="m-0 text-control leading-[1.6] text-text-body">
                   <span className="font-semibold text-foreground">Why:</span> {choice.why}
                 </p>
-                <p className="m-0 text-[15px] leading-[1.6] text-text-body">
+                <p className="m-0 text-control leading-[1.6] text-text-body">
                   <span className="font-semibold text-foreground">Trade-off:</span> {choice.tradeoff}
                 </p>
                 <Separator className="bg-foreground/10" />
-                <p className="m-0 font-mono text-[13px] leading-[1.55] text-muted-foreground">
-                  Status: {choice.status}
-                </p>
+                <p className="m-0 font-mono text-label leading-[1.55] text-muted-foreground">Status: {choice.status}</p>
               </CardContent>
             </Card>
           </li>
@@ -110,20 +108,20 @@ function ModelSelection() {
         <dl className="m-0 mt-5 grid list-none gap-3 p-0 min-[760px]:grid-cols-2 min-[1100px]:grid-cols-3">
           {dimensions.map(([name, text], index) => (
             <Card key={name} className="gap-2 rounded-xl border-foreground/15 bg-surface px-5 py-4 shadow-none">
-              <dt className="m-0 flex items-center gap-2 text-[15px] font-semibold text-foreground">
-                <Badge variant="secondary" className="font-mono text-[13px] text-primary">
+              <dt className="m-0 flex items-center gap-2 text-control font-semibold text-foreground">
+                <Badge variant="secondary" className="font-mono text-label text-primary">
                   {String(index + 1).padStart(2, '0')}
                 </Badge>
                 {name}
               </dt>
-              <dd className="m-0 text-[15px] leading-[1.55] text-text-body">{text}</dd>
+              <dd className="m-0 text-control leading-[1.55] text-text-body">{text}</dd>
             </Card>
           ))}
         </dl>
         <Alert role="note" className="mt-5 border-foreground/15 bg-surface-hover">
           <Info aria-hidden="true" />
           <AlertTitle>Verified vs expected</AlertTitle>
-          <AlertDescription className="text-[15px] leading-[1.65]">
+          <AlertDescription className="text-control leading-[1.65]">
             Qwen4 35B-A3B was measured in the committed Traceback live benchmark; the LM Studio bot and Ollama scripts
             exist in their repositories. Other model servers or cloud providers are not claimed as tested unless a
             repository records them.

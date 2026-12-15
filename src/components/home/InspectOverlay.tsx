@@ -118,7 +118,7 @@ function InspectOverlay({ onExit }: { onExit: () => void }) {
         data-inspect-ui
         data-theme="dark"
         role="status"
-        className="fixed bottom-[calc(1.25rem+var(--tab-bar-height))] left-1/2 z-[92] flex -translate-x-1/2 items-center gap-3.5 rounded-full bg-[var(--ink-panel)] py-1.5 pr-1.5 pl-[18px] font-mono text-[13px] whitespace-nowrap text-foreground shadow-[0_20px_40px_-16px_rgb(0_0_0/0.5)] max-[480px]:pl-3.5"
+        className="fixed bottom-[calc(1.25rem+var(--tab-bar-height))] left-1/2 z-[92] flex -translate-x-1/2 items-center gap-3.5 rounded-full bg-[var(--ink-panel)] py-1.5 pr-1.5 pl-[18px] font-mono text-label whitespace-nowrap text-foreground shadow-[0_20px_40px_-16px_rgb(0_0_0/0.5)] max-[480px]:pl-3.5"
       >
         <span className="flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
@@ -129,7 +129,7 @@ function InspectOverlay({ onExit }: { onExit: () => void }) {
         <button
           type="button"
           onClick={onExit}
-          className="h-11 cursor-pointer rounded-full bg-foreground px-4 font-mono text-[13px] text-background"
+          className="h-11 cursor-pointer rounded-full bg-foreground px-4 font-mono text-label text-background"
         >
           Exit · Esc
         </button>

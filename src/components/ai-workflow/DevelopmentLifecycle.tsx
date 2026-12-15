@@ -28,13 +28,13 @@ function DevelopmentLifecycle() {
               >
                 <span
                   className={cn(
-                    'flex-none font-mono text-[13px] leading-[1.4]',
+                    'flex-none font-mono text-label leading-[1.4]',
                     selected ? 'text-primary-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span className="min-w-0 font-display text-[15px] leading-[1.25] font-semibold tracking-[-0.01em]">
+                <span className="min-w-0 font-display text-control leading-[1.25] font-semibold tracking-[-0.01em]">
                   {stage.title}
                 </span>
                 <span aria-hidden="true" className="ml-auto flex-none opacity-70">
@@ -56,13 +56,13 @@ function DevelopmentLifecycle() {
               className="grid gap-5 min-[760px]:grid-cols-2"
             >
               <div className="grid content-start gap-3 rounded-lg bg-surface-hover p-4">
-                <h3 className="m-0 flex items-center gap-2 font-mono text-[13px] font-normal tracking-wide text-muted-foreground uppercase">
+                <h3 className="m-0 flex items-center gap-2 font-mono text-label font-normal tracking-wide text-muted-foreground uppercase">
                   <Bot size={16} aria-hidden="true" className="text-muted-foreground" />I delegate
                 </h3>
                 <p className="m-0 text-base leading-[1.6] text-text-body">{stage.delegate}</p>
               </div>
               <div className="grid content-start gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4">
-                <h3 className="m-0 flex items-center gap-2 font-mono text-[13px] font-normal tracking-wide text-primary uppercase">
+                <h3 className="m-0 flex items-center gap-2 font-mono text-label font-normal tracking-wide text-primary uppercase">
                   <FileCheck2 size={16} aria-hidden="true" />I verify and decide
                 </h3>
                 <p className="m-0 text-base leading-[1.6] text-foreground">{stage.verify}</p>
@@ -75,9 +75,7 @@ function DevelopmentLifecycle() {
                       <span className="sr-only"> (opens GitHub in a new tab)</span>
                     </a>
                   </Button>
-                  <p className="m-0 font-mono text-[13px] leading-normal text-muted-foreground">
-                    {stage.artifact.note}
-                  </p>
+                  <p className="m-0 font-mono text-label leading-normal text-muted-foreground">{stage.artifact.note}</p>
                 </div>
               )}
             </section>
@@ -87,7 +85,7 @@ function DevelopmentLifecycle() {
 
       <Alert role="note" className="border-foreground/15 bg-surface-hover">
         <ArrowRight aria-hidden="true" />
-        <AlertDescription className="text-[15px] leading-[1.6]">
+        <AlertDescription className="text-control leading-[1.6]">
           Each stage produces a file someone can inspect: a plan, a decision, a diff, a test run, or a benchmark report.
           The Tu-Do skills below implement this loop for team work, including the approval step before publishing.
         </AlertDescription>

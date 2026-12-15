@@ -29,9 +29,9 @@ function SecurityBoundaries() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-3 px-5">
-                <p className="m-0 text-[15px] leading-[1.6] text-text-body">{control.evidence}</p>
+                <p className="m-0 text-control leading-[1.6] text-text-body">{control.evidence}</p>
                 <Separator className="bg-foreground/10" />
-                <p className="m-0 text-[14px] leading-[1.6] text-muted-foreground">
+                <p className="m-0 text-meta leading-[1.6] text-muted-foreground">
                   <span className="font-semibold text-foreground">What it does not guarantee:</span> {control.limit}
                 </p>
               </CardContent>

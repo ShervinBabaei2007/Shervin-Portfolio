@@ -56,13 +56,13 @@ type WorkCardProps = {
   headingLevel?: 'h2' | 'h3'
   /** Leave out the "My part" or proof line and the code link, for a narrow card that is just the essentials. */
   brief?: boolean
-  /** Role and date under the name, as on the Work page. */
+  /** Who built it under the name, as on the Work page. */
   meta?: string
 }
 
 // The card's secondary links: underlined text, raised above the card's stretched link and tall enough to tap.
 const textLink =
-  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
 /**
  * A card's picture: the project cover on a 16:9 stage, or a tinted stage with the category and date and the
@@ -97,7 +97,7 @@ export function WorkStage({
       {/* The label stays light in both themes: it sits on the picture, not on the page. */}
       <span
         data-card-meta
-        className="absolute top-3.5 left-3.5 z-[2] rounded-full bg-[#f3f0ea]/[0.92] px-[11px] py-1.5 font-mono text-[12px] whitespace-nowrap text-[#1b1a18] shadow-[0_2px_10px_-4px_rgb(27_26_24/0.3)] backdrop-blur-sm max-[620px]:text-[13px]"
+        className="absolute top-3.5 left-3.5 z-[2] rounded-full bg-[#f3f0ea]/[0.92] px-[11px] py-1.5 font-mono text-label whitespace-nowrap text-[#1b1a18] shadow-[0_2px_10px_-4px_rgb(27_26_24/0.3)] backdrop-blur-sm"
       >
         {project.category} · {cardDate(project.date)}
       </span>
@@ -161,7 +161,7 @@ export function WorkStage({
 export function WorkTools({ project, limit = 4 }: { project: Project; limit?: number }) {
   return (
     <ul
-      className="m-0 flex list-none flex-wrap p-0 text-[14px] text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
+      className="m-0 flex list-none flex-wrap p-0 text-meta text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
       aria-label={`${project.name} main tools`}
     >
       {project.mainStack.slice(0, limit).map((tool) => (
@@ -179,7 +179,7 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
       <Link
         to={`/work/${project.slug}`}
         aria-label={`${project.name} case study`}
-        className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+        className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
       >
         Case study <ArrowRight size={16} aria-hidden="true" />
       </Link>
@@ -231,16 +231,16 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: 
           {project.name}
         </Link>
       </Heading>
-      {meta && <p className="m-0 font-mono text-[13px] text-muted-foreground">{meta}</p>}
+      {meta && <p className="m-0 font-mono text-label text-muted-foreground">{meta}</p>}
       <p className="m-0 max-w-[50ch] text-base leading-normal text-text-body">{project.tagline}</p>
       {!brief &&
         !meta &&
         (project.signal ? (
-          <p className="m-0 max-w-[52ch] text-[15px] leading-normal text-foreground">
+          <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
             <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
           </p>
         ) : (
-          <p className="m-0 text-[15px] leading-normal text-foreground">{project.cardProof ?? project.result}</p>
+          <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
         ))}
       <WorkTools project={project} />
     </div>

@@ -24,8 +24,8 @@ const achievements = [
   },
   {
     label: 'Client team',
-    value: `Led ${facts.tudo.teamSize}`,
-    detail: 'Tu-Do for the Tri-Cities Chamber',
+    value: 'Development Lead',
+    detail: 'Six-person team · Tri-Cities Chamber',
     to: '/work/tu-do',
   },
   {
@@ -72,7 +72,7 @@ function Hero() {
           <p
             data-calm
             style={rise(0)}
-            className="rise m-0 mb-5 flex w-fit max-w-full items-center gap-2.5 rounded-full bg-surface-hover px-3.5 py-2 text-[14px] leading-snug text-foreground"
+            className="rise m-0 mb-5 flex w-fit max-w-full items-center gap-2.5 rounded-full bg-surface-hover px-3.5 py-2 text-meta leading-snug text-foreground"
           >
             <span
               aria-hidden="true"
@@ -107,11 +107,11 @@ function Hero() {
               {/* A real fragment link: the browser scrolls, HashFocus moves focus to the section heading. */}
               <a
                 href="#work"
-                className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-primary-fill px-[26px] text-[15px] font-medium text-primary-foreground no-underline transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active max-[620px]:h-14 max-[620px]:text-[16px] max-[620px]:font-semibold"
+                className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-primary-fill px-[26px] text-control font-medium text-primary-foreground no-underline transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active max-[620px]:h-14 max-[620px]:text-control max-[620px]:font-semibold"
               >
                 View selected work <span aria-hidden="true">↓</span>
               </a>
-              <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 p-0 text-[15px] max-[620px]:justify-center">
+              <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 p-0 text-control max-[620px]:justify-center">
                 <li>
                   <a href={site.resume.href} download={site.resume.filename} className={quietLink}>
                     Resume (PDF) <Download size={14} aria-hidden="true" />
@@ -135,7 +135,7 @@ function Hero() {
           data-theme="dark"
           className="overflow-hidden rounded-xl bg-[var(--ink-panel)] p-[clamp(20px,2.6vw,32px)] text-foreground print:hidden"
         >
-          <p className="m-0 font-mono text-[13px] tracking-[0.06em] text-muted-foreground uppercase">
+          <p className="m-0 font-mono text-label tracking-[0.06em] text-muted-foreground uppercase">
             A few things I’ve built
           </p>
           <ul className="m-0 mt-3 grid list-none gap-0 p-0">
@@ -146,11 +146,11 @@ function Hero() {
                   className="group flex min-h-[72px] items-center justify-between gap-4 py-4 text-foreground no-underline"
                 >
                   <span className="min-w-0">
-                    <span className="block font-mono text-[13px] text-primary uppercase">{label}</span>
+                    <span className="block font-mono text-label text-primary uppercase">{label}</span>
                     <span className="mt-1 block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] transition-colors group-hover:text-primary">
                       {value}
                     </span>
-                    <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">{detail}</span>
+                    <span className="mt-0.5 block text-meta leading-snug text-muted-foreground">{detail}</span>
                   </span>
                   <ArrowUpRight
                     size={18}

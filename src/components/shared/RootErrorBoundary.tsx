@@ -24,7 +24,7 @@ class RootErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
     return (
       <main className="mx-auto grid min-h-dvh max-w-[34rem] content-center gap-4 px-6 py-16" role="alert">
         <h1 className="text-title font-semibold">Something went wrong.</h1>
-        <p className="measure text-[1.125rem] leading-[1.65] text-muted-foreground">
+        <p className="measure text-lead leading-[1.65] text-muted-foreground">
           The page hit an unexpected error. Reloading usually fixes it. If it keeps happening, email{' '}
           <a className="text-foreground underline underline-offset-4" href={`mailto:${site.email}`}>
             {site.email}

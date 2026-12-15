@@ -77,11 +77,9 @@ function BuiltPage() {
         title="How this site is built"
         lead="A portfolio is a project too, so I built and tested this one the way I would a product."
       >
-        <p className="mt-4 mb-0 max-w-[560px] text-[15px] leading-[1.55] text-muted-foreground">
+        <p className="mt-4 mb-0 max-w-[560px] text-control leading-[1.55] text-muted-foreground">
           With a mouse, press{' '}
-          <kbd className="rounded-[4px] border border-foreground/20 px-1.5 font-mono text-[13px] text-foreground">
-            I
-          </kbd>{' '}
+          <kbd className="rounded-[4px] border border-foreground/20 px-1.5 font-mono text-label text-foreground">I</kbd>{' '}
           on the{' '}
           <Link className="text-foreground underline underline-offset-[3px] hover:text-primary" to="/">
             home page
@@ -91,7 +89,7 @@ function BuiltPage() {
         <button
           type="button"
           onClick={inspectHome}
-          className="mt-5 hidden h-11 cursor-pointer items-center gap-2.5 rounded-full border-0 bg-primary-fill px-5 font-mono text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary-fill-hover desktop:inline-flex"
+          className="mt-5 hidden h-11 cursor-pointer items-center gap-2.5 rounded-full border-0 bg-primary-fill px-5 font-mono text-label font-medium text-primary-foreground transition-colors hover:bg-primary-fill-hover desktop:inline-flex"
         >
           <span aria-hidden="true" className="text-base">
             ⌖
@@ -100,7 +98,7 @@ function BuiltPage() {
         </button>
         <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0" aria-label="Main tools">
           {tools.map((tool) => (
-            <li key={tool} className="rounded-full bg-surface-hover px-3 py-1.5 text-[14px] text-foreground">
+            <li key={tool} className="rounded-full bg-surface-hover px-3 py-1.5 text-meta text-foreground">
               {tool}
             </li>
           ))}
@@ -126,13 +124,13 @@ function BuiltPage() {
                       {title}
                     </h2>
                   </div>
-                  <p className="mt-3 mb-0 max-w-[62ch] leading-[1.65] text-muted-foreground">{body}</p>
+                  <p className="mt-3 mb-0 max-w-[62ch] font-prose leading-[1.65] text-muted-foreground">{body}</p>
                   {link && (
                     <a
                       href={link.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
                     >
                       {link.label} <ArrowUpRight size={15} aria-hidden="true" />
                       <span className="sr-only"> (opens in a new tab)</span>

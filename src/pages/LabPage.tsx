@@ -27,7 +27,7 @@ function LabPage() {
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)] print:hidden" aria-label="The experiment">
         <RateLimiterDemo compact />
-        <p className="mt-4 mb-0 max-w-[70ch] text-[15px] leading-[1.6] text-muted-foreground">
+        <p className="mt-4 mb-0 max-w-[70ch] text-control leading-[1.6] text-muted-foreground">
           Use the manual clock to pause the timer and advance one window at a time, or let the clock run normally. Your
           recent responses are kept on this device until you reset them.
         </p>
@@ -38,10 +38,10 @@ function LabPage() {
               key={title}
               className="grid grid-cols-[36px_minmax(0,1fr)] items-baseline border-t border-foreground/15 py-5 max-[759px]:last:border-b"
             >
-              <span className="font-mono text-[13px] text-primary">{String(index + 1).padStart(2, '0')}</span>
+              <span className="font-mono text-label text-primary">{String(index + 1).padStart(2, '0')}</span>
               <div>
                 <h2 className="m-0 text-[1.25rem] leading-[1.2] tracking-[-0.02em]">{title}</h2>
-                <p className="mt-2 mb-0 max-w-[48ch] text-[17px] leading-[1.6] text-text-body">{text}</p>
+                <p className="mt-2 mb-0 max-w-[48ch] text-body leading-[1.6] text-text-body">{text}</p>
               </div>
             </li>
           ))}

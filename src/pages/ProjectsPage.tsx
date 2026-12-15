@@ -47,17 +47,10 @@ const filterDefs: { id: FilterId; label: string; match: (project: Project) => bo
 // The featured project leads, then the other flagships in the order of projects.ts.
 const flagshipOrder = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
 
-// "March – April 2026" reads as "Mar – Apr 2026" in a short line.
-const shortDate = (date: string) =>
-  date.replace(/\b(January|February|March|April|June|July|August|September|October|November|December)\b/g, (month) =>
-    month.slice(0, 3),
-  )
-
-/** Who built it and when, for example "Solo · Mar – Apr 2026" or "Hackathon · Mar 2026 · Top 6 of 36". */
+/** Who built it, without repeating the category and date shown on the cover label. */
 function byline(project: Project) {
-  if (project.category === 'Hackathon') return `Hackathon · ${shortDate(project.date)} · ${facts.hackathon.placement}`
-  const who = /^solo/i.test(project.role) ? 'Solo' : /^course/i.test(project.role) ? 'Course project' : 'Team'
-  return `${who} · ${shortDate(project.date)}`
+  if (project.category === 'Hackathon') return facts.hackathon.placement
+  return /^solo/i.test(project.role) ? 'Solo' : /^course/i.test(project.role) ? 'Course project' : 'Team'
 }
 
 /** A grid of project cards, each in the same order: cover, name, role and date, summary, tools, links. */
@@ -101,7 +94,7 @@ function ProjectsPage() {
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All projects">
         <div className="flex flex-col gap-4 border-y border-foreground/15 py-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="font-mono text-[13px] text-muted-foreground">Filter</span>
+            <span className="font-mono text-label text-muted-foreground">Filter</span>
             <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
               {filterDefs.map(({ id, label, match }) => {
                 const count = projects.filter(match).length
@@ -113,7 +106,7 @@ function ProjectsPage() {
                     aria-pressed={pressed}
                     onClick={() => setFilter(id)}
                     className={cn(
-                      'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-[15px] transition-colors',
+                      'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors',
                       pressed
                         ? 'border-foreground bg-foreground font-medium text-background'
                         : 'border-foreground/25 bg-transparent text-foreground hover:border-foreground',
@@ -122,7 +115,7 @@ function ProjectsPage() {
                     {label}{' '}
                     <span
                       className={cn(
-                        'font-mono text-[13px] tabular-nums',
+                        'font-mono text-label tabular-nums',
                         pressed ? 'text-background/80' : 'text-muted-foreground',
                       )}
                     >
@@ -136,7 +129,7 @@ function ProjectsPage() {
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
               >
                 <RotateCcw size={14} aria-hidden="true" /> Reset
               </button>
@@ -144,7 +137,7 @@ function ProjectsPage() {
           </div>
           {/* Always announced to screen readers; shown on screen only while a filter is active. */}
           <p
-            className={cn('m-0 text-[15px] text-text-body', !filterLabel && 'sr-only')}
+            className={cn('m-0 text-control text-text-body', !filterLabel && 'sr-only')}
             role="status"
             aria-live="polite"
           >
@@ -164,7 +157,7 @@ function ProjectsPage() {
           <section aria-labelledby="more-projects-title" className="mt-[clamp(56px,7vw,88px)]">
             <h2
               id="more-projects-title"
-              className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground"
+              className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground"
             >
               More projects · {more.length}
             </h2>
@@ -176,11 +169,11 @@ function ProjectsPage() {
           <section aria-labelledby="earlier-projects-title" className="mt-[clamp(56px,7vw,88px)]">
             <h2
               id="earlier-projects-title"
-              className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground"
+              className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground"
             >
               Earlier projects · {earlier.length}
             </h2>
-            <p className="mt-2 mb-0 text-[15px] text-text-body">Course and practice projects, kept for the record.</p>
+            <p className="mt-2 mb-0 text-control text-text-body">Course and practice projects, kept for the record.</p>
             <ProjectGrid items={earlier} />
           </section>
         )}

@@ -15,7 +15,7 @@ import { site } from '../data/site'
 
 const footerLink =
   'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
-const footerLabel = 'inline-flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground'
+const footerLabel = 'inline-flex items-center gap-1.5 font-mono text-label text-muted-foreground'
 const footerTitle = 'font-display text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.025em]'
 
 /** One writeup at /writeups/:slug. An unknown slug never gets here: its loader throws a 404. */
@@ -48,7 +48,7 @@ function WriteupPage() {
             current={note.title}
           />
           <header data-calm className="mt-[clamp(28px,4vw,48px)]">
-            <p className="rise m-0 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[13px] text-muted-foreground">
+            <p className="rise m-0 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-label text-muted-foreground">
               <span className="max-w-full truncate">
                 <span className="text-primary">~</span> $ cat writeups/{note.slug}.md
               </span>
@@ -78,7 +78,7 @@ function WriteupPage() {
               <p className="rise mt-5 mb-0" style={{ '--d': '220ms' } as CSSProperties}>
                 <Link
                   to={note.cta.to}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 px-5 text-[15px] text-foreground no-underline transition-colors hover:border-foreground hover:text-primary"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 px-5 text-control text-foreground no-underline transition-colors hover:border-foreground hover:text-primary"
                 >
                   {note.cta.label} <ArrowRight size={15} aria-hidden="true" />
                 </Link>
@@ -86,7 +86,7 @@ function WriteupPage() {
             )}
           </header>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-foreground/15 pt-5">
-            <p className="m-0 font-mono text-[13px] text-muted-foreground">
+            <p className="m-0 font-mono text-label text-muted-foreground">
               <span className="text-foreground">{site.name}</span> ·{' '}
               <time dateTime={note.date}>{formatDate(note.date)}</time> ·{' '}
               <span className="whitespace-nowrap">{note.minutes} min read</span>

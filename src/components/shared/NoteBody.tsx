@@ -7,7 +7,7 @@ import { headingId } from '@/lib/utils'
 function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
   return (
     // The first block starts level with the top of the rail beside it.
-    <div id="note-body" className="[&>:first-child]:mt-0">
+    <div id="note-body" className="font-prose [&>:first-child]:mt-0">
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'h2':
@@ -22,7 +22,7 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
             )
           case 'p':
             return (
-              <p key={index} className="mt-5 mb-0 text-[1.125rem] leading-[1.75] text-text-body max-[620px]:text-base">
+              <p key={index} className="mt-5 mb-0 text-prose text-text-body">
                 <RichText text={block.text} />
               </p>
             )
@@ -38,7 +38,7 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
             return (
               <ul
                 key={index}
-                className="mt-4 mb-0 list-disc pl-[22px] text-[1.125rem] leading-[1.75] text-text-body marker:text-primary max-[620px]:text-base [&>li+li]:mt-2.5"
+                className="mt-4 mb-0 list-disc pl-[22px] text-prose text-text-body marker:text-primary [&>li+li]:mt-2.5"
               >
                 {block.items.map((item) => (
                   <li key={item}>
@@ -57,12 +57,12 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                       key={step.label}
                       className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-foreground/15 py-3.5"
                     >
-                      <span aria-hidden="true" className="font-mono text-[13px] text-primary">
+                      <span aria-hidden="true" className="font-mono text-label text-primary">
                         {stepIndex + 1}
                       </span>
                       <div>
-                        <p className="m-0 font-mono text-[13px] text-muted-foreground">{step.label}</p>
-                        <p className="mt-1 mb-0 text-[1.0625rem] leading-[1.65] text-text-body">
+                        <p className="m-0 font-mono text-label text-muted-foreground">{step.label}</p>
+                        <p className="mt-1 mb-0 text-body leading-[1.65] text-text-body">
                           <RichText text={step.text} />
                         </p>
                       </div>
@@ -77,15 +77,15 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                 <div className="grid gap-4 min-[620px]:grid-cols-2">
                   {[block.left, block.right].map((side) => (
                     <div key={side.label} className="rounded-md border border-foreground/15 bg-surface p-5">
-                      <p className="m-0 font-mono text-[13px] text-primary">{side.label}</p>
-                      <p className="mt-2 mb-0 text-[1.0625rem] leading-[1.65] text-text-body">
+                      <p className="m-0 font-mono text-label text-primary">{side.label}</p>
+                      <p className="mt-2 mb-0 text-body leading-[1.65] text-text-body">
                         <RichText text={side.text} />
                       </p>
                     </div>
                   ))}
                 </div>
                 {block.note && (
-                  <p className="mt-3 mb-0 font-mono text-[13px] leading-[1.6] text-muted-foreground">{block.note}</p>
+                  <p className="mt-3 mb-0 font-mono text-label leading-[1.6] text-muted-foreground">{block.note}</p>
                 )}
               </div>
             )
@@ -97,12 +97,12 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                 className="m-0 mt-7 rounded-md border border-foreground/15 bg-surface p-5"
               >
                 {block.title && (
-                  <figcaption className="mb-3 font-mono text-[13px] text-muted-foreground">{block.title}</figcaption>
+                  <figcaption className="mb-3 font-mono text-label text-muted-foreground">{block.title}</figcaption>
                 )}
                 <ol className="m-0 grid list-none gap-2 p-0 min-[720px]:flex min-[720px]:flex-wrap min-[720px]:items-center">
                   {block.nodes.map((node, nodeIndex) => (
                     <li key={node} className="flex items-center gap-2">
-                      <span className="rounded-md bg-surface-hover px-3 py-2 text-[15px] leading-snug text-foreground">
+                      <span className="rounded-md bg-surface-hover px-3 py-2 text-control leading-snug text-foreground">
                         {node}
                       </span>
                       {nodeIndex < block.nodes.length - 1 && (
@@ -114,7 +114,7 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                   ))}
                 </ol>
                 {block.caption && (
-                  <p className="mt-3 mb-0 text-[15px] leading-[1.6] text-muted-foreground">{block.caption}</p>
+                  <p className="mt-3 mb-0 text-control leading-[1.6] text-muted-foreground">{block.caption}</p>
                 )}
               </figure>
             )

@@ -12,7 +12,7 @@ function CopyLinkButton() {
     <button
       type="button"
       onClick={() => void copy(window.location.href)}
-      className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-[13px] text-foreground transition-colors hover:bg-foreground hover:text-background print:hidden pointer-coarse:h-11"
+      className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-label text-foreground transition-colors hover:bg-foreground hover:text-background print:hidden pointer-coarse:h-11"
     >
       {copied ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
       <span aria-live="polite">{label}</span>

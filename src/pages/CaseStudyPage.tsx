@@ -32,18 +32,18 @@ const h2Class = 'm-0 text-[clamp(1.75rem,2.8vw,2.25rem)] leading-[1.1] tracking-
 // Below 720px each section folds behind its own button, which carries the heading instead.
 const sectionH2 = cn(h2Class, 'max-[719px]:hidden')
 const h3Class = 'm-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]'
-const bodyClass = 'mt-4 mb-0 text-[1.0625rem] leading-[1.7] text-text-body max-[620px]:text-base'
-const factDt = 'font-mono text-[13px] text-muted-foreground'
-const factDd = 'mt-2 mb-0 text-[15px] leading-normal text-foreground'
+const bodyClass = 'mt-4 mb-0 font-prose text-prose text-text-body'
+const factDt = 'font-mono text-label text-muted-foreground'
+const factDd = 'mt-2 mb-0 font-prose text-control leading-normal text-foreground'
 // The one primary header action.
 const inkPill =
-  'inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground'
+  'inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground'
 // Secondary header actions: underlined text, tall enough to tap.
 const secondaryLink =
-  'inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 const pagerLink =
   'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
-const pagerLabel = 'flex items-center gap-1.5 font-mono text-[13px] text-muted-foreground'
+const pagerLabel = 'flex items-center gap-1.5 font-mono text-label text-muted-foreground'
 const number = (i: number) => String(i + 1).padStart(2, '0')
 
 /** Links to the pull requests or commits behind a claim, in a row under it. */
@@ -56,7 +56,7 @@ function ProofLinks({ links }: { links: ProofLink[] }) {
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 font-mono text-[13px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 font-mono text-label text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
           >
             <GitPullRequest size={14} aria-hidden="true" />
             {label}
@@ -76,9 +76,9 @@ function NumberedRows({ rows }: { rows: Contribution[] }) {
         const text = typeof row === 'string' ? row : row.text
         return (
           <li key={text} className="grid grid-cols-[36px_1fr] items-start gap-3 border-t border-foreground/15 py-4">
-            <span className="pt-[3px] font-mono text-[13px] text-primary">{number(i)}</span>
+            <span className="pt-[3px] font-mono text-label text-primary">{number(i)}</span>
             <div className="min-w-0">
-              <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
+              <p className="m-0 font-prose text-body leading-[1.65] text-text-body">{text}</p>
               {typeof row !== 'string' && <ProofLinks links={row.links} />}
             </div>
           </li>
@@ -115,8 +115,8 @@ function WalkthroughSteps({ project, wide }: { project: Project; wide: boolean }
                 />
               </div>
             )}
-            <p className="m-0 flex gap-3 text-[15px] leading-normal text-text-body">
-              <span className="font-mono text-[13px] text-primary">{number(index)}</span>
+            <p className="m-0 flex gap-3 font-prose text-control leading-normal text-text-body">
+              <span className="font-mono text-label text-primary">{number(index)}</span>
               {step}
             </p>
           </li>
@@ -274,15 +274,15 @@ function CaseStudyPage() {
               )}
             </div>
             {project.evidence.caption && (
-              <figcaption className="mt-4 text-center font-mono text-[13px] text-muted-foreground">
+              <figcaption className="mt-4 text-center font-mono text-label text-muted-foreground">
                 {project.evidence.caption}
               </figcaption>
             )}
           </figure>
           {boxes.map(({ label, text }) => (
             <div key={label} className="mt-4 rounded-md border border-foreground/15 bg-surface px-5 py-4">
-              <h3 className="m-0 text-[15px] font-semibold tracking-normal">{label}</h3>
-              <p className="mt-1.5 mb-0 text-[15px] leading-[1.6] text-text-body">{text}</p>
+              <h3 className="m-0 text-control font-semibold tracking-normal">{label}</h3>
+              <p className="mt-1.5 mb-0 font-prose text-control leading-[1.6] text-text-body">{text}</p>
             </div>
           ))}
         </>
@@ -301,16 +301,16 @@ function CaseStudyPage() {
           data-theme="dark"
           className="mt-5 rounded-lg bg-[var(--ink-panel)] p-[clamp(18px,2.4vw,28px)] text-foreground"
         >
-          <p className="m-0 font-mono text-[13px] text-muted-foreground">How a request flows</p>
+          <p className="m-0 font-mono text-label text-muted-foreground">How a request flows</p>
           <ol className="mt-4 mb-0 grid list-none grid-cols-1 gap-3 p-0 min-[520px]:grid-cols-2 min-[1200px]:grid-cols-4">
             {project.architecture.map((node, i) => (
               <li
                 key={node.label}
                 className="grid content-start gap-1 rounded-md border border-foreground/20 px-4 py-3.5"
               >
-                <span className="font-mono text-[13px] text-primary">{number(i)}</span>
+                <span className="font-mono text-label text-primary">{number(i)}</span>
                 <b className="font-display text-base font-semibold">{node.label}</b>
-                <span className="text-[14px] leading-[1.45] text-muted-foreground">{node.detail}</span>
+                <span className="text-meta leading-[1.45] text-muted-foreground">{node.detail}</span>
               </li>
             ))}
           </ol>
@@ -324,10 +324,10 @@ function CaseStudyPage() {
         {!/^built (solo|on my own)\.$/i.test(project.team) && <p className={bodyClass}>{project.team}</p>}
         <NumberedRows rows={project.mine} />
         {project.keyPr && (
-          <p className="mt-6 mb-0 flex gap-3 rounded-md bg-surface-hover px-5 py-4 text-[15px] leading-[1.6] text-text-body">
+          <p className="mt-6 mb-0 flex gap-3 rounded-md bg-surface-hover px-5 py-4 font-prose text-control leading-[1.6] text-text-body">
             <GitPullRequest className="mt-1 flex-none text-primary" size={16} aria-hidden="true" />
             <span>
-              <span className="font-mono text-[13px] text-muted-foreground">A pull request of mine · </span>
+              <span className="font-mono text-label text-muted-foreground">A pull request of mine · </span>
               <a
                 href={project.keyPr.href}
                 target="_blank"
@@ -342,8 +342,8 @@ function CaseStudyPage() {
           </p>
         )}
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">Built with</h3>
-          <ul className="m-0 flex list-none flex-wrap p-0 text-[15px] text-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:text-muted-foreground [&>li:not(:last-child)]:after:content-['·']">
+          <h3 className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground">Built with</h3>
+          <ul className="m-0 flex list-none flex-wrap p-0 text-control text-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:text-muted-foreground [&>li:not(:last-child)]:after:content-['·']">
             {project.mainStack.map((tool) => (
               <li key={tool}>{tool}</li>
             ))}
@@ -365,7 +365,7 @@ function CaseStudyPage() {
             ).map(([label, text]) => (
               <div key={label} className="border-t border-foreground/15 pt-3">
                 <dt className={factDt}>{label}</dt>
-                <dd className="mt-1.5 mb-0 text-base leading-[1.65] text-text-body">{text}</dd>
+                <dd className="mt-1.5 mb-0 font-prose text-body leading-[1.65] text-text-body">{text}</dd>
               </div>
             ))}
           </dl>
@@ -393,14 +393,16 @@ function CaseStudyPage() {
           <h2 className={sectionH2}>What the tests prove</h2>
           <ul className="mt-4 mb-0 grid list-none gap-2.5 p-0">
             {project.testsProve.points.map((point) => (
-              <li key={point} className="flex gap-3 text-base leading-normal text-foreground">
+              <li key={point} className="flex gap-3 font-prose text-body leading-normal text-foreground">
                 <Check className="mt-1 flex-none text-success" size={16} aria-hidden="true" />
                 {point}
               </li>
             ))}
           </ul>
           {project.testsProve.note && (
-            <p className="mt-4 mb-0 text-[15px] leading-[1.6] text-muted-foreground">{project.testsProve.note}</p>
+            <p className="mt-4 mb-0 font-prose text-control leading-[1.6] text-muted-foreground">
+              {project.testsProve.note}
+            </p>
           )}
         </>
       ),
@@ -415,18 +417,18 @@ function CaseStudyPage() {
                 key={group.title}
                 className="flex min-w-0 flex-col rounded-lg border border-foreground/15 bg-surface p-[clamp(18px,2.2vw,26px)]"
               >
-                <p className="m-0 font-mono text-[13px] text-primary">{group.kicker}</p>
+                <p className="m-0 font-mono text-label text-primary">{group.kicker}</p>
                 <h3 className="mt-1.5 mb-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">{group.title}</h3>
                 <dl className="mt-5 mb-0 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-foreground/15 pt-4">
                   {group.metrics.map((metric) => (
                     <div key={metric.label} className="min-w-0">
-                      <dt className="m-0 font-mono text-[13px] text-muted-foreground">{metric.label}</dt>
+                      <dt className="m-0 font-mono text-label text-muted-foreground">{metric.label}</dt>
                       <dd className="mt-1 mb-0">
                         <span className="block font-display text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">
                           {metric.value}
                         </span>
                         {metric.detail && (
-                          <span className="mt-1.5 block text-[13px] leading-snug text-muted-foreground">
+                          <span className="mt-1.5 block text-label leading-snug text-muted-foreground">
                             {metric.detail}
                           </span>
                         )}
@@ -437,9 +439,9 @@ function CaseStudyPage() {
                 <ul className="mt-6 mb-0 grid list-none gap-3 border-t border-foreground/15 p-0 pt-4">
                   {group.bars.map((bar) => (
                     <li key={bar.label}>
-                      <div className="flex items-baseline justify-between gap-3 text-[14px]">
+                      <div className="flex items-baseline justify-between gap-3 text-meta">
                         <span className="text-foreground">{bar.label}</span>
-                        <span className="font-mono text-[13px] text-muted-foreground tabular-nums">
+                        <span className="font-mono text-label text-muted-foreground tabular-nums">
                           {bar.passed} / {bar.total}
                         </span>
                       </div>
@@ -453,12 +455,12 @@ function CaseStudyPage() {
                   ))}
                 </ul>
                 {group.note && (
-                  <p className="mt-5 mb-0 text-[14px] leading-[1.6] text-muted-foreground">{group.note}</p>
+                  <p className="mt-5 mb-0 font-prose text-meta leading-[1.6] text-muted-foreground">{group.note}</p>
                 )}
               </div>
             ))}
           </div>
-          <p className="mt-5 mb-0 rounded-md border border-foreground/15 bg-surface px-5 py-4 text-[14px] leading-[1.65] text-text-body">
+          <p className="mt-5 mb-0 rounded-md border border-foreground/15 bg-surface px-5 py-4 font-prose text-meta leading-[1.65] text-text-body">
             {project.benchmarks.caveat}
           </p>
         </>
@@ -520,13 +522,13 @@ function CaseStudyPage() {
         ).map(([title, text]) => (
           <div key={title} className="border-t border-foreground/25 pt-5">
             <h3 className={h3Class}>{title}</h3>
-            <p className="mt-3 mb-0 text-base leading-[1.65] text-text-body">{text}</p>
+            <p className="mt-3 mb-0 font-prose text-body leading-[1.65] text-text-body">{text}</p>
           </div>
         ))}
         {project.limits && project.limits.length > 0 && (
           <div className="border-t border-foreground/25 pt-5 min-[760px]:col-span-2">
             <h3 className={h3Class}>Known limitations</h3>
-            <ul className="mt-3 mb-0 grid list-none gap-2 p-0 text-base leading-[1.65] text-text-body">
+            <ul className="mt-3 mb-0 grid list-none gap-2 p-0 font-prose text-body leading-[1.65] text-text-body">
               {project.limits.map((limit) => (
                 <li key={limit} className="flex gap-2.5">
                   <span aria-hidden="true" className="text-primary">
@@ -558,7 +560,7 @@ function CaseStudyPage() {
             />
             <button
               type="button"
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-3.5 font-mono text-[13px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground pointer-coarse:h-11"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-3.5 font-mono text-label text-muted-foreground transition-colors hover:border-foreground hover:text-foreground pointer-coarse:h-11"
               onClick={() => void copy(`${site.url}/work/${project.slug}`)}
             >
               {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
@@ -571,7 +573,7 @@ function CaseStudyPage() {
 
           <header className="mt-[clamp(28px,4vw,48px)]">
             <div data-calm>
-              <p className="rise m-0 font-mono text-[13px] text-primary">
+              <p className="rise m-0 font-mono text-label text-primary">
                 {project.kicker ?? defaultKicker(project.role)} · {project.date}
               </p>
               <h1
@@ -631,7 +633,7 @@ function CaseStudyPage() {
           {/* The short answers for a skimming reader, in columns with a rule above each. */}
           {glance.length > 1 && (
             <>
-              <p className="mt-[clamp(32px,4vw,48px)] mb-1 font-mono text-[13px] text-muted-foreground">At a glance</p>
+              <p className="mt-[clamp(32px,4vw,48px)] mb-1 font-mono text-label text-muted-foreground">At a glance</p>
               <dl
                 className={cn(
                   'mt-0 mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
@@ -666,18 +668,18 @@ function CaseStudyPage() {
                     key={step.label}
                     className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-t border-foreground/15 py-3"
                   >
-                    <span aria-hidden="true" className="font-mono text-[13px] text-primary">
+                    <span aria-hidden="true" className="font-mono text-label text-primary">
                       {String(stepIndex + 1).padStart(2, '0')}
                     </span>
-                    <p className="m-0 text-[15px] leading-[1.65] text-text-body">
-                      <span className="font-mono text-[13px] text-muted-foreground">{step.label}: </span>
+                    <p className="m-0 text-control leading-[1.65] text-text-body">
+                      <span className="font-mono text-label text-muted-foreground">{step.label}: </span>
                       {step.text}
                     </p>
                   </li>
                 ))}
               </ol>
               {project.example.note && (
-                <p className="mt-3 mb-0 font-mono text-[13px] leading-[1.6] text-muted-foreground">
+                <p className="mt-3 mb-0 font-mono text-label leading-[1.6] text-muted-foreground">
                   {project.example.note}
                 </p>
               )}
@@ -759,7 +761,7 @@ function CaseStudyPage() {
                     to={`/writeups/${note.slug}`}
                     className="grid gap-2 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary"
                   >
-                    <span className="font-mono text-[13px] text-muted-foreground">
+                    <span className="font-mono text-label text-muted-foreground">
                       Writeup from this project · {note.minutes} min
                     </span>
                     <b className="font-display text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.025em]">

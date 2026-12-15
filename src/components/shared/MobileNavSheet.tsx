@@ -25,7 +25,7 @@ const themes = [
 // Each block trails the panel in from the right, a beat after the one above, so the menu glides open.
 const glide =
   'animate-in duration-[1000ms] ease-[cubic-bezier(.32,.72,0,1)] fade-in-0 [animation-fill-mode:both] slide-in-from-right-12'
-const groupLabel = 'm-0 font-mono text-[13px] text-muted-foreground'
+const groupLabel = 'm-0 font-mono text-label text-muted-foreground'
 
 type MobileNavSheetProps = {
   open: boolean
@@ -54,7 +54,7 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
         }}
       >
         <SheetHeader className="h-[var(--header-height)] shrink-0 flex-row items-center gap-0 border-b border-nav-border px-[var(--gutter)] py-0 pr-16">
-          <SheetTitle className="font-display text-[18px] font-bold tracking-[-0.02em]">
+          <SheetTitle className="font-display text-lead font-bold tracking-[-0.02em]">
             Shervin Babaei<span className="text-[1.7em] leading-[0] text-highlight">.</span>
           </SheetTitle>
           <SheetDescription className="sr-only">More pages, theme and profiles</SheetDescription>
@@ -82,7 +82,7 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
                         <span className="font-display text-[1.25rem] leading-[1.1] font-semibold tracking-[-0.025em] group-aria-[current]:text-primary">
                           {label}
                         </span>
-                        <span className="text-[14px] leading-snug text-muted-foreground">{description}</span>
+                        <span className="text-meta leading-snug text-muted-foreground">{description}</span>
                       </span>
                       <ArrowRight
                         className="size-[18px] text-muted-foreground group-aria-[current]:text-primary"
@@ -109,7 +109,7 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
                   key={value}
                   type="button"
                   aria-pressed={preference === value}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent bg-transparent text-[15px] text-text-body transition-colors aria-pressed:border-foreground aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent bg-transparent text-control text-text-body transition-colors aria-pressed:border-foreground aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
                   onClick={() => setPreference(value)}
                 >
                   <Icon className="size-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
                   <a
                     href={href}
                     download={download}
-                    className="flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-lg border border-foreground/15 px-2 text-center text-[14px] leading-tight text-foreground no-underline transition-colors active:bg-surface-hover"
+                    className="flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-lg border border-foreground/15 px-2 text-center text-meta leading-tight text-foreground no-underline transition-colors active:bg-surface-hover"
                     {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
                   >
                     <Icon className="size-5" aria-hidden="true" />

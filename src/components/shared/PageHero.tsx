@@ -34,9 +34,9 @@ function PageHero({ id, command, eyebrow, title, lead, children, size = 'large',
         <div data-calm>
           {/* With the picture stacked above, the title follows it directly. */}
           {eyebrow ? (
-            <div className="rise m-0 font-mono text-[13px] text-muted-foreground">{eyebrow}</div>
+            <div className="rise m-0 font-mono text-label text-muted-foreground">{eyebrow}</div>
           ) : (
-            <p className={cn('rise m-0 font-mono text-[13px] text-muted-foreground', aside && 'max-[899px]:hidden')}>
+            <p className={cn('rise m-0 font-mono text-label text-muted-foreground', aside && 'max-[899px]:hidden')}>
               <span className="text-primary">~</span> $ {command}
             </p>
           )}
