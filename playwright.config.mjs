@@ -13,9 +13,9 @@ export default defineConfig({
     headless: true,
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
-  // Builds the site and serves dist/ on port 4174; locally an already running server is reused.
+  // Builds the app from the committed snapshots and serves dist/ on port 4174; locally an already running server is reused.
   webServer: {
-    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4174 --strictPort',
+    command: 'npm run build:test && npx vite preview --host 127.0.0.1 --port 4174 --strictPort',
     url: 'http://127.0.0.1:4174',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

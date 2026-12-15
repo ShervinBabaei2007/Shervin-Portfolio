@@ -29,7 +29,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npx playwright install --with-deps chromium
-      # Playwright's web server runs `npm run build` (type check, client and SSR builds, prerender) before testing.
+      # Playwright's web server runs `npm run build:test` (type check, client and SSR builds, prerender) before testing.
       - run: npm run test:e2e
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
