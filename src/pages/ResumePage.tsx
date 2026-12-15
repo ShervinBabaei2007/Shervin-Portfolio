@@ -19,15 +19,15 @@ const onwardLink =
   'inline-flex min-h-11 items-center text-control text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
 const headerLink = cn(link, 'inline-flex min-h-6 items-center print:min-h-0')
-const section = 'mt-7 print:mt-[6pt]'
+const section = 'mt-7 print:mt-[3pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
   accent,
   "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-control leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[3pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
 )
 // Plain strings, not cn: tailwind-merge would drop the leading-* when a text-* size follows it.
-const body = 'text-control leading-[1.5] print:text-[10.5pt] print:leading-[1.14]'
-const small = 'text-meta leading-[1.5] print:text-[10pt] print:leading-[1.14]'
+const body = 'text-control leading-[1.5] print:text-[10.5pt] print:leading-[1.1]'
+const small = 'text-meta leading-[1.5] print:text-[10pt] print:leading-[1.1]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
 const rowDate = `${small} whitespace-nowrap`
 const emailLink = resume.links.find((item) => item.href.startsWith('mailto:'))
@@ -66,7 +66,7 @@ function Bullets({ bullets }: { bullets: string[] }) {
   return (
     <ul className="mt-1.5 list-none pl-1 print:mt-[2pt] print:pl-[1pt]">
       {bullets.map((bullet) => (
-        <li key={bullet} className={cn(body, 'my-1 flex gap-2 print:my-[1pt] print:gap-[6pt]')}>
+        <li key={bullet} className={cn(body, 'my-1 flex gap-2 print:my-[0.25pt] print:gap-[6pt]')}>
           {/* A real text bullet, so the PDF text layer keeps the list marker for parsers. */}
           <span aria-hidden="true" className={cn(accent, 'select-none')}>
             •

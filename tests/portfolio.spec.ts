@@ -1242,14 +1242,15 @@ test('each page preloads only its own code chunk', async ({ request }) => {
   expect(caseStudy).not.toMatch(/\/assets\/(ResumePage|HomePage)-/)
 })
 
-test('fonts: the three Latin variable fonts are preloaded and no other font file ships', async ({ request }) => {
+test('fonts: the four Latin variable fonts ship and the three core ones are preloaded', async ({ request }) => {
   const html = await (await request.get('/')).text()
   const preloads = html.match(/rel="preload" as="font"[^>]+/g) ?? []
   expect(preloads).toHaveLength(3)
   for (const font of ['geist-latin-wght', 'bricolage-grotesque-latin-opsz', 'jetbrains-mono-latin-wght'])
     expect(html).toMatch(font)
   const css = await (await request.get(html.match(/\/assets\/index-[\w-]+\.css/)![0])).text()
-  expect(css.match(/\.woff2/g)).toHaveLength(3)
+  expect(css.match(/\.woff2/g)).toHaveLength(4)
+  expect(css).toContain('source-sans-3-latin-wght')
 })
 
 test('large screenshots offer a small copy and reserve their space', async ({ page }) => {
