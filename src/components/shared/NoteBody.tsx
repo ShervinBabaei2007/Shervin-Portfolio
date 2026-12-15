@@ -3,7 +3,7 @@ import CodeBlock from '@/components/shared/CodeBlock'
 import RichText from '@/components/shared/RichText'
 import { headingId } from '@/lib/utils'
 
-/** A writeup's text, drawn block by block: headings, paragraphs, lists and code. */
+/** A writeup's text, drawn block by block: headings, paragraphs, lists, callouts and code. */
 function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
   return (
     // The first block starts level with the top of the rail beside it.
@@ -25,6 +25,14 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
               <p key={index} className="mt-5 mb-0 text-[1.125rem] leading-[1.75] text-text-body max-[620px]:text-base">
                 <RichText text={block.text} />
               </p>
+            )
+          case 'callout':
+            return (
+              <div key={index} data-callout className="mt-8 border-l-2 border-primary bg-surface-hover px-6 py-5">
+                <p className="m-0 font-display text-[clamp(1.25rem,2.1vw,1.625rem)] leading-[1.35] font-semibold tracking-[-0.025em] text-balance text-foreground">
+                  <RichText text={block.text} />
+                </p>
+              </div>
             )
           case 'list':
             return (

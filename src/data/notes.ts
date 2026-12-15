@@ -12,6 +12,7 @@
 export type NoteBlock =
   | { type: 'p'; text: string }
   | { type: 'h2'; text: string }
+  | { type: 'callout'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'code'; language: 'js' | 'ts' | 'python'; file: string; code: string; caption?: string }
 
@@ -689,6 +690,174 @@ export function readThemeChoice(): ThemeChoice {
       {
         type: 'p',
         text: 'Each piece of code was fine on its own, and the unit tests we had passed. The bug lived between two features built at different times, and it only showed up when a real person used both. A setting that more than one screen can change needs one owner in the code. The fix shipped in pull request #61, together with the other six items from client testing.',
+      },
+    ],
+  },
+  {
+    slug: 'engineering-with-ai-beyond-code-generation',
+    title: 'Engineering with AI: Beyond Code Generation',
+    summary:
+      'Traceback was built with AI as a collaborative engineering tool, not a replacement for engineering judgement. Here is how I set requirements, ran a 35B model locally, caught an agent going in circles, and checked every claim with tests and benchmarks.',
+    date: '2026-12-14',
+    minutes: 12,
+    project: 'traceback',
+    rank: 1,
+    featured: true,
+    body: [
+      {
+        type: 'p',
+        text: 'Traceback is a local-first debugging assistant and learning platform for beginner programmers. It parses Python and JavaScript stack traces deterministically, groups duplicates with a SHA-256 fingerprint, and uses a local language model to explain failures through six educational questions. It also became my test of a second problem: how much of a real release can I build with AI coding agents while keeping the engineering responsibility on my side?',
+      },
+      {
+        type: 'p',
+        text: 'Throughout v1.2.0 I used AI as a collaborative engineering tool, not a replacement for software engineering. I worked with locally hosted models and cloud coding agents to explore architectural decisions, implement functionality, investigate bugs, write tests, and improve documentation. My role was to define the requirements, set technical constraints, direct implementation, evaluate results, and decide what was appropriate to ship. I wanted to understand not just whether AI could produce working software, but where its output became unreliable and needed human intervention.',
+      },
+      {
+        type: 'callout',
+        text: 'Built with AI assistance. Guided by engineering decisions. Validated through measurable results.',
+      },
+      { type: 'h2', text: 'What I used AI for, and what stayed mine' },
+      {
+        type: 'p',
+        text: 'AI did a large share of the drafting. It helped turn architectural plans into code, propose test cases, trace failures across the backend, frontend, and VS Code extension, and rewrite documentation after behaviour changed. That work was useful, but it did not decide what the product should do. I chose the problem, the local-first constraint, the separation between deterministic processing and model explanations, the benchmark rules, and the release scope. I also reviewed the changes before they shipped.',
+      },
+      {
+        type: 'p',
+        text: 'The split mattered because code generation is only one part of delivery. A generated patch can look plausible and still weaken a test, skip an edge case, or solve a different problem. I treated every AI proposal as a draft that had to survive the same checks as any other change: reading the diff, running the tests, inspecting the build, and checking the result against the requirement.',
+      },
+      { type: 'h2', text: 'Translating an idea into actionable requirements' },
+      {
+        type: 'p',
+        text: 'One of the most useful skills I developed was writing requirements that an AI agent could act on and a reviewer could test. Broad prompts such as “build a debugging application” were not enough. I created structured implementation plans with defined milestones, architectural requirements, acceptance criteria, security considerations, and testing expectations. I also established development instructions through `AGENTS.md` to keep coding practices, maintainability, documentation, and Git workflows consistent across sessions.',
+      },
+      {
+        type: 'p',
+        text: 'For v1.2.0, that meant writing down constraints before implementation started. The guided learning plan said the mode must be optional, off by default, and never block a user from revealing the solution. It also said not to claim that guided learning improves educational outcomes until real student testing supports that conclusion. The benchmark plan required source attribution, licence checks, ground truth defined independently of the parser, a holdout split, per-case CSV output, and honest reporting of failures. Those rules turned a vague feature request into concrete tasks that could be implemented and evaluated one at a time.',
+      },
+      {
+        type: 'list',
+        items: [
+          'A goal small enough to verify, such as adding an optional guided flow without changing beginner or advanced modes.',
+          'Constraints that prevent shortcuts, such as no code execution, no hidden network calls, and no declared success for unsupported formats.',
+          'Acceptance criteria checked by automated tests and a build before the work counted as done.',
+          'A progress record that keeps decisions and unfinished work visible when the context changes.',
+        ],
+      },
+      { type: 'h2', text: 'Experimenting with local AI infrastructure' },
+      {
+        type: 'p',
+        text: 'I deliberately experimented with running large language models locally instead of relying only on commercial cloud services. Using PolyStrata and OpenCode, I configured a quantized 35-billion-parameter mixture-of-experts model, Qwen4 35B-A3B, on a laptop with an RTX 4060 and 64 GB of system memory. The model used in the Traceback benchmark was `qwen4-35b-a3b-ud-q4_k_xl`.',
+      },
+      {
+        type: 'p',
+        text: 'Getting a model of that size to run well required understanding how GPU memory, system RAM, expert caching, context windows, CPU threads, quantization, and speculative decoding affect inference performance. I monitored throughput, memory consumption, temperatures, and power allocation to see the trade-offs between model capability, computational efficiency, and hardware limits. A larger context window or more layers on the GPU competes for memory; moving experts to system RAM or increasing CPU threads can make the model fit, but usually at the cost of speed. Those observations were not only an infrastructure exercise. They showed why Traceback could not assume a fast or always-available model.',
+      },
+      { type: 'h2', text: 'Recognizing when an agent is not making progress' },
+      {
+        type: 'p',
+        text: 'AI-assisted development was not always straightforward. During the development of Traceback v1.2.0, a local coding agent spent several hours investigating benchmark data, revisiting decisions that were already resolved, and repeatedly reconstructing its context without producing meaningful implementation progress. It generated a lot of text and appeared busy, but the repository did not move forward.',
+      },
+      {
+        type: 'p',
+        text: 'Rather than assume that more reasoning would eventually solve the problem, I checked the evidence: Git commits, working-tree changes, generated files, benchmark artifacts, and active processes. The inspection showed that little had been produced. That experience taught me that an AI system can look highly productive while accomplishing very little, and that observable deliverables are a more reliable measure of progress than token counts or long explanations. A commit, a passing test, or a new report is evidence. A confident status message is not.',
+      },
+      { type: 'h2', text: 'Adapting the development strategy' },
+      {
+        type: 'p',
+        text: 'When the local agent became inefficient, I changed the workflow instead of waiting longer. I reduced unnecessary investigation, narrowed the implementation instructions, preserved completed work, and set clearer execution priorities. I then moved the remaining release work to DeepSeek V4.1 Flash, using the existing implementation plans and progress documentation to maintain continuity between agents.',
+      },
+      {
+        type: 'p',
+        text: 'That handoff only worked because the requirements, decisions, and remaining tasks lived in files rather than only in a chat history. It also showed me that effective AI-assisted engineering depends on model selection, context management, and task decomposition. A different tool can be a better fit for a particular workload, and switching tools is part of the engineering process rather than a failure. The goal was never to depend on one model or platform.',
+      },
+      { type: 'h2', text: 'Designing around the limitations of AI' },
+      {
+        type: 'p',
+        text: 'My experience using AI to build Traceback also shaped how I designed the application itself. The core rule is that the AI explains and never decides. Parsing, categorization, fingerprinting, and storage run before any model call and do not depend on one. Traceback parses Python and JavaScript stack traces with regular expressions and never executes uploaded code. It maps exceptions and messages to categories, then computes a SHA-256 fingerprint over language, exception type, a normalized message, and the top frame so the same error from different machines groups together.',
+      },
+      {
+        type: 'p',
+        text: 'AI output is treated as supplementary educational guidance. The model receives a constrained prompt with the parsed frames, a log excerpt, and optional source code, and must return JSON with the six questions, possible fixes, and an illustrative code example. The response goes through Pydantic validation. Malformed JSON, a timeout, an unreachable server, or a schema failure produces a labelled deterministic baseline instead of an error. Analysis runs as an asynchronous job so a slow model never blocks the request, and the extension renders model text through `textContent` under a strict content security policy. Nothing the model writes is executed automatically, and source code attachment is opt-in.',
+      },
+      {
+        type: 'code',
+        language: 'python',
+        file: 'backend/app/ai.py',
+        code: `    parsed = _extract_json(content) if content else None
+    if not isinstance(parsed, dict):
+        logger.warning("AI returned unparseable content; using baseline.")
+        return _baseline_with_reason(
+            "AI response was not valid JSON; deterministic baseline shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+        )
+
+    try:
+        analysis = AIAnalysis.model_validate(parsed)
+    except ValidationError as exc:
+        logger.warning("AI response failed schema validation: %s", exc.errors()[0]["msg"])
+        return _baseline_with_reason(
+            "AI response failed schema validation; deterministic baseline shown.",
+            exception_type,
+            category,
+            message,
+            frames,
+            mode,
+            cfg,
+        )`,
+        caption:
+          'A failed parse or schema check keeps the explanation useful by switching to the deterministic lesson baseline.',
+      },
+      {
+        type: 'p',
+        text: 'This architecture reflects a simple belief: AI should improve a reliable software system, not become an unnecessary dependency for its core functionality. If the model is unavailable, Traceback still parses the error, groups duplicates, stores history, and teaches the underlying category.',
+      },
+      { type: 'h2', text: 'Validating AI-generated work' },
+      {
+        type: 'p',
+        text: 'I did not want Traceback’s credibility to depend on an AI agent claiming that its implementation was correct. I prioritized automated tests, production builds, reproducible benchmarks, source attribution, and documented limitations. The release has 180 automated tests: 76 backend pytest tests, 49 frontend Vitest tests, and 55 extension tests. CI also runs linting, type checks, both frontend builds, and VS Code extension packaging.',
+      },
+      {
+        type: 'p',
+        text: 'The deterministic benchmark covers 186 cases drawn from executable programs, CPython traceback tests, MIT-licensed captures, reproduced scenarios, and synthetic edge cases. It measures detection, parsing, categorization, fingerprinting, unsupported format handling, and latency separately. The committed run found 174/186 errors, with 0 false positives and 12 false negatives. Exception type was correct in 135/137 supported cases, categorization in 131/134, and all 6 declared duplicate groups were detected. Pipeline latency was 0.06 ms at the median, with P95 at 0.39 ms and P99 at 0.94 ms. On the frozen 35-case holdout, detection was 35/35 and overall pass was 34/35.',
+      },
+      {
+        type: 'p',
+        text: 'The benchmark also publishes its misses. Ten false negatives came from Python `ExceptionGroup` traces that Traceback does not parse yet, one from a Node `uncaughtException` ENOENT format, and one from an intentionally truncated log. Four CPython pairs produce fingerprint collisions because chain structure and caret position are not fingerprint inputs. All 33 unsupported legacy formats were rejected gracefully and counted as expected misses, not successes. The 12 failures and 4 collisions remain in the reports so another person can inspect them.',
+      },
+      {
+        type: 'p',
+        text: 'AI output gets a separate evaluation. I froze a 40-case subset before seeing model output and ran the local Qwen4 model through the real pipeline. All 40 responses were schema-valid with no baseline fallbacks. The model named 37/37 expected exceptions and 36/36 expected top files. It passed 38/40 automated checks; the two failures were answers of 501 and 508 words against a fixed 500-word beginner budget, not naming or completeness failures. Median latency was 15.80 s, P95 was 20.81 s, and the offline endpoint returned a clean labelled baseline.',
+      },
+      {
+        type: 'p',
+        text: 'Those automated checks are proxies, not proof of truth. A same-model rubric, explicitly not human review, scored 39 of 40 cases and found defects the heuristics missed: invented `<anon>` frame details in five cases, one technically wrong primary cause, and one judge call that returned unusable JSON twice and is reported as missing rather than filled in. The results come from one machine with Python 3.14.4, Node 26.13, Linux x86_64, and one model snapshot. None of the numbers is presented as universal accuracy.',
+      },
+      { type: 'h2', text: 'Learning from community feedback' },
+      {
+        type: 'p',
+        text: 'AI also helped me respond to feedback from real people. After the public release, a product designer asked how Traceback stops users from skipping explanations, and another commenter said 21 benchmark cases were barely a smoke test and asked for raw CSV data. I recorded both pieces of feedback as GitHub issues #1 and #2 instead of treating them as vague opinions.',
+      },
+      {
+        type: 'p',
+        text: 'The first issue became an optional guided learning mode across the web app, demo, and VS Code extension. It is off by default, shows hints and questions progressively, and always leaves a one-click path to the solution. The second became the expanded benchmark: 186 cases, a frozen holdout split, per-case CSV output, source and licence attribution, and a separate live-model report. AI helped accelerate the implementation, but the community feedback determined what was worth building in the first place. No external code contributions or adoption numbers are claimed for this release.',
+      },
+      { type: 'h2', text: 'What this experience taught me' },
+      {
+        type: 'p',
+        text: 'Traceback changed how I approach AI-assisted software engineering. I became more deliberate about context management, model selection, prompt design, objective verification, computational constraints, and human oversight. I also learned to notice when an agent is overengineering a solution, repeating an investigation, or prioritizing reasoning over execution.',
+      },
+      {
+        type: 'p',
+        text: 'Most importantly, generating code is only one part of delivering software. Understanding requirements, making architectural decisions, evaluating trade-offs, identifying unreliable behaviour, and verifying outcomes remain engineering responsibilities. I do not see skill with AI as a substitute for understanding programming fundamentals. I see it as an additional engineering skill that becomes more valuable when combined with knowledge of software architecture, computer systems, testing, security, and problem solving.',
+      },
+      {
+        type: 'p',
+        text: 'Traceback represents my exploration of that combination: building software with AI while also designing software that accounts for AI’s limitations. The repository contains the implementation plans, community issues, tests, benchmark fixtures, and reports behind the claims in this writeup, including the failures that did not pass.',
       },
     ],
   },

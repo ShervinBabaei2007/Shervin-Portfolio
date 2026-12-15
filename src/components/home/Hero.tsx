@@ -9,11 +9,17 @@ const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
 const program = `${site.school} ${site.program.replace('Diploma in ', '')}`
 
-// The dark band along the bottom of the hero, from 621px up.
+// The proof card along the bottom of the hero, from 621px up.
 const bandFacts = [
-  { label: 'Education', text: `${program} · ${facts.gpa} average` },
-  { label: 'Tech lead', text: 'Tu-Do, handed over to the Tri-Cities Chamber of Commerce' },
+  { label: 'Education', text: `BCIT Full-Stack Web · ${facts.gpa} average` },
+  { label: 'Tech lead', text: 'Tu-Do · Tri-Cities Chamber of Commerce' },
   { label: 'Hackathon', text: `${facts.hackathon.placement} teams · ${facts.hackathon.name}` },
+]
+
+const proofMetrics = [
+  { value: facts.traceback.tests, label: 'automated tests' },
+  { value: facts.traceback.benchmarkCases, label: 'benchmark cases' },
+  { value: facts.traceback.aiCases, label: 'AI evaluation cases' },
 ]
 
 // On a phone the band gives way to this list under the buttons.
@@ -28,7 +34,7 @@ const roles = site.availability.roles.replace(' developer', '')
 const area = site.availability.area.replace(' and ', ' or ')
 const openTo = `Open to ${roles} · ${area}`
 // Until a start date is set in site.ts, roles start after graduation.
-const startsFrom = `${area}, from ${site.availability.from || site.graduation}`
+const startDate = site.availability.from || site.graduation
 
 const profiles = [
   { label: 'GitHub', href: site.github },
@@ -41,7 +47,7 @@ const quietLink =
 // Staggered entrance: the delay for the .rise rule in tailwind.css.
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
-/** The top of the home page: who I am, one line on what I do, the main action with the resume and profiles beside it, and a dark band of facts. */
+/** The top of the home page: who I am, what I do, the main action with the resume and profiles, and a dark panel of proof. */
 function Hero() {
   // In the UI store, so another page (How this site is built) can send a visitor here with inspect mode already on.
   const inspecting = useUiStore((state) => state.inspecting)
@@ -160,35 +166,71 @@ function Hero() {
         </div>
       </div>
 
-      <div
-        data-theme="dark"
-        data-calm
-        style={rise(340)}
-        className="rise bg-[var(--ink-panel)] text-foreground max-[620px]:hidden print:hidden"
-      >
-        <dl className="m-0 section-wrap grid grid-cols-2 gap-x-[clamp(20px,2.4vw,32px)] gap-y-6 py-[clamp(24px,2.6vw,36px)] min-[1030px]:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div>
-            <dt className="flex items-center gap-2.5 text-[14px] text-foreground">
-              <span
-                aria-hidden="true"
-                className="size-2 flex-none rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_25%,transparent)]"
-              />
-              Open to {roles}
-            </dt>
-            <dd className="m-0 mt-2 max-w-[300px] font-display text-[clamp(1.125rem,1.5vw,1.375rem)] leading-[1.2] font-semibold tracking-[-0.02em]">
-              {startsFrom}
-            </dd>
-          </div>
-          {bandFacts.map(({ label, text }) => (
+      <div data-calm style={rise(340)} className="rise w-full max-[620px]:hidden print:hidden">
+        <div className="overflow-hidden bg-[var(--ink-panel)]">
+          <div className="section-wrap grid min-[1030px]:grid-cols-[minmax(0,0.95fr)_minmax(0,2.05fr)]">
+            <dl className="relative isolate m-0 flex flex-col justify-center gap-2 bg-primary-fill px-6 py-5 text-primary-foreground before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-primary-fill before:content-[''] min-[1030px]:px-7 min-[1030px]:before:right-0 min-[1030px]:before:left-[-100vw] min-[1030px]:before:w-auto min-[1030px]:before:translate-x-0">
+              <dt
+                data-theme="dark"
+                className="flex w-fit items-center gap-2 rounded-full bg-[var(--ink-panel)] px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] whitespace-nowrap text-success uppercase ring-1 ring-success/35"
+              >
+                <span aria-hidden="true" className="relative flex size-2 flex-none">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+                  <span className="relative inline-flex size-2 animate-[blink_1.8s_ease-in-out_infinite] rounded-full bg-success" />
+                </span>
+                Open to {roles}
+              </dt>
+              <dd className="m-0 font-display text-[clamp(1.4rem,2.1vw,1.8rem)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap">
+                Vancouver or Toronto
+              </dd>
+              <dd className="m-0 font-mono text-[12px] tracking-[0.04em] whitespace-nowrap uppercase">
+                From {startDate}
+              </dd>
+            </dl>
             <div
-              key={label}
-              className="min-[1030px]:border-l min-[1030px]:border-foreground/15 min-[1030px]:pl-[clamp(20px,2vw,28px)]"
+              data-theme="dark"
+              className="flex min-w-0 flex-col justify-center gap-4 px-6 py-5 text-foreground min-[1030px]:px-7"
             >
-              <dt className="font-mono text-[13px] text-muted-foreground">{label}</dt>
-              <dd className="m-0 mt-2 text-[16px] leading-[1.45]">{text}</dd>
+              <div className="flex items-center justify-between gap-5">
+                <p className="m-0 flex items-center gap-2 font-mono text-[12px] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase">
+                  <span aria-hidden="true" className="size-1.5 flex-none rotate-45 bg-primary" />
+                  Latest release <span className="text-foreground">Traceback v1.2.0</span>
+                </p>
+                <Link
+                  to="/work/traceback"
+                  className="inline-flex h-8 flex-none items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 text-[13px] font-medium whitespace-nowrap text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+                >
+                  Case study <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+              <ul className="m-0 grid list-none grid-cols-3 p-0" aria-label="Traceback v1.2.0 results">
+                {proofMetrics.map(({ value, label }, index) => (
+                  <li
+                    key={label}
+                    className={index > 0 ? 'border-l border-foreground/15 pl-4 min-[1030px]:pl-7' : undefined}
+                  >
+                    <strong className="block font-display text-[clamp(2rem,3vw,2.75rem)] leading-none font-[650] tracking-[-0.04em] whitespace-nowrap text-primary tabular-nums">
+                      {value}
+                    </strong>
+                    <span className="mt-1.5 block text-[13px] leading-snug whitespace-nowrap text-muted-foreground">
+                      {label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))}
-        </dl>
+          </div>
+          <div data-theme="dark" className="border-t border-foreground/15 bg-foreground/[0.025]">
+            <dl className="m-0 section-wrap grid gap-x-6 gap-y-2 py-3.5 text-foreground min-[1200px]:grid-cols-3">
+              {bandFacts.map(({ label, text }) => (
+                <div key={label} className="flex items-baseline gap-2.5 whitespace-nowrap">
+                  <dt className="flex-none font-mono text-[11px] tracking-[0.08em] text-primary uppercase">{label}</dt>
+                  <dd className="m-0 text-[14px] leading-snug text-foreground">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
       </div>
 
       {inspecting && (

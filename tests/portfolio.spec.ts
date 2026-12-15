@@ -50,7 +50,8 @@ test('hero states the role, leads to the work, and closes with a band of facts',
   await expect(tagline).toHaveText('I build software. I care how it works.')
   await expect(tagline.locator('.text-primary')).toHaveText('I care how it works.')
   const home = page.locator('#home')
-  await expect(home).toContainText('Vancouver or Toronto, from May 2027')
+  await expect(home).toContainText('Vancouver or Toronto')
+  await expect(home).toContainText('From May 2027')
   await expect(home.getByRole('term')).toContainText(['Open to full-time roles', 'Education', 'Tech lead', 'Hackathon'])
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /See my work/ })).toHaveAttribute('href', '/#work')
@@ -1611,6 +1612,7 @@ test('each new writeup opens and is linked from its project page', async ({ page
     ['network-growth-assistant', 'stopping-an-ai-from-inventing-facts'],
     ['linklocker', 'sign-in-behind-a-proxy'],
     ['tu-do', 'tu-do-theme-switching-at-random'],
+    ['traceback', 'engineering-with-ai-beyond-code-generation'],
   ]
   for (const [project, note] of pairs) {
     // The project page ends with a card for each of its writeups.
@@ -1622,6 +1624,15 @@ test('each new writeup opens and is linked from its project page', async ({ page
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     expect(await page.locator('pre').count()).toBeGreaterThan(0)
   }
+})
+
+test('the Traceback writeup opens with the AI disclosure statement', async ({ page }) => {
+  await page.goto('/writeups/engineering-with-ai-beyond-code-generation')
+  const callout = page.locator('#note-body [data-callout]')
+  await expect(callout).toBeVisible()
+  await expect(callout).toHaveText(
+    'Built with AI assistance. Guided by engineering decisions. Validated through measurable results.',
+  )
 })
 
 test('writeups have a table of contents that jumps to a heading', async ({ page }) => {
