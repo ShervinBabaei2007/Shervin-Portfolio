@@ -68,9 +68,9 @@ function AIWorkflow() {
           tests, and benchmark reports that back them up.
         </p>
         <nav aria-label="On this page" className="mt-7">
-          <ul className="m-0 flex [scrollbar-width:none] list-none flex-nowrap gap-1.5 overflow-x-auto p-0 pb-1 [&::-webkit-scrollbar]:hidden">
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {pageLinks.map(([href, label]) => (
-              <li key={href} className="flex-none">
+              <li key={href}>
                 <Button
                   asChild
                   variant="outline"

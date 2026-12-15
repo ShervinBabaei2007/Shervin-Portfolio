@@ -84,7 +84,7 @@ function RepositoryExplorer() {
       <CardHeader className="gap-3 border-b border-foreground/15 bg-surface-hover px-5 py-4">
         <p
           id="explorer-project-label"
-          className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase"
+          className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase"
         >
           Choose a repository
         </p>
@@ -118,7 +118,7 @@ function RepositoryExplorer() {
           aria-label={`${project.name} repository files`}
           className="min-w-0 border-b border-foreground/15 bg-surface p-3 min-[900px]:border-r min-[900px]:border-b-0"
         >
-          <p className="m-0 mb-2 px-1 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+          <p className="m-0 mb-2 px-1 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
             Repository files
           </p>
           <ul className="m-0 grid min-w-0 list-none grid-cols-[minmax(0,1fr)] gap-1.5 p-0">
@@ -192,13 +192,13 @@ function RepositoryExplorer() {
 
               <div className="grid gap-4 min-[700px]:grid-cols-2">
                 <section className="grid content-start gap-2">
-                  <h4 className="m-0 font-mono text-[12px] font-normal tracking-wide text-primary uppercase">
+                  <h4 className="m-0 font-mono text-[13px] font-normal tracking-wide text-primary uppercase">
                     Why this document exists
                   </h4>
                   <p className="m-0 text-[15px] leading-[1.65] text-text-body">{item.explanation}</p>
                 </section>
                 <section className="grid content-start gap-2">
-                  <h4 className="m-0 font-mono text-[12px] font-normal tracking-wide text-primary uppercase">
+                  <h4 className="m-0 font-mono text-[13px] font-normal tracking-wide text-primary uppercase">
                     Engineering competencies
                   </h4>
                   <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">

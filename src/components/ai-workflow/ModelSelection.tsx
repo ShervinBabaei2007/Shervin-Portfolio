@@ -41,14 +41,14 @@ function ModelSelection() {
             <li className="flex items-center gap-3 rounded-lg border border-foreground/15 bg-surface-hover px-4 py-3">
               <Cpu size={20} aria-hidden="true" className="flex-none text-primary" />
               <span>
-                <span className="block font-mono text-[12px] tracking-wide text-muted-foreground uppercase">GPU</span>
+                <span className="block font-mono text-[13px] tracking-wide text-muted-foreground uppercase">GPU</span>
                 <span className="block text-[15px] font-medium text-foreground">NVIDIA RTX 4060 Laptop GPU</span>
               </span>
             </li>
             <li className="flex items-center gap-3 rounded-lg border border-foreground/15 bg-surface-hover px-4 py-3">
               <HardDrive size={20} aria-hidden="true" className="flex-none text-primary" />
               <span>
-                <span className="block font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                <span className="block font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                   System memory
                 </span>
                 <span className="block text-[15px] font-medium text-foreground">64 GB RAM</span>
@@ -77,7 +77,7 @@ function ModelSelection() {
                   </CardTitle>
                   <Badge
                     variant={choice.setting === 'Local inference' ? 'secondary' : 'outline'}
-                    className="font-mono text-[12px]"
+                    className="font-mono text-[13px]"
                   >
                     {choice.setting}
                   </Badge>
@@ -111,7 +111,7 @@ function ModelSelection() {
           {dimensions.map(([name, text], index) => (
             <Card key={name} className="gap-2 rounded-xl border-foreground/15 bg-surface px-5 py-4 shadow-none">
               <dt className="m-0 flex items-center gap-2 text-[15px] font-semibold text-foreground">
-                <Badge variant="secondary" className="font-mono text-[11px] text-primary">
+                <Badge variant="secondary" className="font-mono text-[13px] text-primary">
                   {String(index + 1).padStart(2, '0')}
                 </Badge>
                 {name}

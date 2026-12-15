@@ -22,8 +22,8 @@ function formatRunDate(value: string) {
 function FlowStep({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
     <li className="grid gap-3 border-t border-foreground/10 pt-5 first:border-t-0 first:pt-0">
-      <h5 className="m-0 flex items-center gap-2.5 font-mono text-[12px] font-normal tracking-wide text-muted-foreground uppercase">
-        <span className="grid size-7 flex-none place-items-center rounded-full border border-primary/30 bg-primary/10 font-mono text-[12px] font-semibold text-primary">
+      <h5 className="m-0 flex items-center gap-2.5 font-mono text-[13px] font-normal tracking-wide text-muted-foreground uppercase">
+        <span className="grid size-7 flex-none place-items-center rounded-full border border-primary/30 bg-primary/10 font-mono text-[13px] font-semibold text-primary">
           {number}
         </span>
         {title}
@@ -60,10 +60,10 @@ function VerificationPipeline() {
                 />
                 <CardHeader className="gap-2 px-5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                    <span className="font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                       Step {index + 1} of {verificationStates.length}
                     </span>
-                    <Badge variant="secondary" className="font-mono text-[12px] text-primary">
+                    <Badge variant="secondary" className="font-mono text-[13px] text-primary">
                       {String(index + 1).padStart(2, '0')}
                     </Badge>
                   </div>
@@ -110,13 +110,13 @@ function VerificationPipeline() {
             <caption className="sr-only">What each verification layer proves and does not prove</caption>
             <thead>
               <tr className="bg-surface-hover">
-                <th scope="col" className="px-4 py-3 font-mono text-[12px] font-normal text-muted-foreground uppercase">
+                <th scope="col" className="px-4 py-3 font-mono text-[13px] font-normal text-muted-foreground uppercase">
                   Verification layer
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-[12px] font-normal text-muted-foreground uppercase">
+                <th scope="col" className="px-4 py-3 font-mono text-[13px] font-normal text-muted-foreground uppercase">
                   What it proves
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-[12px] font-normal text-muted-foreground uppercase">
+                <th scope="col" className="px-4 py-3 font-mono text-[13px] font-normal text-muted-foreground uppercase">
                   What it does not prove
                 </th>
               </tr>
@@ -154,7 +154,7 @@ function VerificationPipeline() {
             <summary className="flex cursor-pointer list-none flex-col gap-4 bg-surface px-5 py-5 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[720px]:px-6 [&::-webkit-details-marker]:hidden">
               <span className="flex flex-wrap items-start justify-between gap-3">
                 <span className="grid min-w-0 gap-1.5">
-                  <span className="font-mono text-[12px] tracking-wide text-primary uppercase">
+                  <span className="font-mono text-[13px] tracking-wide text-primary uppercase">
                     Snapshot {snapshotIndex + 1} of {benchmarkSnapshots.length}
                   </span>
                   <span className="font-display text-[1.3rem] leading-tight font-semibold tracking-[-0.02em] text-foreground">
@@ -162,26 +162,26 @@ function VerificationPipeline() {
                   </span>
                 </span>
                 <span className="flex flex-none items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-card px-3 py-1.5 font-mono text-[12px] text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-card px-3 py-1.5 font-mono text-[13px] text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
                     Open snapshot <ChevronDown size={14} aria-hidden="true" />
                   </span>
-                  <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-[12px] text-primary group-open:inline-flex">
+                  <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-[13px] text-primary group-open:inline-flex">
                     Close snapshot <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
                   </span>
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-[12px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-[13px] text-muted-foreground">
                   <CalendarDays size={13} aria-hidden="true" className="text-primary" />
                   Recorded {formatRunDate(snapshot.runDate)}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-[12px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-[13px] text-muted-foreground">
                   <GitCommit size={13} aria-hidden="true" className="text-primary" />
                   Commit <span className="text-foreground">{snapshot.commit.slice(0, 7)}</span>
                 </span>
               </span>
               <span className="grid gap-1">
-                <span className="font-mono text-[12px] tracking-wide text-primary uppercase">In short</span>
+                <span className="font-mono text-[13px] tracking-wide text-primary uppercase">In short</span>
                 <span className="block text-[16px] leading-[1.65] text-foreground">{snapshot.summary}</span>
               </span>
             </summary>
@@ -209,7 +209,7 @@ function VerificationPipeline() {
                           {metric.value}
                         </strong>
                         {metric.detail && (
-                          <span className="col-start-1 font-mono text-[12px] leading-snug text-muted-foreground">
+                          <span className="col-start-1 font-mono text-[13px] leading-snug text-muted-foreground">
                             {metric.detail}
                           </span>
                         )}

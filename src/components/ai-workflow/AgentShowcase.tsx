@@ -24,7 +24,7 @@ function SkillCard({ skill, open, onToggle }: { skill: ReusableSkill; open: bool
               {skill.name}
             </h3>
           </CardTitle>
-          <Badge variant="outline" className="font-mono text-[12px] text-muted-foreground">
+          <Badge variant="outline" className="font-mono text-[13px] text-muted-foreground">
             commit {skill.commitSha.slice(0, 7)}
           </Badge>
         </div>
@@ -90,7 +90,7 @@ function AgentShowcase() {
           <h3 id="skills-title" className="m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight tracking-[-0.03em]">
             Four reusable skills
           </h3>
-          <Badge variant="secondary" className="font-mono">
+          <Badge variant="secondary" className="font-mono text-[13px]">
             4 skills
           </Badge>
         </div>
@@ -141,11 +141,11 @@ function AgentShowcase() {
                 <p className="m-0 font-mono text-[13px] font-semibold text-primary">
                   Original {skill.command} skill file
                 </p>
-                <p className="mt-0.5 mb-0 font-mono text-[12px] break-words text-muted-foreground">
+                <p className="mt-0.5 mb-0 font-mono text-[13px] break-words text-muted-foreground">
                   {skill.sourcePath}
                 </p>
               </div>
-              <Badge variant="outline" className="font-mono text-[12px] text-muted-foreground">
+              <Badge variant="outline" className="font-mono text-[13px] text-muted-foreground">
                 commit {skill.commitSha.slice(0, 7)}
               </Badge>
             </div>
@@ -168,7 +168,7 @@ function AgentShowcase() {
               <h3 id="agents-title" className="m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight tracking-[-0.03em]">
                 Eight specialized agents
               </h3>
-              <Badge variant="secondary" className="font-mono">
+              <Badge variant="secondary" className="font-mono text-[13px]">
                 5 core · 3 optional
               </Badge>
             </div>
@@ -200,20 +200,20 @@ function AgentShowcase() {
                     <span className="mt-1 block text-[15px] leading-[1.55] text-text-body">{agent.description}</span>
                   </span>
                   <span className="flex flex-none flex-col items-end gap-2">
-                    <Badge variant={agent.core ? 'default' : 'secondary'} className="font-mono text-[12px]">
+                    <Badge variant={agent.core ? 'default' : 'secondary'} className="font-mono text-[13px]">
                       {agent.core ? 'Core' : 'Optional'}
                     </Badge>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-foreground/20 bg-surface-hover px-2 py-1 font-mono text-[12px] text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-foreground/20 bg-surface-hover px-2 py-1 font-mono text-[13px] text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
                       Details + <ChevronDown size={13} aria-hidden="true" />
                     </span>
-                    <span className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary group-open:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-[13px] text-primary group-open:inline-flex">
                       Close − <ChevronDown size={13} aria-hidden="true" className="rotate-180" />
                     </span>
                   </span>
                 </summary>
                 <dl className="mx-5 grid gap-3 border-t border-foreground/15 pt-4 text-[15px] leading-[1.6]">
                   <div>
-                    <dt className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                    <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                       Responsibilities
                     </dt>
                     <dd className="mt-1 mb-0">
@@ -226,30 +226,30 @@ function AgentShowcase() {
                   </div>
                   <div className="grid gap-3 min-[560px]:grid-cols-2">
                     <div>
-                      <dt className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                         Inputs
                       </dt>
                       <dd className="mt-1 mb-0 text-text-body">{agent.inputs.join(' · ')}</dd>
                     </div>
                     <div>
-                      <dt className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">Tools</dt>
+                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">Tools</dt>
                       <dd className="mt-1 mb-0 font-mono text-[14px] text-text-body">{agent.tools}</dd>
                     </div>
                     <div>
-                      <dt className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                         Expected output
                       </dt>
                       <dd className="mt-1 mb-0 text-text-body">{agent.outputs}</dd>
                     </div>
                     <div>
-                      <dt className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                      <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                         Restrictions
                       </dt>
                       <dd className="mt-1 mb-0 text-text-body">{agent.restrictions}</dd>
                     </div>
                   </div>
                   <div>
-                    <dt className="m-0 font-mono text-[12px] tracking-wide text-muted-foreground uppercase">
+                    <dt className="m-0 font-mono text-[13px] tracking-wide text-muted-foreground uppercase">
                       Human verification required
                     </dt>
                     <dd className="mt-1 mb-0 text-text-body">{agent.humanVerification}</dd>
@@ -285,7 +285,7 @@ function AgentShowcase() {
             <CardHeader className="px-5">
               <CardTitle>
                 <h4 className="m-0 flex items-center gap-2 text-[16px] font-semibold">
-                  <Badge variant="secondary" className="font-mono text-[11px]">
+                  <Badge variant="secondary" className="font-mono text-[13px]">
                     Useful
                   </Badge>
                   When agents help
@@ -302,7 +302,7 @@ function AgentShowcase() {
             <CardHeader className="px-5">
               <CardTitle>
                 <h4 className="m-0 flex items-center gap-2 text-[16px] font-semibold">
-                  <Badge variant="outline" className="font-mono text-[11px]">
+                  <Badge variant="outline" className="font-mono text-[13px]">
                     Human decision
                   </Badge>
                   When they do not help
