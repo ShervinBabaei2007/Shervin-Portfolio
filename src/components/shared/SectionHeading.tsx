@@ -25,7 +25,7 @@ function SectionHeading({ id, number, title, aside, className }: SectionHeadingP
       >
         <div className="flex items-baseline gap-4">
           <span className="font-mono text-[13px] text-muted-foreground">{number}</span>
-          <h2 id={id} className="m-0 text-[clamp(2rem,3.8vw,3.25rem)] leading-none tracking-[-0.04em]">
+          <h2 id={id} className="m-0 text-[clamp(1.875rem,3.2vw,3rem)] leading-none tracking-[-0.04em]">
             {title}
           </h2>
         </div>

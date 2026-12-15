@@ -14,7 +14,7 @@ const teaser = (summary: string) => {
 
 type Row = { key: string; to: string; label: string; title: string; text: string; action: string; slug?: string }
 
-// Two writeups from different projects (a race condition and a concurrency bug), then the interactive lab.
+// Two writeups from different projects: a race condition and a concurrency bug.
 const rows: Row[] = [
   ...['skillmatch-attend-race-condition', 'one-blocking-call-froze-my-bot'].flatMap((slug) =>
     notes
@@ -29,20 +29,12 @@ const rows: Row[] = [
         slug: note.slug,
       })),
   ),
-  {
-    key: 'lab',
-    to: '/lab',
-    label: 'ThinkBoard · interactive',
-    title: 'Can one visitor use up everyone’s requests?',
-    text: 'I gave every visitor the same rate-limit key. Try the two-visitor demo to see what happened, and how the fix behaves.',
-    action: 'Try it',
-  },
 ]
 
 const allLink =
   'inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-primary underline decoration-1 underline-offset-4 transition-colors hover:text-foreground'
 
-/** Two writeups and the lab as rows on a tinted band, so the section stands apart from the work above it. */
+/** Two writeups as rows on a tinted band, so the section stands apart from the work above it. */
 function WriteupsSection() {
   return (
     <div className="mt-[clamp(56px,6vw,88px)] bg-surface-hover py-[clamp(56px,7vw,96px)]">

@@ -57,6 +57,8 @@ type WorkCardProps = {
   brief?: boolean
   /** A full-width card with a wider stage and larger name, for the lead project on the Work page. */
   wide?: boolean
+  /** Show the name and summary before the screenshot, so the project is identifiable straight away. */
+  titleFirst?: boolean
 }
 
 // The card's secondary links: underlined text, raised above the card's stretched link and tall enough to tap.
@@ -209,44 +211,61 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
  */
-function WorkCard({ project, index, headingLevel = 'h3', brief = false, wide = false }: WorkCardProps) {
+function WorkCard({
+  project,
+  index,
+  headingLevel = 'h3',
+  brief = false,
+  wide = false,
+  titleFirst = false,
+}: WorkCardProps) {
   const Heading = headingLevel
+  const stage = (
+    <WorkStage project={project} index={index} className={wide ? 'min-[1030px]:aspect-[2/1]' : undefined} wide={wide} />
+  )
+  const text = (
+    <div className="flex flex-col gap-2">
+      <Heading
+        className={cn(
+          'm-0 leading-[1.15] tracking-[-0.035em]',
+          wide
+            ? 'text-[clamp(1.75rem,3vw,2.75rem)]'
+            : 'text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.03em]',
+        )}
+      >
+        <Link
+          to={`/work/${project.slug}`}
+          data-cursor="view"
+          className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring"
+        >
+          {project.name}
+        </Link>
+      </Heading>
+      <p className="m-0 max-w-[50ch] text-base leading-normal text-text-body">{project.tagline}</p>
+      {!brief &&
+        (project.signal ? (
+          <p className="m-0 max-w-[52ch] text-[15px] leading-normal text-foreground">
+            <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
+          </p>
+        ) : (
+          <p className="m-0 text-[15px] leading-normal text-foreground">{project.cardProof ?? project.result}</p>
+        ))}
+      <WorkTools project={project} />
+    </div>
+  )
   return (
     <div className={cn('group relative flex h-full min-w-0 flex-col text-foreground', wide ? 'gap-6' : 'gap-5')}>
-      <WorkStage
-        project={project}
-        index={index}
-        className={wide ? 'min-[1030px]:aspect-[2/1]' : undefined}
-        wide={wide}
-      />
-      <div className="flex flex-col gap-2">
-        <Heading
-          className={cn(
-            'm-0 leading-[1.15] tracking-[-0.035em]',
-            wide
-              ? 'text-[clamp(1.75rem,3vw,2.75rem)]'
-              : 'text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.03em]',
-          )}
-        >
-          <Link
-            to={`/work/${project.slug}`}
-            data-cursor="view"
-            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring"
-          >
-            {project.name}
-          </Link>
-        </Heading>
-        <p className="m-0 max-w-[52ch] text-base leading-normal text-text-body">{project.tagline}</p>
-        {!brief &&
-          (project.signal ? (
-            <p className="m-0 max-w-[56ch] text-[15px] leading-normal text-foreground">
-              <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
-            </p>
-          ) : (
-            <p className="m-0 text-[15px] leading-normal text-foreground">{project.cardProof ?? project.result}</p>
-          ))}
-        <WorkTools project={project} />
-      </div>
+      {titleFirst ? (
+        <>
+          {text}
+          {stage}
+        </>
+      ) : (
+        <>
+          {stage}
+          {text}
+        </>
+      )}
       <WorkLinks project={project} noCode={brief} />
     </div>
   )

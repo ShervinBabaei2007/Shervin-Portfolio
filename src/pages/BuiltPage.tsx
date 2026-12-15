@@ -20,37 +20,42 @@ import { site } from '../data/site'
 // The main tools named in the text below, as chips under the heading.
 const tools = ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'Playwright', 'axe-core']
 
-// Each entry becomes one card on the page, with an icon so the cards can be told apart at a glance.
-const sections: { title: string; icon: LucideIcon; body: string }[] = [
+const actionsUrl = `https://github.com/${site.siteRepo}/actions`
+const repoUrl = `https://github.com/${site.siteRepo}`
+
+// Each entry becomes one compact card on the page, with an icon so the cards can be told apart at a glance.
+const sections: { title: string; icon: LucideIcon; body: string; link?: { href: string; label: string } }[] = [
   {
     title: 'Stack',
     icon: Layers,
-    body: 'React 19 and TypeScript, bundled with Vite, with React Router for every page. Tailwind CSS and shadcn/ui provide the components, styled with one set of light and dark colour tokens. The hand-written CSS covers only what utilities cannot express: the colour tokens themselves, keyframe animations, the resume’s print layout, and the reduced-motion rules. The animated background behind the page titles is a small canvas script.',
+    body: 'React 19 and TypeScript, bundled with Vite and React Router. Tailwind CSS and shadcn/ui share one set of light and dark colour tokens, and the hand-written CSS covers only tokens, motion, print and the resume layout.',
   },
   {
     title: 'Every page is real HTML',
     icon: FileCode2,
-    body: 'At build time every route (home, the work and writeup pages, About, Contact, the lab, the resume, and this page) is rendered to static HTML, then React attaches to it in the browser. “Prerendered” just means the page arrives already written out, not assembled afterwards. Pages load with content before any JavaScript runs, each has its own title, description, canonical URL, and share image, and search engines and link previews see the full text.',
+    body: 'Every route is rendered to static HTML at build time, then React attaches to it in the browser. Pages arrive with content, a title, a description, a canonical URL and a share image before any JavaScript runs.',
+    link: { href: repoUrl, label: 'Read the site source' },
   },
   {
     title: 'Tested like a product',
     icon: TestTubeDiagonal,
-    body: 'Playwright drives a real browser through the built, prerendered site on desktop and phone sizes: the project filters, case-study and writeup pages, the contact form, the resume, the theme switch, the phone menu, and the absence of horizontal scrolling. Each run also scans pages with axe-core (an automatic accessibility checker) in both themes and fails on any accessibility violation. ESLint, Prettier, and a size budget for the main JavaScript file check the code itself.',
+    body: 'Playwright drives the built site on desktop and phone sizes, and axe-core checks every page in both themes. ESLint, Prettier and a size budget for the main JavaScript file check the code itself.',
+    link: { href: actionsUrl, label: 'See the CI runs on GitHub Actions' },
   },
   {
     title: 'Accessibility',
     icon: Accessibility,
-    body: 'Keyboard focus is always visible, controls are at least 44 pixels tall on touch screens, and the site respects reduced motion and the increased-contrast setting. Colour pairs are checked for WCAG AA contrast (the common accessibility standard) in both themes. Features that need a mouse, such as inspect mode, are left out on touch screens instead of shown broken.',
+    body: 'Focus is always visible, touch targets clear 44 pixels, and reduced motion and increased contrast are respected. Colour pairs meet WCAG AA in both themes, and mouse-only features are left out on touch screens.',
   },
   {
     title: 'Performance',
     icon: Gauge,
-    body: 'Each page loads only its own JavaScript: pages are split into separate chunks, and the prerendered HTML preloads exactly the chunk it needs, then fetches the rest in the background so navigating is instant. Heavier pieces load only when needed: the search dialog and the phone menu the first time you open them, and the animated background once the browser is idle (on phones it draws one still frame instead of animating). One hashed stylesheet is cached once and reused on every page. Fonts are self-hosted, subset to Latin, and the three used above the fold are preloaded. Screenshots carry their real width and height to avoid layout shift (content jumping around as the page loads), and phones get a smaller copy of each image.',
+    body: 'Pages are split into separate chunks, and the prerendered HTML preloads exactly the chunk it needs. Heavier pieces wait for idle or first use, screenshots reserve their space, and phones get smaller copies. Checked 15 Dec 2026 on the production build: the entry chunk measured 130.1 KB gzip against the 135 KB budget in npm run check:bundle.',
   },
   {
     title: 'Honest content',
     icon: ShieldCheck,
-    body: 'Every claim in a case study points to code you can open. Command-line projects show sessions recorded from the real program, and code excerpts are copied from the linked repositories.',
+    body: 'Every claim in a case study points to code you can open. Command-line projects show recorded sessions, code excerpts are copied from linked repositories, and no metric is invented.',
   },
 ]
 
@@ -66,7 +71,6 @@ function BuiltPage() {
 
   return (
     <article aria-labelledby="built-title">
-      {/* The same entrance as the other pages (prompt, big title); the cards below keep this page's own look. */}
       <PageHero
         id="built-title"
         command="cat colophon.md"
@@ -84,7 +88,6 @@ function BuiltPage() {
           </Link>{' '}
           to see how each part of it is built. Esc leaves inspect mode.
         </p>
-        {/* Inspect mode reads what is under a mouse pointer, so the button only shows for mouse users. */}
         <button
           type="button"
           onClick={inspectHome}
@@ -104,12 +107,12 @@ function BuiltPage() {
         </ul>
       </PageHero>
       <div className="section-wrap pb-[clamp(88px,10vw,144px)]">
-        <ul className="m-0 grid list-none gap-6 p-0 min-[900px]:grid-cols-2">
-          {sections.map(({ title, icon: Icon, body }, index) => (
+        <ul className="m-0 grid list-none gap-5 p-0 min-[900px]:grid-cols-2">
+          {sections.map(({ title, icon: Icon, body, link }, index) => (
             <li key={title}>
               <Reveal delay={(index % 2) * 0.08}>
                 <section
-                  className={`h-full rounded-2xl border bg-card p-8 max-[620px]:p-5 ${raised}`}
+                  className={`h-full rounded-2xl border bg-card p-6 max-[620px]:p-5 ${raised}`}
                   aria-labelledby={`built-${index}`}
                 >
                   <div className="flex items-center gap-4">
@@ -123,7 +126,18 @@ function BuiltPage() {
                       {title}
                     </h2>
                   </div>
-                  <p className="mt-4 max-w-[62ch] leading-[1.7] text-muted-foreground">{body}</p>
+                  <p className="mt-3 mb-0 max-w-[62ch] leading-[1.65] text-muted-foreground">{body}</p>
+                  {link && (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
+                    >
+                      {link.label} <ArrowUpRight size={15} aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  )}
                 </section>
               </Reveal>
             </li>

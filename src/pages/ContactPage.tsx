@@ -48,7 +48,7 @@ function ContactPage() {
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="Ways to reach me">
         <div className="flex flex-wrap items-start gap-[clamp(40px,5vw,72px)]">
           <Reveal>
-            <div className="min-w-0 flex-[5_1_320px] border-t border-foreground/15">
+            <div className="min-w-0 flex-[4_1_300px] border-t border-foreground/15">
               <div className={rowClass}>
                 <span className="min-w-0">
                   <span className={labelClass}>Email</span>
@@ -93,7 +93,7 @@ function ContactPage() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="flex min-w-0 flex-[7_1_420px] flex-col gap-7 rounded-lg border border-foreground/15 bg-surface p-[clamp(24px,3vw,40px)] shadow-[0_24px_48px_-36px_var(--color-shadow)]">
+            <div className="flex w-full max-w-[620px] min-w-0 flex-[5_1_460px] flex-col gap-7 rounded-lg border border-foreground/15 bg-surface p-[clamp(24px,3vw,36px)] shadow-[0_24px_48px_-36px_var(--color-shadow)]">
               <h2 className="m-0 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-none tracking-[-0.03em]">
                 Or send a message
               </h2>

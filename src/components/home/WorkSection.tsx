@@ -3,10 +3,10 @@ import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
 import WorkCard, { WorkTools } from '@/components/shared/WorkCard'
-import { featuredProject, flagshipProjects, projects, spotlightProjects } from '@/data/projects'
+import { featuredProject, flagshipProjects, projects } from '@/data/projects'
 
-// The featured project runs wide; the other flagships follow in the order of projects.ts.
-const others = flagshipProjects.filter((project) => project !== featuredProject)
+// The home page features Traceback, Tu-Do and SignalDesk only; the rest are on the Projects page.
+const others = flagshipProjects.filter((project) => project !== featuredProject).slice(0, 2)
 
 const allLink =
   'inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
@@ -115,21 +115,6 @@ function WorkSection() {
           </Reveal>
         ))}
       </div>
-      {/* The two names stay together on one line; on a phone the label sits on its own line above them. */}
-      <p className="mt-[clamp(24px,3vw,32px)] mb-0 flex flex-wrap items-center gap-x-4 gap-y-0 text-[15px] text-muted-foreground">
-        <span className="font-mono text-[13px] max-[620px]:basis-full">Also built:</span>
-        <span className="flex gap-x-4 whitespace-nowrap">
-          {spotlightProjects.map((project) => (
-            <Link
-              key={project.slug}
-              to={`/work/${project.slug}`}
-              className="inline-flex min-h-11 items-center text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
-            >
-              {project.name}
-            </Link>
-          ))}
-        </span>
-      </p>
     </section>
   )
 }

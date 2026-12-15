@@ -577,6 +577,23 @@ function CaseStudyPage() {
               </p>
             </div>
 
+            {/* Limits and prerequisites are stated before any external link. */}
+            {project.limits && project.limits.length > 0 && (
+              <div className="mt-6 rounded-md border border-foreground/15 bg-surface px-4 py-3.5">
+                <p className="m-0 font-mono text-[13px] text-muted-foreground">Before you open it</p>
+                <ul className="mt-1.5 mb-0 grid list-none gap-1.5 p-0 text-[15px] leading-snug text-text-body">
+                  {project.limits.map((limit) => (
+                    <li key={limit} className="flex gap-2.5">
+                      <span aria-hidden="true" className="text-primary">
+                        ·
+                      </span>
+                      {limit}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* One filled action, then the plain links. */}
             <div data-calm className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
               {primary && (
@@ -653,6 +670,40 @@ function CaseStudyPage() {
                 </a>
               ))}
             </nav>
+          )}
+          {/* One worked example up front, before the long sections. */}
+          {project.example && (
+            <div data-example className="mt-[clamp(28px,3.5vw,44px)] border-t border-foreground/15 pt-6">
+              <h2 className="m-0 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.15] tracking-[-0.03em]">
+                {project.example.title}
+              </h2>
+              {project.example.intro && (
+                <p className="mt-2 mb-0 max-w-[68ch] text-base leading-[1.65] text-text-body">
+                  {project.example.intro}
+                </p>
+              )}
+              <ol className="m-0 mt-4 grid list-none gap-0 border-b border-foreground/15 p-0">
+                {project.example.steps.map((step, stepIndex) => (
+                  <li
+                    key={step.label}
+                    className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-t border-foreground/15 py-3"
+                  >
+                    <span aria-hidden="true" className="font-mono text-[13px] text-primary">
+                      {String(stepIndex + 1).padStart(2, '0')}
+                    </span>
+                    <p className="m-0 text-[15px] leading-[1.65] text-text-body">
+                      <span className="font-mono text-[13px] text-muted-foreground">{step.label}: </span>
+                      {step.text}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              {project.example.note && (
+                <p className="mt-3 mb-0 font-mono text-[13px] leading-[1.6] text-muted-foreground">
+                  {project.example.note}
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>

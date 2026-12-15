@@ -11,12 +11,21 @@ test('the AI Workflow page is reachable from the desktop nav, mobile tab bar, ph
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+  await hydrated(page)
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  const engineering = nav.getByRole('button', { name: 'Engineering' })
+  await expect(engineering).toHaveAttribute('aria-expanded', 'false')
+  await engineering.click()
+  await expect(engineering).toHaveAttribute('aria-expanded', 'true')
   await expect(nav.getByRole('link', { name: 'AI Workflow' })).toHaveAttribute('href', '/ai-workflow')
   await nav.getByRole('link', { name: 'AI Workflow' }).click()
   await expect(page).toHaveURL(/\/ai-workflow$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I Build with AI')
+  // Navigating closes the disclosure; reopening it shows the current page on its link.
+  await expect(engineering).toHaveAttribute('aria-expanded', 'false')
+  await engineering.click()
   await expect(nav.getByRole('link', { name: 'AI Workflow' })).toHaveAttribute('aria-current', 'page')
+  await page.keyboard.press('Escape')
 
   // Reloading the URL serves the prerendered page, then hydrates it.
   await page.reload()

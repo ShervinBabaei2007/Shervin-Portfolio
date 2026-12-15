@@ -178,6 +178,12 @@ export type Project = {
   /** A real recorded terminal session, used for command-line projects. */
   terminal?: { title: string; transcript: string }
   /**
+   * One worked example shown before the long sections: a flow, timeline or comparison of real behaviour.
+   */
+  example?: { title: string; intro?: string; steps: { label: string; text: string }[]; note?: string }
+  /** Limits, prerequisites or sample-data notes shown before the external actions. */
+  limits?: string[]
+  /**
    * A short silent screen recording of the real app. Record one with
    * `npm run record`, then add it here. `poster` is shown before it plays.
    */
@@ -199,6 +205,32 @@ export const projects: Project[] = [
   {
     slug: 'traceback',
     name: 'Traceback',
+    limits: [
+      'The public demo uses pre-generated analyses, not a live model.',
+      'The VS Code extension needs the local FastAPI backend running; it is not a hosted service.',
+      'Benchmarks ran on one development machine, and the 40-case model evaluation is automated checks, not a human study.',
+    ],
+    example: {
+      title: 'One error in, one explanation out',
+      intro:
+        'A developer pastes a Python traceback into the web app or the VS Code sidebar. Here is what happens, without sending code off the machine.',
+      steps: [
+        { label: 'Input', text: 'A Python ZeroDivisionError traceback from a Linux or Windows path.' },
+        {
+          label: 'Deterministic parse',
+          text: 'The pipeline extracts the exception type, category, severity, frames and a SHA-256 fingerprint; no model is involved yet.',
+        },
+        {
+          label: 'Local explanation',
+          text: 'A local model answers six plain-language questions. If it is down or returns invalid JSON, a labelled baseline answer is used instead.',
+        },
+        {
+          label: 'Grouping',
+          text: 'The same error from a different path or line number gets the same fingerprint, so it joins earlier analyses of that error.',
+        },
+      ],
+      note: 'The public demo replays pre-generated analysis data produced by the same backend pipeline.',
+    },
     category: 'AI tools',
     flagship: true,
     featured: 'Solo project · Open source',
@@ -475,6 +507,34 @@ export const projects: Project[] = [
   {
     slug: 'tu-do',
     name: 'Tu-Do',
+    limits: [
+      'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
+      'The public demo uses a sample agreement, sponsor and amounts; they are made up.',
+      'The contract reader is teammate work; my part is the review step and the team delivery workflow.',
+    ],
+    example: {
+      title: 'Agreement → staff review → calendar',
+      intro: 'One sponsorship promise, followed through the real app: the sponsor will send logo files by December 7.',
+      steps: [
+        {
+          label: 'Upload',
+          text: 'Staff upload the signed agreement. The contract reader suggests tasks, each tied to the sentence it came from.',
+        },
+        {
+          label: 'Staff review',
+          text: 'Staff keep, edit or dismiss each suggestion. Only saved tasks are created with the contract.',
+        },
+        {
+          label: 'Calendar',
+          text: 'Saving creates the contract, its kept tasks and a reminder for each payment on the shared calendar.',
+        },
+        {
+          label: 'Who built what',
+          text: 'I connected upload to this review step (PR #41); the reader that fills it is teammates’ work.',
+        },
+      ],
+      note: 'The walkthrough below shows the same flow in four screenshots.',
+    },
     category: 'Frontend',
     flagship: true,
     date: 'Sep – Dec 2026',
@@ -680,6 +740,30 @@ export function readThemeChoice(): ThemeChoice {
   {
     slug: 'signaldesk',
     name: 'SignalDesk',
+    limits: [
+      'The public demo is read-only; choose “Browse read-only” to see sample stories.',
+      'Claim matching compares wording, not meaning, so two outlets saying the same thing differently may not be linked.',
+      'Optional AI and embedding features fall back to rules when they are missing or fail.',
+    ],
+    example: {
+      title: 'Agreement and disagreement side by side',
+      intro: 'Before the pipeline, here is what the app is trying to tell apart on one event.',
+      steps: [
+        {
+          label: 'Agreement',
+          text: 'Two or more outlets make the same claim and their figures are within 5% of each other, so the claim counts as agreed.',
+        },
+        {
+          label: 'Disagreement',
+          text: 'Every pair of outlets differs by more than 5%, so the claim is marked disputed and each outlet’s figure is shown as evidence.',
+        },
+        {
+          label: 'No winner',
+          text: 'The app never declares an outlet right or wrong; it shows the conflicting figures and points to the source reports.',
+        },
+      ],
+      note: 'Sentence matching removes the numbers before comparing wording, so different figures on the same claim are examined together.',
+    },
     category: 'Full-stack',
     flagship: true,
     date: 'Nov 2026',
@@ -896,6 +980,29 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
   {
     slug: 'skillmatch',
     name: 'SkillMatch',
+    limits: [
+      'Remaining limitation: the review route still checks attendee status separately from the write; the planned fix is the same atomic update as the attend fix.',
+      'The team repository holds the released app; my pull requests are linked from both the team repo and my fork.',
+    ],
+    example: {
+      title: 'Two people, one last seat',
+      intro: 'A workshop has 20 seats and 19 attendees. Alice and Bob both click Attend at the same moment.',
+      steps: [
+        {
+          label: 'Before',
+          text: 'Both requests read the workshop document with 19 attendees, and neither finds its own user in the list.',
+        },
+        { label: 'Race', text: 'Both push and save. The workshop ends up with 21 attendees for 20 seats.' },
+        {
+          label: 'Fix',
+          text: 'One atomic findOneAndUpdate checks not-already-attending and a free seat with $expr and $convert, then pushes the user only if both hold.',
+        },
+        {
+          label: 'Proof',
+          text: 'A test fires eight concurrent requests against in-memory MongoDB: exactly one gets 200 and seven get 409. Commit 109983a is linked in the writeup.',
+        },
+      ],
+    },
     category: 'Full-stack',
     flagship: true,
     date: 'Spring 2026',
@@ -1095,6 +1202,27 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
   {
     slug: 'network-growth-assistant',
     name: 'Network Growth Assistant',
+    limits: [
+      'The full app needs an account; the walkthrough on this page needs none and uses sample data.',
+      'Discovery returns a short list rather than weaker matches, and AI only drafts text: scores and rankings are rules.',
+      'A drafted message is refused unless every name in it appears in the record.',
+    ],
+    example: {
+      title: 'Pending → accepted',
+      intro: 'A connection counts only once the invitation is accepted, never while it is pending.',
+      steps: [
+        {
+          label: 'Pending',
+          text: 'You send an invitation. It is stored as pending and kept out of the connection count.',
+        },
+        { label: 'Accepted', text: 'The invitation is accepted and the connection moves into the count.' },
+        {
+          label: 'No-account preview',
+          text: 'The walkthrough below shows the same flow in the app without signing in.',
+        },
+      ],
+      note: 'Unit tests keep pending, declined and withdrawn invitations out of connection counts.',
+    },
     category: 'Full-stack',
     flagship: true,
     date: 'Oct 2026 – Current',
@@ -1287,6 +1415,25 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
   {
     slug: 'gitscribe',
     name: 'GitScribe',
+    limits: [
+      'Built in 24 hours at Hack the Break 2026; my part was sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path.',
+      'Known follow-ups: the hotlinked GitHub logo, inline styles, and a missing loading state while a suggestion is generated.',
+    ],
+    example: {
+      title: '24 hours, top six of 36',
+      intro: 'Upload the old and new version of a file, and GitScribe suggests descriptions of what changed.',
+      steps: [
+        { label: 'Constraint', text: 'The team had 24 hours at Hack the Break 2026.' },
+        {
+          label: 'My part',
+          text: 'I built sign-in through Auth0’s GitHub connection, navigation, the profile UI and the entry path.',
+        },
+        {
+          label: 'Result',
+          text: 'The project placed in the top 6 of 36 teams and shipped with a live demo and public repository.',
+        },
+      ],
+    },
     category: 'Hackathon',
     flagship: false,
     worthALook: 'I built sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path in 24 hours.',
@@ -1399,6 +1546,29 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
   {
     slug: 'thinkboard',
     name: 'ThinkBoard',
+    limits: [
+      'The interactive lab uses 10 requests per 10-second window; ThinkBoard uses 50 requests per 60 seconds. Both run the same sliding-window script.',
+      'Rate limits are keyed by IP address, so visitors behind one shared address share a budget.',
+    ],
+    example: {
+      title: 'One limiter, two budgets',
+      intro:
+        'The demo on this page and the lab at /lab simulate the same Upstash sliding-window script, scaled down so you can reach the limit by clicking.',
+      steps: [
+        {
+          label: 'Shared key',
+          text: 'The first version used one fixed key, so one busy visitor could spend everyone else’s request budget.',
+        },
+        {
+          label: 'Per-visitor key',
+          text: 'The fix keys each visitor by IP address (notes:<ip>); on Vercel this comes from x-forwarded-for, elsewhere the socket address.',
+        },
+        {
+          label: 'Try it',
+          text: 'Burst Visitor A, then send one request as Visitor B with the shared key and with one key per visitor.',
+        },
+      ],
+    },
     category: 'Full-stack',
     flagship: false,
     worthALook:
@@ -1561,6 +1731,31 @@ export default createRateLimiter(ratelimit);`,
   {
     slug: 'linklocker',
     name: 'LinkLocker',
+    limits: [
+      'Everything runs on one Azure VM with Nginx and PM2; there is no redundancy if the VM goes down.',
+      'Google sign-in is still in testing mode, so only listed test accounts can sign in.',
+      'Milestone C is not reached yet.',
+    ],
+    example: {
+      title: 'One server, two doors',
+      intro: 'The deployed shortener is one Azure VM: Nginx is public and Express listens only on loopback.',
+      steps: [
+        { label: 'Browser', text: 'The request arrives over HTTPS at Nginx on the Azure VM.' },
+        {
+          label: 'Nginx',
+          text: 'Terminates TLS, sets X-Real-IP and X-Forwarded-Proto, and forwards plain HTTP to Express on 127.0.0.1:3000.',
+        },
+        {
+          label: 'Express',
+          text: 'trust proxy loopback lets the rate limiter read the real client IP and marks the session cookie secure.',
+        },
+        {
+          label: 'Google',
+          text: 'The OAuth callback must exactly match the registered HTTPS address; localhost is used in development only.',
+        },
+      ],
+      note: 'The single-server trade-off is small and simple, at the cost of redundancy.',
+    },
     category: 'Full-stack',
     flagship: false,
     worthALook: 'Google sign-in, and one Azure VM running Express behind Nginx with HTTPS.',
@@ -1677,6 +1872,30 @@ app.post("/api/links", requireAuth, async (req, res) => {
   {
     slug: 'discord-ai-bridge',
     name: 'Discord AI Bridge',
+    limits: [
+      'The local model runs in LM Studio; answers need that server running on my machine.',
+      'No timeout is set on the model request yet, and replies longer than 2,000 characters are not split yet.',
+    ],
+    example: {
+      title: 'Before and after: answering while the model thinks',
+      intro:
+        'The symptom was simple: while the model worked, the bot answered nobody. The cause was one blocking HTTP call inside an async function.',
+      steps: [
+        {
+          label: 'Before, one user',
+          text: 'The handler calls requests.post inside the asyncio event loop while the local model generates a reply.',
+        },
+        {
+          label: 'Before, everyone',
+          text: 'The event loop is blocked until the model answers, so other messages wait and heartbeats stall.',
+        },
+        {
+          label: 'After',
+          text: 'await asyncio.to_thread(requests.post, ...) moves the call to a worker thread; the loop keeps serving messages and heartbeats.',
+        },
+        { label: 'Cost', text: 'One thread per in-flight request, and a started request cannot be cancelled.' },
+      ],
+    },
     category: 'AI tools',
     flagship: false,
     worthALook: 'Found and fixed a blocking call that froze the bot for everyone while the AI was thinking.',
@@ -1793,6 +2012,26 @@ except requests.exceptions.HTTPError as e:
   {
     slug: 'ollama-rag',
     name: 'Local LLM and RAG Experiments',
+    limits: [
+      'Answers are limited by the size of the local model I can run.',
+      'Citations that point to the retrieved chunk are a planned next step, not a shipped feature; there is no test question set yet.',
+    ],
+    example: {
+      title: 'Question, passage, answer',
+      intro: 'A local question-answering pipeline over a PDF, with the document staying on the machine.',
+      steps: [
+        { label: 'Question', text: 'Ask a question about the PDF in plain words.' },
+        {
+          label: 'Retrieve',
+          text: 'Relevant chunks are loaded from the local vector database and handed to the model.',
+        },
+        {
+          label: 'Answer',
+          text: 'The model is told to use only those passages, and to say “I cannot find that information” when the answer is not there.',
+        },
+        { label: 'Planned', text: 'Showing the exact chunk each answer came from as a citation is still to build.' },
+      ],
+    },
     category: 'AI tools',
     flagship: false,
     earlierLine: 'Ask questions about a PDF, offline',
@@ -1910,6 +2149,28 @@ Question:
   {
     slug: 'jicnic',
     name: 'Jicnic',
+    limits: [
+      'WebSocket messages carry no data, only “something changed”, so each update triggers one extra request.',
+      'The weather forecast needs a server-side API key and is hidden when signed out.',
+    ],
+    example: {
+      title: 'Two participants, one live vote',
+      intro: 'How a vote in one browser appears in another.',
+      steps: [
+        {
+          label: 'Participant A',
+          text: 'Votes Yes for Saturday; the vote is saved under their name and the server sends a socket message.',
+        },
+        {
+          label: 'Participant B',
+          text: 'The open page receives the message, reloads the votes and shows the change immediately.',
+        },
+        {
+          label: 'Why it stays simple',
+          text: 'Messages only mean “something changed”, so there is one code path for loading votes.',
+        },
+      ],
+    },
     category: 'Full-stack',
     flagship: false,
     worthALook: 'Live WebSocket updates, with the API key kept on the server.',
@@ -2016,6 +2277,25 @@ wss.on("connection", (ws) => {
   {
     slug: 'tic-tac-toe-minimax',
     name: 'Tic-Tac-Toe Minimax AI',
+    limits: [
+      'Plain Minimax searches the full game tree; that is fine for a 3×3 board and would need alpha-beta pruning for larger boards.',
+      'The 1,200-game result is against a random player, not against a perfect opponent.',
+    ],
+    example: {
+      title: 'One move, and the 1,200-game check',
+      intro: 'The AI needs no heuristics: on a 3×3 board it can search every continuation.',
+      steps: [
+        {
+          label: 'Choose a move',
+          text: 'Minimax explores every possible continuation, assumes the opponent plays their best reply, and picks the move with the best worst-case result.',
+        },
+        { label: 'Break ties', text: 'Among winning moves it prefers the one that wins sooner.' },
+        {
+          label: 'Measured result',
+          text: 'In simulation mode against a random player over 1,200 games: 988 wins, 212 ties, 0 losses.',
+        },
+      ],
+    },
     category: 'Systems',
     flagship: false,
     earlierLine: 'An opponent that never loses',
@@ -2153,6 +2433,24 @@ wss.on("connection", (ws) => {
   {
     slug: 'warriors-path',
     name: 'Warrior’s Path',
+    limits: [
+      'Known issue: the save menu prints “saved successfully” before the file is written, so a failed write can still report success. Moving the message after the write and adding a failed-save test is the planned fix; it remains open in the project.',
+    ],
+    example: {
+      title: 'Fight, level up, save',
+      intro: 'A turn-based text RPG with bosses, weighted loot and JSON save files.',
+      steps: [
+        { label: 'Turn', text: 'You and the enemy alternate; damage is attack minus defence, never below zero.' },
+        {
+          label: 'Rewards',
+          text: 'A kill and boss counter guarantee a rare item after 100 kills and a boss reward after 10 boss fights.',
+        },
+        {
+          label: 'Save',
+          text: 'Your character is written to a JSON file and read back next session; pytest covers save and load.',
+        },
+      ],
+    },
     category: 'Systems',
     flagship: false,
     earlierLine: 'Text RPG with saves and pytest tests',
@@ -2299,6 +2597,25 @@ $ cat playerSave.json
   {
     slug: 'job-application-tracker',
     name: 'Job Application Tracker',
+    limits: [
+      'Command-line only: data stays in a local SQLite file and is harder to use on a phone.',
+      'Editing and deleting entries, sorting by date and CSV export are not built yet.',
+    ],
+    example: {
+      title: 'One short CLI session',
+      intro: 'The recording below comes from the real program.',
+      steps: [
+        {
+          label: 'Add',
+          text: 'Choose 1, then enter Klue, Software Co-op, Interview, the job link, notes and today’s date.',
+        },
+        { label: 'Filter', text: 'Choose 4 and Interview; the saved row appears with its date, link and notes.' },
+        {
+          label: 'Persistence',
+          text: 'The record is stored in applications.db using parameterized sqlite3 queries, so it is still there next time.',
+        },
+      ],
+    },
     category: 'Systems',
     flagship: false,
     earlierLine: 'Python and SQLite command-line tool',
@@ -2427,6 +2744,25 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
   {
     slug: 'jinterest',
     name: 'Jinterest',
+    limits: [
+      'Undo stores a snapshot of the whole board on every change, so memory grows with each step.',
+      'Image uploads, multiple boards and automated tests for undo and redo are not built yet.',
+    ],
+    example: {
+      title: 'Undo, redo and come back later',
+      intro: 'A plain HTML, CSS and JavaScript mood board that remembers its state.',
+      steps: [
+        { label: 'Change', text: 'Before a resize, move or delete, the app snapshots the whole board.' },
+        {
+          label: 'Undo and redo',
+          text: 'Undo restores the last snapshot and keeps the current board so redo can bring it back.',
+        },
+        {
+          label: 'Persistence',
+          text: 'The new board is saved to localStorage and restored exactly on the next visit.',
+        },
+      ],
+    },
     category: 'Frontend',
     flagship: false,
     earlierLine: 'Mood board with undo and redo, no framework',

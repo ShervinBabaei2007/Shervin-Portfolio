@@ -22,10 +22,7 @@ const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 /** The top of an inner page: a shell prompt, a large title and a lead line. */
 function PageHero({ id, command, eyebrow, title, lead, children, size = 'large', aside }: PageHeroProps) {
   return (
-    <section
-      className="relative section-wrap pt-[clamp(48px,7vw,104px)] pb-[clamp(40px,5vw,72px)]"
-      aria-labelledby={id}
-    >
+    <section className="relative section-wrap pt-[clamp(40px,5vw,80px)] pb-[clamp(32px,4vw,56px)]" aria-labelledby={id}>
       {/* The full width of the page, so the lead reads in two or three long lines rather than a narrow column. */}
       <div
         className={cn(
@@ -50,8 +47,8 @@ function PageHero({ id, command, eyebrow, title, lead, children, size = 'large',
               'rise mt-5 mb-0 font-[650] tracking-[-0.045em]',
               aside && 'max-[899px]:mt-0',
               size === 'large'
-                ? 'text-[clamp(2.875rem,6vw,5.875rem)] leading-[0.95]'
-                : 'text-[clamp(2.5rem,5.2vw,5rem)] leading-[0.98]',
+                ? 'text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.95]'
+                : 'text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[0.98]',
             )}
           >
             {title}

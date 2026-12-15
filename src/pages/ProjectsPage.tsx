@@ -1,31 +1,53 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import WorkCard from '@/components/shared/WorkCard'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { facts } from '@/data/facts'
-import { earlierProjects, featuredProject, flagshipProjects, listedProjects, type Project } from '@/data/projects'
+import {
+  earlierProjects,
+  featuredProject,
+  flagshipProjects,
+  listedProjects,
+  projects,
+  type Project,
+} from '@/data/projects'
 import { site } from '@/data/site'
 import { outlinePill } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
 
+type FilterId = 'all' | 'full-stack' | 'developer-tools' | 'team' | 'experiments'
+
+// Filters come from accurate metadata: category, role/teamRepo, and the earlier-project line.
+const filterDefs: { id: FilterId; label: string; match: (project: Project) => boolean }[] = [
+  { id: 'all', label: 'All', match: () => true },
+  {
+    id: 'full-stack',
+    label: 'Full-stack',
+    match: (project) => project.category === 'Full-stack' || project.slug === 'traceback',
+  },
+  {
+    id: 'developer-tools',
+    label: 'Developer tools',
+    match: (project) =>
+      project.category === 'AI tools' || ['gitscribe', 'job-application-tracker'].includes(project.slug),
+  },
+  {
+    id: 'team',
+    label: 'Team projects',
+    match: (project) => /team|lead/i.test(project.role) || Boolean(project.teamRepo),
+  },
+  {
+    id: 'experiments',
+    label: 'Experiments',
+    match: (project) => Boolean(project.earlierLine) || /^course/i.test(project.role),
+  },
+]
+
 // The featured project leads, then the other flagships in the order of projects.ts.
-const cards = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
+const flagshipOrder = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
 
-// On a phone the page shows one group at a time behind these tabs; from 720px up every group is listed in turn.
-const tiers = [
-  { value: 'featured', label: 'Featured', count: cards.length },
-  { value: 'more', label: 'More', count: listedProjects.length },
-  { value: 'archive', label: 'Archive', count: earlierProjects.length },
-] as const
-type Tier = (typeof tiers)[number]['value']
-// Inactive panels stay mounted, so wider screens and the prerendered HTML still hold every project. Each panel
-// is full of links, so the panel itself is not a tab stop.
-const panelClass = 'outline-none data-[state=inactive]:max-[719px]:hidden'
-
-const tierLabel = 'm-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground max-[719px]:sr-only'
 const rowLink =
   'inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
@@ -42,9 +64,32 @@ function byline(project: Project) {
   return `${who} · ${shortDate(project.date)}`
 }
 
-/** One project in the list: its name and byline, what it does and why to look, then the links. */
-function ProjectRow({ project }: { project: Project }) {
+/** One project in a compact row: its name and byline, what it does and why to look, then the links. */
+function ProjectRow({ project, compact = false }: { project: Project; compact?: boolean }) {
   const source = project.github ?? project.teamRepo
+  if (compact) {
+    return (
+      <li
+        data-project-card
+        className="grid grid-cols-1 items-start gap-x-[clamp(24px,4vw,56px)] gap-y-2 border-t border-foreground/15 py-4 min-[760px]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto]"
+      >
+        <div>
+          <h3 className="m-0 text-[1.125rem] leading-[1.2] tracking-[-0.02em]">{project.name}</h3>
+          <p className="mt-1 mb-0 font-mono text-[13px] text-muted-foreground">{byline(project)}</p>
+        </div>
+        <p className="m-0 self-center text-[15px] leading-normal text-text-body">
+          {project.earlierLine ?? project.tagline}
+        </p>
+        <Link
+          to={`/work/${project.slug}`}
+          aria-label={`${project.name} case study`}
+          className={cn(rowLink, 'self-center')}
+        >
+          Case study <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </li>
+    )
+  }
   return (
     <li
       data-project-card
@@ -65,7 +110,7 @@ function ProjectRow({ project }: { project: Project }) {
           className="m-0 flex list-none flex-wrap p-0 text-[14px] text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
           aria-label={`${project.name} main tools`}
         >
-          {project.mainStack.slice(0, 5).map((tool) => (
+          {project.mainStack.slice(0, 4).map((tool) => (
             <li key={tool}>{tool}</li>
           ))}
         </ul>
@@ -90,101 +135,140 @@ function ProjectRow({ project }: { project: Project }) {
   )
 }
 
-/** The Work page: the flagships as picture cards, a list of more projects, then earlier course and practice work. */
+/** The Projects page: filterable, with a two-column grid of flagships and compact rows for the rest. */
 function ProjectsPage() {
-  const [tier, setTier] = useState<Tier>('featured')
+  const [filter, setFilter] = useState<FilterId>('all')
+  const active = filterDefs.find((item) => item.id === filter) ?? filterDefs[0]
+  const keep = (project: Project) => active.match(project)
+
+  const flagships = flagshipOrder.filter(keep)
+  const more = listedProjects.filter(keep)
+  const earlier = earlierProjects.filter(keep)
+  const total = projects.filter(keep).length
+  const filterLabel = active.id === 'all' ? null : active.label.toLowerCase()
+
   return (
     <>
       <PageHero
         id="projects-title"
-        command="ls ./work"
-        title="Everything I've built"
-        lead="The full set, from a client app for the Tri-Cities Chamber of Commerce to a Discord bot. Each one has a case study on what I built, what broke and what I would change."
+        command="ls ./projects"
+        title="Projects"
+        lead="Fifteen projects, from client apps to developer tools, each with the code and the story behind it."
       />
-      <Tabs
-        value={tier}
-        onValueChange={(value) => setTier(value as Tier)}
-        className="section-wrap block pb-[clamp(88px,10vw,144px)]"
-      >
-        <TabsList
-          aria-label="Project groups"
-          className="mb-6 grid w-full grid-cols-3 gap-1 rounded-full bg-surface-hover p-1 min-[720px]:hidden"
-        >
-          {tiers.map(({ value, label, count }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="min-h-11 justify-center gap-1.5 rounded-full border border-transparent text-[15px] text-text-body data-[state=active]:border-foreground data-[state=active]:bg-background data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-[0_6px_16px_-10px_var(--color-shadow)]"
-            >
-              {label} <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All projects">
+        <div className="flex flex-col gap-4 border-y border-foreground/15 py-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="font-mono text-[13px] text-muted-foreground">Filter</span>
+            <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
+              {filterDefs.map(({ id, label, match }) => {
+                const count = projects.filter(match).length
+                const pressed = filter === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => setFilter(id)}
+                    className={cn(
+                      'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-[15px] transition-colors',
+                      pressed
+                        ? 'border-foreground bg-foreground font-medium text-background'
+                        : 'border-foreground/25 bg-transparent text-foreground hover:border-foreground',
+                    )}
+                  >
+                    {label}{' '}
+                    <span
+                      className={cn(
+                        'font-mono text-[13px] tabular-nums',
+                        pressed ? 'text-background/80' : 'text-muted-foreground',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            {filter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
+              >
+                <RotateCcw size={14} aria-hidden="true" /> Reset
+              </button>
+            )}
+          </div>
+          <p className="m-0 text-[15px] text-text-body" role="status" aria-live="polite">
+            Showing {total} of {projects.length} projects{filterLabel ? ` in ${filterLabel}` : ''}.
+          </p>
+        </div>
 
-        <TabsContent value="featured" forceMount tabIndex={-1} className={panelClass}>
+        {flagships.length > 0 && (
           <section
             aria-label="Featured projects"
-            className="border-t border-foreground/15 pt-[clamp(32px,4vw,48px)] max-[719px]:border-t-0 max-[719px]:pt-0"
+            className="mt-[clamp(32px,4vw,48px)] border-t border-foreground/15 pt-[clamp(32px,4vw,48px)]"
           >
-            <ul className="m-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[1030px]:grid-cols-2">
-              {cards.map((project, index) => (
-                <li
-                  key={project.slug}
-                  data-project-card
-                  className={cn('min-w-0', index === 0 && 'min-[1030px]:col-span-2')}
-                >
-                  <WorkCard project={project} index={index} headingLevel="h2" wide={index === 0} />
+            <ul className="m-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[760px]:grid-cols-2">
+              {flagships.map((project) => (
+                <li key={project.slug} data-project-card className="min-w-0">
+                  <WorkCard
+                    project={project}
+                    index={flagshipOrder.indexOf(project)}
+                    headingLevel="h2"
+                    titleFirst={project.slug === featuredProject.slug}
+                  />
                 </li>
               ))}
             </ul>
           </section>
-        </TabsContent>
+        )}
 
-        <TabsContent value="more" forceMount tabIndex={-1} className={panelClass}>
-          <section aria-labelledby="more-projects-title" className="mt-[clamp(64px,8vw,104px)] max-[719px]:mt-0">
-            <h2 id="more-projects-title" className={tierLabel}>
-              More projects · {listedProjects.length}
+        {more.length > 0 && (
+          <section aria-labelledby="more-projects-title" className="mt-[clamp(56px,7vw,88px)]">
+            <h2
+              id="more-projects-title"
+              className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground"
+            >
+              More projects · {more.length}
             </h2>
-            <ul className="m-0 mt-4 list-none border-b border-foreground/15 p-0 max-[719px]:mt-0">
-              {listedProjects.map((project) => (
+            <ul className="m-0 mt-4 list-none border-b border-foreground/15 p-0">
+              {more.map((project) => (
                 <ProjectRow key={project.slug} project={project} />
               ))}
             </ul>
           </section>
-        </TabsContent>
+        )}
 
-        <TabsContent value="archive" forceMount tabIndex={-1} className={panelClass}>
-          <section aria-labelledby="earlier-projects-title" className="mt-[clamp(56px,7vw,88px)] max-[719px]:mt-0">
-            <h2 id="earlier-projects-title" className={tierLabel}>
-              Earlier projects
+        {earlier.length > 0 && (
+          <section aria-labelledby="earlier-projects-title" className="mt-[clamp(56px,7vw,88px)]">
+            <h2
+              id="earlier-projects-title"
+              className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground"
+            >
+              Earlier projects · {earlier.length}
             </h2>
-            <p className="mt-2 mb-0 text-[15px] text-text-body max-[719px]:mt-0">
-              Course and practice projects, kept for the record.
-            </p>
-            <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-x-[clamp(20px,3vw,40px)] p-0 min-[720px]:grid-cols-2 min-[1030px]:grid-cols-3">
-              {earlierProjects.map((project) => (
-                <li key={project.slug} data-project-card className="border-b border-foreground/15">
-                  <Link
-                    to={`/work/${project.slug}`}
-                    className="group flex min-h-11 items-start justify-between gap-4 py-4 text-[15px] leading-normal text-text-body no-underline"
-                  >
-                    <span>
-                      <b className="font-semibold text-foreground transition-colors group-hover:text-primary">
-                        {project.name}
-                      </b>{' '}
-                      · {project.earlierLine}
-                    </span>
-                    <ArrowRight
-                      size={15}
-                      aria-hidden="true"
-                      className="mt-1 flex-none text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                    />
-                  </Link>
-                </li>
+            <p className="mt-2 mb-0 text-[15px] text-text-body">Course and practice projects, kept for the record.</p>
+            <ul className="m-0 mt-5 list-none border-b border-foreground/15 p-0">
+              {earlier.map((project) => (
+                <ProjectRow key={project.slug} project={project} compact />
               ))}
             </ul>
           </section>
-        </TabsContent>
+        )}
+
+        {total === 0 && (
+          <p className="mt-10 mb-0 text-base text-text-body">
+            No projects match this filter yet.{' '}
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className="min-h-11 cursor-pointer text-foreground underline underline-offset-4"
+            >
+              Show all projects
+            </button>
+          </p>
+        )}
 
         <Reveal>
           <div className="mt-[clamp(56px,7vw,88px)] flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-lg bg-surface-hover px-[clamp(20px,3vw,32px)] py-[clamp(20px,2.6vw,28px)]">
@@ -194,7 +278,7 @@ function ProjectsPage() {
             </a>
           </div>
         </Reveal>
-      </Tabs>
+      </section>
     </>
   )
 }

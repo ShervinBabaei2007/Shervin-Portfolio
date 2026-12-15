@@ -131,30 +131,37 @@ function ResumePage() {
                   <strong className="mr-3 text-[18px] font-bold print:mr-[9pt] print:text-[13pt]">
                     {project.name}
                   </strong>
-                  {project.detail && <span className={small}>{project.detail}</span>}
+                  {project.detail && <span className={small}>· {project.detail}</span>}
                 </p>
                 <span className={rowDate}>{project.date}</span>
               </div>
               <div className={cn(small, 'mt-0.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1')}>
                 <p className="min-w-0 flex-1">
-                  {project.role && <b className="mr-3 font-bold print:mr-[10pt]">{project.role}</b>}
+                  {project.role && <b className="mr-2 font-bold print:mr-[8pt]">{project.role}</b>}
+                  {project.role && <span aria-hidden="true">· </span>}
                   {project.stack}
                 </p>
                 {project.links && (
                   <p className="flex flex-none flex-wrap gap-x-4 gap-y-1 whitespace-nowrap max-[620px]:basis-full print:gap-x-[12pt]">
-                    {project.links.map((item) => (
-                      <a
-                        className={cn(
-                          link,
-                          'inline-flex min-h-7 items-center text-[13.5px] print:min-h-0 print:text-[9.5pt] pointer-coarse:min-h-11',
+                    {project.links.map((item, linkIndex) => (
+                      <Fragment key={item.href}>
+                        {linkIndex > 0 && (
+                          <span aria-hidden="true" className="text-[var(--resume-dot)]">
+                            ·
+                          </span>
                         )}
-                        key={item.href}
-                        href={item.href}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {item.label}
-                      </a>
+                        <a
+                          className={cn(
+                            link,
+                            'inline-flex min-h-7 items-center text-[13.5px] print:min-h-0 print:text-[9.5pt] pointer-coarse:min-h-11',
+                          )}
+                          href={item.href}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {item.label}
+                        </a>
+                      </Fragment>
                     ))}
                   </p>
                 )}

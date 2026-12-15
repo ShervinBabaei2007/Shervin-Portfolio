@@ -23,10 +23,14 @@ function LabPage() {
         id="lab-title"
         eyebrow="ThinkBoard · interactive"
         title="Rate-limiter lab"
-        lead="Break the assumption. I learn fastest when a system disagrees with me, so here's one mistake you can reproduce yourself."
+        lead="Break the assumption. I learn fastest when a system disagrees with me, so here's one mistake you can reproduce yourself. The demo uses 10 requests per 10-second window; ThinkBoard originally used 50 per 60 seconds."
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)] print:hidden" aria-label="The experiment">
         <RateLimiterDemo compact />
+        <p className="mt-4 mb-0 max-w-[70ch] text-[15px] leading-[1.6] text-muted-foreground">
+          Use the manual clock to pause the timer and advance one window at a time, or let the clock run normally. Your
+          recent responses are kept on this device until you reset them.
+        </p>
 
         <ol className="m-0 mt-[clamp(32px,4vw,48px)] grid list-none gap-x-[clamp(24px,4vw,56px)] p-0 min-[760px]:grid-cols-2">
           {story.map(({ title, text }, index) => (

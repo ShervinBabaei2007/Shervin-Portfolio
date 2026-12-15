@@ -9,17 +9,15 @@ import {
   GitBranch,
   GitMerge,
   Layers,
+  PanelsTopLeft,
   SearchCode,
   ShieldCheck,
-  Sparkles,
   Trophy,
   Users,
-  Wrench,
   type LucideIcon,
 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import GitHubActivity from '@/components/about/GitHubActivity'
 import QuickAnswers, { quickAnswerCount } from '@/components/about/QuickAnswers'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
@@ -207,9 +205,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 // An icon for each toolkit group, keyed by its id in skills.ts.
 const groupIcons: Record<(typeof toolkit.groups)[number]['id'], LucideIcon> = {
-  backend: Database,
-  delivery: FlaskConical,
-  more: Wrench,
+  frontend: PanelsTopLeft,
+  backend: Layers,
+  data: Database,
+  engineering: FlaskConical,
 }
 
 const arrowButton =
@@ -523,6 +522,17 @@ function AboutPage() {
         >
           {allPullRequests ? 'Show fewer pull requests' : `Show all ${pullRequests.length} pull requests`}
         </button>
+        <p className="mt-5 mb-0">
+          <a
+            href={site.github}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary"
+          >
+            More activity on GitHub <ArrowUpRight size={15} aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
       </section>
 
       <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="tools" aria-labelledby="tools-title">
@@ -571,7 +581,6 @@ function AboutPage() {
           <div className="grid gap-4 min-[900px]:grid-cols-3">
             {toolkit.groups.map((group, index) => {
               const { id, title, summary, items } = group
-              const ai = 'ai' in group ? group.ai : undefined
               const Icon = groupIcons[id]
               return (
                 <Reveal key={id} delay={index * 0.06}>
@@ -590,14 +599,6 @@ function AboutPage() {
                     <Separator className="bg-foreground/10" />
                     <CardContent className="grid gap-4 px-[clamp(20px,2.2vw,26px)]">
                       <ToolBadges items={items} />
-                      {ai && (
-                        <div className="grid gap-2">
-                          <h4 className="m-0 flex items-center gap-1.5 font-mono text-[13px] font-normal tracking-wide text-muted-foreground uppercase">
-                            <Sparkles size={13} aria-hidden="true" className="text-primary" /> AI & tooling
-                          </h4>
-                          <ToolBadges items={ai} />
-                        </div>
-                      )}
                     </CardContent>
                   </Card>
                 </Reveal>
@@ -620,16 +621,6 @@ function AboutPage() {
         </section>
       )}
 
-      <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="github" aria-labelledby="github-title">
-        <SectionHeading
-          id="github-title"
-          number={pad(5 + after)}
-          title="GitHub activity"
-          aside="Every public commit from the last year, live from GitHub."
-        />
-        <GitHubActivity />
-      </section>
-
       <section
         className="section-wrap py-[clamp(88px,10vw,144px)] max-[719px]:pt-16 max-[719px]:pb-14"
         id="quick-answers"
@@ -638,7 +629,7 @@ function AboutPage() {
         <div className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8 max-[719px]:gap-y-4">
           <div className="flex flex-[4_1_260px] flex-col gap-5 max-[719px]:gap-2">
             <div className="flex items-baseline gap-4">
-              <span className="font-mono text-[13px] text-muted-foreground max-[719px]:hidden">{pad(6 + after)}</span>
+              <span className="font-mono text-[13px] text-muted-foreground max-[719px]:hidden">{pad(5 + after)}</span>
               <h2
                 id="quick-answers-title"
                 className="m-0 text-[clamp(2rem,3.8vw,3.25rem)] leading-none tracking-[-0.04em]"

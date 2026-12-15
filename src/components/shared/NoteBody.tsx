@@ -3,7 +3,7 @@ import CodeBlock from '@/components/shared/CodeBlock'
 import RichText from '@/components/shared/RichText'
 import { headingId } from '@/lib/utils'
 
-/** A writeup's text, drawn block by block: headings, paragraphs, lists, callouts and code. */
+/** A writeup's text, drawn block by block: headings, paragraphs, lists, callouts, examples and code. */
 function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
   return (
     // The first block starts level with the top of the rail beside it.
@@ -46,6 +46,77 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                   </li>
                 ))}
               </ul>
+            )
+          case 'timeline':
+            return (
+              <div key={index} data-timeline className="mt-7">
+                {block.title && <h3 className="m-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">{block.title}</h3>}
+                <ol className="m-0 mt-3 grid list-none gap-0 border-b border-foreground/15 p-0">
+                  {block.steps.map((step, stepIndex) => (
+                    <li
+                      key={step.label}
+                      className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-foreground/15 py-3.5"
+                    >
+                      <span aria-hidden="true" className="font-mono text-[13px] text-primary">
+                        {stepIndex + 1}
+                      </span>
+                      <div>
+                        <p className="m-0 font-mono text-[13px] text-muted-foreground">{step.label}</p>
+                        <p className="mt-1 mb-0 text-[1.0625rem] leading-[1.65] text-text-body">
+                          <RichText text={step.text} />
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          case 'compare':
+            return (
+              <div key={index} data-compare className="mt-7">
+                <div className="grid gap-4 min-[620px]:grid-cols-2">
+                  {[block.left, block.right].map((side) => (
+                    <div key={side.label} className="rounded-md border border-foreground/15 bg-surface p-5">
+                      <p className="m-0 font-mono text-[13px] text-primary">{side.label}</p>
+                      <p className="mt-2 mb-0 text-[1.0625rem] leading-[1.65] text-text-body">
+                        <RichText text={side.text} />
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {block.note && (
+                  <p className="mt-3 mb-0 font-mono text-[13px] leading-[1.6] text-muted-foreground">{block.note}</p>
+                )}
+              </div>
+            )
+          case 'diagram':
+            return (
+              <figure
+                key={index}
+                data-diagram
+                className="m-0 mt-7 rounded-md border border-foreground/15 bg-surface p-5"
+              >
+                {block.title && (
+                  <figcaption className="mb-3 font-mono text-[13px] text-muted-foreground">{block.title}</figcaption>
+                )}
+                <ol className="m-0 grid list-none gap-2 p-0 min-[720px]:flex min-[720px]:flex-wrap min-[720px]:items-center">
+                  {block.nodes.map((node, nodeIndex) => (
+                    <li key={node} className="flex items-center gap-2">
+                      <span className="rounded-md bg-surface-hover px-3 py-2 text-[15px] leading-snug text-foreground">
+                        {node}
+                      </span>
+                      {nodeIndex < block.nodes.length - 1 && (
+                        <span aria-hidden="true" className="font-mono text-primary">
+                          →
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                {block.caption && (
+                  <p className="mt-3 mb-0 text-[15px] leading-[1.6] text-muted-foreground">{block.caption}</p>
+                )}
+              </figure>
             )
           case 'code':
             return (

@@ -74,6 +74,16 @@ function WriteupPage() {
             >
               {note.summary}
             </p>
+            {note.cta && (
+              <p className="rise mt-5 mb-0" style={{ '--d': '220ms' } as CSSProperties}>
+                <Link
+                  to={note.cta.to}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 px-5 text-[15px] text-foreground no-underline transition-colors hover:border-foreground hover:text-primary"
+                >
+                  {note.cta.label} <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </p>
+            )}
           </header>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-foreground/15 pt-5">
             <p className="m-0 font-mono text-[13px] text-muted-foreground">

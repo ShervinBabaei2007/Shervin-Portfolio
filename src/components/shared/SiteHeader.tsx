@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   Bot,
   BriefcaseBusiness,
+  ChevronDown,
   Download,
   FileText,
   FlaskConical,
@@ -34,13 +35,21 @@ const MobileNavSheet = lazy(loadMobileNav)
 // Early downloads ignore failures; LazyBoundary handles them if the menu is actually opened.
 const preloadMobileNav = () => void loadMobileNav().catch(() => {})
 
-// The header links, one per page. Contact stays in the page footer, the mobile menu and the command palette.
-const navLinks = [
+// The desktop navigation: Work and About, an Engineering disclosure, and Contact. Resume sits beside them.
+const primaryLinks = [
   { to: '/projects', label: 'Work', section: 'work', pages: ['/projects', '/work/'] },
-  { to: '/ai-workflow', label: 'AI Workflow', section: 'ai', pages: ['/ai-workflow'] },
-  { to: '/writeups', label: 'Writing', section: 'writeups', pages: ['/writeups'] },
   { to: '/about', label: 'About', section: 'about', pages: ['/about'] },
 ] as const
+
+// Grouped under Engineering so the main row stays short. Ordinary links inside a native disclosure button.
+const engineeringLinks = [
+  { to: '/writeups', label: 'Writing', pages: ['/writeups'] },
+  { to: '/ai-workflow', label: 'AI Workflow', pages: ['/ai-workflow'] },
+  { to: '/lab', label: 'Lab', page: '/lab' },
+  { to: '/how-its-built', label: "How it's built", page: '/how-its-built' },
+] as const
+
+const contactLink = { to: '/contact', label: 'Contact', page: '/contact' } as const
 
 // The phone tab bar: home and the four main pages. Contact, Lab and the rest are in the phone menu.
 const tabLinks = [
@@ -68,7 +77,6 @@ const menuLinks = [
 /** Every home-page section, and which nav item it belongs to while you are reading it. */
 const sectionOwner: Record<string, string> = {
   work: 'work',
-  writeups: 'writeups',
   about: 'about',
 }
 
@@ -78,6 +86,91 @@ const socials = [
   { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin, external: true },
   { label: 'Resume PDF', href: site.resume.href, Icon: Download, download: site.resume.filename },
 ]
+
+const navLinkClass =
+  'inline-flex h-9 items-center rounded-full px-3.5 text-nav-text no-underline transition-colors hover:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-nav-active'
+const menuLinkClass =
+  'flex min-h-11 items-center rounded-md px-3 text-[15px] text-foreground no-underline transition-colors hover:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-primary'
+
+/** The Engineering disclosure: a native button with expanded state, ordinary links, Escape and focus return. */
+function EngineeringMenu({
+  currentFor,
+}: {
+  currentFor: (link: (typeof engineeringLinks)[number]) => 'page' | 'location' | undefined
+}) {
+  const [open, setOpen] = useState(false)
+  const container = useRef<HTMLLIElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const { pathname } = useLocation()
+
+  // Navigating to any page closes the menu.
+  useEffect(() => setOpen(false), [pathname])
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      button.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  return (
+    <li
+      ref={container}
+      className="relative"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false)
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="engineering-menu"
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowDown') return
+          event.preventDefault()
+          setOpen(true)
+          window.requestAnimationFrame(() => {
+            document.querySelector<HTMLElement>('#engineering-menu a')?.focus()
+          })
+        }}
+        className={`${navLinkClass} cursor-pointer gap-1 border-0 bg-transparent font-[inherit]`}
+      >
+        Engineering
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <ul
+        id="engineering-menu"
+        hidden={!open}
+        className="absolute top-full left-0 z-40 mt-2 min-w-[13rem] list-none rounded-lg border border-foreground/15 bg-surface p-1.5 shadow-[0_18px_40px_-24px_var(--color-shadow)]"
+      >
+        {engineeringLinks.map((link) => (
+          <li key={link.to}>
+            <Link to={link.to} aria-current={currentFor(link)} onClick={() => setOpen(false)} className={menuLinkClass}>
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </li>
+  )
+}
 
 /** The sticky header: wordmark, links, search, the Settings menu, the resume and, on phones, the menu button. */
 function SiteHeader() {
@@ -100,7 +193,13 @@ function SiteHeader() {
   }, [])
 
   /** `location` while its section is in view on the home page, `page` while you are on its own page. */
-  const currentFor = (link: (typeof navLinks)[number] | (typeof menuLinks)[number]) => {
+  const currentFor = (
+    link:
+      | (typeof primaryLinks)[number]
+      | (typeof engineeringLinks)[number]
+      | typeof contactLink
+      | (typeof menuLinks)[number],
+  ) => {
     if ('page' in link && pathname.startsWith(link.page)) return 'page' as const
     if ('pages' in link && link.pages.some((page) => pathname.startsWith(page))) return 'page' as const
     if (pathname === '/' && 'section' in link && link.section === activeOwner) return 'location' as const
@@ -110,19 +209,21 @@ function SiteHeader() {
   /** A tab is current on its own pages; on the home page Home is current until a section of it takes over. */
   const tabCurrent = (to: string) => {
     if (to === '/') return pathname === '/' && !activeOwner ? ('page' as const) : undefined
-    const link = navLinks.find((item) => item.to === to)
-    return link && currentFor(link)
+    const link = primaryLinks.find((item) => item.to === to)
+    if (link) return currentFor(link)
+    const engineering = engineeringLinks.find((item) => item.to === to)
+    return engineering ? currentFor(engineering) : undefined
   }
 
   return (
     <>
-      <header className="site-header sticky top-0 z-20 grid min-h-[var(--header-height)] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-b border-nav-border px-[max(var(--gutter),calc((100%-var(--content-max))/2))] max-[959px]:grid-cols-[minmax(0,1fr)_auto] print:hidden">
+      <header className="site-header sticky top-0 z-20 grid min-h-[var(--header-height)] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-nav-border px-[max(var(--gutter),calc((100%-var(--content-max))/2))] max-[959px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-6 print:hidden">
         <Link
-          className="inline-flex min-h-11 items-center justify-self-start font-display text-[18px] font-bold tracking-[-0.02em] text-foreground no-underline"
+          className="inline-flex min-h-11 items-center justify-self-start font-display text-[15px] font-bold tracking-[-0.02em] text-foreground no-underline min-[360px]:text-[17px] min-[960px]:text-[18px]"
           to="/"
           aria-label="Shervin Babaei, home"
         >
-          <span>
+          <span className="whitespace-nowrap">
             {site.name}
             <span className="text-[1.7em] leading-[0] text-highlight" aria-hidden="true">
               .
@@ -130,17 +231,22 @@ function SiteHeader() {
           </span>
         </Link>
         {/* The page links sit alone in the middle; the tools (search, theme, resume) are grouped quietly on the right. */}
-        <nav className="flex items-center gap-1 text-[15px] max-[959px]:hidden" aria-label="Main navigation">
-          {navLinks.map((link) => (
-            <Link
-              key={link.to}
-              className="inline-flex h-9 items-center rounded-full px-3.5 text-nav-text no-underline transition-colors hover:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-nav-active"
-              to={link.to}
-              aria-current={currentFor(link)}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="justify-self-center text-[15px] max-[959px]:hidden" aria-label="Main navigation">
+          <ul className="m-0 flex list-none items-center gap-1 p-0">
+            {primaryLinks.map((link) => (
+              <li key={link.to}>
+                <Link className={navLinkClass} to={link.to} aria-current={currentFor(link)}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            <EngineeringMenu currentFor={currentFor} />
+            <li>
+              <Link className={navLinkClass} to={contactLink.to} aria-current={currentFor(contactLink)}>
+                {contactLink.label}
+              </Link>
+            </li>
+          </ul>
         </nav>
         <div className="flex items-center gap-1 justify-self-end max-[620px]:gap-0">
           <CommandPalette />
@@ -156,6 +262,15 @@ function SiteHeader() {
           >
             {scheme === 'dark' ? <Moon /> : <Sun />}
           </Button>
+          {/* On small screens the resume is the first utility beside the menu button. */}
+          <a
+            href={site.resume.href}
+            download={site.resume.filename}
+            aria-label="Download resume (PDF)"
+            className="inline-flex h-11 items-center gap-1 rounded-full px-2 text-[13px] text-foreground no-underline transition-colors hover:bg-surface-hover max-[359px]:w-11 max-[359px]:justify-center min-[380px]:gap-1.5 min-[380px]:px-3 min-[380px]:text-[15px] min-[960px]:hidden"
+          >
+            <span className="max-[359px]:sr-only">Resume</span> <Download size={15} aria-hidden="true" />
+          </a>
           <a
             href={site.resume.href}
             download={site.resume.filename}

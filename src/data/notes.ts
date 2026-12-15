@@ -8,12 +8,23 @@
  * may ask you to explain any sentence here.
  */
 
-/** One piece of a writeup's body: a paragraph, a heading, a bullet list or a code block. */
+/** Subject labels for the Writing page filters. */
+export type NoteSubject = 'Backend' | 'Frontend' | 'AI' | 'Testing' | 'Infrastructure'
+
+/** One piece of a writeup's body: a paragraph, a heading, a callout, a list, a timeline, a comparison, a diagram or code. */
 export type NoteBlock =
   | { type: 'p'; text: string }
   | { type: 'h2'; text: string }
   | { type: 'callout'; text: string }
   | { type: 'list'; items: string[] }
+  | { type: 'timeline'; title?: string; steps: { label: string; text: string }[] }
+  | {
+      type: 'compare'
+      left: { label: string; text: string }
+      right: { label: string; text: string }
+      note?: string
+    }
+  | { type: 'diagram'; title?: string; caption?: string; nodes: string[] }
   | { type: 'code'; language: 'js' | 'ts' | 'python'; file: string; code: string; caption?: string }
 
 /** One writeup and its page details. */
@@ -26,6 +37,10 @@ export type Note = {
   minutes: number
   /** Slug of the related case study. */
   project: string
+  /** Subjects for the Writing page filters (Backend, Frontend, AI, Testing, Infrastructure). */
+  subjects: NoteSubject[]
+  /** One optional link to a related interactive or reference page. */
+  cta?: { to: string; label: string }
   /**
    * How impressive this writeup is, 1 being the best. Within a month the best-ranked comes first. Leave it out
    * and the writeup goes after the ranked ones, newest first.
@@ -45,12 +60,28 @@ const entries: Note[] = [
     date: '2026-10-03',
     minutes: 5,
     project: 'skillmatch',
+    subjects: ['Backend', 'Testing'],
     rank: 1,
     featured: true,
     body: [
       {
         type: 'p',
         text: 'SkillMatch shows how full a workshop is and disables the Attend button once every seat is taken. It looks correct when you click through it alone. The problem only appears when two people act at nearly the same moment.',
+      },
+      {
+        type: 'timeline',
+        title: 'Two people, one last seat',
+        steps: [
+          {
+            label: 'Before',
+            text: 'The workshop has 20 seats and 19 attendees. Alice and Bob both see an enabled Attend button.',
+          },
+          { label: 'Both read', text: 'Both requests run findById and each loads a document with 19 attendees.' },
+          {
+            label: 'Both write',
+            text: 'Neither finds its user in the list, so both push and save. The workshop now has 21 attendees.',
+          },
+        ],
       },
       { type: 'h2', text: 'What the route did' },
       {
@@ -125,6 +156,10 @@ res.json(workshop);`,
       },
       { type: 'h2', text: 'Update, December 2026: fixed' },
       {
+        type: 'callout',
+        text: 'Verified fix: commit 109983a checks the seat count in one atomic findOneAndUpdate. Eight concurrent requests give one 200 and seven 409 responses.',
+      },
+      {
         type: 'p',
         text: 'The fix is now in my copy of the repository (commit `109983a`, linked from the SkillMatch case study). Two details changed from the proposal above. `$convert` with a fallback replaces `$toInt`, so a workshop with no seat count still has no limit instead of making the query fail. And when the update matches nothing, the route looks the workshop up once more only to choose the answer: 404, 403 for the host, 400 if you are already attending, or 409 if it is full. The receipt screen now shows that reason instead of treating every answer as success.',
       },
@@ -138,11 +173,25 @@ res.json(workshop);`,
     date: '2026-10-03',
     minutes: 4,
     project: 'thinkboard',
+    subjects: ['Backend', 'Infrastructure'],
+    cta: { to: '/lab', label: 'Try the two-visitor rate-limiter lab' },
     rank: 2,
     body: [
       {
         type: 'p',
         text: 'ThinkBoard limits its API to 50 requests per visitor per 60 seconds with one line: `Ratelimit.slidingWindow(50, "60 s")`. When I wrote it, “sliding window” just sounded better than “fixed window”. This note is what I found when I read the script that `@upstash/ratelimit` runs inside Redis.',
+      },
+      {
+        type: 'compare',
+        left: {
+          label: 'ThinkBoard in production',
+          text: 'Ratelimit.slidingWindow(50, "60 s"): 50 requests per visitor in a 60-second window.',
+        },
+        right: {
+          label: 'The lab on this site',
+          text: '10 requests per visitor in a 10-second window, scaled down so the limit is easy to reach by clicking.',
+        },
+        note: 'Both use the same sliding-window script; only the budget and the window length change.',
       },
       { type: 'h2', text: 'The problem with a fixed window' },
       {
@@ -201,8 +250,14 @@ redis.call("INCRBY", currentKey, 1)           -- allowed, count it`,
     date: '2026-10-03',
     minutes: 4,
     project: 'discord-ai-bridge',
+    subjects: ['Backend', 'AI'],
+    featured: true,
     rank: 3,
     body: [
+      {
+        type: 'callout',
+        text: 'Symptom: while the local model was thinking, the bot answered nobody. One ordinary requests.post call inside an async function blocked the event loop.',
+      },
       {
         type: 'p',
         text: 'The first version of my Discord bot worked, as long as only one person used it. While the local Qwen model was generating a reply, which can take many seconds on my machine, the bot could not respond to anything else.',
@@ -254,9 +309,14 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
     date: '2026-11-07',
     minutes: 6,
     project: 'network-growth-assistant',
+    subjects: ['Backend', 'Testing', 'Infrastructure'],
     rank: 1,
     featured: true,
     body: [
+      {
+        type: 'callout',
+        text: 'In plain words: a web link can point at a server’s private network. Four checks make sure the app only ever connects to a public address it has verified.',
+      },
       {
         type: 'p',
         text: 'Network Growth Assistant shows job postings and checks that each Apply link still works. Those links come from other websites, so a stranger decides where they point. That is harmless when a person clicks a link in a browser. It is risky when my server follows the link, because my server can reach places a stranger cannot.',
@@ -382,8 +442,21 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
     date: '2026-11-07',
     minutes: 6,
     project: 'network-growth-assistant',
+    subjects: ['AI', 'Testing'],
     rank: 2,
     body: [
+      {
+        type: 'compare',
+        left: {
+          label: 'Accepted (illustrative)',
+          text: '“Hi Maya, I saw your work in data analysis at UBC. Would you be open to staying in touch?” Every name appears in the record and there is no link or claim of a past meeting.',
+        },
+        right: {
+          label: 'Rejected (illustrative)',
+          text: '“Great talking to you last week! I would love a referral at Amazon.” Refused: claims a past meeting, asks for a referral, and names Amazon, which is not in the record.',
+        },
+        note: 'Illustrative examples of the rules in src/lib/discovery/grounding.ts.',
+      },
       {
         type: 'p',
         text: 'Network Growth Assistant helps write short messages to real people: a first note, a thank-you, a check-in. A message that says “great talking to you last week” to someone I have never spoken to is worse than no message. So the app has one rule: a message may only say things the app can back up.',
@@ -471,11 +544,23 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
     date: '2026-11-07',
     minutes: 5,
     project: 'linklocker',
+    subjects: ['Backend', 'Infrastructure'],
     rank: 3,
     body: [
       {
         type: 'p',
         text: 'LinkLocker runs on an Azure server with Nginx in front of it. Nginx handles the secure (HTTPS) connection and passes each request on to my Express app, which listens on port 3000 and is not open to the internet. My teammate set up Nginx, and I wrote the Google sign-in. Putting the two together showed me that this one arrangement quietly touches three things in my code.',
+      },
+      {
+        type: 'diagram',
+        title: 'Where each request goes',
+        caption: 'Nginx terminates HTTPS and forwards one plain HTTP hop to Express on the same machine.',
+        nodes: [
+          'Browser (HTTPS)',
+          'Nginx (TLS, X-Forwarded-*)',
+          'Express :3000 (trust proxy loopback)',
+          'MongoDB session + Google OAuth',
+        ],
       },
       { type: 'h2', text: 'The problem: the app only sees Nginx' },
       {
@@ -568,8 +653,21 @@ const linkCreationLimiter = rateLimit({
     date: '2026-11-14',
     minutes: 5,
     project: 'signaldesk',
+    subjects: ['Backend', 'AI'],
     rank: 2,
     body: [
+      {
+        type: 'compare',
+        left: {
+          label: 'Agreement (illustrative)',
+          text: 'Outlet A: “The outage affected $4.2 billion in sales.” Outlet B: “The outage affected $4.3 billion in sales.” About 2.3% apart, inside the 5% tolerance, so the claim counts as agreed.',
+        },
+        right: {
+          label: 'Disagreement (illustrative)',
+          text: 'Outlet A: “The outage affected 5 million users.” Outlet B: “The outage affected 4 million users.” 20% apart, so the claim is flagged as disputed with both figures shown.',
+        },
+        note: 'Illustrative figures that show the 5% rule; the app reports both outlets and never says which one is right.',
+      },
       {
         type: 'p',
         text: 'SignalDesk groups reports of one event into a story, then lists the claims in it. Each claim ends up as one of three things: agreed (two or more outlets make it), disputed (outlets give different figures for it), or single (one outlet makes it, and it carries a figure). The disputed ones are the most useful, and the easiest to get wrong.',
@@ -620,6 +718,7 @@ const linkCreationLimiter = rateLimit({
     date: '2026-12-01',
     minutes: 4,
     project: 'tu-do',
+    subjects: ['Frontend', 'Testing'],
     rank: 1,
     body: [
       {
@@ -646,6 +745,18 @@ localStorage.setItem("theme", newTheme);`,
       {
         type: 'p',
         text: 'So the page on screen depended on which code had run last. Pick Dark in Settings and reload: the startup script reads `chamber-theme`, which still says Light (or is empty, so it follows the computer), and the page can come back light. Open Settings again and it reads `theme` and switches the page back to Dark. Because Settings also fell back to Light when its key was empty, simply visiting it could undo a choice made in the Theme menu. To a person clicking around, that looks random.',
+      },
+      {
+        type: 'compare',
+        left: {
+          label: 'Theme menu and startup script',
+          text: 'Read and wrote localStorage key “chamber-theme”; empty meant follow the computer.',
+        },
+        right: {
+          label: 'Settings page',
+          text: 'Read and wrote localStorage key “theme”; empty meant Light. Each screen ignored the other key.',
+        },
+        note: 'After the fix, one module reads and writes one key, carries over the old value once, and removes the legacy key.',
       },
       { type: 'h2', text: 'The fix: one key, and move the old value over' },
       {
@@ -701,6 +812,8 @@ export function readThemeChoice(): ThemeChoice {
     date: '2026-12-14',
     minutes: 12,
     project: 'traceback',
+    subjects: ['AI', 'Testing'],
+    cta: { to: '/ai-workflow', label: 'See the general AI workflow, skills and benchmarks' },
     rank: 1,
     featured: true,
     body: [

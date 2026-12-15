@@ -34,9 +34,9 @@
 
   /* Heading scale (fluid, so no breakpoints). Roughly: hero 38-64px, page title 38-52px, section 30-40px,
      in-page section 24-30px, sub-section 22-24px. Body text stays 16-18px, and prose is capped at --measure. */
-  --type-h1: clamp(2.375rem, 1.4rem + 3.2vw, 4rem); /* the home hero */
-  --type-title: clamp(2.375rem, 1.7rem + 2.2vw, 3.25rem); /* the title at the top of a page */
-  --type-h2-section: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem); /* a section of the home page */
+  --type-h1: clamp(3rem, 2rem + 3.4vw, 6rem); /* the home hero, 48-96px */
+  --type-title: clamp(2.5rem, 1.8rem + 2.6vw, 4.75rem); /* the title at the top of a page, 40-76px */
+  --type-h2-section: clamp(1.875rem, 1.5rem + 1.6vw, 3rem); /* a section of the home page, 30-48px */
   --type-h2: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem); /* a section inside a case study or writeup */
   --type-h3: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem); /* a card or sub-section title */
   --measure: 38rem; /* longest body line: about 72 characters. */
@@ -105,7 +105,8 @@
   a:not([class]):hover {
     text-decoration-line: underline;
   }
-  main:focus {
+  main:focus,
+  [tabindex='-1']:focus {
     outline: none;
   }
   :not(pre) > code {
@@ -226,10 +227,9 @@
   }
 }
 
-/* Scroll reveal (see Reveal.tsx): hidden only after mount, only below the fold, until GSAP takes over. */
+/* Scroll reveal (see Reveal.tsx): a small rise only, never hidden, so content stays readable while it waits. */
 [data-reveal='pending'] {
-  opacity: 0;
-  transform: translateY(48px);
+  transform: translateY(24px);
 }
 
 /* The commit grid (see GitHubActivity) fills in week by week when the full history is opened. */

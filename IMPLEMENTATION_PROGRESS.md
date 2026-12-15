@@ -196,6 +196,66 @@ Modified:
 - Tests updated for the new nav labels, Writing heading and command palette label; Contact navigation tests use the footer links. Regenerated local visual snapshots after reviewing captures.
 - Verification for this pass: `npm run format:check`, `npm run lint`, `npx tsc -b`, `npm run build:test`, `npm run check:bundle` (129.2 KB gzip), `npm run test:e2e` (152 passed), and local visual snapshot run.
 
+## DeepSeek portfolio specification pass (15 Dec 2026)
+
+Specification: `Shervin-Portfolio-DeepSeek.md`, phases 0–5.
+
+| Phase | Deliverable                                                                                           | Status                                    |
+| ----- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 0     | Baseline, route map, existing checks and screenshots                                                  | Done                                      |
+| 1     | Focus, headings, landmarks, contrast, touch targets, readable before hydration                        | Done                                      |
+| 2     | Home, Projects, AI Workflow opening, Writing, About, Resume, Contact, Lab, How it's built, navigation | Done                                      |
+| 3     | Shared case-study template, limits, examples, all 15 cases reviewed                                   | Done                                      |
+| 4     | All nine writeups reviewed and improved                                                               | Done                                      |
+| 5     | Format, lint, types, build, tests, bundle, audit, visual review                                       | Done (manual screen-reader checks remain) |
+
+### What changed
+
+- **Home:** tightened hero leads with name, full-stack developer, Vancouver, availability, the suggested intro copy, one primary "View selected work" fragment link, and secondary Resume PDF, GitHub and LinkedIn links. The metrics strip is replaced by three linked achievements (Traceback v1.2.0, six-person Tu-Do team, Top 6 of 36 GitScribe). Selected work shows only Traceback, Tu-Do and SignalDesk; Writing shows only the SkillMatch and Discord articles; AI workflow is a short paragraph with a primary link and explorer link. Scrolling height reduced to 4680px at 1440px wide and 5940px at 390px (measured in the audit).
+- **Focus and fragments:** `HashFocus` in `App.tsx` moves focus to destination headings (or to `#main` itself) after fragment clicks, direct `#hash` loads and Back/Forward, with native hrefs and scroll-padding preserved. The hero CTA is a real `<a href="#work">`; next Tab reaches the first link in Selected work. `.rise` entry animation no longer hides scroll-revealed content, and `Reveal` animates only a small translate.
+- **Type and header:** type tokens follow the requested scale (home H1 92.2px at 1440 / 48px at 390; page H1 72px / 40px, About 66.2px / 40px; section H2 46.1px / 30px; leads 24px / 19px). Desktop navigation is Work, About, Engineering (native button disclosure with `aria-expanded`, ArrowDown, Escape with focus return, outside click and ordinary links) and Contact, with Resume beside it. Small screens keep the wordmark on one line, the Search icon, Resume (icon-only below 360px) and the menu; the tab bar is unchanged.
+- **Projects:** title "Projects", one-sentence lead, two-column flagship cards with name and purpose before the screenshot, compact earlier/more rows, all 15 projects rendered, keyboard-accessible filters derived from existing metadata with live counts and Reset (All 15, Full-stack 7, Developer tools 5, Team projects 4, Experiments 6).
+- **Writing:** cumulative reading time removed, per-article times kept, subject filters Backend, Frontend, AI, Testing and Infrastructure via `?subject=` replace project-name controls, with project names kept as card context, concise first-sentence previews and a live count. The nine articles gained a concise opening, timelines/comparisons/diagrams/blocks where required, and links to the lab or AI workflow where relevant.
+- **About:** raw GitHub commit feed removed in favour of selected contributions plus one GitHub link; toolkit regrouped into Frontend, Backend, Data and Engineering; photo, personality and three quick-answer FAQs kept.
+- **Resume:** visible separators added between project names, descriptions, roles and stacks; one-page US Letter print test still passes.
+- **Contact:** required legend and asterisks match the rules (`required` plus `aria-required`), the form column is narrower (max 620px), error association, first-invalid focus, value retention, sending status and error alert are covered by tests.
+- **Lab:** explains the scaled 10-requests/10-second window versus ThinkBoard's 50/60; adds a manual clock, "Advance one full window", persistent recent responses in `localStorage`, and Reset.
+- **How this site is built:** shorter cards, links to the GitHub repository and CI Actions runs, and a dated production-build measurement (15 Dec 2026, 130.1 KB gzip against the 135 KB budget). Unsupported guarantees removed.
+- **AI Workflow:** overview leads with "When human judgement mattered" (three linked correction cases: stalled agent, incomplete plan, Node 22 CI mismatch) and a Define/Build/Verify/Release summary; the nine stages, five cases, documentation explorer, links, model notes and benchmarks are unchanged, and `#explorer` still works.
+- **Case studies:** all 15 projects gained `limits` (prerequisites, sample-data/sign-in/pre-recorded limits, shown before the action links) and an `example` worked example near the top. Content covers: Traceback plain-English flow, pre-generated demo and automated-vs-human evaluation; Tu-Do agreement → staff review → calendar, browser-only storage and personal-vs-team split; SignalDesk agreement/disagreement/no-winner; Network Growth pending → accepted with no-account preview; SkillMatch two-users-one-seat atomic fix and remaining review limitation; GitScribe 24-hour constraint and personal part; ThinkBoard 10 vs 50 alignment; LinkLocker single-server diagram; Discord blocking-call before/after; Ollama question/excerpt/answer with planned citations called out; Jicnic two-participant vote; Tic-Tac-Toe one move and 1,200-game result; Warrior's Path premature save message flagged; Job Tracker CLI session and persistence; Jinterest undo/redo/persistence and memory trade-off.
+
+### Commands and results (final)
+
+| Command                                               | Result                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run format:check`                                | Pass                                                                                                                                                                                                                                                                                                                         |
+| `npm run lint`                                        | Pass                                                                                                                                                                                                                                                                                                                         |
+| `npx tsc -b --pretty false`                           | Pass                                                                                                                                                                                                                                                                                                                         |
+| `npm run build:test`                                  | Pass (33 routes prerendered)                                                                                                                                                                                                                                                                                                 |
+| `npm run check:bundle`                                | Pass — entry chunk 130.1 KB gzip (budget 135 KB)                                                                                                                                                                                                                                                                             |
+| `CHROME_PATH=/usr/bin/google-chrome npm run test:e2e` | 151 passed, 0 failed                                                                                                                                                                                                                                                                                                         |
+| `npm run test:visual`                                 | 76 passed after regenerating local, gitignored baselines following visual review                                                                                                                                                                                                                                             |
+| Custom Playwright audit                               | 33 routes × light/dark: HTTP 200, one visible H1, unique titles, landmarks, alt text, no empty anchors, no console errors, no horizontal overflow at 1440; overflow checks at 320/360/390/768/1024; no-JS readable at 390 (no opacity-zero #work content); 200% zoom equivalent at 720px; forced-colors at 1440 — 0 problems |
+
+### Regression coverage added or updated
+
+- Home CTA focus transfer and next-Tab target; direct `#work` load focus; compact hero, three achievement links and featured-work limits.
+- Engineering disclosure open/close, link list, Escape focus return, current-page state.
+- Projects filters, counts, Reset and title-before-screenshot order; touch-target filter button.
+- Writing subject filters query string, live count and absence of cumulative minutes.
+- About selected contributions with GitHub link (no raw commit feed) and updated toolkit headings.
+- Contact required fields and labels.
+- Lab manual clock, full-window advance, persistence across reload and Reset.
+- Case-study limits-before-actions and worked example for all 15 projects.
+- Existing axe checks (light/dark, desktop/phone) and layout/overflow/resume-print tests still pass.
+
+### Implemented vs verified vs blocked vs deferred
+
+- **Implemented and verified:** all items above through automated tests, production build checks and Playwright/Chromium inspection at 320, 360, 390, 720 (200% zoom equivalent), 768, 1024, 1280 and 1440 widths, light/dark, reduced motion, forced colours, slow loading and no-JS.
+- **Implemented but not verified by me:** manual screen-reader passes (NVDA/VoiceOver). Axe results are automated checks only and are not a claim of WCAG conformance.
+- **Blocked:** no production Lighthouse/real-user field metrics were collected; any performance statement uses lab/build conditions only. No real contact messages were sent.
+- **Deferred (not started, as scoped):** new project screenshots/recordings for projects that only have labelled illustrations; human evaluation dataset for Traceback; the remaining SkillMatch review route fix; Traceback v1.3.0 release items. No commit, push or deployment was made.
+
 ## Next actionable task
 
-None required for this plan; all phases are complete and verified. Await explicit approval before committing, pushing, or deploying.
+None required for this plan; all phases are complete and verified except manual screen-reader checks noted above. Await explicit approval before committing, pushing, or deploying.

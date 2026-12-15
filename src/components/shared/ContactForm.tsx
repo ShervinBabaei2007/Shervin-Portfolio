@@ -167,13 +167,26 @@ function ContactForm() {
 
   return (
     <form className="flex flex-1 flex-col text-left" noValidate onSubmit={onSubmit}>
+      <p className="m-0 mb-5 text-[14px] text-muted-foreground">
+        All fields are required.{' '}
+        <span className="text-primary" aria-hidden="true">
+          *
+        </span>{' '}
+        marks a required field.
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {status === 'sending' ? 'Sending your message…' : ''}
+      </p>
       <FieldGroup className="flex-1 gap-6">
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field data-invalid={Boolean(errors.name)}>
-            <FieldLabel htmlFor="contact-name">Name</FieldLabel>
+            <FieldLabel htmlFor="contact-name">
+              Name <span aria-hidden="true">*</span>
+            </FieldLabel>
             <Input
               id="contact-name"
               name="name"
+              required
               value={values.name}
               onChange={(event) => update('name', event.target.value)}
               onBlur={() => check('name')}
@@ -188,11 +201,14 @@ function ContactForm() {
           </Field>
 
           <Field data-invalid={Boolean(errors.email)}>
-            <FieldLabel htmlFor="contact-email">Email</FieldLabel>
+            <FieldLabel htmlFor="contact-email">
+              Email <span aria-hidden="true">*</span>
+            </FieldLabel>
             <Input
               id="contact-email"
               name="email"
               type="email"
+              required
               value={values.email}
               onChange={(event) => update('email', event.target.value)}
               onBlur={() => check('email')}
@@ -209,11 +225,14 @@ function ContactForm() {
 
         {/* A native select: the first topic is chosen to start with, and the keyboard and screen readers know it. */}
         <Field data-invalid={Boolean(errors.topic)}>
-          <FieldLabel htmlFor="contact-topic">Topic</FieldLabel>
+          <FieldLabel htmlFor="contact-topic">
+            Topic <span aria-hidden="true">*</span>
+          </FieldLabel>
           <div className="relative">
             <select
               id="contact-topic"
               name="topic"
+              required
               value={values.topic}
               onChange={(event) => update('topic', event.target.value)}
               className={cn(
@@ -242,7 +261,9 @@ function ContactForm() {
 
         <Field className="flex-1" data-invalid={Boolean(errors.message)}>
           <div className="flex items-baseline justify-between gap-3">
-            <FieldLabel htmlFor="contact-message">Message</FieldLabel>
+            <FieldLabel htmlFor="contact-message">
+              Message <span aria-hidden="true">*</span>
+            </FieldLabel>
             <FieldDescription className="shrink-0 font-mono text-[13px]" aria-live="off">
               {values.message.length} / {MESSAGE_MAX}
             </FieldDescription>
@@ -250,6 +271,7 @@ function ContactForm() {
           <Textarea
             id="contact-message"
             name="message"
+            required
             value={values.message}
             onChange={(event) => update('message', event.target.value)}
             onBlur={() => check('message')}
@@ -268,7 +290,7 @@ function ContactForm() {
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
         {serverError && (
-          <Alert variant="destructive">
+          <Alert variant="destructive" role="alert">
             <CircleAlert />
             <AlertTitle>Message not sent</AlertTitle>
             <AlertDescription>

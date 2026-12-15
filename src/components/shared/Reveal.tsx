@@ -6,9 +6,9 @@ import { loadGsap } from '@/lib/motion'
  * Rises its single child into place with GSAP the first time it scrolls into view. The child keeps its own element
  * (no wrapper), so grid and flex layouts are untouched.
  *
- * The markup is visible by default: the hidden state is only applied after mount, and only to elements that start
- * below the fold. So the prerendered HTML, no-JS visitors, crawlers, print and reduced-motion users all see the
- * content immediately. If GSAP cannot load, the element is simply shown.
+ * The markup is visible by default, and a pending element only moves down a little; it never drops to opacity zero. So
+ * the prerendered HTML, no-JS visitors, crawlers, print and reduced-motion users all see the content immediately. If
+ * GSAP cannot load, the element simply rests in place.
  */
 function Reveal({ children, delay = 0 }: { children: ReactElement; delay?: number }) {
   const ref = useRef<HTMLElement>(null)
@@ -32,21 +32,20 @@ function Reveal({ children, delay = 0 }: { children: ReactElement; delay?: numbe
           if (element.dataset.reveal !== 'pending') return // unmounted meanwhile
           const tween = g.fromTo(
             element,
-            { opacity: 0, y: 48 },
+            { y: 24 },
             {
-              opacity: 1,
               y: 0,
-              duration: 1.2,
+              duration: 1,
               delay,
               ease: 'expo.out',
-              clearProps: 'opacity,transform',
+              clearProps: 'transform',
               onComplete: show,
             },
           )
           element.dataset.reveal = 'animating'
           stopTween = () => {
             tween.kill()
-            g.set(element, { clearProps: 'opacity,transform' })
+            g.set(element, { clearProps: 'transform' })
           }
         }, show)
       },

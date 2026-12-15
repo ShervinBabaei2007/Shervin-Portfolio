@@ -15,6 +15,7 @@ import SectionHeading from '@/components/shared/SectionHeading'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { correctionCases } from '@/data/ai-workflow/case-studies'
 import { reusableSkills } from '@/data/ai-workflow/skills'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { cn } from '@/lib/utils'
@@ -126,7 +127,44 @@ function AIWorkflow() {
           title="What stays mine"
           aside="AI can draft, explain, and check. It does not own the requirements, technical decisions, or release."
         />
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4">
+        {/* Human judgement first: three verified cases where checking the evidence changed the outcome. */}
+        <div className="grid grid-cols-1 gap-4 min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="rounded-lg border border-foreground/15 bg-surface p-5">
+            <h3 className="m-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">When human judgement mattered</h3>
+            <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
+              {['agent-loop', 'audit-gaps', 'node22-ci'].map((id) => {
+                const item = correctionCases.find((study) => study.id === id)!
+                return (
+                  <li key={id} className="border-t border-foreground/10 pt-2.5 first:border-t-0 first:pt-0">
+                    <a
+                      href="#corrections"
+                      className="text-[15px] leading-[1.55] text-foreground underline decoration-foreground/30 underline-offset-4 hover:text-primary"
+                    >
+                      {item.title}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+          <div className="rounded-lg border border-foreground/15 bg-surface p-5">
+            <h3 className="m-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">Four phases, nine stages</h3>
+            <ol className="m-0 mt-3 grid list-none gap-2 p-0 text-[15px] leading-[1.55] text-text-body min-[520px]:grid-cols-2">
+              {[
+                ['Define', 'Understand the problem, requirements, architecture and context'],
+                ['Build', 'Bounded AI-assisted implementation with human review'],
+                ['Verify', 'Automated tests, security checks and benchmark limits'],
+                ['Release', 'Documentation, approval and the release decision'],
+              ].map(([phase, text], index) => (
+                <li key={phase}>
+                  <span className="font-mono text-[13px] text-primary">{String(index + 1).padStart(2, '0')}</span>{' '}
+                  <b className="font-semibold text-foreground">{phase}.</b> {text}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <ul className="m-0 mt-8 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4">
           {responsibilities.map(({ icon: Icon, title, text }, index) => (
             <li key={title}>
               <Reveal delay={(index % 4) * 0.06}>

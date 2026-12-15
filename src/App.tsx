@@ -62,6 +62,62 @@ function HaltGlideOnNavigate() {
   return null
 }
 
+/** Moves focus to the heading of a #fragment target, so the next Tab continues from that section. */
+function focusHashTarget(hash: string) {
+  if (!hash || hash === '#') return
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+  if (!target) return
+  // Targets that are already focusable (#main, or a heading linked directly) take focus themselves; a plain section
+  // hands focus to its heading so the next Tab starts at its first link.
+  const destination = target.hasAttribute('tabindex')
+    ? target
+    : (target.querySelector<HTMLElement>('h1, h2, h3, h4, [role="heading"]') ?? target)
+  if (!destination.hasAttribute('tabindex')) destination.setAttribute('tabindex', '-1')
+  destination.focus({ preventScroll: true })
+}
+
+/**
+ * Fragment links (the home call to action, contents lists, skip links) keep their native href and smooth scroll, and
+ * move keyboard focus to the destination heading with tabindex="-1". Sticky-header offset comes from
+ * scroll-padding-top in tailwind.css, and reduced motion from the browser's scroll-behavior override. Back, Forward
+ * and a direct #hash load all take the same path.
+ */
+function HashFocus() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (!target) return
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+      focusHashTarget(hash)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [pathname, hash])
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return
+      const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!anchor) return
+      const url = new URL(anchor.href, window.location.href)
+      if (url.pathname !== window.location.pathname || !url.hash) return
+      window.setTimeout(() => focusHashTarget(url.hash), 0)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+  return null
+}
+
 /**
  * What a page shows when it can't render: the 404 page for an unknown case study or writeup (their loaders throw a
  * 404), or a way out when a page's code failed to download (a network drop, or a tab left open across a deploy that
@@ -130,6 +186,7 @@ function App() {
       {/* Back and Forward return to where the visitor was; a new page starts at the top, or at its #hash. */}
       <ScrollRestoration />
       <HaltGlideOnNavigate />
+      <HashFocus />
       <NavigationProgress />
       <SiteHeader />
       <main id="main" tabIndex={-1}>

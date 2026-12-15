@@ -3,20 +3,19 @@ import { Link, useSearchParams } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import ReadTag from '@/components/shared/ReadTag'
-import { formatDay, formatMonth, notes, type Note } from '@/data/notes'
+import { formatDay, formatMonth, notes, type Note, type NoteSubject } from '@/data/notes'
 import { findProject } from '@/data/projects'
 import { cn } from '@/lib/utils'
 
 // The project's display name, or the slug itself if no project matches.
 const projectName = (slug: string) => findProject(slug)?.name ?? slug
 
-const totalMinutes = notes.reduce((sum, note) => sum + note.minutes, 0)
+// Subjects in a fixed reading order, with counts computed from the notes.
+const subjectOrder: NoteSubject[] = ['Backend', 'Frontend', 'AI', 'Testing', 'Infrastructure']
+const subjects = subjectOrder
+  .map((subject) => ({ subject, count: notes.filter((note) => note.subjects.includes(subject)).length }))
+  .filter((item) => item.count > 0)
 const projectCount = new Set(notes.map((note) => note.project)).size
-const topics = [...new Set(notes.map((note) => note.project))].map((slug) => ({
-  slug,
-  name: projectName(slug),
-  count: notes.filter((note) => note.project === slug).length,
-}))
 
 /** Splits a newest-first list into month groups, keeping the order. */
 function byMonth(list: Note[]) {
@@ -32,7 +31,10 @@ function byMonth(list: Note[]) {
 
 const plural = (count: number) => `${count} ${count === 1 ? 'writeup' : 'writeups'}`
 
-const topicButton = (active: boolean) =>
+// A concise card preview: the first sentence of the summary.
+const preview = (summary: string) => summary.match(/[^.!?]+[.!?]+/)?.[0]?.trim() ?? summary
+
+const subjectButton = (active: boolean) =>
   cn(
     'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-[15px] transition-colors',
     active
@@ -57,7 +59,12 @@ function WriteupCard({ note }: { note: Note }) {
         <span className="font-display text-[clamp(1.3125rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
           {note.title}
         </span>
-        <span className="text-[15px] leading-normal text-text-body">{note.summary}</span>
+        <span className="text-[15px] leading-normal text-text-body">{preview(note.summary)}</span>
+        <span className="flex flex-wrap gap-x-2 font-mono text-[13px] text-muted-foreground">
+          {note.subjects.map((subject) => (
+            <span key={subject}>{subject}</span>
+          ))}
+        </span>
       </span>
       <span className="flex justify-between gap-3 font-mono text-[13px]">
         <time dateTime={note.date} className="text-muted-foreground">
@@ -71,23 +78,22 @@ function WriteupCard({ note }: { note: Note }) {
   )
 }
 
-/** The Writing page: every writeup as a card, grouped by month, newest first, filterable by topic. */
+/** The Writing page: every writeup as a card, grouped by month, newest first, filterable by subject. */
 function WriteupsIndexPage() {
-  // A case study can link here filtered to its project (?project=slug). Read after mount, so the prerendered page
-  // (the full list) and the first render in the browser are the same.
+  // Read after mount, so the prerendered page (the full list) and the first render in the browser are the same.
   const [searchParams, setSearchParams] = useSearchParams()
-  const [project, setProject] = useState<string | null>(null)
+  const [subject, setSubject] = useState<NoteSubject | null>(null)
   useEffect(() => {
-    const slug = searchParams.get('project')
-    setProject(slug && notes.some((note) => note.project === slug) ? slug : null)
+    const value = searchParams.get('subject')
+    setSubject(subjectOrder.includes(value as NoteSubject) ? (value as NoteSubject) : null)
   }, [searchParams])
 
-  const choose = (slug: string | null) => {
-    setProject(slug)
-    setSearchParams(slug ? { project: slug } : {}, { replace: true })
+  const choose = (next: NoteSubject | null) => {
+    setSubject(next)
+    setSearchParams(next ? { subject: next } : {}, { replace: true })
   }
 
-  const shown = project ? notes.filter((note) => note.project === project) : notes
+  const shown = subject ? notes.filter((note) => note.subjects.includes(subject)) : notes
 
   return (
     <>
@@ -105,7 +111,6 @@ function WriteupsIndexPage() {
               [
                 [notes.length, notes.length === 1 ? 'writeup' : 'writeups'],
                 [projectCount, 'projects'],
-                [totalMinutes, 'minutes of reading'],
               ] as const
             ).map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse gap-1">
@@ -121,45 +126,48 @@ function WriteupsIndexPage() {
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All writeups">
         <div
           role="group"
-          aria-label="Filter by topic"
+          aria-label="Filter by subject"
           className="flex flex-wrap items-center gap-x-5 gap-y-0 border-y border-foreground/15 py-1"
         >
-          <span className="font-mono text-[13px] text-muted-foreground">Topic</span>
+          <span className="font-mono text-[13px] text-muted-foreground">Subject</span>
           <button
             type="button"
-            aria-pressed={project === null}
+            aria-pressed={subject === null}
             onClick={() => choose(null)}
-            className={topicButton(project === null)}
+            className={subjectButton(subject === null)}
           >
             All{' '}
             <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">{notes.length}</span>
           </button>
-          {topics.map((topic) => (
+          {subjects.map(({ subject: name, count }) => (
             <button
-              key={topic.slug}
+              key={name}
               type="button"
-              aria-pressed={project === topic.slug}
-              onClick={() => choose(topic.slug)}
-              className={topicButton(project === topic.slug)}
+              aria-pressed={subject === name}
+              onClick={() => choose(name)}
+              className={subjectButton(subject === name)}
             >
-              {topic.name}{' '}
-              <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">
-                {topic.count}
-              </span>
+              {name}{' '}
+              <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">{count}</span>
             </button>
           ))}
         </div>
-        {project && (
-          <p className="mt-6 mb-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-text-body" role="status">
-            Showing {plural(shown.length)} about {projectName(project)}.
+        <p
+          className="mt-5 mb-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-text-body"
+          role="status"
+          aria-live="polite"
+        >
+          Showing {plural(shown.length)}
+          {subject ? ` about ${subject}` : ''}.
+          {subject && (
             <Link
               to="/writeups"
               className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary"
             >
               Show all {notes.length}
             </Link>
-          </p>
-        )}
+          )}
+        </p>
         {byMonth(shown).map((group) => (
           <div key={group.month} className="mt-[clamp(40px,5vw,64px)]">
             <div className="mb-[clamp(20px,2.4vw,28px)] flex items-baseline justify-between gap-4 border-b border-foreground/15 pb-4">
