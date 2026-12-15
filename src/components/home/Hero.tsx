@@ -172,7 +172,7 @@ function Hero() {
             <dl className="relative isolate m-0 flex flex-col justify-center gap-2 bg-primary-fill px-6 py-5 text-primary-foreground before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-primary-fill before:content-[''] min-[1030px]:px-7 min-[1030px]:before:right-0 min-[1030px]:before:left-[-100vw] min-[1030px]:before:w-auto min-[1030px]:before:translate-x-0">
               <dt
                 data-theme="dark"
-                className="flex w-fit items-center gap-2 rounded-full bg-[var(--ink-panel)] px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] whitespace-nowrap text-success uppercase ring-1 ring-success/35"
+                className="flex w-fit items-center gap-2 rounded-full bg-[var(--ink-panel)] px-2.5 py-1 font-mono text-[12px] tracking-[0.08em] whitespace-nowrap text-success uppercase ring-1 ring-success/35"
               >
                 <span aria-hidden="true" className="relative flex size-2 flex-none">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
@@ -224,7 +224,7 @@ function Hero() {
             <dl className="m-0 section-wrap grid gap-x-6 gap-y-2 py-3.5 text-foreground min-[1200px]:grid-cols-3">
               {bandFacts.map(({ label, text }) => (
                 <div key={label} className="flex items-baseline gap-2.5 whitespace-nowrap">
-                  <dt className="flex-none font-mono text-[11px] tracking-[0.08em] text-primary uppercase">{label}</dt>
+                  <dt className="flex-none font-mono text-[12px] tracking-[0.08em] text-primary uppercase">{label}</dt>
                   <dd className="m-0 text-[14px] leading-snug text-foreground">{text}</dd>
                 </div>
               ))}
