@@ -5,7 +5,7 @@
 ## Core pages
 
 - [About](https://shervin-babaei.me/about): background, engineering principles, selected contributions, toolkit, and quick answers.
-- [Resume](https://shervin-babaei.me/resume): education, selected projects, and technical skills.
+- [Resume](https://shervin-babaei.me/resume): one-page Full-Stack (default), Backend Developer and Frontend Developer versions, with education, selected projects, and technical skills.
 - [AI Workflow](https://shervin-babaei.me/ai-workflow): how I build with AI, with reviewed repository excerpts, reusable skills, agents, correction cases, benchmarks, and security boundaries.
 - [Projects](https://shervin-babaei.me/projects): every project, with stack and case-study links.
 - [Writeups](https://shervin-babaei.me/writeups): notes on bugs in my own projects, root causes, and fixes.

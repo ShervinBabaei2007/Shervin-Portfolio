@@ -155,13 +155,21 @@ test.describe('the whole site', () => {
       expect(csp).toContain(directive)
   })
 
-  test('the resume PDF is served as a download, so phones save it instead of opening a viewer', () => {
+  test('every resume PDF is served as a download, so phones save it instead of opening a viewer', () => {
     const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
       headers: { source: string; headers: { key: string; value: string }[] }[]
     }
-    const resume = config.headers.find((rule) => rule.source === '/Shervin-Babaei-Resume.pdf')!
-    const disposition = resume.headers.find((header) => header.key === 'Content-Disposition')!
-    expect(disposition.value).toMatch(/^attachment;/)
+    for (const source of [
+      '/Shervin-Babaei-Resume.pdf',
+      '/Shervin-Babaei-Full-Stack-Developer.pdf',
+      '/Shervin-Babaei-Backend-Developer.pdf',
+      '/Shervin-Babaei-Frontend-Developer.pdf',
+    ]) {
+      const resume = config.headers.find((rule) => rule.source === source)
+      expect(resume, source).toBeTruthy()
+      const disposition = resume!.headers.find((header) => header.key === 'Content-Disposition')!
+      expect(disposition.value).toMatch(/^attachment;/)
+    }
   })
 })
 

@@ -1,0 +1,52 @@
+                                       Shervin Babaei
+                                             Full-Stack Developer
+                                        Vancouver, BC | Open to all regions
+                                              shervinb22@gmail.com
+                                          Portfolio | GitHub | LinkedIn
+PROFESSIONAL SUMMARY
+Full-stack developer with hands-on experience in React, TypeScript, Python and PostgreSQL. Led development on
+a six-person client project, published a VS Code debugging extension, and contributed a merged documentation fix
+to Crawlee. Graduating from BCIT in May 2027.
+EDUCATION
+British Columbia Institute of Technology (BCIT)                                                   Expected May 2027
+Diploma in Full-Stack Web Development                                                                   88% average
+Award: Hack the Break 2026 hackathon, top 6 of 36 teams
+EXPERIENCE
+Tu-Do | Sponsorship tracker for the Tri-Cities Chamber of Commerce                                     Sep – Dec 2026
+Lead Developer, BCIT client project    | Next.js, React, TypeScript, Vitest                     Code | Case study
+• Led development on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git
+  workflow, PR template and first Vitest unit tests; authored 35 of 74 merged pull requests.
+• Built a Next.js and TypeScript Review tasks dialog so Chamber staff can keep, edit or dismiss sponsorship tasks
+  suggested by uploaded agreements before saving them to the calendar.
+• Resolved all seven client-reported issues in one pull request and wrote Vitest regression tests that keep every
+  contract payment and its calendar task in sync.
+SELECTED PROJECTS
+Traceback | Local-first debugging assistant                                                                      2026
+Solo Developer   | Python, FastAPI, React, TypeScript, SQLite                 Marketplace   |   Code    |   Case study
+• Developed a local-first debugging platform with a FastAPI and SQLite backend, a React and TypeScript web app,
+  and a published VS Code extension.
+• Designed a deterministic parsing and SHA-256 fingerprinting pipeline, with Pydantic schema validation and a
+  labelled baseline fallback for local AI explanations.
+• Wrote 180 automated tests with pytest, Vitest and node:test, and ran a 186-case benchmark detecting 174 errors
+  with 0 false positives and 0.06 ms median deterministic latency.
+SignalDesk | News coverage comparison dashboard                                                              Nov 2026
+Solo Developer   | Python, FastAPI, React, TypeScript, PostgreSQL, Docker                       Code    |   Case study
+• Created a FastAPI, PostgreSQL and React dashboard that ingests RSS feeds, clusters reports into stories,
+  compares claims across outlets and shows the supporting evidence.
+• Blocked server-side request forgery (SSRF) on every feed URL and redirect, added private workspaces, and set
+  up 233 backend pytest and 99 frontend tests in GitHub Actions CI.
+Network Growth Assistant | Networking and job-search tracker                                      Oct 2026 – Present
+Solo Developer      | Next.js, React, TypeScript, PostgreSQL, Supabase                          Code | Case study
+• Built a Next.js, React and Supabase workspace for networking and job tracking, where a connection counts only
+  after an invitation is accepted.
+• Designed a PostgreSQL schema with composite foreign keys, row-level security on every table, and 305 SQL
+  database tests plus 1,564 unit tests.
+OPEN SOURCE
+Crawlee (Apify) | PR #4163: corrected keepAlive stop() draining docs; merged by maintainers.
+TECHNICAL SKILLS
+Languages: TypeScript, JavaScript, Python, SQL
+Frontend: React, Next.js, HTML5, CSS3, Tailwind CSS, shadcn/ui
+Backend: Node.js, Express, FastAPI, REST APIs, Pydantic, SQLAlchemy
+Databases: PostgreSQL, MongoDB, SQLite, Redis, Supabase
+Testing & DevOps: Vitest, pytest, Playwright, GitHub Actions, Docker, Git, Vercel
+

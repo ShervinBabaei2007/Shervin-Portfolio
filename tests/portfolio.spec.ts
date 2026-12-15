@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { availabilityLine, site } from '../src/data/site'
+import { resumeVariants } from '../src/data/resume'
 import { notes } from '../src/data/notes'
 import {
   earlierProjects,
@@ -540,14 +541,78 @@ test('case study opens with actions and one contents list to its sections', asyn
   await expect(page.locator('#outcome')).toBeInViewport()
 })
 
-test('the resume prints on one US Letter page and hides the screen-only toolbar', async ({ page }) => {
+test('every resume version prints on one US Letter page and hides the screen-only toolbar', async ({ page }) => {
+  for (const variant of resumeVariants) {
+    await page.emulateMedia({ media: 'screen' })
+    await page.goto(variant.id === 'fullstack' ? '/resume' : `/resume?variant=${variant.id}`)
+    await hydrated(page)
+    await expect(page.locator('[data-resume-variant]')).toHaveAttribute('data-resume-variant', variant.id)
+    await page.waitForLoadState('networkidle')
+    await page.emulateMedia({ media: 'print' })
+    const pdf = await page.pdf({ format: 'Letter', preferCSSPageSize: true, printBackground: false })
+    const pages = pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []
+    expect(pages.length, variant.label).toBe(1)
+    await expect(page.getByRole('link', { name: 'Download PDF' })).toBeHidden()
+    await expect(page.getByRole('button', { name: /Full-Stack Developer/ })).toBeHidden()
+  }
+})
+
+test('recruiters can preview and download full-stack, backend and frontend resumes, with full-stack as default', async ({
+  page,
+  request,
+}) => {
   await page.goto('/resume')
-  await page.waitForLoadState('networkidle')
-  await page.emulateMedia({ media: 'print' })
-  const pdf = await page.pdf({ format: 'Letter', preferCSSPageSize: true, printBackground: false })
-  const pages = pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []
-  expect(pages.length).toBe(1)
-  await expect(page.getByRole('link', { name: 'Download PDF' })).toBeHidden()
+  await hydrated(page)
+  const sheet = page.locator('[data-resume-variant]')
+  // The full-stack version is the default in the portfolio.
+  await expect(sheet).toHaveAttribute('data-resume-variant', 'fullstack')
+  await expect(page.locator('main header')).toContainText('Full-Stack Developer')
+  await expect(page.getByRole('button', { name: /Full-Stack Developer/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
+    'href',
+    '/Shervin-Babaei-Full-Stack-Developer.pdf',
+  )
+  for (const variant of resumeVariants) {
+    const link = page.getByRole('link', { name: `Download ${variant.label} PDF` })
+    await expect(link).toHaveAttribute('href', variant.href)
+    await expect(link).toHaveAttribute('download', variant.filename)
+    const response = await request.get(variant.href)
+    expect(response.ok(), variant.filename).toBe(true)
+    expect(response.headers()['content-type']).toContain('pdf')
+  }
+  // The existing site links keep the default full-stack alias.
+  const alias = await request.get('/Shervin-Babaei-Resume.pdf')
+  expect(alias.ok()).toBe(true)
+  // Backend changes the preview, the download link and the URL.
+  await page.getByRole('button', { name: /Backend Developer/ }).click()
+  await expect(sheet).toHaveAttribute('data-resume-variant', 'backend')
+  await expect(page).toHaveURL(/\/resume\?variant=backend$/)
+  await expect(page.locator('main header')).toContainText('Backend Developer')
+  await expect(page.getByRole('button', { name: /Backend Developer/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
+    'href',
+    '/Shervin-Babaei-Backend-Developer.pdf',
+  )
+  await expect(sheet).toContainText('SkillMatch')
+  await expect(sheet).toContainText('findOneAndUpdate')
+  // Frontend changes the emphasis and download.
+  await page.getByRole('button', { name: /Frontend Developer/ }).click()
+  await expect(sheet).toHaveAttribute('data-resume-variant', 'frontend')
+  await expect(page.locator('main header')).toContainText('Frontend Developer')
+  await expect(page.getByRole('button', { name: /Frontend Developer/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
+    'href',
+    '/Shervin-Babaei-Frontend-Developer.pdf',
+  )
+  await expect(sheet).toContainText('axe-core')
+  // A shared link opens the chosen version directly, after hydration.
+  await page.goto('/resume?variant=backend')
+  await hydrated(page)
+  await expect(page.locator('[data-resume-variant]')).toHaveAttribute('data-resume-variant', 'backend')
+  await expect(page.locator('main header')).toContainText('Backend Developer')
+  // The Contact page points to all three versions.
+  await page.goto('/contact')
+  await expect(page.locator('main').getByRole('link', { name: /Resume/ })).toHaveAttribute('href', '/resume')
 })
 
 test('the phone menu opens on tap, navigates, and returns focus to its button', async ({ page }) => {
@@ -2150,10 +2215,12 @@ test('the search box has a name, and an exact project name ranks first', async (
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
 })
 
-test('the resume header shows short Email and profile links, all clickable, as on the PDF', async ({ page }) => {
+test('the resume header shows a visible email and short Portfolio, GitHub and LinkedIn links, all clickable, as on the PDF', async ({
+  page,
+}) => {
   await page.goto('/resume')
   const header = page.locator('main header')
-  await expect(header.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'shervinb22@gmail.com', exact: true })).toHaveAttribute(
     'href',
     'mailto:shervinb22@gmail.com',
   )
@@ -2163,6 +2230,31 @@ test('the resume header shows short Email and profile links, all clickable, as o
   )
   await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /github\.com/)
   await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', /linkedin\.com/)
+  await expect(header).toContainText('shervinb22@gmail.com')
+  await expect(header).not.toContainText('shervin-babaei.me')
+  await expect(header).not.toContainText('github.com/')
+  await expect(header).not.toContainText('linkedin.com/')
+})
+
+test('all three resume version cards show the same hover effect and orange cursor outline', async ({ page }) => {
+  await page.goto('/resume')
+  await hydrated(page)
+  const layer = page.locator('[data-custom-cursor]')
+  await expect(layer).toBeAttached()
+  for (const variant of resumeVariants) {
+    const option = page.locator(`[data-resume-option="${variant.id}"]`)
+    await page.mouse.move(0, 0)
+    const before = await option.evaluate((el) => getComputedStyle(el).boxShadow)
+    await option.hover()
+    await expect.poll(() => option.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(before)
+    const button = option.getByRole('button')
+    await button.hover()
+    await expect(layer).toHaveAttribute('data-state', 'snap')
+    const box = (await button.boundingBox())!
+    await expect
+      .poll(async () => (await layer.locator('[class*="rounded-full"]').first().boundingBox())!.width)
+      .toBeCloseTo(box.width + 8, 0)
+  }
 })
 
 test('with reduced motion the selected work is visible at once', async ({ browser }) => {
@@ -2240,33 +2332,41 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume leads with a summary and education, then projects, and reads cleanly as text', async ({ page }) => {
+test('the resume leads with a summary and education, then experience, projects, open source and skills, and reads cleanly as text', async ({
+  page,
+}) => {
   await page.goto('/resume')
-  // A new grad: a short summary and education first, then the projects and skills.
+  // A new grad: a short summary and education first, then the experience, projects, open source and skills.
   await expect(page.locator('main h2')).toHaveText([
     'Professional Summary',
     'Education',
+    'Experience',
     'Selected Projects',
+    'Open Source',
     'Technical Skills',
   ])
   await expect(page.getByRole('region', { name: 'Professional Summary' })).toContainText(
-    'Vancouver-based full-stack developer studying Full-Stack Web Development at BCIT and graduating in May 2027.',
+    'Full-stack developer with hands-on experience in React, TypeScript, Python and PostgreSQL.',
   )
   const skills = page.getByRole('region', { name: 'Technical Skills' })
-  await expect(skills).toContainText('Backend & databases: Node.js')
-  await expect(skills).toContainText('GitHub Actions (CI)')
+  await expect(skills).toContainText('Backend: Node.js')
+  await expect(skills).toContainText('GitHub Actions')
   await expect(skills).not.toContainText(/pgTAP|axe/)
   const main = page.locator('main')
-  await expect(main.locator('header')).toContainText('Vancouver, BC')
-  await expect(main).toContainText('Led development on a six-person team, merging 35 of the team’s 74 pull requests')
+  await expect(main.locator('header')).toContainText('Vancouver, BC | Open to all regions')
+  await expect(main.locator('header')).not.toContainText('Available May 2027')
+  await expect(main.locator('.resume-sheet')).not.toContainText('·')
+  await expect(main).toContainText(
+    'Led development on a six-person BCIT client team for the Tri-Cities Chamber of Commerce',
+  )
+  await expect(main).toContainText('authored 35 of 74 merged pull requests')
   await expect(main).toContainText('Award: Hack the Break 2026 hackathon, top 6 of 36 teams')
-  await expect(main).toContainText('Relevant coursework: Agile Software Development (Scrum)')
   await expect(main).not.toContainText('Teammates built the contract-reading prototype')
   await expect(main).toContainText('server-side request forgery (SSRF)')
   await expect(main).toContainText('composite foreign keys')
+  await expect(main).toContainText('PR #4163')
   await expect(main).toContainText('Expected May 2027')
   await expect(main).toContainText('88% average')
-  await expect(main).not.toContainText(/1,564/)
   await expect(main).not.toContainText(/co-op|internship|CI\/CD/i)
 })
 

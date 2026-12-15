@@ -49,6 +49,27 @@
         { "key": "Content-Disposition", "value": "attachment; filename=\"Shervin-Babaei-Resume.pdf\"" },
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
+    },
+    {
+      "source": "/Shervin-Babaei-Full-Stack-Developer.pdf",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=\"Shervin-Babaei-Full-Stack-Developer.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/Shervin-Babaei-Backend-Developer.pdf",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=\"Shervin-Babaei-Backend-Developer.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/Shervin-Babaei-Frontend-Developer.pdf",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=\"Shervin-Babaei-Frontend-Developer.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
     }
   ]
 }

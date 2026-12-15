@@ -201,7 +201,7 @@
 /* The resume prints on US Letter (see ResumePage.tsx); @page cannot be a utility. */
 @page {
   size: letter;
-  margin: 0.3in 0.5in;
+  margin: 0.35in 0.5in;
 }
 
 /* Resume colours and type, copied from the PDF: navy ink and teal accents on white paper in both themes. */

@@ -1,15 +1,14 @@
 import { Download } from 'lucide-react'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
-import { resume } from '../data/resume'
-import { site } from '@/data/site'
+import { resume, resumeVariants, type ResumeLink, type ResumeVariantId } from '../data/resume'
 
 /*
  * One plain, single-column document: no cards, icons or decoration, so it reads the same in a parser, on
- * screen and on paper. It copies public/Shervin-Babaei-Resume.pdf: print: sizes are the PDF's point sizes and
+ * screen and on paper. Each version prints to its own PDF in public/. Print sizes are the PDF's point sizes and
  * screen sizes are about 1.4x them. Colours and the font live on .resume-sheet in tailwind.css, next to the
- * @page margins. The page must print on one US Letter page; cut content rather than shrink it.
+ * @page margins. Every version must print on one US Letter page; cut content rather than shrink it.
  */
 // On phones, an invisible box around each link makes it big enough to tap.
 const tapTarget =
@@ -19,20 +18,80 @@ const ink = 'text-[var(--resume-ink)]'
 const onwardLink =
   'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
-const section = 'mt-7 print:mt-[9pt]'
+const section = 'mt-7 print:mt-[6pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
   accent,
-  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-[15px] leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[5pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
+  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-[15px] leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[3pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
 )
 // Plain strings, not cn: tailwind-merge would drop the leading-* when a text-* size follows it.
-const body = 'text-[15px] leading-[1.5] print:text-[10.5pt] print:leading-[1.2]'
-const small = 'text-[14px] leading-[1.5] print:text-[10pt] print:leading-[1.2]'
+const body = 'text-[15px] leading-[1.5] print:text-[10.5pt] print:leading-[1.14]'
+const small = 'text-[14px] leading-[1.5] print:text-[10pt] print:leading-[1.14]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
 const rowDate = `${small} whitespace-nowrap`
+const emailLink = resume.links.find((item) => item.href.startsWith('mailto:'))
+const profileLinks = resume.links.filter((item) => !item.href.startsWith('mailto:'))
 
-/** The /resume page, a copy of the downloadable PDF. */
+/** A row of small links on a project or experience entry: "Code | Case study". */
+function LinkList({ links }: { links: ResumeLink[] }) {
+  return (
+    <p className="flex flex-none flex-wrap gap-x-4 gap-y-1 whitespace-nowrap max-[620px]:basis-full print:gap-x-[12pt]">
+      {links.map((item, index) => (
+        <Fragment key={item.href}>
+          {index > 0 && (
+            <span aria-hidden="true" className="text-[var(--resume-dot)]">
+              |
+            </span>
+          )}
+          <a
+            className={cn(
+              link,
+              'inline-flex min-h-7 items-center text-[13.5px] print:min-h-0 print:text-[9.5pt] pointer-coarse:min-h-11',
+            )}
+            href={item.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {item.label}
+          </a>
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
+/** Bullets under a project or experience entry. */
+function Bullets({ bullets }: { bullets: string[] }) {
+  return (
+    <ul className="mt-1.5 list-none pl-1 print:mt-[2pt] print:pl-[1pt]">
+      {bullets.map((bullet) => (
+        <li key={bullet} className={cn(body, 'my-1 flex gap-2 print:my-[1pt] print:gap-[6pt]')}>
+          {/* A real text bullet, so the PDF text layer keeps the list marker for parsers. */}
+          <span aria-hidden="true" className={cn(accent, 'select-none')}>
+            •
+          </span>{' '}
+          <span>{bullet}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The /resume page: one optimized default full-stack resume, plus backend and frontend versions to preview or download. */
 function ResumePage() {
+  // The server and first paint show the full-stack default; a ?variant= URL switches after mount.
+  const [variantId, setVariantId] = useState<ResumeVariantId>('fullstack')
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('variant')
+    if (resumeVariants.some((variant) => variant.id === requested)) setVariantId(requested as ResumeVariantId)
+  }, [])
+
+  const active = resumeVariants.find((variant) => variant.id === variantId) ?? resumeVariants[0]
+  const chooseVariant = (id: ResumeVariantId) => {
+    setVariantId(id)
+    window.history.replaceState(null, '', id === 'fullstack' ? '/resume' : `/resume?variant=${id}`)
+  }
+
   return (
     <article
       className="section-wrap max-w-[880px] pt-[clamp(40px,6vw,72px)] pb-[clamp(88px,10vw,144px)] print:m-0 print:w-full print:max-w-none print:p-0"
@@ -43,153 +102,216 @@ function ResumePage() {
           <span className="text-primary">~</span> $ cat resume.pdf
         </p>
         <a
-          href={site.resume.href}
-          download={site.resume.filename}
+          href={active.href}
+          download={active.filename}
           className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-[15px] text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
         >
           Download PDF <Download size={16} aria-hidden="true" />
         </a>
       </div>
 
-      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.2]">
-        <header className="text-center">
-          <h1
-            id="resume-title"
-            className={cn(
-              ink,
-              'font-[family-name:inherit] text-[38px] leading-[1.1] font-bold tracking-normal print:text-[27pt]',
-            )}
+      <section className="mt-5 print:hidden" aria-labelledby="resume-versions-title">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p
+            id="resume-versions-title"
+            className="m-0 font-display text-[18px] font-semibold tracking-[-0.02em] text-foreground"
           >
-            {resume.name}
-          </h1>
-          <p className="mt-1 text-[18px] font-bold print:mt-[2pt] print:text-[13pt]">{resume.title}</p>
-          {/* The location leads the contact line, which keeps the summary on the same single page. On a phone it
-              takes its own line, so no dot is left hanging where the line wraps. */}
-          <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[15px] print:mt-[3pt] print:gap-x-[9pt] print:text-[10.5pt]">
-            <span className="max-[620px]:basis-full">{resume.location}</span>
-            {resume.links.map((item, index) => (
-              <Fragment key={item.href}>
-                <span
-                  className={cn(
-                    'rounded-full border-[1.5px] border-[var(--resume-dot)] print:border-[1pt]',
-                    index === 0 && 'max-[620px]:hidden',
-                  )}
-                  aria-hidden="true"
-                />
-                <a
-                  className={link}
-                  href={item.href}
-                  {...(item.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
+            Resume versions
+          </p>
+          <p className="m-0 text-[14px] text-muted-foreground">
+            All three are one page. Full-Stack Developer is the default.
+          </p>
+        </div>
+        <div className="mt-3 grid gap-3 min-[720px]:grid-cols-3">
+          {resumeVariants.map((variant) => {
+            const selected = variant.id === active.id
+            return (
+              <div
+                key={variant.id}
+                data-resume-option={variant.id}
+                className={cn(
+                  'group flex flex-col justify-between gap-3 rounded-lg border p-3.5 shadow-[0_0_0_0_transparent] transition-[translate,border-color,box-shadow,background-color] duration-200 ease-out hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1',
+                  selected ? 'border-foreground bg-surface-hover' : 'border-foreground/15 bg-surface',
+                )}
+              >
+                <button
+                  type="button"
+                  data-cursor-snap
+                  onClick={() => chooseVariant(variant.id)}
+                  aria-pressed={selected}
+                  className="min-h-11 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary"
                 >
-                  {item.label}
+                  <span className="flex flex-wrap items-center gap-2 font-display text-[17px] leading-tight font-semibold tracking-[-0.02em]">
+                    {variant.label}
+                    {selected && (
+                      <span className="rounded-full bg-primary-fill px-2 py-0.5 font-mono text-[13px] leading-none font-medium text-primary-foreground">
+                        Selected
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">{variant.note}</span>
+                </button>
+                <a
+                  href={variant.href}
+                  download={variant.filename}
+                  aria-label={`Download ${variant.label} PDF`}
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-[14px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+                >
+                  Download <Download size={14} aria-hidden="true" />
                 </a>
-              </Fragment>
-            ))}
-          </p>
-        </header>
+              </div>
+            )
+          })}
+        </div>
+      </section>
 
-        <section className={section} aria-labelledby="resume-summary">
-          <h2 id="resume-summary" className={sectionHeading}>
-            Professional Summary
-          </h2>
-          <p className={body}>{resume.summary}</p>
-        </section>
+      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.2]">
+        <div data-resume-variant={active.id}>
+          <header className="text-center">
+            <h1
+              id="resume-title"
+              className={cn(
+                ink,
+                'font-[family-name:inherit] text-[38px] leading-[1.1] font-bold tracking-normal print:text-[24pt]',
+              )}
+            >
+              {resume.name}
+            </h1>
+            <p className="mt-1 text-[18px] font-bold print:mt-[2pt] print:text-[12pt]">{active.label}</p>
+            <p className="mt-1.5 text-[14px] print:mt-[3pt] print:text-[10pt]">
+              {resume.location} | Open to all regions
+            </p>
+            {emailLink && (
+              <p className="mt-1 text-[13.5px] print:mt-[2pt] print:text-[9.5pt]">
+                <a className={link} href={emailLink.href}>
+                  {emailLink.label}
+                </a>
+              </p>
+            )}
+            <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] print:mt-[1pt] print:gap-x-[7pt] print:text-[9.5pt]">
+              {profileLinks.map((item, index) => (
+                <Fragment key={item.href}>
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-[var(--resume-dot)]">
+                      |
+                    </span>
+                  )}
+                  <a className={link} href={item.href} target="_blank" rel="noreferrer">
+                    {item.label}
+                  </a>
+                </Fragment>
+              ))}
+            </p>
+          </header>
 
-        {/* Graduating in May 2027: education first says new grad before the projects show the work. */}
-        <section className={section} aria-labelledby="resume-education">
-          <h2 id="resume-education" className={sectionHeading}>
-            Education
-          </h2>
-          <div className={rowSplit}>
-            <strong className="text-[17px] font-bold print:text-[12pt]">{resume.education.school}</strong>
-            <span className={rowDate}>{resume.education.date}</span>
-          </div>
-          {/* The program and average share a row like the school and date; the rest read as "Label: value" lines,
-              the same pattern as the skills. */}
-          <div className={cn(rowSplit, 'mt-0.5 print:mt-[1pt]')}>
-            <span className={body}>{resume.education.program}</span>
-            <span className={rowDate}>{resume.education.gpa}</span>
-          </div>
-          <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
-            <b className="font-bold">Relevant coursework:</b> {resume.education.coursework}
-          </p>
-          <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
-            <b className="font-bold">Award:</b> {resume.education.award}
-          </p>
-        </section>
+          <section className={section} aria-labelledby="resume-summary">
+            <h2 id="resume-summary" className={sectionHeading}>
+              Professional Summary
+            </h2>
+            <p className={body}>{active.summary}</p>
+          </section>
 
-        <section className={section} aria-labelledby="resume-projects">
-          <h2 id="resume-projects" className={sectionHeading}>
-            Selected Projects
-          </h2>
-          {resume.projects.map((project, index) => (
-            <div className={cn(index > 0 && 'mt-5 print:mt-[6pt]', 'print:break-inside-avoid')} key={project.name}>
-              {/* Title and date share the first row; role, tools and links share the second, so a long title can
-                  never push the date down and the links always stay together on the right. */}
+          {/* Graduating in May 2027: education first says new grad before the experience and projects show the work. */}
+          <section className={section} aria-labelledby="resume-education">
+            <h2 id="resume-education" className={sectionHeading}>
+              Education
+            </h2>
+            <div className={rowSplit}>
+              <strong className="text-[17px] font-bold print:text-[12pt]">{resume.education.school}</strong>
+              <span className={rowDate}>{resume.education.date}</span>
+            </div>
+            <div className={cn(rowSplit, 'mt-0.5 print:mt-[1pt]')}>
+              <span className={body}>{resume.education.program}</span>
+              <span className={rowDate}>{resume.education.gpa}</span>
+            </div>
+            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
+              <b className="font-bold">Award:</b> {resume.education.award}
+            </p>
+          </section>
+
+          <section className={section} aria-labelledby="resume-experience">
+            <h2 id="resume-experience" className={sectionHeading}>
+              Experience
+            </h2>
+            <div>
               <div className={rowSplit}>
                 <p className="min-w-0">
                   <strong className="mr-3 text-[18px] font-bold print:mr-[9pt] print:text-[13pt]">
-                    {project.name}
+                    {active.experience.name}
                   </strong>
-                  {project.detail && <span className={small}>· {project.detail}</span>}
+                  <span className={small}>| {active.experience.detail}</span>
                 </p>
-                <span className={rowDate}>{project.date}</span>
+                <span className={rowDate}>{active.experience.date}</span>
               </div>
               <div className={cn(small, 'mt-0.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1')}>
                 <p className="min-w-0 flex-1">
-                  {project.role && <b className="mr-2 font-bold print:mr-[8pt]">{project.role}</b>}
-                  {project.role && <span aria-hidden="true">· </span>}
-                  {project.stack}
+                  <b className="mr-2 font-bold print:mr-[8pt]">{active.experience.role}</b>
+                  <span aria-hidden="true"> | </span>
+                  {active.experience.stack}
                 </p>
-                {project.links && (
-                  <p className="flex flex-none flex-wrap gap-x-4 gap-y-1 whitespace-nowrap max-[620px]:basis-full print:gap-x-[12pt]">
-                    {project.links.map((item, linkIndex) => (
-                      <Fragment key={item.href}>
-                        {linkIndex > 0 && (
-                          <span aria-hidden="true" className="text-[var(--resume-dot)]">
-                            ·
-                          </span>
-                        )}
-                        <a
-                          className={cn(
-                            link,
-                            'inline-flex min-h-7 items-center text-[13.5px] print:min-h-0 print:text-[9.5pt] pointer-coarse:min-h-11',
-                          )}
-                          href={item.href}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {item.label}
-                        </a>
-                      </Fragment>
-                    ))}
-                  </p>
-                )}
+                {active.experience.links && <LinkList links={active.experience.links} />}
               </div>
-              <ul className="mt-1.5 list-disc pl-5 marker:text-[var(--resume-accent)] print:mt-[2pt] print:pl-[13pt]">
-                {project.bullets.map((bullet) => (
-                  <li key={bullet} className={cn(body, 'my-1 print:my-[1pt]')}>
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
+              <Bullets bullets={active.experience.bullets} />
             </div>
-          ))}
-        </section>
+          </section>
 
-        <section className={section} aria-labelledby="resume-skills">
-          <h2 id="resume-skills" className={sectionHeading}>
-            Technical Skills
-          </h2>
-          <dl className="grid gap-1 print:gap-[2pt]">
-            {resume.skills.map(([label, value]) => (
-              // One line of running text per row, not two columns, so a resume parser keeps each label with its skills.
-              <div key={label} className={body}>
-                <dt className="inline font-bold">{label}:</dt> <dd className="inline">{value}</dd>
+          <section className={section} aria-labelledby="resume-projects">
+            <h2 id="resume-projects" className={sectionHeading}>
+              Selected Projects
+            </h2>
+            {active.projects.map((project, index) => (
+              <div className={cn(index > 0 && 'mt-5 print:mt-[3pt]', 'print:break-inside-avoid')} key={project.name}>
+                {/* Title and date share the first row; role, tools and links share the second, so a long title can
+                    never push the date down and the links always stay together on the right. */}
+                <div className={rowSplit}>
+                  <p className="min-w-0">
+                    <strong className="mr-3 text-[18px] font-bold print:mr-[9pt] print:text-[13pt]">
+                      {project.name}
+                    </strong>
+                    {project.detail && <span className={small}>| {project.detail}</span>}
+                  </p>
+                  <span className={rowDate}>{project.date}</span>
+                </div>
+                <div className={cn(small, 'mt-0.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1')}>
+                  <p className="min-w-0 flex-1">
+                    {project.role && <b className="mr-2 font-bold print:mr-[8pt]">{project.role}</b>}
+                    {project.role && <span aria-hidden="true"> | </span>}
+                    {project.stack}
+                  </p>
+                  {project.links && <LinkList links={project.links} />}
+                </div>
+                <Bullets bullets={project.bullets} />
               </div>
             ))}
-          </dl>
-        </section>
+          </section>
+
+          <section className={section} aria-labelledby="resume-open-source">
+            <h2 id="resume-open-source" className={sectionHeading}>
+              Open Source
+            </h2>
+            <p className={body}>
+              <strong className="font-bold">{resume.openSource.name}</strong> |{' '}
+              <a className={link} href={resume.openSource.link.href} target="_blank" rel="noreferrer">
+                {resume.openSource.link.label}
+              </a>
+              : {resume.openSource.text}
+            </p>
+          </section>
+
+          <section className={section} aria-labelledby="resume-skills">
+            <h2 id="resume-skills" className={sectionHeading}>
+              Technical Skills
+            </h2>
+            <dl className="grid gap-1 print:gap-[2pt]">
+              {active.skills.map(([label, value]) => (
+                // One line of running text per row, not two columns, so a resume parser keeps each label with its skills.
+                <div key={label} className={body}>
+                  <dt className="inline font-bold">{label}:</dt> <dd className="inline">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
       </div>
       <p className="mt-8 mb-0 flex flex-wrap gap-x-6 gap-y-1 print:hidden">
         <Link className={onwardLink} to="/projects">

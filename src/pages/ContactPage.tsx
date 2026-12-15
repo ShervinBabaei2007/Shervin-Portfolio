@@ -1,4 +1,5 @@
-import { ArrowUpRight, Download } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router'
 import ContactForm from '@/components/shared/ContactForm'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
@@ -12,9 +13,8 @@ const routes = [
   { label: 'GitHub', detail: "See what I'm building", href: site.github },
   {
     label: 'Resume',
-    detail: 'Download PDF',
-    href: site.resume.href,
-    download: site.resume.filename,
+    detail: 'Full-Stack, Backend or Frontend PDF',
+    href: '/resume',
   },
 ]
 
@@ -68,24 +68,35 @@ function ContactPage() {
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              {routes.map(({ label, detail, href, download }) => (
-                <a
-                  key={label}
-                  href={href}
-                  {...(download ? { download } : { target: '_blank', rel: 'noreferrer' })}
-                  className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary`}
-                >
-                  <span>
-                    <span className={labelClass}>{label}</span>
-                    <span className={valueClass}>{detail}</span>
-                  </span>
-                  {download ? (
-                    <Download size={18} className="flex-none" aria-hidden="true" />
-                  ) : (
+              {routes.map(({ label, detail, href }) =>
+                href.startsWith('/') ? (
+                  <Link
+                    key={label}
+                    to={href}
+                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary`}
+                  >
+                    <span>
+                      <span className={labelClass}>{label}</span>
+                      <span className={valueClass}>{detail}</span>
+                    </span>
                     <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
-                  )}
-                </a>
-              ))}
+                  </Link>
+                ) : (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary`}
+                  >
+                    <span>
+                      <span className={labelClass}>{label}</span>
+                      <span className={valueClass}>{detail}</span>
+                    </span>
+                    <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
+                  </a>
+                ),
+              )}
               <p className="mt-6 mb-0 font-mono text-[13px] text-muted-foreground">
                 {site.location}
                 {clock && ` · local time ${clock.short.split(' ')[0]}`}
