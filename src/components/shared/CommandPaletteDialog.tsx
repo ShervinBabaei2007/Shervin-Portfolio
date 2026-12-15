@@ -95,12 +95,12 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
       open={open}
       onOpenChange={close}
       title="Search portfolio"
-      description="Jump to a project, writeup, page, skill, or contact action."
+      description="Jump to a project, writing, page, skill, or contact action."
       filter={rankNamesFirst}
     >
       <CommandInput
-        aria-label="Search projects, writeups and pages"
-        placeholder="Search projects, writeups, skills, pages…"
+        aria-label="Search projects, writing and pages"
+        placeholder="Search projects, writing, skills, pages…"
         value={query}
         onValueChange={setQuery}
       />
@@ -143,7 +143,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
           ))}
         </CommandGroup>
         <CommandSeparator />
-        <CommandGroup heading="Writeups">
+        <CommandGroup heading="Writing">
           {notes.map((note) => (
             <CommandItem
               key={note.slug}
@@ -194,7 +194,10 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
             <Bot /> AI workflow
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/writeups'))}>
-            <NotebookPen /> Writeups
+            <NotebookPen /> Writing
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/contact'))}>
+            <Mail /> Contact
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/lab'))}>
             <FlaskConical /> Lab: rate-limiter demo

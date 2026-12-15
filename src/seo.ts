@@ -191,7 +191,7 @@ function pageMeta(pathname: string): PageMeta {
 
   if (path === '/writeups') {
     return {
-      title: `Writeups | ${site.name}`,
+      title: `Writing | ${site.name}`,
       description:
         'Short writeups on bugs I found in my own projects, how the underlying systems work, and what I changed.',
       path,
@@ -220,7 +220,7 @@ function pageMeta(pathname: string): PageMeta {
           url: `${site.url}${path}`,
           author: { '@id': `${site.url}/#person`, '@type': 'Person', name: site.name },
         }),
-        breadcrumbs({ name: 'Writeups', path: '/writeups' }, { name: note.title, path }),
+        breadcrumbs({ name: 'Writing', path: '/writeups' }, { name: note.title, path }),
       ],
     }
   }

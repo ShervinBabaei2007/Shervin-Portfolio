@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 const footerLinks = [
   { to: '/projects', label: 'Work' },
   { to: '/ai-workflow', label: 'AI Workflow' },
-  { to: '/writeups', label: 'Writeups' },
+  { to: '/writeups', label: 'Writing' },
   { to: '/lab', label: 'Lab' },
   { to: '/about', label: 'About' },
   { to: '/resume', label: 'Resume' },

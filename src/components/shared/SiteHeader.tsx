@@ -34,13 +34,12 @@ const MobileNavSheet = lazy(loadMobileNav)
 // Early downloads ignore failures; LazyBoundary handles them if the menu is actually opened.
 const preloadMobileNav = () => void loadMobileNav().catch(() => {})
 
-// The header links, one per page.
+// The header links, one per page. Contact stays in the page footer, the mobile menu and the command palette.
 const navLinks = [
   { to: '/projects', label: 'Work', section: 'work', pages: ['/projects', '/work/'] },
   { to: '/ai-workflow', label: 'AI Workflow', section: 'ai', pages: ['/ai-workflow'] },
-  { to: '/writeups', label: 'Writeups', section: 'writeups', pages: ['/writeups'] },
+  { to: '/writeups', label: 'Writing', section: 'writeups', pages: ['/writeups'] },
   { to: '/about', label: 'About', section: 'about', pages: ['/about'] },
-  { to: '/contact', label: 'Contact', section: 'contact', pages: ['/contact'] },
 ] as const
 
 // The phone tab bar: home and the four main pages. Contact, Lab and the rest are in the phone menu.
@@ -48,7 +47,7 @@ const tabLinks = [
   { to: '/', label: 'Home', Icon: House },
   { to: '/projects', label: 'Work', Icon: BriefcaseBusiness },
   { to: '/ai-workflow', label: 'AI', Icon: Bot },
-  { to: '/writeups', label: 'Writeups', Icon: NotebookPen },
+  { to: '/writeups', label: 'Writing', Icon: NotebookPen },
   { to: '/about', label: 'About', Icon: UserRound },
 ] as const
 
@@ -71,7 +70,6 @@ const sectionOwner: Record<string, string> = {
   work: 'work',
   writeups: 'writeups',
   about: 'about',
-  contact: 'contact',
 }
 
 // Profiles and the resume file at the bottom of the phone menu; email is on the Contact page.

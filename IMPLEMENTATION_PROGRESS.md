@@ -184,6 +184,18 @@ Modified:
 - Benchmark snapshot text now shares one left edge and full width; limitation bullets use one aligned column with even spacing. Snapshots start closed with clear “Open snapshot” / “Close snapshot” controls. Run metadata is shown as “Recorded 15 Dec 2026, 02:34:01 UTC” and “Commit daab59d”.
 - Verified with format, lint, TypeScript, AI workflow tests (6 passed), regenerated AI workflow visual snapshots (5 passed), and bundle check (129.2 KB gzip).
 
+## Final visual refinement (FINAL_PORTFOLIO_VISUALREFINEMENT.md)
+
+- Navigation: desktop nav is now Work, AI Workflow, Writing, About, with the Resume button kept at the right. Contact was removed from the desktop nav and stays in the footer band, footer list, phone menu and command palette. "Writeups" was renamed to "Writing" in the desktop nav, mobile tab bar, footer, home section heading, Writing page title, breadcrumbs, command palette and page metadata; `/writeups` URLs are unchanged. Mobile tab bar: Home, Work, AI, Writing, About.
+- Homepage AI Workflow intro replaced four repeated cards with a compact nine-stage list from the real workflow data and a reviewed Tu-Do `CLAUDE.md` excerpt in a code-style panel, plus one primary link and two quiet links.
+- Work page: the lead project (Traceback) now spans both columns as a wide card with a larger stage and heading. The wide stage uses a larger centred crop.
+- Case studies: added a visible "At a glance" label and a "Jump to" row of section anchors (How it works, What I built, What the tests prove, Benchmarks, Screens, Outcome) that open the folded sections on phones.
+- Writing: page title is "Writing"; added a topic filter row with counts (All plus each project) that updates `?project=` and keeps the existing month-grouped cards, reading time and totals.
+- AI Workflow: replaced the hero link buttons with a section navigation block after the hero. It wraps at narrow widths and is sticky at 1440px and above, where all nine links fit on one row. Added scroll margins to sections. The section bar now inverts the theme (dark with light text in light mode, light with dark text in dark mode), as an “On this page” label, a divider and a centred row of section tabs on the surface colour. The current section is orange with an underline that follows the scroll position. The phone tab bar is now solid canvas, so its labels keep full contrast when the dark bar passes underneath; all axe checks pass.
+- Home section scroll-spy now computes the active section from all tracked sections and clears in the footer, where Contact has no nav item.
+- Tests updated for the new nav labels, Writing heading and command palette label; Contact navigation tests use the footer links. Regenerated local visual snapshots after reviewing captures.
+- Verification for this pass: `npm run format:check`, `npm run lint`, `npx tsc -b`, `npm run build:test`, `npm run check:bundle` (129.2 KB gzip), `npm run test:e2e` (152 passed), and local visual snapshot run.
+
 ## Next actionable task
 
 None required for this plan; all phases are complete and verified. Await explicit approval before committing, pushing, or deploying.

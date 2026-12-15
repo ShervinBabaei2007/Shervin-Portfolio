@@ -72,7 +72,7 @@ function Hero() {
   useEffect(() => () => setInspecting(false), [setInspecting])
 
   // On desktop the hero fills the first screen, so Selected work starts below the fold and "See my work" glides to it.
-  // Its bottom margin plus the work section's top padding match the Writeups band's padding (56-96px); the margin is
+  // Its bottom margin plus the work section's top padding match the Writing band's padding (56-96px); the margin is
   // here rather than on #work so the glide still stops right above the heading.
   return (
     <section

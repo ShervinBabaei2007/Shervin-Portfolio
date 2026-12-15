@@ -9,6 +9,7 @@ import { facts } from '@/data/facts'
 import { earlierProjects, featuredProject, flagshipProjects, listedProjects, type Project } from '@/data/projects'
 import { site } from '@/data/site'
 import { outlinePill } from '@/lib/surfaces'
+import { cn } from '@/lib/utils'
 
 // The featured project leads, then the other flagships in the order of projects.ts.
 const cards = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
@@ -127,8 +128,12 @@ function ProjectsPage() {
           >
             <ul className="m-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[1030px]:grid-cols-2">
               {cards.map((project, index) => (
-                <li key={project.slug} data-project-card className="min-w-0">
-                  <WorkCard project={project} index={index} headingLevel="h2" />
+                <li
+                  key={project.slug}
+                  data-project-card
+                  className={cn('min-w-0', index === 0 && 'min-[1030px]:col-span-2')}
+                >
+                  <WorkCard project={project} index={index} headingLevel="h2" wide={index === 0} />
                 </li>
               ))}
             </ul>

@@ -5,12 +5,18 @@ import Reveal from '@/components/shared/Reveal'
 import ReadTag from '@/components/shared/ReadTag'
 import { formatDay, formatMonth, notes, type Note } from '@/data/notes'
 import { findProject } from '@/data/projects'
+import { cn } from '@/lib/utils'
 
 // The project's display name, or the slug itself if no project matches.
 const projectName = (slug: string) => findProject(slug)?.name ?? slug
 
 const totalMinutes = notes.reduce((sum, note) => sum + note.minutes, 0)
 const projectCount = new Set(notes.map((note) => note.project)).size
+const topics = [...new Set(notes.map((note) => note.project))].map((slug) => ({
+  slug,
+  name: projectName(slug),
+  count: notes.filter((note) => note.project === slug).length,
+}))
 
 /** Splits a newest-first list into month groups, keeping the order. */
 function byMonth(list: Note[]) {
@@ -25,6 +31,14 @@ function byMonth(list: Note[]) {
 }
 
 const plural = (count: number) => `${count} ${count === 1 ? 'writeup' : 'writeups'}`
+
+const topicButton = (active: boolean) =>
+  cn(
+    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-[15px] transition-colors',
+    active
+      ? 'border-foreground font-medium text-foreground'
+      : 'border-transparent text-muted-foreground hover:text-foreground',
+  )
 
 function WriteupCard({ note }: { note: Note }) {
   return (
@@ -57,16 +71,21 @@ function WriteupCard({ note }: { note: Note }) {
   )
 }
 
-/** The Writeups page: every writeup as a card, grouped by month, newest first. */
+/** The Writing page: every writeup as a card, grouped by month, newest first, filterable by topic. */
 function WriteupsIndexPage() {
   // A case study can link here filtered to its project (?project=slug). Read after mount, so the prerendered page
   // (the full list) and the first render in the browser are the same.
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [project, setProject] = useState<string | null>(null)
   useEffect(() => {
     const slug = searchParams.get('project')
     setProject(slug && notes.some((note) => note.project === slug) ? slug : null)
   }, [searchParams])
+
+  const choose = (slug: string | null) => {
+    setProject(slug)
+    setSearchParams(slug ? { project: slug } : {}, { replace: true })
+  }
 
   const shown = project ? notes.filter((note) => note.project === project) : notes
 
@@ -75,7 +94,7 @@ function WriteupsIndexPage() {
       <PageHero
         id="writeups-index-title"
         command="ls ./writeups"
-        title="Writeups"
+        title="Writing"
         lead="Each writeup starts from real code in one of my projects, explains what it actually does, and ends with what I would change."
         aside={
           <dl
@@ -100,7 +119,36 @@ function WriteupsIndexPage() {
         }
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All writeups">
-        <div className="border-t border-foreground/15" />
+        <div
+          role="group"
+          aria-label="Filter by topic"
+          className="flex flex-wrap items-center gap-x-5 gap-y-0 border-y border-foreground/15 py-1"
+        >
+          <span className="font-mono text-[13px] text-muted-foreground">Topic</span>
+          <button
+            type="button"
+            aria-pressed={project === null}
+            onClick={() => choose(null)}
+            className={topicButton(project === null)}
+          >
+            All{' '}
+            <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">{notes.length}</span>
+          </button>
+          {topics.map((topic) => (
+            <button
+              key={topic.slug}
+              type="button"
+              aria-pressed={project === topic.slug}
+              onClick={() => choose(topic.slug)}
+              className={topicButton(project === topic.slug)}
+            >
+              {topic.name}{' '}
+              <span className="font-mono text-[13px] font-normal text-muted-foreground tabular-nums">
+                {topic.count}
+              </span>
+            </button>
+          ))}
+        </div>
         {project && (
           <p className="mt-6 mb-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-text-body" role="status">
             Showing {plural(shown.length)} about {projectName(project)}.

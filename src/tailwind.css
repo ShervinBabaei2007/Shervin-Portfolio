@@ -429,15 +429,18 @@ html.lenis body {
   }
 }
 
-/* The sticky header: translucent canvas with a blur where the browser supports it, solid canvas where it does not. */
-.site-header,
+/* The sticky header: translucent canvas with a blur where the browser supports it, solid canvas where it does not.
+   The bottom tab bar stays solid, so its labels keep full contrast over whatever passes underneath. */
+.site-header {
+  background: var(--color-canvas);
+}
+
 .site-tab-bar {
   background: var(--color-canvas);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header,
-  .site-tab-bar {
+  .site-header {
     background: var(--color-nav-background);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);

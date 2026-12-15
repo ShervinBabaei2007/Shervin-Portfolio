@@ -50,7 +50,7 @@ function WriteupsSection() {
         <SectionHeading
           id="writeups-title"
           number="03"
-          title="Writeups"
+          title="Writing"
           className="mb-4 border-b-0 pb-0"
           aside={
             <Link to="/writeups" className={allLink}>

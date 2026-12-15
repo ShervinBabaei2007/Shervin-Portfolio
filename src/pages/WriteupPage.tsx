@@ -43,7 +43,7 @@ function WriteupPage() {
           <PageBreadcrumb
             trail={[
               { label: 'Home', to: '/' },
-              { label: 'Writeups', to: '/writeups' },
+              { label: 'Writing', to: '/writeups' },
             ]}
             current={note.title}
           />

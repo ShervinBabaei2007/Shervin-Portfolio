@@ -364,12 +364,10 @@ test('home lists three writeups and links to all of them', async ({ page }) => {
   await expect(page).toHaveURL(/\/writeups$/)
 })
 
-test('the header lists Work, AI Workflow, Writeups, About and Contact, and one click flips the theme', async ({
-  page,
-}) => {
+test('the header lists Work, AI Workflow, Writing and About, and one click flips the theme', async ({ page }) => {
   await page.goto('/')
   const links = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link')
-  await expect(links).toHaveText(['Work', 'AI Workflow', 'Writeups', 'About', 'Contact'])
+  await expect(links).toHaveText(['Work', 'AI Workflow', 'Writing', 'About'])
   await hydrated(page)
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'Switch to dark theme' }).click()
@@ -480,8 +478,8 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
   await page.goto('/writeups')
   await hydrated(page)
   const tabs = page.getByRole('navigation', { name: 'Pages' })
-  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Work', 'AI', 'Writeups', 'About'])
-  await expect(tabs.getByRole('link', { name: 'Writeups' })).toHaveAttribute('aria-current', 'page')
+  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Work', 'AI', 'Writing', 'About'])
+  await expect(tabs.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('button', { name: 'Open menu' }).click()
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
   await expect(menu.getByRole('link')).toHaveCount(4)
@@ -492,7 +490,7 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
     ["How it's built", '/how-its-built'],
   ] as const)
     await expect(menu.getByRole('link', { name: label })).toHaveAttribute('href', href)
-  for (const label of ['Home', 'Work', 'AI', 'Writeups', 'About'])
+  for (const label of ['Home', 'Work', 'AI', 'Writing', 'About'])
     await expect(menu.getByRole('link', { name: label, exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await tabs.getByRole('link', { name: 'Work' }).click()
@@ -705,9 +703,8 @@ test('a slow page change shows a progress bar, and a fast one does not', async (
   })
   await page.goto('/writeups')
   // No waiting for the network to go quiet: the delayed contact chunk is already being fetched and would finish first.
-  await expect(page.getByRole('heading', { level: 1, name: 'Writeups' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible()
   await hydrated(page)
-  const nav = page.getByRole('navigation', { name: 'Main navigation' })
   const bar = page.locator('[data-nav-progress]')
 
   // /resume's code is not delayed, so this change is quick and must not flash the bar.
@@ -718,7 +715,7 @@ test('a slow page change shows a progress bar, and a fast one does not', async (
   await expect(bar).toHaveCount(0)
 
   // The Contact page's code takes 1.5 s: the bar appears while we wait, and goes once the page is shown.
-  await nav.getByRole('link', { name: 'Contact' }).click()
+  await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Contact' }).click()
   release()
   await expect(bar).toBeVisible({ timeout: 1200 })
   await expect(page.getByRole('status').filter({ hasText: 'Loading page' })).toBeAttached()
@@ -1209,7 +1206,7 @@ test('a page whose code fails to load shows a reload prompt, not a blank site', 
   await page.route(/\/assets\/ContactPage-[\w-]+\.js$/, (route) => route.abort())
   await page.goto('/resume')
   await page.waitForLoadState('networkidle')
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' }).click()
+  await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Contact' }).click()
   await expect(page.getByRole('heading', { name: "This page didn't load." })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Reload the page' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
@@ -1229,11 +1226,11 @@ test('a slow page keeps the current page on screen, then shows the new one', asy
     await route.continue()
   })
   await page.goto('/writeups')
-  await expect(page.getByRole('heading', { level: 1, name: 'Writeups' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible()
   await hydrated(page)
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' }).click()
+  await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Contact' }).click()
   release()
-  await expect(page.getByRole('heading', { level: 1, name: 'Writeups' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible()
   await expect(page.locator('[aria-label="Loading page"]')).toHaveCount(0)
 
   await expect(page).toHaveURL(/\/contact$/, { timeout: 5000 })
@@ -1503,8 +1500,7 @@ test('the header marks the section you are reading and shows scroll progress', a
   expect(Number(await progress.getAttribute('data-progress'))).toBeGreaterThan(0)
 
   await page.evaluate(() => document.getElementById('contact')!.scrollIntoView())
-  await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'location')
-  await expect(nav.getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current', /.*/)
+  await expect(nav.locator('[aria-current]')).toHaveCount(0)
 
   await page.goto('/resume')
   await hydrated(page)
@@ -1620,7 +1616,7 @@ test('writeups are listed newest first, grouped by month, with totals at the top
 
 test('the Contact page has every way to reach me and the form', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' }).click()
+  await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Contact' }).click()
   await expect(page).toHaveURL(/\/contact$/)
   await expect(page.getByRole('heading', { level: 1, name: /Have an interesting problem/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Connect professionally/ })).toHaveAttribute('href', /linkedin/)
@@ -2029,7 +2025,7 @@ test('the search box has a name, and an exact project name ranks first', async (
   // The Ctrl+K listener is attached after hydration, as in the other palette tests.
   await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
-  const input = page.getByRole('combobox', { name: 'Search projects, writeups and pages' })
+  const input = page.getByRole('combobox', { name: 'Search projects, writing and pages' })
   await expect(input).toBeFocused()
   await input.fill('signaldesk')
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
@@ -2098,7 +2094,7 @@ test('search lists recently viewed case studies before you type', async ({ page 
   await page.keyboard.press('Control+k')
   const recent = page.getByRole('group', { name: 'Recently viewed' })
   await expect(recent.getByRole('option')).toHaveText([/SkillMatch/, /GitScribe/])
-  await page.getByRole('combobox', { name: 'Search projects, writeups and pages' }).fill('gitscribe')
+  await page.getByRole('combobox', { name: 'Search projects, writing and pages' }).fill('gitscribe')
   await expect(recent).toHaveCount(0)
 })
 

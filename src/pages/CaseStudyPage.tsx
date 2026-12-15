@@ -226,6 +226,9 @@ function CaseStudyPage() {
   // A wide screenshot makes a good opening picture; a phone shot does not.
   const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
   const sections = caseStudySections(project)
+  // Short jumps for a reader who wants to check one thing, without reading the whole case study.
+  const jumpIds = ['works', 'built', 'tests', 'benchmarks', 'media', 'outcome']
+  const jumpLinks = sections.filter(({ id }) => jumpIds.includes(id))
   // A section only renders when `sections` lists it, so these empty defaults are never shown.
   const { overview = [] } = project
   const [intro, ...boxes] = project.evidence?.points ?? []
@@ -615,20 +618,41 @@ function CaseStudyPage() {
 
           {/* The short answers for a skimming reader, in columns with a rule above each. */}
           {glance.length > 1 && (
-            <dl
-              className={cn(
-                'mt-[clamp(32px,4vw,48px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
-                glance.length === 4 ? 'min-[1100px]:grid-cols-4' : glance.length === 3 && 'min-[1100px]:grid-cols-3',
-              )}
-              aria-label="At a glance"
+            <>
+              <p className="mt-[clamp(32px,4vw,48px)] mb-1 font-mono text-[13px] text-muted-foreground">At a glance</p>
+              <dl
+                className={cn(
+                  'mt-0 mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
+                  glance.length === 4 && 'min-[1100px]:grid-cols-4',
+                  glance.length === 3 && 'min-[1100px]:grid-cols-3',
+                )}
+                aria-label="At a glance"
+              >
+                {glance.map(([label, value]) => (
+                  <div key={label} className="min-w-0 border-t border-foreground/25 py-[18px]">
+                    <dt className={factDt}>{label}</dt>
+                    <dd className={factDd}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+          {jumpLinks.length > 0 && (
+            <nav
+              aria-label="Case study sections"
+              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-0 text-[15px]"
             >
-              {glance.map(([label, value]) => (
-                <div key={label} className="min-w-0 border-t border-foreground/25 py-[18px]">
-                  <dt className={factDt}>{label}</dt>
-                  <dd className={factDd}>{value}</dd>
-                </div>
+              <span className="font-mono text-[13px] text-muted-foreground">Jump to</span>
+              {jumpLinks.map(({ id, label }) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className="inline-flex min-h-11 items-center text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current"
+                >
+                  {label}
+                </a>
               ))}
-            </dl>
+            </nav>
           )}
         </div>
       </div>

@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowDown, ArrowRight, ClipboardList, FileCheck2, GitBranch, Info, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ClipboardList, FileCheck2, GitBranch, Info, ShieldCheck } from 'lucide-react'
 import AgentShowcase from '@/components/ai-workflow/AgentShowcase'
 import DevelopmentLifecycle from '@/components/ai-workflow/DevelopmentLifecycle'
 import FailureCaseStudies from '@/components/ai-workflow/FailureCaseStudies'
@@ -15,6 +16,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { reusableSkills } from '@/data/ai-workflow/skills'
+import { useActiveSection } from '@/hooks/useActiveSection'
+import { cn } from '@/lib/utils'
 
 const responsibilities = [
   {
@@ -42,17 +45,25 @@ const responsibilities = [
 const pageLinks = [
   ['#overview', 'Overview'],
   ['#workflow', 'Workflow'],
-  ['#explorer', 'Documentation explorer'],
-  ['#skills-and-agents', 'Skills and agents'],
-  ['#corrections', 'When AI gets it wrong'],
-  ['#models', 'Model selection'],
+  ['#explorer', 'Documentation'],
+  ['#skills-and-agents', 'Skills & Agents'],
+  ['#corrections', 'Corrections'],
+  ['#models', 'Models'],
   ['#verification', 'Verification'],
   ['#security', 'Security'],
   ['#projects', 'Projects'],
 ] as const
+const sectionIds = pageLinks.map(([href]) => href.slice(1))
 
 /** The dedicated /ai-workflow page: how I use AI across the engineering lifecycle, with repository evidence. */
 function AIWorkflow() {
+  const activeSection = useActiveSection(sectionIds, true)
+  // Starts on the first tab and keeps the last section while the hero or footer is in view.
+  const [activeId, setActiveId] = useState(sectionIds[0])
+  useEffect(() => {
+    if (activeSection) setActiveId(activeSection)
+  }, [activeSection])
+
   return (
     <div data-cursor-snap>
       <PageHero
@@ -67,28 +78,48 @@ function AIWorkflow() {
           behaviour, maintain documentation, and make release decisions. The examples below link to the files, commits,
           tests, and benchmark reports that back them up.
         </p>
-        <nav aria-label="On this page" className="mt-7">
-          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {pageLinks.map(([href, label]) => (
-              <li key={href}>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="min-h-10 rounded-full px-3 text-[13px] has-[>svg]:px-3"
-                >
-                  <a href={href}>
-                    {label}
-                    <ArrowDown aria-hidden="true" />
-                  </a>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </PageHero>
 
-      <section className="section-wrap pb-[clamp(64px,8vw,104px)]" id="overview" aria-labelledby="overview-title">
+      {/* Section tabs: an "On this page" label and underlined links, sticky on wide screens. */}
+      <nav
+        aria-label="AI workflow sections"
+        className="z-10 border-b border-foreground/15 bg-surface min-[1440px]:sticky min-[1440px]:top-[var(--header-height)]"
+      >
+        <div className="section-wrap flex items-center gap-5">
+          <span className="hidden shrink-0 items-center self-stretch font-mono text-[13px] font-semibold tracking-[0.08em] text-muted-foreground uppercase min-[900px]:inline-flex">
+            On this page
+          </span>
+          <span aria-hidden="true" className="hidden h-8 w-px shrink-0 bg-foreground/20 min-[900px]:block" />
+          <ul className="m-0 flex min-w-0 flex-1 list-none flex-wrap items-center gap-x-6 p-0 min-[1200px]:justify-between">
+            {pageLinks.map(([href, label]) => {
+              const id = href.slice(1)
+              const active = activeId === id
+              return (
+                <li key={href} className="min-w-0">
+                  <a
+                    href={href}
+                    aria-current={active ? 'location' : undefined}
+                    className={cn(
+                      'relative inline-flex min-h-14 items-center text-[15px] font-medium whitespace-nowrap no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      active
+                        ? 'text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:content-[""]'
+                        : 'text-foreground hover:text-primary',
+                    )}
+                  >
+                    {label}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </nav>
+
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pt-[clamp(40px,5vw,64px)] pb-[clamp(64px,8vw,104px)]"
+        id="overview"
+        aria-labelledby="overview-title"
+      >
         <SectionHeading
           id="overview-title"
           number="01"
@@ -134,7 +165,11 @@ function AIWorkflow() {
         </Alert>
       </section>
 
-      <section className="section-wrap pb-[clamp(64px,8vw,104px)]" id="workflow" aria-labelledby="workflow-title">
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="workflow"
+        aria-labelledby="workflow-title"
+      >
         <SectionHeading
           id="workflow-title"
           number="02"
@@ -158,7 +193,11 @@ function AIWorkflow() {
         </Card>
       </section>
 
-      <section className="section-wrap pb-[clamp(64px,8vw,104px)]" id="explorer" aria-labelledby="explorer-title">
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="explorer"
+        aria-labelledby="explorer-title"
+      >
         <SectionHeading
           id="explorer-title"
           number="03"
@@ -169,7 +208,7 @@ function AIWorkflow() {
       </section>
 
       <section
-        className="section-wrap pb-[clamp(64px,8vw,104px)]"
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
         id="skills-and-agents"
         aria-labelledby="skills-and-agents-title"
       >
@@ -182,7 +221,11 @@ function AIWorkflow() {
         <AgentShowcase />
       </section>
 
-      <section className="section-wrap pb-[clamp(64px,8vw,104px)]" id="corrections" aria-labelledby="corrections-title">
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="corrections"
+        aria-labelledby="corrections-title"
+      >
         <SectionHeading
           id="corrections-title"
           number="05"
@@ -192,7 +235,11 @@ function AIWorkflow() {
         <FailureCaseStudies />
       </section>
 
-      <section className="section-wrap pb-[clamp(64px,8vw,104px)]" id="models" aria-labelledby="models-title">
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="models"
+        aria-labelledby="models-title"
+      >
         <SectionHeading
           id="models-title"
           number="06"
@@ -203,7 +250,7 @@ function AIWorkflow() {
       </section>
 
       <section
-        className="section-wrap pb-[clamp(64px,8vw,104px)]"
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
         id="verification"
         aria-labelledby="verification-title"
       >
@@ -216,7 +263,11 @@ function AIWorkflow() {
         <VerificationPipeline />
       </section>
 
-      <section className="section-wrap pb-[clamp(64px,8vw,104px)]" id="security" aria-labelledby="security-title">
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="security"
+        aria-labelledby="security-title"
+      >
         <SectionHeading
           id="security-title"
           number="08"
@@ -226,7 +277,11 @@ function AIWorkflow() {
         <SecurityBoundaries />
       </section>
 
-      <section className="section-wrap pb-[clamp(88px,10vw,144px)]" id="projects" aria-labelledby="projects-title">
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(88px,10vw,144px)]"
+        id="projects"
+        aria-labelledby="projects-title"
+      >
         <SectionHeading
           id="projects-title"
           number="09"
@@ -240,7 +295,7 @@ function AIWorkflow() {
             to="/writeups"
             className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
           >
-            Writeups
+            Writing
           </Link>
           , including the{' '}
           <Link

@@ -39,7 +39,7 @@ test('the AI Workflow page is reachable from the desktop nav, mobile tab bar, ph
   await hydrated(page)
   await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
-  await page.getByRole('combobox', { name: 'Search projects, writeups and pages' }).fill('AI workflow')
+  await page.getByRole('combobox', { name: 'Search projects, writing and pages' }).fill('AI workflow')
   await page.getByRole('option', { name: 'AI workflow' }).click()
   await expect(page).toHaveURL(/\/ai-workflow$/)
 })
