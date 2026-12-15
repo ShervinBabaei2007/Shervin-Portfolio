@@ -33,7 +33,7 @@ export const site = {
     term: '' as string,
     home: 'Vancouver',
     roles: 'full-time developer roles',
-    area: 'Vancouver and Toronto',
+    area: 'all regions',
   },
 }
 
@@ -41,5 +41,5 @@ export const site = {
 export function availabilityLine(availability = site.availability): string {
   const { from, term, home, roles, area } = availability
   const start = from ? ` Available from ${from}${term ? ` for ${term}` : ''}.` : ''
-  return `Based in ${home}. Seeking ${roles} in ${area}.${start}`
+  return `Based in ${home}. Seeking ${roles}. Open to ${area}.${start}`
 }

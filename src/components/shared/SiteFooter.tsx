@@ -24,7 +24,7 @@ const profiles = [
   { label: 'Resume, PDF', href: site.resume.href, download: site.resume.filename },
 ]
 
-const area = site.availability.area.replace(' and ', ' or ')
+const area = site.availability.area
 // "Open to full-time roles": the phone band's short status line.
 const openTo = `Open to ${site.availability.roles.replace(' developer', '')}`
 
@@ -131,7 +131,7 @@ function SiteFooter() {
                 you&apos;re building and I&apos;ll reply within two business days.
               </p>
               <p className="m-0 hidden text-[17px] leading-[1.6] text-muted-foreground max-[620px]:block">
-                {area}. Graduating {site.school}, {site.graduation}. I reply within two business days.
+                Open to {area}. Graduating {site.school}, {site.graduation}. I reply within two business days.
               </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-[620px]:mt-2">
                 <Link

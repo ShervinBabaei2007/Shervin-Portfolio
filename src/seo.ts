@@ -90,7 +90,7 @@ function pageMeta(pathname: string): PageMeta {
   if (path === '/') {
     return {
       title: `${site.name} · Full-Stack Developer in Vancouver`,
-      description: `${site.name} is a full-stack developer and BCIT student based in Vancouver, open to full-stack developer roles in Vancouver and Toronto. Top 6 of 36 at Hack the Break 2026.`,
+      description: `${site.name} is a full-stack developer and BCIT student based in Vancouver, open to full-stack developer roles in all regions. Top 6 of 36 at Hack the Break 2026.`,
       path,
       image: image('home'),
       type: 'profile',
@@ -112,7 +112,7 @@ function pageMeta(pathname: string): PageMeta {
   if (path === '/contact') {
     return {
       title: `Contact | ${site.name}`,
-      description: `Get in touch with ${site.name}, based in Vancouver and open to full-stack developer roles in Vancouver and Toronto.`,
+      description: `Get in touch with ${site.name}, based in Vancouver and open to full-stack developer roles in all regions.`,
       path,
       image: image('home'),
       type: 'website',
@@ -123,7 +123,7 @@ function pageMeta(pathname: string): PageMeta {
   if (path === '/resume') {
     return {
       title: `Resume | ${site.name}`,
-      description: `Resume of ${site.name}, full-stack developer and BCIT Full-Stack Web Development student based in Vancouver, open to full-stack developer roles in Vancouver and Toronto.`,
+      description: `Resume of ${site.name}, full-stack developer and BCIT Full-Stack Web Development student based in Vancouver, open to full-stack developer roles in all regions.`,
       path,
       image: image('home'),
       type: 'profile',

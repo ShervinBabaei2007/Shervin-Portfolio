@@ -2271,12 +2271,12 @@ test('the resume leads with a summary and education, then projects, and reads cl
 })
 
 test('availability says where I live and where I would work, and a start date only adds to it', async ({ page }) => {
-  expect(availabilityLine()).toBe('Based in Vancouver. Seeking full-time developer roles in Vancouver and Toronto.')
+  expect(availabilityLine()).toBe('Based in Vancouver. Seeking full-time developer roles. Open to all regions.')
   // No start date is shown until one is confirmed in site.ts.
   expect(site.availability.from).toBe('')
   const later = availabilityLine({ ...site.availability, from: 'June 2027' })
   expect(later).toBe(
-    'Based in Vancouver. Seeking full-time developer roles in Vancouver and Toronto. Available from June 2027.',
+    'Based in Vancouver. Seeking full-time developer roles. Open to all regions. Available from June 2027.',
   )
   await page.goto('/contact')
   const lead = page.locator('main').getByText(availabilityLine(), { exact: false }).first()
