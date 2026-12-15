@@ -140,55 +140,60 @@ export const projectsUsing = (skill: string) => {
 }
 
 /**
- * The About page's toolkit: the stack I reach for first, then everything else by where I have used it. C++ is the
- * CPU scheduling simulator on GitHub, which is not a case study, so it has no tile in `skillTabs`.
+ * The About page's toolkit: the four categories I lead with, then the rest behind a disclosure. C++ is the CPU
+ * scheduling simulator on GitHub, which is not a case study, so it has no tile in `skillTabs`.
  */
 export const toolkit = {
-  core: {
-    title: 'Core stack',
-    summary: 'What I reach for first, from the interface to the database.',
-    items: ['TypeScript', 'Python', 'React', 'Next.js', 'Node.js', 'FastAPI', 'PostgreSQL'],
-  },
   groups: [
     {
       id: 'frontend',
       title: 'Frontend',
       summary: 'Interfaces people use, and how they were designed.',
-      items: ['React', 'Next.js', 'HTML5', 'CSS3', 'Tailwind CSS', 'shadcn/ui', 'VS Code Extension API', 'Figma'],
+      items: ['React', 'TypeScript', 'Next.js', 'Tailwind'],
     },
     {
       id: 'backend',
       title: 'Backend',
-      summary: 'APIs, realtime connections, sign-in and server logic.',
+      summary: 'APIs, realtime connections, and server logic.',
+      items: ['Python', 'FastAPI', 'Node.js', 'Express'],
+    },
+    {
+      id: 'databases',
+      title: 'Databases',
+      summary: 'Where the data lives, and how it is stored.',
+      items: ['PostgreSQL', 'MongoDB', 'Redis', 'SQLite'],
+    },
+    {
+      id: 'engineering',
+      title: 'Engineering',
+      summary: 'Testing, shipping and using AI with guardrails.',
+      items: ['Docker', 'GitHub Actions', 'Playwright', 'pytest'],
+    },
+  ],
+  additional: [
+    {
+      title: 'Frontend',
+      items: ['HTML5', 'CSS3', 'shadcn/ui', 'VS Code Extension API', 'Figma'],
+    },
+    {
+      title: 'Backend and data',
       items: [
-        'Node.js',
-        'Express',
-        'FastAPI',
+        'JavaScript',
+        'SQL',
         'Pydantic',
         'SQLAlchemy',
         'JWT & OAuth',
         'Supabase',
         'WebSockets',
         'asyncio',
+        'REST APIs',
       ],
     },
     {
-      id: 'data',
-      title: 'Data',
-      summary: 'Where the data lives, and how it is served.',
-      items: ['SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'SQLite', 'REST APIs'],
-    },
-    {
-      id: 'engineering',
-      title: 'Engineering',
-      summary: 'Proving it works, shipping it, and using AI with guardrails.',
+      title: 'Delivery and AI',
       items: [
         'Git & GitHub',
-        'GitHub Actions',
-        'Docker',
         'Vitest',
-        'pytest',
-        'Playwright',
         'axe-core',
         'Azure',
         'Nginx',

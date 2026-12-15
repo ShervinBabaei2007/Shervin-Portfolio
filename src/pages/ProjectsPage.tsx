@@ -1,6 +1,5 @@
-import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react'
+import { ArrowUpRight, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import WorkCard from '@/components/shared/WorkCard'
@@ -48,9 +47,6 @@ const filterDefs: { id: FilterId; label: string; match: (project: Project) => bo
 // The featured project leads, then the other flagships in the order of projects.ts.
 const flagshipOrder = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
 
-const rowLink =
-  'inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
-
 // "March – April 2026" reads as "Mar – Apr 2026" in a short line.
 const shortDate = (date: string) =>
   date.replace(/\b(January|February|March|April|June|July|August|September|October|November|December)\b/g, (month) =>
@@ -64,78 +60,25 @@ function byline(project: Project) {
   return `${who} · ${shortDate(project.date)}`
 }
 
-/** One project in a compact row: its name and byline, what it does and why to look, then the links. */
-function ProjectRow({ project, compact = false }: { project: Project; compact?: boolean }) {
-  const source = project.github ?? project.teamRepo
-  if (compact) {
-    return (
-      <li
-        data-project-card
-        className="grid grid-cols-1 items-start gap-x-[clamp(24px,4vw,56px)] gap-y-2 border-t border-foreground/15 py-4 min-[760px]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto]"
-      >
-        <div>
-          <h3 className="m-0 text-[1.125rem] leading-[1.2] tracking-[-0.02em]">{project.name}</h3>
-          <p className="mt-1 mb-0 font-mono text-[13px] text-muted-foreground">{byline(project)}</p>
-        </div>
-        <p className="m-0 self-center text-[15px] leading-normal text-text-body">
-          {project.earlierLine ?? project.tagline}
-        </p>
-        <Link
-          to={`/work/${project.slug}`}
-          aria-label={`${project.name} case study`}
-          className={cn(rowLink, 'self-center')}
-        >
-          Case study <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </li>
-    )
-  }
+/** A grid of project cards, each in the same order: screenshot, name, role and date, summary, tools, links. */
+function ProjectGrid({ items, headingLevel }: { items: Project[]; headingLevel?: 'h2' | 'h3' }) {
   return (
-    <li
-      data-project-card
-      className="grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] gap-y-3 border-t border-foreground/15 py-6 min-[900px]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto]"
-    >
-      <div>
-        <h3 className="m-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">{project.name}</h3>
-        <p className="mt-1.5 mb-0 font-mono text-[13px] text-muted-foreground">{byline(project)}</p>
-      </div>
-      <div className="flex min-w-0 flex-col gap-2">
-        <p className="m-0 text-base leading-normal text-text-body">{project.tagline}</p>
-        {project.worthALook && (
-          <p className="m-0 text-[15px] leading-normal text-foreground">
-            <span className="font-semibold">Worth a look:</span> {project.worthALook}
-          </p>
-        )}
-        <ul
-          className="m-0 flex list-none flex-wrap p-0 text-[14px] text-muted-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:content-['·']"
-          aria-label={`${project.name} main tools`}
-        >
-          {project.mainStack.slice(0, 4).map((tool) => (
-            <li key={tool}>{tool}</li>
-          ))}
-        </ul>
-      </div>
-      <div className="flex items-start gap-x-5 max-[899px]:-mt-1">
-        <Link to={`/work/${project.slug}`} aria-label={`${project.name} case study`} className={rowLink}>
-          Case study <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-        {source && (
-          <a
-            href={source}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${project.name} source code on GitHub`}
-            className={rowLink}
-          >
-            Code <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        )}
-      </div>
-    </li>
+    <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[760px]:grid-cols-2">
+      {items.map((project) => (
+        <li key={project.slug} data-project-card className="min-w-0">
+          <WorkCard
+            project={project}
+            index={projects.indexOf(project)}
+            headingLevel={headingLevel}
+            meta={byline(project)}
+          />
+        </li>
+      ))}
+    </ul>
   )
 }
 
-/** The Projects page: filterable, with a two-column grid of flagships and compact rows for the rest. */
+/** The Projects page: filterable cards, all with the same picture-first layout. */
 function ProjectsPage() {
   const [filter, setFilter] = useState<FilterId>('all')
   const active = filterDefs.find((item) => item.id === filter) ?? filterDefs[0]
@@ -199,28 +142,21 @@ function ProjectsPage() {
               </button>
             )}
           </div>
-          <p className="m-0 text-[15px] text-text-body" role="status" aria-live="polite">
-            Showing {total} of {projects.length} projects{filterLabel ? ` in ${filterLabel}` : ''}.
+          {/* Always announced to screen readers; shown on screen only while a filter is active. */}
+          <p
+            className={cn('m-0 text-[15px] text-text-body', !filterLabel && 'sr-only')}
+            role="status"
+            aria-live="polite"
+          >
+            {filterLabel
+              ? `Showing ${total} of ${projects.length} projects in ${filterLabel}.`
+              : `Showing all ${projects.length} projects.`}
           </p>
         </div>
 
         {flagships.length > 0 && (
-          <section
-            aria-label="Featured projects"
-            className="mt-[clamp(32px,4vw,48px)] border-t border-foreground/15 pt-[clamp(32px,4vw,48px)]"
-          >
-            <ul className="m-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[760px]:grid-cols-2">
-              {flagships.map((project) => (
-                <li key={project.slug} data-project-card className="min-w-0">
-                  <WorkCard
-                    project={project}
-                    index={flagshipOrder.indexOf(project)}
-                    headingLevel="h2"
-                    titleFirst={project.slug === featuredProject.slug}
-                  />
-                </li>
-              ))}
-            </ul>
+          <section aria-label="Featured projects" className="mt-[clamp(24px,3vw,36px)]">
+            <ProjectGrid items={flagships} headingLevel="h2" />
           </section>
         )}
 
@@ -232,11 +168,7 @@ function ProjectsPage() {
             >
               More projects · {more.length}
             </h2>
-            <ul className="m-0 mt-4 list-none border-b border-foreground/15 p-0">
-              {more.map((project) => (
-                <ProjectRow key={project.slug} project={project} />
-              ))}
-            </ul>
+            <ProjectGrid items={more} />
           </section>
         )}
 
@@ -249,11 +181,7 @@ function ProjectsPage() {
               Earlier projects · {earlier.length}
             </h2>
             <p className="mt-2 mb-0 text-[15px] text-text-body">Course and practice projects, kept for the record.</p>
-            <ul className="m-0 mt-5 list-none border-b border-foreground/15 p-0">
-              {earlier.map((project) => (
-                <ProjectRow key={project.slug} project={project} compact />
-              ))}
-            </ul>
+            <ProjectGrid items={earlier} />
           </section>
         )}
 

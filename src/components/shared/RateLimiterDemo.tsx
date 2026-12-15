@@ -32,12 +32,12 @@ const modes: { id: Mode; label: string; explain: string }[] = [
   {
     id: 'shared',
     label: 'One shared key',
-    explain: `How ThinkBoard shipped: every visitor draws from one budget of ${LIMIT} requests per window. Let Visitor A burst, then try Visitor B.`,
+    explain: `How ThinkBoard shipped: every visitor drew from one shared budget. This demo scales it to ${LIMIT} requests per window. Let Visitor A burst, then try Visitor B.`,
   },
   {
     id: 'per-visitor',
     label: 'One key per visitor',
-    explain: `The fix, now in ThinkBoard: each visitor gets a budget of ${LIMIT} of their own. Burst Visitor A again, and Visitor B still gets through.`,
+    explain: `The fix, now in ThinkBoard: each visitor gets their own budget. Here that is ${LIMIT} requests per window. Burst Visitor A again, and Visitor B still gets through.`,
   },
 ]
 

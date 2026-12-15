@@ -1,84 +1,80 @@
 import { Link } from 'react-router'
 import Reveal from '@/components/shared/Reveal'
-import { Button } from '@/components/ui/button'
-import SectionHeading from '@/components/shared/SectionHeading'
 import { portraitSrcSet } from '@/lib/portraits'
 
-// public/about/portrait-a-*, all 4:5.
-const srcSet = (extension: string) => portraitSrcSet('portrait-a', [320, 480], extension)
-const sizes = '(min-width: 900px) 380px, 90vw'
-
-const links = [
-  { to: '/resume', label: 'Read my resume' },
-  { to: '/how-its-built', label: 'How this site is built' },
-]
+// public/about/portrait-sunlit-*, all 4:5.
+const srcSet = (extension: string) => portraitSrcSet('portrait-sunlit', [320, 480, 720, 960, 1080], extension)
+const sizes = '(min-width: 420px) 380px, calc(100vw - 32px)'
 
 const textLink =
-  'inline-flex min-h-11 items-center whitespace-nowrap text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
+  'inline-flex min-h-11 items-center whitespace-nowrap text-[15px] text-foreground underline decoration-foreground/45 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
-/** About: a portrait, the one sentence that explains how I work, and the story behind it. */
+/** About: the portrait on the right, with the short summary and three ways to read more on the left. */
 function AboutSection() {
   return (
-    <section className="section-wrap py-[clamp(88px,10vw,144px)]" id="about" aria-labelledby="about-title">
-      <SectionHeading id="about-title" number="04" title="About" className="mb-[clamp(40px,5vw,64px)]" />
-      <div className="flex flex-wrap items-center gap-[clamp(40px,6vw,96px)]">
-        <Reveal>
-          <figure className="m-0 min-w-0 flex-[4_1_260px]">
-            <picture>
-              <source type="image/avif" srcSet={srcSet('avif')} sizes={sizes} />
-              <source type="image/webp" srcSet={srcSet('webp')} sizes={sizes} />
-              <img
-                src="/about/portrait-a-480.jpg"
-                srcSet={srcSet('jpg')}
-                sizes={sizes}
-                width={480}
-                height={600}
-                alt="Shervin Babaei outdoors in a grey hoodie, in front of a carved wooden totem"
-                loading="lazy"
-                decoding="async"
-                className="block aspect-[4/5] w-full max-w-[380px] rounded-md bg-surface-hover object-cover"
-              />
-            </picture>
-          </figure>
-        </Reveal>
-        <div className="flex min-w-0 flex-[8_1_420px] flex-col gap-7">
+    <div className="pt-[clamp(56px,7vw,96px)]">
+      <section
+        className="section-wrap border-t border-foreground/15 pt-[clamp(28px,3.5vw,44px)] pb-[clamp(88px,10vw,144px)]"
+        id="about"
+        aria-labelledby="about-title"
+      >
+        <div className="grid grid-cols-1 items-center gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
           <Reveal>
-            <p className="m-0 font-display text-[clamp(1.875rem,3.4vw,3.125rem)] leading-[1.08] font-medium tracking-[-0.035em] text-foreground">
-              When something works, I still want to know <span className="text-primary">why.</span>
-            </p>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <p className="m-0 max-w-[56ch] text-[17px] leading-[1.6] text-muted-foreground">
-              My Discord bot once went silent for everyone while the model was thinking: one HTTP request inside an
-              async function was blocking the event loop. A worker thread fixed it, and taught me code can look async
-              and still not be.
-            </p>
-          </Reveal>
-          <Reveal delay={0.14}>
-            {/* The About page is the next step, so it is the one button; the other two are plain links on one line. */}
-            <div className="mt-2 flex flex-col items-stretch gap-3">
-              <Button
-                asChild
-                className="h-12 rounded-full bg-foreground px-[22px] text-[15px] font-normal text-background hover:bg-primary-fill hover:text-primary-foreground"
-              >
-                <Link to="/about">
+            <div>
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-[13px] text-muted-foreground">03</span>
+                <h2
+                  id="about-title"
+                  className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[0.98] tracking-[-0.045em]"
+                >
+                  About
+                </h2>
+              </div>
+              <p className="mt-4 mb-0 max-w-[52ch] text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-text-body">
+                When something works, I still want to know <span className="text-primary">why.</span>
+              </p>
+              <p className="mt-6 mb-0 max-w-[40rem] text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.6] text-text-body">
+                I’m Shervin, a full-stack developer based in Vancouver. I value clear communication, honest progress
+                updates, and code a teammate can pick up.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link
+                  to="/about"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-[15px] font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                >
                   More about me <span aria-hidden="true">→</span>
                 </Link>
-              </Button>
-              <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0 text-[15px] max-[380px]:gap-x-4 max-[380px]:text-[14px]">
-                {links.map(({ to, label }) => (
-                  <li key={to}>
-                    <Link to={to} className={textLink}>
-                      {label}&nbsp;<span aria-hidden="true">→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                <Link to="/resume" className={textLink}>
+                  Read my resume
+                </Link>
+                <Link to="/how-its-built" className={textLink}>
+                  How this site is built
+                </Link>
+              </div>
             </div>
           </Reveal>
+          <Reveal delay={0.08}>
+            <figure className="m-0 flex justify-center min-[900px]:justify-end">
+              <picture>
+                <source type="image/avif" srcSet={srcSet('avif')} sizes={sizes} />
+                <source type="image/webp" srcSet={srcSet('webp')} sizes={sizes} />
+                <img
+                  src="/about/portrait-sunlit-480.jpg"
+                  srcSet={srcSet('jpg')}
+                  sizes={sizes}
+                  width={480}
+                  height={600}
+                  alt="Shervin Babaei in an olive long-sleeve shirt beside a lake on a sunny day, with trees and city buildings behind him"
+                  loading="lazy"
+                  decoding="async"
+                  className="block aspect-[4/5] w-full max-w-[400px] rounded-lg bg-surface-hover object-cover"
+                />
+              </picture>
+            </figure>
+          </Reveal>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }
 

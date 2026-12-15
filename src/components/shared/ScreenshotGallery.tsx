@@ -141,8 +141,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
                     wrapperProps={{ 'data-cursor': 'native' } as HTMLAttributes<HTMLDivElement>}
                   >
                     <div className="grid size-full place-items-center px-4 pt-4 pb-16 [&_img]:block [&_img]:max-h-full [&_img]:w-auto [&_img]:max-w-full [&_img]:rounded-md [&_img]:object-contain">
-                      {/* sizes is large on purpose, so the browser picks the full-size file to magnify, not the 480px copy. */}
-                      <ResponsiveImage src={shot.src} alt={shot.alt} sizes="3000px" priority />
+                      <ResponsiveImage src={shot.src} alt={shot.alt} sizes="100vw" priority fullResolution />
                     </div>
                   </TransformComponent>
                 </TransformWrapper>

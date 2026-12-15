@@ -7,12 +7,7 @@ import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
-// "Open to full-time roles · Vancouver or Toronto": short enough for one line on a phone.
-const roles = site.availability.roles.replace(' developer', '')
-const area = site.availability.area.replace(' and ', ' or ')
-const openTo = `Open to ${roles} · ${area}`
-// Until a start date is set in site.ts, roles start after graduation.
-const startDate = site.availability.from || site.graduation
+const availability = 'Vancouver-based · Open to relocation · Available May 2027'
 
 const profiles = [
   { label: 'GitHub', href: site.github },
@@ -72,7 +67,7 @@ function Hero() {
 
   return (
     <section className="relative print:mb-0" id="home" aria-labelledby="hero-title">
-      <div className="section-wrap grid grid-cols-1 gap-x-[clamp(32px,5vw,72px)] gap-y-[clamp(32px,4vw,56px)] pt-[clamp(28px,4.5vw,64px)] pb-[clamp(32px,4vw,56px)] min-[1060px]:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] min-[1060px]:items-center print:py-4">
+      <div className="hero-screen section-wrap grid grid-cols-1 content-center gap-x-[clamp(32px,5vw,72px)] gap-y-[clamp(32px,4vw,56px)] pt-[clamp(28px,4.5vw,64px)] pb-[clamp(32px,4vw,56px)] min-[1060px]:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] min-[1060px]:items-center print:py-4">
         <div>
           <p
             data-calm
@@ -83,7 +78,7 @@ function Hero() {
               aria-hidden="true"
               className="size-2 flex-none rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_20%,transparent)]"
             />
-            {openTo} · From {startDate}
+            {availability}
           </p>
           <div data-calm>
             <h1
@@ -140,7 +135,9 @@ function Hero() {
           data-theme="dark"
           className="overflow-hidden rounded-xl bg-[var(--ink-panel)] p-[clamp(20px,2.6vw,32px)] text-foreground print:hidden"
         >
-          <p className="m-0 font-mono text-[13px] tracking-[0.06em] text-muted-foreground uppercase">Recent proof</p>
+          <p className="m-0 font-mono text-[13px] tracking-[0.06em] text-muted-foreground uppercase">
+            A few things I’ve built
+          </p>
           <ul className="m-0 mt-3 grid list-none gap-0 p-0">
             {achievements.map(({ label, value, detail, to }) => (
               <li key={label} className="border-t border-foreground/15 first:border-t-0">

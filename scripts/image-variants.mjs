@@ -20,25 +20,36 @@ const images = {}
 /** The AVIF file name that sits beside a WebP file. */
 const toAvif = (file) => file.replace(/\.webp$/, '.avif')
 // The small copies this script writes end in -<width>.webp, so they are skipped as sources.
-const isCopy = (file) => /-(240|480|960)\.webp$/.test(file)
+const isCopy = (file) => /-(240|480|960|1080)\.webp$/.test(file)
 
 for (const file of readdirSync(dir).sort()) {
   if (!file.endsWith('.webp') || isCopy(file)) continue
   const { width, height } = await sharp(resolve(dir, file)).metadata()
   const entry = { width, height, avif: true, variants: [] }
   await sharp(resolve(dir, file))
-    .avif({ quality: 55, effort: 6 })
+    .avif({ quality: 73, effort: 4, chromaSubsampling: '4:4:4' })
     .toFile(resolve(dir, toAvif(file)))
   for (const target of width > NARROW_MAX ? WIDE : NARROW) {
     // Only make a copy when it saves real bytes (the original is over 25% wider).
     if (width <= target * 1.25) continue
     const copy = file.replace(/\.webp$/, `-${target}.webp`)
-    await sharp(resolve(dir, file)).resize({ width: target }).webp({ quality: 80 }).toFile(resolve(dir, copy))
     await sharp(resolve(dir, file))
       .resize({ width: target })
-      .avif({ quality: 55, effort: 6 })
+      .webp({ quality: 92, smartSubsample: true })
+      .toFile(resolve(dir, copy))
+    await sharp(resolve(dir, file))
+      .resize({ width: target })
+      .avif({ quality: 73, effort: 4, chromaSubsampling: '4:4:4' })
       .toFile(resolve(dir, toAvif(copy)))
     entry.variants.push({ src: `/projects/${copy}`, width: target })
+  }
+  // Serve this export only when the screenshot viewer opens.
+  if (width < 1080) {
+    const zoom = file.replace(/\.webp$/, '-1080.webp')
+    const image = sharp(resolve(dir, file)).resize({ width: 1080, kernel: 'lanczos3' })
+    await image.clone().webp({ quality: 88, smartSubsample: true }).toFile(resolve(dir, zoom))
+    await image.avif({ quality: 68, effort: 5, chromaSubsampling: '4:4:4' }).toFile(resolve(dir, toAvif(zoom)))
+    entry.zoomSrc = `/projects/${zoom}`
   }
   images[`/projects/${file}`] = entry
 }

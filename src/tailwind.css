@@ -302,6 +302,18 @@ html.lenis body {
   margin-inline: auto;
 }
 
+/* The home hero fills the screen below the header (and phone tab bar), so selected work starts on the next screen. */
+.hero-screen {
+  min-height: calc(100vh - var(--header-height) - var(--tab-bar-height));
+  min-height: calc(100dvh - var(--header-height) - var(--tab-bar-height));
+}
+
+@media print {
+  .hero-screen {
+    min-height: 0;
+  }
+}
+
 /* Vertical padding for a home-page section, and for the top level section of an inner page. */
 @utility section-y {
   padding-block: var(--space-section);

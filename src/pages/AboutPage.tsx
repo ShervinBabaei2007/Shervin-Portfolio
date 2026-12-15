@@ -2,8 +2,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bug,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
   Database,
   FlaskConical,
   GitBranch,
@@ -16,7 +15,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import QuickAnswers, { quickAnswerCount } from '@/components/about/QuickAnswers'
 import PageHero from '@/components/shared/PageHero'
@@ -31,22 +30,12 @@ import { toolkit } from '@/data/skills'
 import { portraitSrcSet } from '@/lib/portraits'
 import { cn } from '@/lib/utils'
 
-// public/about/portrait-*, all 4:5. Widths are the generated files, smallest first. `wideCrop` frames the head in the
-// 4:3 crop used under 900px, where each photo's face sits at a different height.
-const photos = [
-  {
-    name: 'portrait-c',
-    alt: 'Shervin Babaei in an olive zip hoodie on a rocky shoreline, with the water and the bay behind him',
-    widths: [480, 720],
-    wideCrop: 'max-[899px]:object-[50%_18%]',
-  },
-  {
-    name: 'portrait-a',
-    alt: 'Shervin Babaei outdoors in a grey hoodie, in front of a carved wooden totem',
-    widths: [320, 480],
-    wideCrop: 'max-[899px]:object-[50%_42%]',
-  },
-] as const
+// public/about portrait, 4:5. Widths are the generated files, smallest first.
+const portrait = {
+  name: 'portrait-sunlit',
+  widths: [320, 480, 720, 960, 1080],
+  alt: 'Shervin Babaei in an olive long-sleeve shirt beside a lake on a sunny day, with trees and city buildings behind him',
+} as const
 
 const tudoRepo = 'https://github.com/Tinabcit/IDSP-3380-Group-6'
 const skillmatchRepo = 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD'
@@ -207,118 +196,32 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const groupIcons: Record<(typeof toolkit.groups)[number]['id'], LucideIcon> = {
   frontend: PanelsTopLeft,
   backend: Layers,
-  data: Database,
+  databases: Database,
   engineering: FlaskConical,
 }
 
-const arrowButton =
-  'grid size-11 cursor-pointer place-items-center rounded-full border border-foreground/20 bg-transparent text-foreground transition-colors hover:border-foreground disabled:cursor-default disabled:opacity-35 disabled:hover:border-foreground/20'
-
-/** The photos as a carousel: swipe, scroll sideways, or use the arrows and dots, and each photo snaps into place. */
-function PortraitCarousel() {
-  const [active, setActive] = useState(0)
-  const track = useRef<HTMLDivElement>(null)
+/** The single portrait beside the introduction. Stacked under 900px, it leads the page in a wide crop. */
+function Portrait() {
   // The figure is at most 400px wide, and the page width minus its gutters on a phone.
   const sizes = '(min-width: 900px) 400px, calc(100vw - 32px)'
-  const show = (index: number) => {
-    const element = track.current
-    if (!element) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    element.scrollTo({ left: index * element.clientWidth, behavior: reduced ? 'auto' : 'smooth' })
-  }
-  // The photo nearest the start is the current one, however the visitor got there.
-  const onScroll = () => {
-    const element = track.current
-    if (element) setActive(Math.round(element.scrollLeft / element.clientWidth))
-  }
   return (
-    // Stacked under 900px, the carousel leads the page in a wide crop.
-    <figure
-      aria-roledescription="carousel"
-      aria-label="Photos of Shervin"
-      className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[899px]:order-first max-[899px]:max-w-none min-[900px]:justify-self-end"
-    >
-      <div
-        ref={track}
-        onScroll={onScroll}
-        role="region"
-        aria-label="Photos. Scrolls sideways."
-        // A scrollable area must be reachable by keyboard (WCAG 2.1.1); the arrow keys then move between photos.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
-        className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-md bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-[899px]:rounded-lg [&::-webkit-scrollbar]:hidden"
-      >
-        {photos.map((photo, index) => (
-          <div
-            key={photo.name}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${photos.length}`}
-            className="w-full flex-none snap-center snap-always"
-          >
-            <picture>
-              <source type="image/avif" srcSet={portraitSrcSet(photo.name, photo.widths, 'avif')} sizes={sizes} />
-              <source type="image/webp" srcSet={portraitSrcSet(photo.name, photo.widths, 'webp')} sizes={sizes} />
-              <img
-                src={`/about/${photo.name}-${photo.widths[1]}.jpg`}
-                srcSet={portraitSrcSet(photo.name, photo.widths, 'jpg')}
-                sizes={sizes}
-                width={photo.widths[1]}
-                height={photo.widths[1] * 1.25}
-                alt={photo.alt}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                loading={index === 0 ? undefined : 'lazy'}
-                decoding="async"
-                draggable={false}
-                className={cn(
-                  'block aspect-[4/5] w-full object-cover select-none max-[899px]:aspect-[4/3]',
-                  photo.wideCrop,
-                )}
-              />
-            </picture>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div role="group" aria-label="Choose a photo" className="flex">
-          {photos.map((photo, index) => (
-            <button
-              key={photo.name}
-              type="button"
-              aria-label={`Photo ${index + 1}`}
-              aria-current={index === active ? 'true' : undefined}
-              onClick={() => show(index)}
-              className="group grid h-11 min-w-8 cursor-pointer place-items-center border-0 bg-transparent p-0"
-            >
-              {/* The current photo's dot stretches into a bar; the button around it stays touch-sized. */}
-              <span
-                aria-hidden="true"
-                className="block h-2 w-2 rounded-full bg-foreground/25 transition-[width,background-color] duration-300 group-hover:bg-foreground/50 group-aria-[current=true]:w-6 group-aria-[current=true]:bg-foreground"
-              />
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            aria-label="Previous photo"
-            disabled={active === 0}
-            onClick={() => show(active - 1)}
-            className={arrowButton}
-          >
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next photo"
-            disabled={active === photos.length - 1}
-            onClick={() => show(active + 1)}
-            className={arrowButton}
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+    <figure className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[899px]:order-first max-[899px]:max-w-none min-[900px]:justify-self-end">
+      <picture>
+        <source type="image/avif" srcSet={portraitSrcSet(portrait.name, portrait.widths, 'avif')} sizes={sizes} />
+        <source type="image/webp" srcSet={portraitSrcSet(portrait.name, portrait.widths, 'webp')} sizes={sizes} />
+        <img
+          src={`/about/${portrait.name}-480.jpg`}
+          srcSet={portraitSrcSet(portrait.name, portrait.widths, 'jpg')}
+          sizes={sizes}
+          width={480}
+          height={600}
+          alt={portrait.alt}
+          fetchPriority="high"
+          decoding="async"
+          draggable={false}
+          className="block aspect-[4/5] w-full rounded-lg bg-surface-hover object-cover select-none max-[899px]:aspect-[4/3] max-[899px]:object-[50%_15%]"
+        />
+      </picture>
     </figure>
   )
 }
@@ -392,7 +295,7 @@ function AboutPage() {
         size="medium"
         title="When something works, I still want to know why."
         lead={`I'm Shervin, a full-stack developer based in ${site.availability.home} with a curiosity for what happens beneath the interface.`}
-        aside={<PortraitCarousel />}
+        aside={<Portrait />}
       >
         <div className="mt-5 grid max-w-[64ch] gap-4 text-base leading-[1.65] text-text-body [&_p]:m-0">
           <p>
@@ -543,42 +446,7 @@ function AboutPage() {
           aside="Every tool here is used in a project or a public repository."
         />
         <div className="grid gap-4">
-          {/* The core stack leads on its own dark card, so it reads as the answer to "what do you work in?". */}
-          <Reveal>
-            <Card
-              data-theme="dark"
-              className="gap-5 border-transparent bg-[var(--ink-panel)] py-[clamp(22px,2.6vw,32px)] text-foreground shadow-[0_24px_48px_-32px_var(--color-shadow)]"
-            >
-              <CardHeader className="flex flex-wrap items-start gap-4 px-[clamp(20px,2.6vw,32px)]">
-                <span className="grid size-11 flex-none place-items-center rounded-lg bg-primary-fill text-primary-foreground">
-                  <Layers size={20} aria-hidden="true" />
-                </span>
-                <div className="grid min-w-0 gap-1">
-                  <CardTitle>
-                    <h3 className="m-0 text-[clamp(1.25rem,1.8vw,1.5rem)] tracking-[-0.025em]">{toolkit.core.title}</h3>
-                  </CardTitle>
-                  <CardDescription className="text-[15px] text-muted-foreground">
-                    {toolkit.core.summary}
-                  </CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent className="px-[clamp(20px,2.6vw,32px)]">
-                <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                  {toolkit.core.items.map((tool) => (
-                    <li key={tool}>
-                      <Badge
-                        variant="outline"
-                        className="h-10 rounded-lg border-foreground/20 bg-foreground/[0.06] px-4 text-[15px] font-medium"
-                      >
-                        {tool}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          </Reveal>
-          <div className="grid gap-4 min-[900px]:grid-cols-3">
+          <div className="grid gap-4 min-[620px]:grid-cols-2 min-[1100px]:grid-cols-4">
             {toolkit.groups.map((group, index) => {
               const { id, title, summary, items } = group
               const Icon = groupIcons[id]
@@ -605,6 +473,38 @@ function AboutPage() {
               )
             })}
           </div>
+          <details className="group rounded-xl border border-foreground/15 bg-surface">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 text-left transition-colors hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">
+                <span className="block font-display text-[18px] font-semibold tracking-[-0.02em] text-foreground">
+                  Additional technologies
+                </span>
+                <span className="mt-0.5 block text-[14px] leading-snug text-muted-foreground">
+                  More tools I have used in projects and public repositories.
+                </span>
+              </span>
+              <span className="flex flex-none items-center gap-2 font-mono text-[13px] text-muted-foreground">
+                Show
+                <ChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </span>
+            </summary>
+            <div className="grid gap-5 border-t border-foreground/15 p-5">
+              {toolkit.additional.map(({ title, items }) => (
+                <div key={title}>
+                  <h4 className="m-0 font-mono text-[13px] font-normal tracking-normal text-muted-foreground">
+                    {title}
+                  </h4>
+                  <div className="mt-3">
+                    <ToolBadges items={items} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
         </div>
       </section>
 

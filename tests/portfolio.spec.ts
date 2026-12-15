@@ -50,8 +50,7 @@ test('hero states the role, location and availability, then leads to the work wi
   await expect(page.locator('#hero-title + p')).toContainText('Full-stack developer')
   await expect(page.locator('#hero-title + p')).toContainText('Vancouver')
   const home = page.locator('#home')
-  await expect(home).toContainText('Vancouver or Toronto')
-  await expect(home).toContainText('From May 2027')
+  await expect(home).toContainText('Vancouver-based · Open to relocation · Available May 2027')
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#work')
   await expect(home).not.toContainText('shervinb22')
@@ -68,7 +67,7 @@ test('hero states the role, location and availability, then leads to the work wi
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeVisible()
   // Three linked achievements replace the dense metrics strip.
-  await expect(home).toContainText('Recent proof')
+  await expect(home).toContainText('A few things I’ve built')
   await expect(home.locator('a[href="/work/traceback"]').first()).toBeVisible()
   await expect(home.locator('a[href="/work/tu-do"]').first()).toBeVisible()
   await expect(home.locator('a[href="/work/gitscribe"]').first()).toBeVisible()
@@ -77,9 +76,13 @@ test('hero states the role, location and availability, then leads to the work wi
   await expect(home.getByRole('link', { name: /Hackathon/ })).toHaveAttribute('href', '/work/gitscribe')
   await expect(home).not.toContainText('automated tests')
   await expect(home).not.toContainText('benchmark cases')
-  // The hero is tightened, so selected work starts in the first screen or just below it.
+  // The hero fills the first screen, so selected work starts on the next one and appears after the call to action.
+  const viewport = page.viewportSize()!
+  const heroBox = (await home.boundingBox())!
+  expect(heroBox.height).toBeGreaterThanOrEqual(viewport.height - 64 - 1)
+  expect(heroBox.y + heroBox.height).toBeGreaterThanOrEqual(viewport.height - 1)
   const work = (await page.locator('#work').boundingBox())!
-  expect(work.y).toBeLessThan(760)
+  expect(work.y).toBeGreaterThanOrEqual(viewport.height - 1)
 })
 
 test('the homepage work call to action moves focus to the Selected work heading and the next Tab reaches its first link', async ({
@@ -106,7 +109,7 @@ test('on a phone the hero leads with availability, stacks its actions, and keeps
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const home = page.locator('#home')
-  await expect(home.getByText(/Open to full-time roles · Vancouver or Toronto/)).toBeVisible()
+  await expect(home.getByText(/Vancouver-based · Open to relocation · Available May 2027/)).toBeVisible()
   const work = await home.getByRole('link', { name: /View selected work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Resume (PDF)', exact: true }).boundingBox()
   expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
@@ -198,9 +201,11 @@ test('home features Traceback, Tu-Do and SignalDesk, and links to every project'
       `/work/${project.slug}`,
     )
   await expect(page.locator('#work').getByRole('link', { name: /source code on GitHub/ })).toHaveCount(1)
-  // The home page shows two articles and no lab embed.
+  // The home page shows two articles and no lab embed. The About preview does not repeat the Discord story.
   await expect(page.locator('#writeups li')).toHaveCount(2)
   await expect(page.locator('#lab')).toHaveCount(0)
+  await expect(page.locator('#about')).not.toContainText('Discord bot')
+  await expect(page.locator('#about')).toContainText('clear communication, honest progress updates')
   // Each card shows its main tools and opens the live app and the code in one click.
   const first = page.locator('#work').getByRole('list', { name: `${flagshipProjects[0].name} main tools` })
   await expect(first.getByRole('listitem')).toHaveCount(Math.min(4, flagshipProjects[0].mainStack.length))
@@ -216,6 +221,54 @@ test('home features Traceback, Tu-Do and SignalDesk, and links to every project'
   await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
   for (const project of moreProjects)
     await expect(page.locator(`a[href="/work/${project.slug}"]`).first()).toBeVisible()
+})
+
+test('the home About band shows 03 About, the summary, and three actions on one row', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const about = page.locator('#about')
+  await expect(about).toContainText('03')
+  await expect(about.getByRole('heading', { level: 2, name: 'About' })).toBeVisible()
+  await expect(about).toContainText('When something works, I still want to know why.')
+  await expect(about).toContainText('I’m Shervin, a full-stack developer based in Vancouver.')
+  const headingStyles = await page.evaluate(() =>
+    ['work-title', 'writeups-title', 'about-title'].map((id) => {
+      const style = window.getComputedStyle(document.getElementById(id)!)
+      return { fontFamily: style.fontFamily, fontSize: style.fontSize }
+    }),
+  )
+  expect(headingStyles[0]).toEqual(headingStyles[1])
+  expect(headingStyles[2]).toEqual(headingStyles[1])
+  await expect(about).not.toContainText('résumé')
+  const actions = [
+    about.getByRole('link', { name: 'More about me' }),
+    about.getByRole('link', { name: 'Read my resume' }),
+    about.getByRole('link', { name: 'How this site is built' }),
+  ]
+  const boxes = await Promise.all(actions.map((action) => action.boundingBox()))
+  for (const box of boxes) expect(box).not.toBeNull()
+  expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThan(4)
+  expect(Math.abs(boxes[1]!.y - boxes[2]!.y)).toBeLessThan(4)
+  await expect(actions[0]).toHaveAttribute('href', '/about')
+  await expect(actions[1]).toHaveAttribute('href', '/resume')
+  await expect(actions[2]).toHaveAttribute('href', '/how-its-built')
+})
+
+test('the home AI workflow band pairs the workflow links with one release-review example', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#ai-workflow-intro')
+  await expect(section.getByRole('heading', { level: 2, name: 'How I build with AI' })).toBeVisible()
+  await expect(section).toContainText('I define the requirements, review changes, and verify what ships.')
+  await expect(section).toContainText('I use AI to explore ideas and implement scoped tasks.')
+  await expect(section.getByRole('link', { name: 'Explore my workflow' })).toHaveAttribute('href', '/ai-workflow')
+  await expect(section.getByRole('link', { name: 'Documentation explorer' })).toHaveAttribute(
+    'href',
+    '/ai-workflow#explorer',
+  )
+  const card = section.getByRole('complementary', { name: 'Release review example' })
+  await expect(card).toContainText('Traceback · Release review')
+  await expect(card.getByRole('heading', { level: 3, name: 'I caught three gaps before release.' })).toBeVisible()
+  await expect(card.getByRole('link', { name: 'See what I found' })).toHaveAttribute('href', '/ai-workflow#corrections')
 })
 
 test('on a phone the About page leads with the photo and keeps the long lists short', async ({ page }) => {
@@ -300,29 +353,23 @@ test('the About page tells the story, lists the tools, and answers employer ques
   await expect(pulls.first()).toContainText('Crawlee #4163')
   await expect(pulls.first().getByRole('link')).toHaveAttribute('href', 'https://github.com/apify/crawlee/pull/4163')
   await expect(pulls.nth(3)).toBeHidden()
-  // The core stack leads, then one card per group: Frontend, Backend, Data and Engineering.
-  await expect(page.locator('#tools h3')).toHaveText(['Core stack', 'Frontend', 'Backend', 'Data', 'Engineering'])
-  await expect(page.locator('#tools li').first()).toHaveText('TypeScript')
-  const engineering = page.locator('#tools [data-slot="card"]').last()
-  await expect(engineering.getByText('Claude Code', { exact: true })).toBeVisible()
-  await expect(page.locator('#tools [data-slot="card"]').nth(1)).not.toContainText('Claude Code')
+  // Four priority groups lead; the rest of the tool list sits behind a disclosure.
+  const tools = page.locator('#tools')
+  await expect(tools.locator('h3')).toHaveText(['Frontend', 'Backend', 'Databases', 'Engineering'])
+  await expect(tools.locator('li').first()).toHaveText('React')
+  await expect(tools.getByText('Claude Code', { exact: true })).toBeHidden()
+  await tools.locator('summary').click()
+  await expect(tools.getByText('Claude Code', { exact: true })).toBeVisible()
+  await expect(tools.locator('h4')).toHaveText(['Frontend', 'Backend and data', 'Delivery and AI'])
+  await expect(tools.locator('[data-slot="card"]').nth(1)).not.toContainText('Claude Code')
   await expect(page.locator('#connect')).toHaveCount(0)
   await hydrated(page)
-  // Two photos, and the one in the red polo is not among them.
-  // They sit in a carousel: the dots, the arrows and scrolling sideways all move between them.
-  const photos = page.getByRole('group', { name: 'Choose a photo' }).getByRole('button')
-  await expect(photos).toHaveCount(2)
+  // One portrait, and the one in the red polo is not on the page.
+  const heroPhoto = hero.locator('figure img')
+  await expect(heroPhoto).toHaveCount(1)
+  await expect(heroPhoto).toBeVisible()
   await expect(page.locator('img[alt*="red polo"]')).toHaveCount(0)
-  await expect(photos.nth(0)).toHaveAttribute('aria-current', 'true')
-  await expect(page.getByRole('button', { name: 'Previous photo' })).toBeDisabled()
-  await page.getByRole('button', { name: 'Next photo' }).click()
-  await expect(photos.nth(1)).toHaveAttribute('aria-current', 'true')
-  await expect(page.getByRole('button', { name: 'Next photo' })).toBeDisabled()
-  await photos.nth(0).click()
-  await expect(photos.nth(0)).toHaveAttribute('aria-current', 'true')
-  const track = page.getByRole('region', { name: 'Photos. Scrolls sideways.' })
-  await track.evaluate((element) => element.scrollTo({ left: element.clientWidth }))
-  await expect(photos.nth(1)).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('button', { name: 'Next photo' })).toHaveCount(0)
   // Eight questions, none open until asked, and opening one closes the other.
   const questions = page.locator('#quick-answers').getByRole('button', { expanded: false })
   await expect(questions).toHaveCount(8)
@@ -369,8 +416,16 @@ test('on a touch phone the desktop-only features are gone and long pages start w
 test('home lists two writeups and links to all of them', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#writeups li')).toHaveCount(2)
-  await expect(page.locator('#writeups')).toContainText('SkillMatch')
-  await expect(page.locator('#writeups')).toContainText('Discord AI Bridge')
+  const writing = page.locator('#writeups')
+  await expect(writing.getByRole('heading', { level: 2, name: 'Writing' })).toBeVisible()
+  await expect(writing).toContainText('What broke, why it happened, and what I changed.')
+  // The two cards: a verified race-condition fix and the flagship Traceback AI writeup.
+  const cards = writing.locator('li a[href^="/writeups/"]')
+  await expect(cards).toHaveCount(2)
+  await expect(cards.nth(0)).toContainText('SkillMatch')
+  await expect(cards.nth(1)).toContainText('Traceback')
+  await expect(cards.nth(1)).toContainText('Engineering with AI: Beyond Code Generation')
+  await expect(cards.nth(1)).toHaveAttribute('href', '/writeups/engineering-with-ai-beyond-code-generation')
   await page.getByRole('link', { name: `All ${notes.length} writeups` }).click()
   await expect(page).toHaveURL(/\/writeups$/)
 })
@@ -462,12 +517,20 @@ test('the lab is its own page and reachable from the footer', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: 'Rate-limiter lab' })).toBeVisible()
   await expect(page.locator('[data-limiter-demo]')).toBeVisible()
   await expect(page.locator('main')).toContainText('10 requests per 10-second window')
+  // The lab explains its scaled-down budget once, and does not call 10 requests ThinkBoard's shipped budget.
+  await expect(page.locator('[data-limiter-demo]')).not.toContainText('budget of 10 requests')
+  await expect(page.locator('[data-limiter-demo]')).toContainText('This demo scales it to 10 requests per window')
 })
 
-test('case study opens with actions and jump links to its sections', async ({ page }) => {
+test('case study opens with actions and one contents list to its sections', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/work/skillmatch')
   const live = page.getByRole('link', { name: 'Live project' })
   await expect(live).toHaveAttribute('href', 'https://skillmatch-web.vercel.app/')
+  // There is no second "Jump to" row beside the contents list in the left rail.
+  await expect(page.getByText('Jump to')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Case study sections' })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(1)
   await page.waitForLoadState('networkidle')
   await page
     .getByRole('navigation', { name: 'On this page' })
@@ -1174,22 +1237,23 @@ test('rate-limiter lab: manual clock advances a window and responses persist unt
     .toBe(JSON.stringify({ mode: 'shared', history: [] }))
 })
 
-test('every case study states its limits before the actions and opens with a worked example', async ({ page }) => {
+test('every case study places its limits with the outcome and opens with a worked example', async ({ page }) => {
   for (const project of projects) {
     expect(project.limits?.length, project.slug).toBeGreaterThan(0)
     expect(project.example?.steps.length, project.slug).toBeGreaterThan(0)
   }
   await page.goto('/work/traceback')
-  const before = page.getByText('Before you open it')
-  await expect(before).toBeVisible()
-  await expect(page.locator('main')).toContainText('pre-generated analyses')
-  const limits = (await before.locator('xpath=ancestor::div[1]').boundingBox())!
+  await expect(page.getByText('Before you open it')).toHaveCount(0)
+  const outcome = page.locator('#outcome')
+  await expect(outcome.getByRole('heading', { name: 'Known limitations' })).toBeVisible()
+  await expect(outcome).toContainText('pre-generated analyses')
   const actions = (await page
     .locator('main header a')
     .filter({ hasText: /Try the demo|Live project|Source code/ })
     .first()
     .boundingBox())!
-  expect(limits.y + limits.height).toBeLessThanOrEqual(actions.y + 4)
+  const limits = (await outcome.getByRole('heading', { name: 'Known limitations' }).boundingBox())!
+  expect(actions.y).toBeLessThan(limits.y)
   const example = page.locator('[data-example]')
   await expect(example.getByRole('heading', { name: 'One error in, one explanation out' })).toBeVisible()
   await expect(example.locator('ol li')).toHaveCount(4)
@@ -1629,9 +1693,7 @@ test('reduced motion: no infinite animations keep running on the home page', asy
   expect(running).toEqual([])
 })
 
-test('projects page shows the flagships as cards, more and earlier projects as compact rows, and filters by metadata', async ({
-  page,
-}) => {
+test('projects page shows every project as a picture-first card and filters by metadata', async ({ page }) => {
   await page.goto('/projects')
   await hydrated(page)
   // Every project is on the page once.
@@ -1650,12 +1712,12 @@ test('projects page shows the flagships as cards, more and earlier projects as c
       'href',
       `/work/${project.slug}`,
     )
-    await expect(more).toContainText(project.worthALook!)
+    await expect(more).toContainText(project.tagline)
   }
   await expect(more).toContainText('Hackathon · Mar 2026 · Top 6 of 36')
   const earlier = page.getByRole('region', { name: /Earlier projects/ })
   for (const project of earlierProjects)
-    await expect(earlier.getByRole('link', { name: new RegExp(project.name) })).toHaveAttribute(
+    await expect(earlier.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
       'href',
       `/work/${project.slug}`,
     )
@@ -1670,23 +1732,36 @@ test('projects page shows the flagships as cards, more and earlier projects as c
     /Experiments 6/,
   ])
   const count = page.getByRole('status').filter({ hasText: 'Showing' })
-  await expect(count).toContainText('Showing 15 of 15 projects')
+  // With no filter active, the count stays available to screen readers but takes no visible space.
+  await expect(count).toContainText('Showing all 15 projects.')
+  await expect(count).toHaveClass(/sr-only/)
   await filters.getByRole('button', { name: /Full-stack/ }).click()
-  await expect(count).toContainText('Showing 7 of 15 projects')
+  await expect(count).toContainText('Showing 7 of 15 projects in full-stack.')
+  await expect(count).not.toHaveClass(/sr-only/)
   await filters.getByRole('button', { name: /Developer tools/ }).click()
-  await expect(count).toContainText('Showing 5 of 15 projects')
+  await expect(count).toContainText('Showing 5 of 15 projects in developer tools.')
   await filters.getByRole('button', { name: /Team projects/ }).click()
-  await expect(count).toContainText('Showing 4 of 15 projects')
+  await expect(count).toContainText('Showing 4 of 15 projects in team projects.')
   await expect(page.locator('[data-project-card]')).toHaveCount(4)
   await expect(page.locator('[data-project-card]').filter({ hasText: 'Tu-Do' })).toBeVisible()
   await expect(page.locator('[data-project-card]').filter({ hasText: 'Traceback' })).toHaveCount(0)
   await page.getByRole('button', { name: /Reset/ }).click()
   await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
-  // The lead project is identifiable before its screenshot on the page.
+  await expect(count).toHaveClass(/sr-only/)
+  // Every card follows the same order: screenshot, name, role and date, summary, tools, links.
   const lead = page.locator('[data-project-card]').filter({ hasText: featuredProject.name }).first()
-  expect((await lead.getByRole('heading', { name: featuredProject.name }).boundingBox())!.y).toBeLessThan(
-    (await lead.locator('img').first().boundingBox())!.y,
-  )
+  const top = async (locator: ReturnType<typeof lead.locator>) => (await locator.boundingBox())!.y
+  const image = lead.locator('img').first()
+  const heading = lead.getByRole('heading', { name: featuredProject.name })
+  const meta = lead.locator('p.font-mono').first()
+  const tagline = lead.getByText(featuredProject.tagline, { exact: true })
+  const tools = lead.getByRole('list', { name: `${featuredProject.name} main tools` })
+  const link = lead.getByRole('link', { name: `${featuredProject.name} case study` })
+  expect(await top(image)).toBeLessThan(await top(heading))
+  expect(await top(heading)).toBeLessThan(await top(meta))
+  expect(await top(meta)).toBeLessThan(await top(tagline))
+  expect(await top(tagline)).toBeLessThan(await top(tools))
+  expect(await top(tools)).toBeLessThan(await top(link))
 })
 
 test('on a phone the projects page filters and keeps every project card inside the screen', async ({ page }) => {
@@ -1695,9 +1770,11 @@ test('on a phone the projects page filters and keeps every project card inside t
   await hydrated(page)
   const filters = page.getByRole('group', { name: 'Filter projects' })
   await filters.getByRole('button', { name: /Experiments/ }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText('Showing 6 of 15 projects')
+  const count = page.getByRole('status').filter({ hasText: 'Showing' })
+  await expect(count).toContainText('Showing 6 of 15 projects in experiments.')
   await expect(page.getByRole('link', { name: `${earlierProjects[0].name} case study` })).toBeVisible()
   await filters.getByRole('button', { name: /All/ }).click()
+  await expect(count).toHaveClass(/sr-only/)
   await expect(page.getByRole('heading', { name: featuredProject.name })).toBeVisible()
 })
 
@@ -2112,7 +2189,7 @@ test('an unknown case study or writeup shows the 404 page inside the site shell'
 test('Back returns to where you were on the previous page', async ({ page }) => {
   await page.goto('/projects')
   await hydrated(page)
-  const link = page.locator('main').getByRole('link', { name: /^Tic-Tac-Toe Minimax AI/ })
+  const link = page.locator('main').getByRole('link', { name: 'Tic-Tac-Toe Minimax AI case study' })
   await link.scrollIntoViewIfNeeded()
   const before = await page.evaluate(() => window.scrollY)
   expect(before).toBeGreaterThan(400)

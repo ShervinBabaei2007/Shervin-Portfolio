@@ -53,6 +53,24 @@ test('the AI Workflow page is reachable from the desktop nav, mobile tab bar, ph
   await expect(page).toHaveURL(/\/ai-workflow$/)
 })
 
+test('the AI Workflow page opens with the short introduction and five sections', async ({ page }) => {
+  await page.goto('/ai-workflow')
+  await expect(page.locator('#ai-workflow-title + p')).toHaveText(
+    'I use AI to explore solutions, accelerate development and investigate bugs. I define the requirements, review changes and verify what ships.',
+  )
+  const tabs = page.getByRole('navigation', { name: 'AI workflow sections' }).getByRole('link')
+  await expect(tabs).toHaveText([
+    'Overview',
+    'Engineering judgement',
+    'Verification',
+    'Project examples',
+    'Technical documentation',
+  ])
+  await expect(page.locator('#corrections details')).toHaveCount(3)
+  await expect(page.locator('#projects [data-slot="card"]')).toHaveCount(2)
+  await expect(page.locator('#explorer details').first()).not.toHaveAttribute('open', '')
+})
+
 test('the AI Workflow page is prerendered with metadata, structured data, and a sitemap entry', async ({ request }) => {
   const html = await (await request.get('/ai-workflow')).text()
   expect(html).toMatch(/<h1[^>]*id="ai-workflow-title"[^>]*>How I Build with AI<\/h1>/)
@@ -69,6 +87,7 @@ test('the workflow stages switch, and every stage keeps its panel in the DOM', a
   await page.goto('/ai-workflow')
   await hydrated(page)
   const workflow = page.locator('#workflow')
+  await workflow.locator('summary').first().click()
   const stages = workflow.locator('button[aria-pressed]')
   expect(await stages.count()).toBe(9)
   await expect(stages.first()).toHaveAttribute('aria-pressed', 'true')
@@ -89,7 +108,8 @@ test('the repository explorer reads reviewed excerpts, switches files, and copie
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/ai-workflow')
   await hydrated(page)
-  const explorer = page.locator('#explorer')
+  const explorer = page.locator('#documentation-explorer')
+  await explorer.locator('summary').first().click()
   const projects = explorer.getByRole('group', { name: 'Project' })
   expect(await projects.getByRole('button').count()).toBeGreaterThan(1)
   const files = explorer.getByRole('navigation', { name: /repository files$/ })
@@ -121,6 +141,7 @@ test('skills expand and copy, and the agent filter hides optional agents', async
   await page.goto('/ai-workflow')
   await hydrated(page)
   const section = page.locator('#skills-and-agents')
+  await section.locator('summary').first().click()
   const skill = section.getByRole('button', { name: 'Inspect original skill file' }).first()
   await skill.click()
   await expect(section.getByRole('button', { name: 'Hide original skill file' }).first()).toBeVisible()

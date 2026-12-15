@@ -48,10 +48,10 @@ function CaseFields({
  * Documented cases where AI-assisted work needed investigation, correction, or rejection. Each case stays closed
  * until opened and keeps the full timeline in the prerendered HTML inside a native <details> card.
  */
-function FailureCaseStudies() {
+function FailureCaseStudies({ cases = correctionCases }: { cases?: CorrectionCase[] }) {
   return (
     <ol className="mt-8 grid list-none gap-4 p-0">
-      {correctionCases.map((item, index) => (
+      {cases.map((item, index) => (
         <li key={item.id}>
           <details className="group overflow-hidden rounded-xl border border-foreground/15 bg-surface transition-colors open:bg-card hover:border-foreground/30 hover:bg-surface-hover open:hover:border-foreground/15 open:hover:bg-card">
             <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-start justify-between gap-3 p-4 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[560px]:gap-4 min-[560px]:p-5 [&::-webkit-details-marker]:hidden">

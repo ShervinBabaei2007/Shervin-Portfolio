@@ -53,7 +53,8 @@
         "src": "/projects/linklocker-sign-in-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/linklocker-sign-in-1080.webp"
   },
   "/projects/nga-applications.webp": {
     "width": 1600,
@@ -124,7 +125,8 @@
         "src": "/projects/nga-mobile-applications-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/nga-mobile-applications-1080.webp"
   },
   "/projects/nga-mobile-overview.webp": {
     "width": 600,
@@ -135,7 +137,8 @@
         "src": "/projects/nga-mobile-overview-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/nga-mobile-overview-1080.webp"
   },
   "/projects/nga-overview.webp": {
     "width": 1600,
@@ -176,7 +179,8 @@
         "src": "/projects/signaldesk-brief-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/signaldesk-brief-1080.webp"
   },
   "/projects/signaldesk-dashboard.webp": {
     "width": 1228,
@@ -202,7 +206,8 @@
         "src": "/projects/signaldesk-differ-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/signaldesk-differ-1080.webp"
   },
   "/projects/signaldesk-landing.webp": {
     "width": 1552,
@@ -228,7 +233,8 @@
         "src": "/projects/signaldesk-mobile-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/signaldesk-mobile-1080.webp"
   },
   "/projects/signaldesk-reader.webp": {
     "width": 1552,
@@ -269,7 +275,8 @@
         "src": "/projects/skillmatch-dashboard-card-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/skillmatch-dashboard-card-1080.webp"
   },
   "/projects/skillmatch-dashboard.webp": {
     "width": 477,
@@ -280,7 +287,8 @@
         "src": "/projects/skillmatch-dashboard-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/skillmatch-dashboard-1080.webp"
   },
   "/projects/skillmatch-registration.webp": {
     "width": 304,
@@ -291,7 +299,8 @@
         "src": "/projects/skillmatch-registration-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/skillmatch-registration-1080.webp"
   },
   "/projects/skillmatch-workshop-details.webp": {
     "width": 403,
@@ -302,7 +311,8 @@
         "src": "/projects/skillmatch-workshop-details-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/skillmatch-workshop-details-1080.webp"
   },
   "/projects/thinkboard-screen-1.webp": {
     "width": 1000,
@@ -313,7 +323,8 @@
         "src": "/projects/thinkboard-screen-1-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/thinkboard-screen-1-1080.webp"
   },
   "/projects/thinkboard-screen-2.webp": {
     "width": 1000,
@@ -324,7 +335,8 @@
         "src": "/projects/thinkboard-screen-2-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/thinkboard-screen-2-1080.webp"
   },
   "/projects/thinkboard-screen-3.webp": {
     "width": 1000,
@@ -335,7 +347,8 @@
         "src": "/projects/thinkboard-screen-3-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/thinkboard-screen-3-1080.webp"
   },
   "/projects/thinkboard-screen-4.webp": {
     "width": 1000,
@@ -346,7 +359,8 @@
         "src": "/projects/thinkboard-screen-4-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/thinkboard-screen-4-1080.webp"
   },
   "/projects/traceback-analysis.webp": {
     "width": 1440,
@@ -417,7 +431,8 @@
         "src": "/projects/traceback-landing-narrow-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/traceback-landing-narrow-1080.webp"
   },
   "/projects/traceback-landing.webp": {
     "width": 1440,
@@ -443,7 +458,8 @@
         "src": "/projects/traceback-practice-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/traceback-practice-1080.webp"
   },
   "/projects/traceback-vscode.webp": {
     "width": 340,
@@ -454,7 +470,8 @@
         "src": "/projects/traceback-vscode-240.webp",
         "width": 240
       }
-    ]
+    ],
+    "zoomSrc": "/projects/traceback-vscode-1080.webp"
   },
   "/projects/tu-do-calendar-day.webp": {
     "width": 784,
@@ -465,7 +482,8 @@
         "src": "/projects/tu-do-calendar-day-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/tu-do-calendar-day-1080.webp"
   },
   "/projects/tu-do-calendar.webp": {
     "width": 2168,
@@ -521,7 +539,8 @@
         "src": "/projects/tu-do-review-card-narrow-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/tu-do-review-card-narrow-1080.webp"
   },
   "/projects/tu-do-review-card.webp": {
     "width": 1040,
@@ -532,7 +551,8 @@
         "src": "/projects/tu-do-review-card-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/tu-do-review-card-1080.webp"
   },
   "/projects/tu-do-review-narrow.webp": {
     "width": 1020,
@@ -543,7 +563,8 @@
         "src": "/projects/tu-do-review-narrow-480.webp",
         "width": 480
       }
-    ]
+    ],
+    "zoomSrc": "/projects/tu-do-review-narrow-1080.webp"
   },
   "/projects/tu-do-review-step.webp": {
     "width": 1800,

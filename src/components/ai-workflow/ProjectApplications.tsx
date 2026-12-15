@@ -5,11 +5,12 @@ import { findProject } from '@/data/projects'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
-/** Six real project applications with clearly marked links to case studies, writeups, repositories, and pull requests. */
+/** Traceback and Tu-Do: the two main project examples, with links to case studies, writeups and code. */
 function ProjectApplications() {
+  const examples = projectApplications.filter(({ slug }) => ['traceback', 'tu-do'].includes(slug))
   return (
     <ul className="m-0 mt-8 grid list-none gap-4 p-0 min-[820px]:grid-cols-2">
-      {projectApplications.map((application) => {
+      {examples.map((application) => {
         const project = findProject(application.slug)
         const repo = project?.github ?? project?.teamRepo
         const external = !application.extra.href.startsWith('/')

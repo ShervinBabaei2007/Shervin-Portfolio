@@ -10,11 +10,13 @@ type SectionHeadingProps = {
   title: ReactNode
   /** A short supporting line, at the right of the heading on wide screens and under it on narrow ones. */
   aside?: ReactNode
+  /** Use the same display size as the Writing section on the home page. */
+  large?: boolean
   className?: string
 }
 
 /** The small mono number, the heading and a rule under both, which open every home-page section. */
-function SectionHeading({ id, number, title, aside, className }: SectionHeadingProps) {
+function SectionHeading({ id, number, title, aside, large = false, className }: SectionHeadingProps) {
   return (
     <Reveal>
       <div
@@ -25,7 +27,15 @@ function SectionHeading({ id, number, title, aside, className }: SectionHeadingP
       >
         <div className="flex items-baseline gap-4">
           <span className="font-mono text-[13px] text-muted-foreground">{number}</span>
-          <h2 id={id} className="m-0 text-[clamp(1.875rem,3.2vw,3rem)] leading-none tracking-[-0.04em]">
+          <h2
+            id={id}
+            className={cn(
+              'm-0 tracking-[-0.045em]',
+              large
+                ? 'text-[clamp(2.75rem,5.2vw,4rem)] leading-[0.98]'
+                : 'text-[clamp(1.875rem,3.2vw,3rem)] leading-none tracking-[-0.04em]',
+            )}
+          >
             {title}
           </h2>
         </div>

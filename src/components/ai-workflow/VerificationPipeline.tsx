@@ -94,8 +94,23 @@ function VerificationPipeline() {
         </ol>
       </div>
 
-      <Card className="gap-0 overflow-hidden border-foreground/15 bg-card py-0 shadow-none">
-        <p className="m-0 border-b border-foreground/15 bg-surface-hover px-4 py-2 text-[13px] text-muted-foreground min-[720px]:hidden">
+      <details className="group overflow-hidden rounded-xl border border-foreground/15 bg-card transition-colors open:border-primary/30 hover:border-foreground/30">
+        <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-3 bg-surface px-5 py-4 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className="block font-display text-[clamp(1.15rem,1.7vw,1.35rem)] leading-tight font-semibold tracking-[-0.02em] text-foreground">
+              What each verification layer proves
+            </span>
+            <span className="mt-1 block text-[15px] leading-[1.55] text-text-body">
+              Seven layers, and the limit of each one.
+            </span>
+          </span>
+          <span className="flex flex-none items-center gap-1.5 rounded-full border border-foreground/20 bg-surface-hover px-3 py-1.5 font-mono text-[13px] text-foreground group-open:border-primary/30 group-open:bg-primary/10 group-open:text-primary">
+            <span className="group-open:hidden">Open</span>
+            <span className="hidden group-open:inline">Close</span>
+            <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+          </span>
+        </summary>
+        <p className="m-0 border-t border-b border-foreground/15 bg-surface-hover px-4 py-2 text-[13px] text-muted-foreground min-[720px]:hidden">
           Scroll the table sideways to see all columns.
         </p>
         <div
@@ -134,7 +149,7 @@ function VerificationPipeline() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </details>
 
       <div className="grid gap-5">
         <div className="grid gap-2">

@@ -23,7 +23,7 @@ function LabPage() {
         id="lab-title"
         eyebrow="ThinkBoard · interactive"
         title="Rate-limiter lab"
-        lead="Break the assumption. I learn fastest when a system disagrees with me, so here's one mistake you can reproduce yourself. The demo uses 10 requests per 10-second window; ThinkBoard originally used 50 per 60 seconds."
+        lead="Break the assumption. I learn fastest when a system disagrees with me, so here's one mistake you can reproduce yourself."
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)] print:hidden" aria-label="The experiment">
         <RateLimiterDemo compact />

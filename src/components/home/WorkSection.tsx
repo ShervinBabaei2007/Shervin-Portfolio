@@ -97,6 +97,7 @@ function WorkSection() {
         id="work-title"
         number="01"
         title="Selected work"
+        large
         aside={
           <Link to="/projects" className={allLink}>
             All {projects.length} projects <span aria-hidden="true">→</span>

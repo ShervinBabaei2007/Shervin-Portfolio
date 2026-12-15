@@ -55,10 +55,8 @@ type WorkCardProps = {
   headingLevel?: 'h2' | 'h3'
   /** Leave out the "My part" or proof line and the code link, for a narrow card that is just the essentials. */
   brief?: boolean
-  /** A full-width card with a wider stage and larger name, for the lead project on the Work page. */
-  wide?: boolean
-  /** Show the name and summary before the screenshot, so the project is identifiable straight away. */
-  titleFirst?: boolean
+  /** Role and date under the name, as on the Work page. */
+  meta?: string
 }
 
 // The card's secondary links: underlined text, raised above the card's stretched link and tall enough to tap.
@@ -74,13 +72,11 @@ export function WorkStage({
   index,
   className,
   screenshot,
-  wide = false,
 }: {
   project: Project
   index: number
   className?: string
   screenshot?: Screenshot
-  wide?: boolean
 }) {
   const crop = screenshot ? undefined : project.cardShot
   const shot = screenshot ?? (project.preview || crop ? undefined : (project.screenshots?.[0] ?? project.illustration))
@@ -121,9 +117,7 @@ export function WorkStage({
             'absolute',
             crop.fit === 'portrait'
               ? 'top-[12%] left-1/2 h-[min(118%,400px)] -translate-x-1/2 max-[620px]:top-[24%] [&_img]:h-full [&_img]:w-auto'
-              : wide
-                ? 'top-[10%] left-1/2 w-[min(78%,860px)] -translate-x-1/2 max-[620px]:left-[4%] max-[620px]:w-[92%] max-[620px]:translate-x-0 [&_img]:h-auto [&_img]:w-full'
-                : 'top-[24%] left-[8%] w-[min(88%,440px)] max-[620px]:top-[30%] max-[620px]:left-[4%] max-[620px]:w-[92%] [&_img]:h-auto [&_img]:w-full',
+              : 'top-[24%] left-[8%] w-[min(88%,440px)] max-[620px]:top-[30%] max-[620px]:left-[4%] max-[620px]:w-[92%] [&_img]:h-auto [&_img]:w-full',
           )}
         >
           <div
@@ -211,28 +205,11 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
  */
-function WorkCard({
-  project,
-  index,
-  headingLevel = 'h3',
-  brief = false,
-  wide = false,
-  titleFirst = false,
-}: WorkCardProps) {
+function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: WorkCardProps) {
   const Heading = headingLevel
-  const stage = (
-    <WorkStage project={project} index={index} className={wide ? 'min-[1030px]:aspect-[2/1]' : undefined} wide={wide} />
-  )
   const text = (
     <div className="flex flex-col gap-2">
-      <Heading
-        className={cn(
-          'm-0 leading-[1.15] tracking-[-0.035em]',
-          wide
-            ? 'text-[clamp(1.75rem,3vw,2.75rem)]'
-            : 'text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.03em]',
-        )}
-      >
+      <Heading className="m-0 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.03em]">
         <Link
           to={`/work/${project.slug}`}
           data-cursor="view"
@@ -241,8 +218,10 @@ function WorkCard({
           {project.name}
         </Link>
       </Heading>
+      {meta && <p className="m-0 font-mono text-[13px] text-muted-foreground">{meta}</p>}
       <p className="m-0 max-w-[50ch] text-base leading-normal text-text-body">{project.tagline}</p>
       {!brief &&
+        !meta &&
         (project.signal ? (
           <p className="m-0 max-w-[52ch] text-[15px] leading-normal text-foreground">
             <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
@@ -254,18 +233,9 @@ function WorkCard({
     </div>
   )
   return (
-    <div className={cn('group relative flex h-full min-w-0 flex-col text-foreground', wide ? 'gap-6' : 'gap-5')}>
-      {titleFirst ? (
-        <>
-          {text}
-          {stage}
-        </>
-      ) : (
-        <>
-          {stage}
-          {text}
-        </>
-      )}
+    <div className="group relative flex h-full min-w-0 flex-col gap-5 text-foreground">
+      <WorkStage project={project} index={index} />
+      {text}
       <WorkLinks project={project} noCode={brief} />
     </div>
   )

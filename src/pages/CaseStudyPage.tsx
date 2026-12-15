@@ -226,9 +226,6 @@ function CaseStudyPage() {
   // A wide screenshot makes a good opening picture; a phone shot does not.
   const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
   const sections = caseStudySections(project)
-  // Short jumps for a reader who wants to check one thing, without reading the whole case study.
-  const jumpIds = ['works', 'built', 'tests', 'benchmarks', 'media', 'outcome']
-  const jumpLinks = sections.filter(({ id }) => jumpIds.includes(id))
   // A section only renders when `sections` lists it, so these empty defaults are never shown.
   const { overview = [] } = project
   const [intro, ...boxes] = project.evidence?.points ?? []
@@ -526,6 +523,21 @@ function CaseStudyPage() {
             <p className="mt-3 mb-0 text-base leading-[1.65] text-text-body">{text}</p>
           </div>
         ))}
+        {project.limits && project.limits.length > 0 && (
+          <div className="border-t border-foreground/25 pt-5 min-[760px]:col-span-2">
+            <h3 className={h3Class}>Known limitations</h3>
+            <ul className="mt-3 mb-0 grid list-none gap-2 p-0 text-base leading-[1.65] text-text-body">
+              {project.limits.map((limit) => (
+                <li key={limit} className="flex gap-2.5">
+                  <span aria-hidden="true" className="text-primary">
+                    ·
+                  </span>
+                  {limit}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     ),
   }
@@ -576,23 +588,6 @@ function CaseStudyPage() {
                 {project.subtitle}
               </p>
             </div>
-
-            {/* Limits and prerequisites are stated before any external link. */}
-            {project.limits && project.limits.length > 0 && (
-              <div className="mt-6 rounded-md border border-foreground/15 bg-surface px-4 py-3.5">
-                <p className="m-0 font-mono text-[13px] text-muted-foreground">Before you open it</p>
-                <ul className="mt-1.5 mb-0 grid list-none gap-1.5 p-0 text-[15px] leading-snug text-text-body">
-                  {project.limits.map((limit) => (
-                    <li key={limit} className="flex gap-2.5">
-                      <span aria-hidden="true" className="text-primary">
-                        ·
-                      </span>
-                      {limit}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
 
             {/* One filled action, then the plain links. */}
             <div data-calm className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -653,23 +648,6 @@ function CaseStudyPage() {
                 ))}
               </dl>
             </>
-          )}
-          {jumpLinks.length > 0 && (
-            <nav
-              aria-label="Case study sections"
-              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-0 text-[15px]"
-            >
-              <span className="font-mono text-[13px] text-muted-foreground">Jump to</span>
-              {jumpLinks.map(({ id, label }) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  className="inline-flex min-h-11 items-center text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current"
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
           )}
           {/* One worked example up front, before the long sections. */}
           {project.example && (
