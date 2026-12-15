@@ -47,6 +47,12 @@ export const skillTabs: SkillGroup[] = [
       { name: 'CSS3', category: 'Frontend', note: 'Hand-written styles with no framework.' },
       { name: 'Tailwind CSS', category: 'Frontend', note: 'Utility-first styling for dashboards and this site.' },
       { name: 'shadcn/ui', category: 'Frontend', note: 'Accessible Radix components, themed light and dark.' },
+      {
+        name: 'VS Code Extension API',
+        category: 'Frontend',
+        note: 'Sidebar view, commands, webviews and diagnostics in a published extension.',
+        match: ['VS Code Extension API', 'VS Code extension'],
+      },
       { name: 'Figma', category: 'Frontend', note: 'UI design and prototyping.' },
     ],
   },
@@ -57,7 +63,9 @@ export const skillTabs: SkillGroup[] = [
     skills: [
       { name: 'Node.js', category: 'Backend', note: 'Servers, routes and bots.' },
       { name: 'Express', category: 'Backend', note: 'REST routes and middleware.' },
-      { name: 'FastAPI', category: 'Backend', note: 'A typed Python API behind a news dashboard.' },
+      { name: 'FastAPI', category: 'Backend', note: 'Typed Python APIs behind Traceback and SignalDesk.' },
+      { name: 'Pydantic', category: 'Backend', note: 'Schema validation for local AI responses.' },
+      { name: 'SQLAlchemy', category: 'Backend', note: 'SQLite models and queries behind Traceback.' },
       {
         name: 'JWT & OAuth',
         category: 'Backend',
@@ -106,8 +114,14 @@ export const skillTabs: SkillGroup[] = [
   {
     id: 'ai',
     label: 'Applied AI',
-    summary: 'Local models and retrieval.',
+    summary: 'Local models, validation and retrieval.',
     skills: [
+      {
+        name: 'Local LLMs',
+        category: 'AI',
+        note: 'Qwen4 through an OpenAI-compatible server, with schema checks and a labelled fallback.',
+        match: ['Local LLMs', 'PolyStrata', 'Qwen4', 'OpenAI-compatible API'],
+      },
       { name: 'Ollama', category: 'AI', note: 'Local models for generation and embeddings.' },
       { name: 'LangChain', category: 'AI', note: 'PDF loading, chunking and retrieval.' },
     ],
@@ -140,7 +154,7 @@ export const toolkit = {
       id: 'backend',
       title: 'Backend & data',
       summary: 'APIs, realtime connections and where the data lives.',
-      items: ['Express', 'MongoDB', 'Redis', 'Supabase', 'REST APIs', 'WebSockets', 'SQLite'],
+      items: ['Express', 'MongoDB', 'Redis', 'Supabase', 'REST APIs', 'WebSockets', 'SQLite', 'SQLAlchemy', 'Pydantic'],
     },
     {
       id: 'delivery',
@@ -152,9 +166,9 @@ export const toolkit = {
       id: 'more',
       title: 'Additional experience',
       summary: 'Used in at least one project or repository.',
-      items: ['C++', 'Nginx', 'Figma', 'Tailwind CSS', 'shadcn/ui'],
+      items: ['C++', 'Nginx', 'Figma', 'Tailwind CSS', 'shadcn/ui', 'VS Code Extension API'],
       /** Claude Code: Tu-Do's shared rules (PR #4). LM Studio: Discord AI Bridge. ChromaDB and RAG: Ollama RAG. OpenAI: GitScribe. */
-      ai: ['Claude Code', 'Ollama', 'LM Studio', 'LangChain', 'ChromaDB', 'RAG', 'OpenAI API'],
+      ai: ['Claude Code', 'Ollama', 'LM Studio', 'LangChain', 'ChromaDB', 'RAG', 'OpenAI API', 'PolyStrata'],
     },
   ],
 } as const

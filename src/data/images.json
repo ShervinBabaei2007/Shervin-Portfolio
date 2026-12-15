@@ -348,6 +348,114 @@
       }
     ]
   },
+  "/projects/traceback-analysis.webp": {
+    "width": 1440,
+    "height": 1800,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-analysis-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-analysis-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/traceback-dark.webp": {
+    "width": 1440,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-dark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-dark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/traceback-demo.webp": {
+    "width": 1440,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-demo-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-demo-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/traceback-fingerprint.webp": {
+    "width": 1242,
+    "height": 1020,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-fingerprint-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-fingerprint-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/traceback-landing-narrow.webp": {
+    "width": 960,
+    "height": 470,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-landing-narrow-480.webp",
+        "width": 480
+      }
+    ]
+  },
+  "/projects/traceback-landing.webp": {
+    "width": 1440,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-landing-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-landing-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/traceback-practice.webp": {
+    "width": 955,
+    "height": 1181,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-practice-480.webp",
+        "width": 480
+      }
+    ]
+  },
+  "/projects/traceback-vscode.webp": {
+    "width": 340,
+    "height": 590,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-vscode-240.webp",
+        "width": 240
+      }
+    ]
+  },
   "/projects/tu-do-calendar-day.webp": {
     "width": 784,
     "height": 544,

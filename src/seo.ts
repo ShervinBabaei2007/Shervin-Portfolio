@@ -26,7 +26,18 @@ const person = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'British Columbia Institute of Technology' },
   image: `${site.url}/about/portrait-a-480.jpg`,
   sameAs: [site.github, site.linkedin],
-  knowsAbout: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'Redis', 'Python'],
+  knowsAbout: [
+    'React',
+    'TypeScript',
+    'Node.js',
+    'Express',
+    'MongoDB',
+    'Redis',
+    'Python',
+    'FastAPI',
+    'SQLite',
+    'Local LLMs',
+  ],
 }
 
 // Adds the schema.org header every standalone JSON-LD block needs.
@@ -210,7 +221,9 @@ function pageMeta(pathname: string): PageMeta {
           author: { '@id': `${site.url}/#person` },
           keywords: project.stack.join(', '),
           ...(repository ? { codeRepository: repository } : {}),
-          ...(project.live ? { sameAs: project.live } : {}),
+          ...(project.live || project.links?.length
+            ? { sameAs: [project.live, ...(project.links?.map((link) => link.href) ?? [])].filter(Boolean) }
+            : {}),
         }),
         breadcrumbs({ name: 'Work', path: '/projects' }, { name: project.name, path }),
         withContext(person),

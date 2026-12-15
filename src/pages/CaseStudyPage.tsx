@@ -205,7 +205,15 @@ function CaseStudyPage() {
       }
     : undefined
   const primary = walkthroughLink ?? liveLink ?? codeLinks[0]
-  const secondary = [liveLink, ...codeLinks].filter((link): link is HeaderLink => Boolean(link) && link !== primary)
+  const extraLinks: HeaderLink[] = (project.links ?? []).map((link) => ({
+    label: link.label,
+    href: link.href,
+    external: true,
+    icon: <ArrowUpRight size={15} aria-hidden="true" />,
+  }))
+  const secondary = [liveLink, ...codeLinks, ...extraLinks].filter(
+    (link): link is HeaderLink => Boolean(link) && link !== primary,
+  )
   // A wide screenshot makes a good opening picture; a phone shot does not.
   const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
   const sections = caseStudySections(project)
@@ -385,6 +393,65 @@ function CaseStudyPage() {
           {project.testsProve.note && (
             <p className="mt-4 mb-0 text-[15px] leading-[1.6] text-muted-foreground">{project.testsProve.note}</p>
           )}
+        </>
+      ),
+    benchmarks: () =>
+      project.benchmarks && (
+        <>
+          <h2 className={sectionH2}>{project.benchmarks.title}</h2>
+          <p className={bodyClass}>{project.benchmarks.intro}</p>
+          <div className="mt-6 grid grid-cols-1 gap-4 min-[820px]:grid-cols-2">
+            {project.benchmarks.groups.map((group) => (
+              <div
+                key={group.title}
+                className="flex min-w-0 flex-col rounded-lg border border-foreground/15 bg-surface p-[clamp(18px,2.2vw,26px)]"
+              >
+                <p className="m-0 font-mono text-[13px] text-primary">{group.kicker}</p>
+                <h3 className="mt-1.5 mb-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">{group.title}</h3>
+                <dl className="mt-5 mb-0 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-foreground/15 pt-4">
+                  {group.metrics.map((metric) => (
+                    <div key={metric.label} className="min-w-0">
+                      <dt className="m-0 font-mono text-[13px] text-muted-foreground">{metric.label}</dt>
+                      <dd className="mt-1 mb-0">
+                        <span className="block font-display text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                          {metric.value}
+                        </span>
+                        {metric.detail && (
+                          <span className="mt-1.5 block text-[13px] leading-snug text-muted-foreground">
+                            {metric.detail}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <ul className="mt-6 mb-0 grid list-none gap-3 border-t border-foreground/15 p-0 pt-4">
+                  {group.bars.map((bar) => (
+                    <li key={bar.label}>
+                      <div className="flex items-baseline justify-between gap-3 text-[14px]">
+                        <span className="text-foreground">{bar.label}</span>
+                        <span className="font-mono text-[13px] text-muted-foreground tabular-nums">
+                          {bar.passed} / {bar.total}
+                        </span>
+                      </div>
+                      <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/10">
+                        <div
+                          className="h-full rounded-full bg-primary-fill"
+                          style={{ width: `${bar.total ? Math.round((bar.passed / bar.total) * 100) : 0}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {group.note && (
+                  <p className="mt-5 mb-0 text-[14px] leading-[1.6] text-muted-foreground">{group.note}</p>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 mb-0 rounded-md border border-foreground/15 bg-surface px-5 py-4 text-[14px] leading-[1.65] text-text-body">
+            {project.benchmarks.caveat}
+          </p>
         </>
       ),
     media: () => (

@@ -138,6 +138,20 @@
       "score": 12.3
     },
     {
+      "name": "Traceback",
+      "url": "https://github.com/ShervinBabaei2007/Traceback",
+      "description": "Local-first debugging assistant and learning platform. Traceback ingests application error logs, parses and groups them deterministically, and uses a local Qwen4 model served by PolyStrata (OpenAI-compatible API) to e...",
+      "language": "TypeScript",
+      "homepage": null,
+      "topics": [],
+      "stars": 0,
+      "pushedAt": "2026-12-15T04:05:49Z",
+      "createdAt": "2026-12-13T15:49:28Z",
+      "commits": 99,
+      "thumbnail": "/repos/Traceback.webp",
+      "score": 12.2
+    },
+    {
       "name": "warriors-path",
       "url": "https://github.com/ShervinBabaei2007/warriors-path",
       "description": "A turn-based fighting game in the terminal: bosses, loot, leveling and a save you can pick back up. The core logic is test-driven.",

@@ -12,6 +12,7 @@ export type SectionId =
   | 'code'
   | 'run'
   | 'tests'
+  | 'benchmarks'
   | 'media'
   | 'outcome'
 
@@ -45,6 +46,7 @@ export function caseStudySections(project: Project): CaseStudySection[] {
     { id: 'code', label: 'The code', show: Boolean(project.snippet) },
     { id: 'run', label: 'See it run', show: Boolean(project.terminal) },
     { id: 'tests', label: 'What the tests prove', show: Boolean(project.testsProve) },
+    { id: 'benchmarks', label: project.benchmarks?.title ?? 'Benchmarks', show: Boolean(project.benchmarks) },
     { id: 'media', label: project.video || project.screenshots ? 'Screens' : 'Illustration', show: hasMedia },
     { id: 'outcome', label: 'Outcome and trade-off', show: true },
   ]

@@ -160,14 +160,15 @@ test('home shows the featured project, the other flagships, and links to every p
   await page.goto('/')
   // The featured project first, then the other flagships in data order.
   expect(flagshipProjects.map((project) => project.slug)).toEqual([
+    'traceback',
     'tu-do',
     'signaldesk',
     'skillmatch',
     'network-growth-assistant',
   ])
-  expect(featuredProject.slug).toBe('tu-do')
+  expect(featuredProject.slug).toBe('traceback')
   const headings = page.locator('#work h3')
-  await expect(headings).toHaveText(['Tu-Do', 'SignalDesk', 'SkillMatch', 'Network Growth Assistant'])
+  await expect(headings).toHaveText(['Traceback', 'Tu-Do', 'SignalDesk', 'SkillMatch', 'Network Growth Assistant'])
   // Only the featured card has a "My part" line; the smaller cards say what each project is.
   await expect(page.locator('#work').getByText('My part:')).toHaveCount(1)
   // Every flagship, team projects included, links to its case study; only the featured one links to its code here.
@@ -953,6 +954,7 @@ test('layout stays within phone, tablet, and desktop viewports', async ({ page }
     await page.setViewportSize({ width, height: 900 })
     for (const path of [
       '/',
+      '/work/traceback',
       '/work/tu-do',
       '/work/signaldesk',
       '/work/network-growth-assistant',
@@ -987,6 +989,7 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const path of [
       '/',
       '/about',
+      '/work/traceback',
       '/work/skillmatch',
       '/work/thinkboard',
       '/work/warriors-path',
@@ -1136,6 +1139,7 @@ test('every case study lists a table-of-contents entry for each of its sections,
       'code',
       'run',
       'tests',
+      'benchmarks',
       'media',
       'outcome',
     ]

@@ -11,6 +11,7 @@ import {
   mergedPrsLine,
   signaldeskTestsLine,
   signaldeskTotalTests,
+  tracebackTestsLine,
   tudoPrsLine,
 } from './facts'
 
@@ -34,6 +35,27 @@ export type Snippet = {
 
 /** A labelled link to the evidence behind a claim, such as a pull request or a commit. */
 export type ProofLink = { label: string; href: string }
+
+/** One row in a benchmark bar list: how many cases passed out of the cases that were scored. */
+export type BenchmarkBar = { label: string; passed: number; total: number }
+
+/** One measured group on a case study's benchmarks section, with its headline numbers, bars and method note. */
+export type BenchmarkGroup = {
+  kicker: string
+  title: string
+  metrics: { value: string; label: string; detail?: string }[]
+  bars: BenchmarkBar[]
+  note?: string
+}
+
+/** Reproducible measurements from the project's committed reports, shown as metric cards and bars. */
+export type BenchmarkSummary = {
+  title: string
+  intro: string
+  groups: BenchmarkGroup[]
+  /** What the numbers do not prove, stated beside them. */
+  caveat: string
+}
 
 /** One thing I built, optionally with links to the pull requests or commits that show it. */
 export type Contribution = string | { text: string; links: ProofLink[] }
@@ -158,20 +180,301 @@ export type Project = {
    * `npm run record`, then add it here. `poster` is shown before it plays.
    */
   video?: { src: string; poster: string; caption: string; type?: 'video/mp4' | 'video/webm' }
+  /** Committed benchmark results, shown as metric cards and bars on the case study. */
+  benchmarks?: BenchmarkSummary
+  /** Other public links beside the main actions, such as a Marketplace listing or a demo video. */
+  links?: ProofLink[]
   /** An interactive demo rendered on the case-study page. */
   demo?: 'rate-limiter'
 }
 
 const tudoRepo = 'https://github.com/Tinabcit/IDSP-3380-Group-6'
+const tracebackRepo = 'https://github.com/ShervinBabaei2007/Traceback'
+const tracebackMarketplace = 'https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger'
 
 /** All case studies, best work first. The home page, the Work page and the case-study pager all follow this order. */
 export const projects: Project[] = [
+  {
+    slug: 'traceback',
+    name: 'Traceback',
+    category: 'AI tools',
+    flagship: true,
+    featured: 'Solo project · Open source',
+    date: 'Dec 2026',
+    kicker: 'Solo project, v1.2.0 on the VS Code Marketplace',
+    subtitle:
+      'A local-first debugging assistant that parses Python and JavaScript stack traces deterministically, groups duplicates, and explains errors with a local model so logs stay on the machine.',
+    tagline:
+      'A local-first debugging assistant that turns Python and JavaScript stack traces into plain-English explanations and lessons, without sending code off your machine.',
+    nonTechnicalSummary:
+      'A stack trace tells a beginner what failed, but not where the bug is, why it happened, or how to fix it. Traceback reads the error on the user’s own computer, explains it through six plain-language questions, and helps them practise instead of copying an answer.',
+    summary:
+      'A local-first debugging assistant and learning platform: a FastAPI and SQLite backend, a React and TypeScript web app, a backend-free public demo, and a VS Code extension published on the Marketplace. I designed it and shipped v1.2.0 in December 2026.',
+    role: 'Solo project, design to release',
+    team: 'Built on my own. I set the requirements, architecture, benchmark criteria and release scope, and an AI coding assistant drafted code, tests and docs under my direction; I reviewed every change and authorized the release.',
+    highlight: `${tracebackTestsLine} · ${facts.traceback.benchmarkCases}-case benchmark · v1.2.0 on the VS Code Marketplace`,
+    result:
+      'A local-first debugging platform with deterministic parsing, schema-checked local AI, a labelled baseline fallback, and reproducible benchmarks',
+    cardProof: `${facts.traceback.tests} tests · ${facts.traceback.benchmarkCases}-case benchmark · local Qwen4 explanations with a safe fallback`,
+    cardPart:
+      'I designed the deterministic pipeline and benchmark, built the web app and VS Code extension, and shipped v1.2.0.',
+    signal: {
+      ownership:
+        'The whole product: FastAPI and SQLite backend, React and TypeScript web app, VS Code extension, benchmark suite and release pipeline.',
+      decision:
+        'Keep parsing, categorization and duplicate grouping deterministic, and let the local model only explain, with schema validation and a labelled baseline fallback.',
+      evidence:
+        'A 186-case benchmark with committed CSV, JSON and Markdown reports, 180 automated tests in CI, and a v1.2.0 listing on the VS Code Marketplace.',
+    },
+    audience: 'Beginner programming students, and developers who want to debug without uploading code',
+    overviewTitle: 'The problem',
+    overview: [
+      'Stack traces are the first wall many programming students hit. Python prints a wall of file paths and an exception name, and a JavaScript error is often one cryptic line. Beginners can usually name the error, but they cannot say where it started, why it happened, how to fix it, or whether a classmate is seeing the same thing.',
+      'Cloud AI tools can explain errors, but they ask you to paste logs, and sometimes source code, into a third-party server. For students working on private or university code, that is a real barrier. Traceback keeps the whole loop on the machine: ingest, parse, categorize, store, group and explain, with no telemetry and no cloud account.',
+      'It ships as a React and TypeScript web app, a FastAPI and SQLite backend, a backend-free public demo, and a VS Code extension published on the Marketplace. Every analysis is framed as six questions: what happened, where, why, how to fix it, what concept to learn, and how to prevent it. Analyses are cached per error group, and analysis jobs run asynchronously because a local model can take 15 to 60 seconds.',
+      'After the first public release, feedback from a product designer and another reader on Reddit turned into two GitHub issues: one asked how the product stops people from skipping straight to the answer, and one asked for more than 21 benchmark cases and raw CSV output. v1.2.0 added an optional guided mode and expanded the benchmark to 186 cases with committed per-case CSV.',
+    ],
+    evidence: {
+      src: '/projects/traceback-landing.webp',
+      narrowSrc: '/projects/traceback-landing-narrow.webp',
+      alt: 'The Traceback public demo home page: a banner says analyses are pre-generated samples from the real pipeline, above the headline “Stop guessing what error messages mean.” and buttons to try the interactive demo or view on GitHub.',
+      title: 'A demo that tells you what it is',
+      points: [
+        {
+          label: 'The demo',
+          text: 'The hosted demo runs the full interface in the browser with no server. A banner at the top says that every analysis is a pre-generated sample from the real pipeline, and that nothing typed there is sent anywhere.',
+        },
+        {
+          label: 'Generated, not written',
+          text: 'The example analyses are produced by the real backend pipeline with a script and frozen into a generated file. They cannot drift from the product, and CI builds the demo on every push.',
+        },
+        {
+          label: 'What it is for',
+          text: 'The demo is the first step in the VS Code extension walkthrough: a student can see the workflow before installing Python, Node.js and a local model.',
+        },
+      ],
+    },
+    cardShot: {
+      src: '/projects/traceback-landing.webp',
+      narrowSrc: '/projects/traceback-landing-narrow.webp',
+      alt: 'The Traceback demo home page with the headline “Stop guessing what error messages mean.” and a note that analyses are pre-generated samples from the real pipeline.',
+      caption: 'The public demo, clearly labelled as pre-generated',
+      fit: 'wide',
+    },
+    architecture: [
+      { label: 'Log in', detail: 'Paste, upload, or VS Code selection' },
+      { label: 'Deterministic core', detail: 'Parse, categorize, SHA-256 fingerprint' },
+      { label: 'Local AI layer', detail: 'Async job, schema check, baseline fallback' },
+      { label: 'Web app + VS Code', detail: 'Shared backend, one analysis path' },
+    ],
+    mine: [
+      {
+        text: 'Designed the deterministic pipeline: regex parsers for Python and JavaScript/Node traces, a categorizer with exception and message rules, and a conservative SHA-256 fingerprint over language, exception type, normalized message and top frame.',
+        links: [
+          { label: 'parsers.py', href: `${tracebackRepo}/blob/main/backend/app/parsers.py` },
+          { label: 'categorizer.py', href: `${tracebackRepo}/blob/main/backend/app/categorizer.py` },
+          { label: 'fingerprint.py', href: `${tracebackRepo}/blob/main/backend/app/fingerprint.py` },
+        ],
+      },
+      {
+        text: 'Built the local AI layer: a six-question prompt in beginner and advanced modes, JSON extraction and bounded truncation repair, Pydantic schema validation on every response, a hard timeout, and a deterministic baseline when the server is down or the output is invalid. Analyses run as background jobs with polling so requests never block.',
+        links: [
+          { label: 'ai.py', href: `${tracebackRepo}/blob/main/backend/app/ai.py` },
+          { label: 'main.py', href: `${tracebackRepo}/blob/main/backend/app/main.py` },
+          { label: 'AI security tests', href: `${tracebackRepo}/blob/main/backend/tests/test_ai_security.py` },
+        ],
+      },
+      {
+        text: 'Built the React and TypeScript web app and the backend-free public demo. The demo reuses the real components and is generated by a script that runs the actual backend pipeline, so its examples cannot be hand-edited.',
+        links: [
+          { label: 'Frontend', href: `${tracebackRepo}/tree/main/frontend/src` },
+          { label: 'Demo generator', href: `${tracebackRepo}/blob/main/frontend/scripts/generate_demo_data.py` },
+          { label: 'Demo app', href: `${tracebackRepo}/blob/main/frontend/src/demo/demo-app.tsx` },
+        ],
+      },
+      {
+        text: 'Built the VS Code extension as a thin HTTP client with no analysis logic: analyze a selection, clipboard or log, publish diagnostics to the Problems panel, resolve files only inside the workspace, and render results in a strict-CSP webview using text-only DOM helpers.',
+        links: [
+          { label: 'Extension source', href: `${tracebackRepo}/tree/main/extension/src` },
+          { label: 'diagnostics.ts', href: `${tracebackRepo}/blob/main/extension/src/diagnostics.ts` },
+          { label: 'paths.ts', href: `${tracebackRepo}/blob/main/extension/src/paths.ts` },
+        ],
+      },
+      {
+        text: 'Wrote the test suites and CI: 76 backend tests with pytest, 49 frontend tests with Vitest, and 55 extension tests under node:test with a small vscode stub. GitHub Actions runs lint, type checks, tests, production and demo builds, and packages the VSIX on every push and pull request.',
+        links: [
+          { label: 'ci.yml', href: `${tracebackRepo}/blob/main/.github/workflows/ci.yml` },
+          { label: 'Backend tests', href: `${tracebackRepo}/tree/main/backend/tests` },
+          { label: 'Extension tests', href: `${tracebackRepo}/tree/main/extension/test` },
+        ],
+      },
+      {
+        text: 'Built the reproducible benchmark suite: 186 cases from real captured logs and executable fixtures with a frozen 151/35 dev and holdout split, committed CSV, JSON and Markdown reports, and a separate 40-case live-model evaluation with a selection frozen before any output was seen.',
+        links: [
+          { label: 'Benchmark method', href: `${tracebackRepo}/blob/main/benchmarks/README.md` },
+          { label: 'Manifest', href: `${tracebackRepo}/blob/main/benchmarks/fixtures/manifest.json` },
+          { label: 'AI selection', href: `${tracebackRepo}/blob/main/benchmarks/sources/ai-selection.json` },
+          { label: 'Results', href: `${tracebackRepo}/tree/main/benchmarks/results` },
+        ],
+      },
+      {
+        text: 'Published v1.2.0 to the VS Code Marketplace with a tag-triggered GitHub Actions workflow that uses Trusted Publishing (OIDC, no stored secret), verifies the tag matches the manifest, runs the tests, publishes, and creates the GitHub release with the VSIX attached.',
+        links: [
+          { label: 'publish.yml', href: `${tracebackRepo}/blob/main/.github/workflows/publish.yml` },
+          { label: 'v1.2.0 release', href: `${tracebackRepo}/releases/tag/v1.2.0` },
+        ],
+      },
+    ],
+    testsProve: {
+      points: [
+        'A dead local AI server still returns a clean baseline analysis instead of an error',
+        'Non-JSON, unparseable and schema-invalid model responses fall back to the baseline',
+        'Prompt injection stays confined to the user content section of the prompt',
+        'Paths that escape the workspace are refused before the extension opens a file',
+        'The VS Code webview uses a strict CSP and text-only rendering helpers',
+        'The 40-case AI selection is frozen, balanced and covers declared known limitations',
+        'The 186 benchmark cases are unique, their files exist, and duplicate groups never cross the dev and holdout split',
+      ],
+      note: 'Backend, frontend and extension suites run in GitHub Actions on every push to main and pull request, together with ruff, TypeScript type checks, the production and demo builds, and VSIX packaging.',
+    },
+    benchmarks: {
+      title: 'Benchmarks',
+      intro:
+        'Every number below comes from a committed run report. The deterministic pipeline and the live model are measured separately and never blended.',
+      groups: [
+        {
+          kicker: 'Deterministic pipeline · 186 cases',
+          title: 'Parsing, categorization and grouping',
+          metrics: [
+            { value: '174 / 186', label: 'errors detected', detail: '0 false positives, 12 false negatives' },
+            { value: '135 / 137', label: 'exception types exact', detail: '137 supported cases with a declared type' },
+            { value: '131 / 134', label: 'categories exact', detail: '134 cases with a declared category' },
+            { value: '0.06 ms', label: 'median latency', detail: 'P95 0.39 ms, P99 0.94 ms' },
+          ],
+          bars: [
+            { label: 'Error detection', passed: 174, total: 186 },
+            { label: 'Exception type', passed: 135, total: 137 },
+            { label: 'Categorization', passed: 131, total: 134 },
+            { label: 'Duplicate groups', passed: 6, total: 6 },
+            { label: 'Unsupported handled', passed: 33, total: 33 },
+            { label: 'Holdout overall pass', passed: 34, total: 35 },
+          ],
+          note: 'Sources: 21 executable fixtures, 74 CPython traceback cases, 45 MIT-licensed browser and Node captures, 20 reproduced scenarios and 26 synthetic edge cases. The holdout split was frozen before the final run.',
+        },
+        {
+          kicker: 'Live local model · 40 cases',
+          title: 'Qwen4 explanations, automated checks',
+          metrics: [
+            { value: '40 / 40', label: 'schema-valid responses', detail: '0 baseline fallbacks' },
+            { value: '38 / 40', label: 'automated checks passed', detail: '2 answers exceeded the 500-word budget' },
+            { value: '37 / 37', label: 'expected exceptions named', detail: '36 / 36 expected top files named' },
+            { value: '15.8 s', label: 'median latency', detail: 'P95 20.8 s, P99 21.2 s' },
+          ],
+          bars: [
+            { label: 'Schema-valid response', passed: 40, total: 40 },
+            { label: 'Six questions complete', passed: 38, total: 40 },
+            { label: 'Causal claims hedged', passed: 40, total: 40 },
+            { label: 'Expected exception named', passed: 37, total: 37 },
+            { label: 'Expected top file named', passed: 36, total: 36 },
+          ],
+          note: 'These checks are heuristics: they verify schema validity, question completeness, hedging and whether cited files and lines exist in the log. They do not prove an explanation is factually correct.',
+        },
+      ],
+      caveat:
+        'Measured on one development machine (Python 3.14.4, Node 26.13, Linux x86_64) with Qwen4 35B-A3B served locally by PolyStrata. The live model run is one snapshot and is not guaranteed to reproduce across hardware or sampling. A separate rubric pass was scored by the same model, not by people. Known limits remain: Python ExceptionGroup and Node uncaughtException ENOENT are not parsed, and four CPython pairs share a fingerprint because chain structure and caret position are not fingerprint inputs. No adoption, download or user-study numbers are claimed.',
+    },
+    tradeoff:
+      'Parsing is regex-based and covers common Python, JavaScript and Node formats, not every runtime. Fingerprinting uses only the top frame and normalized message, tuned to avoid splitting duplicates; the cost is four documented cross-group collisions. The VS Code extension needs the local backend running, which keeps one implementation of parsing and prompts at the price of a setup step. The fallback returns a labelled baseline instead of retrying the model, so the user always gets an answer and knows where it came from.',
+    learned:
+      'A benchmark is only useful when it reports what failed. The committed report lists the 12 missed errors, 9 of them Python ExceptionGroup traces, and the four fingerprint collisions, which turned into clearer next steps than a single pass rate would have. Measuring the model separately from the deterministic pipeline also made the product rule easy to defend: determinism decides, and the model only explains.',
+    next: 'Add a strict fingerprint mode with more frames in the hash, parse Python ExceptionGroup and Node uncaughtException ENOENT logs, add JSON and CSV history export, and run a human evaluation of AI explanations to compare with the automated checks and the same-model rubric.',
+    snippet: {
+      file: 'backend/app/fingerprint.py',
+      href: `${tracebackRepo}/blob/main/backend/app/fingerprint.py`,
+      language: 'python',
+      caption:
+        'Fingerprinting is deliberately simple and inspectable. Volatile parts of a message are normalized, the top frame contributes only its file basename and function name, and the first 16 hex characters of SHA-256 become the group key.',
+      code: `def compute_fingerprint(parsed: ParsedTrace) -> str:
+    top = parsed.frames[0] if parsed.frames else None
+    identity = "|".join(
+        [
+            parsed.language or "unknown",
+            (parsed.exception_type or "<no-exception>").lower(),
+            normalize_message(parsed.message),
+            frame_signature(top.file if top else None, top.function if top else None),
+        ]
+    )
+    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+    return digest[:16]`,
+    },
+    links: [
+      { label: 'Marketplace listing', href: tracebackMarketplace },
+      { label: 'Demo video', href: 'https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4' },
+    ],
+    github: tracebackRepo,
+    live: 'https://shervinbabaei2007.github.io/Traceback/',
+    access: { kind: 'open', cta: 'Try the live demo', note: 'No install: pre-generated demo analyses' },
+    screenshots: [
+      {
+        src: '/projects/traceback-demo.webp',
+        alt: 'The Traceback interactive demo: a list of example Python and JavaScript errors on the left, with the Python ZeroDivisionError log on the right above what the deterministic pipeline found: exception type ZeroDivisionError, category runtime, severity Medium and fingerprint 83bc4e389b744153.',
+        caption: 'The error log and what the deterministic pipeline found',
+      },
+      {
+        src: '/projects/traceback-analysis.webp',
+        alt: 'The Traceback interactive demo page with the ZeroDivisionError log, its parsed fields, two stack frames and the start of a six-question analysis labelled Baseline and “Demo data, pre-generated, not live AI”.',
+        caption: 'A full analysis view in the public demo',
+      },
+      {
+        src: '/projects/traceback-practice.webp',
+        alt: 'A Traceback practice exercise for an empty-list ZeroDivisionError: the explanation, two of three progressive hints, and side-by-side before and after code with fix steps, the concept Edge Case and prevention advice.',
+        caption: 'A guided exercise with hints and before and after code',
+      },
+      {
+        src: '/projects/traceback-fingerprint.webp',
+        alt: 'Traceback duplicate detection: a ZeroDivisionError from a Linux path and one from a Windows path at different line numbers both show fingerprint 83bc4e389b744153 with a match badge, while a different TypeError shows a different fingerprint and no match.',
+        caption: 'The same error on Linux and Windows produces one fingerprint',
+      },
+      {
+        src: '/projects/traceback-dark.webp',
+        alt: 'The Traceback interactive demo in the dark theme, showing the example list, the ZeroDivisionError log and the parsed fields.',
+        caption: 'The interactive demo in the dark theme',
+      },
+      {
+        src: '/projects/traceback-vscode.webp',
+        alt: 'The Traceback Error Analysis sidebar in VS Code: Backend connected and AI ready indicators for a local Qwen4 model, an error textarea, a Beginner mode selector, an Analyze button and a local-first privacy note.',
+        caption: 'The VS Code extension sidebar, connected to a local backend and model',
+      },
+    ],
+    stack: [
+      'Python',
+      'FastAPI',
+      'Pydantic',
+      'SQLAlchemy',
+      'SQLite',
+      'SQL',
+      'React',
+      'TypeScript',
+      'Vite',
+      'Tailwind CSS',
+      'shadcn/ui',
+      'VS Code Extension API',
+      'Local LLMs',
+      'PolyStrata',
+      'Qwen4',
+      'Docker',
+      'Git',
+      'GitHub Actions',
+      'pytest',
+      'Vitest',
+    ],
+    mainStack: ['Python', 'FastAPI', 'React', 'TypeScript', 'SQLite'],
+  },
   {
     slug: 'tu-do',
     name: 'Tu-Do',
     category: 'Frontend',
     flagship: true,
-    featured: 'Client project · Team of 6',
     date: 'Sep – Dec 2026',
     kicker: 'Client project, team of six',
     subtitle:

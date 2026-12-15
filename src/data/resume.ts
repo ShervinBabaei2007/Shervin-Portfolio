@@ -33,8 +33,25 @@ export const resume = {
     { label: 'LinkedIn', href: site.linkedin },
   ] satisfies ResumeLink[],
   summary:
-    'Vancouver-based full-stack developer studying Full-Stack Web Development at BCIT and graduating in May 2027. Experienced in building real-world applications using React, TypeScript, Node.js, Python, and PostgreSQL, with a focus on software engineering, backend systems, REST APIs, and AI integration. Combines strong problem-solving, team collaboration, and independent learning to build reliable, secure, and user-focused software for everyday use.',
+    'Vancouver-based full-stack developer studying Full-Stack Web Development at BCIT and graduating in May 2027. Experienced with React, TypeScript, Node.js, Python and PostgreSQL, with a focus on backend systems, REST APIs, testing and local AI.',
   projects: [
+    {
+      name: 'Traceback',
+      detail: 'Local-first debugging assistant and learning platform',
+      links: [
+        { label: 'Live demo', href: 'https://shervinbabaei2007.github.io/Traceback/' },
+        { label: 'Code', href: 'https://github.com/ShervinBabaei2007/Traceback' },
+        { label: 'Case study', href: `${site.url}/work/traceback` },
+      ],
+      date: '2026',
+      stack: 'Python, FastAPI, React, TypeScript, SQLite, VS Code Extension',
+      role: 'Solo Developer',
+      bullets: [
+        'Built a local-first debugger (FastAPI, React, TypeScript) and shipped a VS Code extension.',
+        'Added local Qwen4 explanations with schema validation, a baseline fallback and 180 tests.',
+        'Ran a 186-case benchmark (174/186 detection, 0.06 ms) and a 40-case model evaluation.',
+      ],
+    },
     {
       name: 'Tu-Do',
       detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
@@ -83,22 +100,6 @@ export const resume = {
         'Designed a PostgreSQL schema with composite foreign keys so an invitation can only reference candidates owned by the same user, enforcing data ownership in the database layer instead of in app code.',
         'Enabled Supabase row-level security (RLS) on every table and wrote 305 SQL database tests that prove one signed-in user cannot read, edit, or delete another user’s rows in shared PostgreSQL tables.',
         'Wrote Vitest unit tests that keep pending, declined, and withdrawn invitations out of connection counts, and added automated axe-core accessibility checks to the Playwright end-to-end (E2E) test suite.',
-      ],
-    },
-    {
-      name: 'SkillMatch',
-      detail: 'Workshop marketplace',
-      links: [
-        { label: 'Live app', href: 'https://skillmatch-web.vercel.app/' },
-        { label: 'Code', href: 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD' },
-        { label: 'Case study', href: `${site.url}/work/skillmatch` },
-      ],
-      date: 'Mar – May 2026',
-      stack: 'Node.js, Express, MongoDB',
-      role: 'Backend & DevOps Lead, BCIT team project',
-      bullets: [
-        'Built RESTful Node.js and Express APIs with JWT-protected routes and MongoDB storage for publishing workshops, registering attendees, and posting reviews, merging 28 of the team’s 64 pull requests.',
-        'Fixed a last-seat overbooking race in a fork of the app with one atomic MongoDB update, verified by a Node.js test in which 8 simultaneous sign-ups for a one-seat workshop end in exactly one booking.',
       ],
     },
   ] as ResumeProject[],

@@ -112,8 +112,9 @@ function Hero() {
           className="rise mt-[clamp(24px,3vw,40px)] flex max-w-[600px] flex-col gap-[clamp(28px,3vw,40px)] max-[620px]:gap-5"
         >
           <p className="m-0 text-[clamp(1rem,1.25vw,1.0625rem)] leading-[1.7] text-pretty text-text-body">
-            I build full-stack apps in React, TypeScript, Python and Node.js. Each case study links to the code and
-            names what I&apos;d fix next.
+            I build full-stack apps in React, TypeScript, Python and Node.js. My latest is Traceback, a local-first
+            debugging assistant published as a VS Code extension. Each case study links to the code and names what
+            I&apos;d fix next.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-[620px]:flex-col max-[620px]:items-stretch">
             <Link

@@ -20,7 +20,7 @@ const link = (to: string, label: string) => (
   </Link>
 )
 
-const { skillmatch, hackathon, tudo, signaldesk } = facts
+const { skillmatch, hackathon, tudo, signaldesk, traceback } = facts
 
 // Most important first: can you start, where do you fit, what do you want, is the code tested, is it secure, how do you
 // use AI, how do you debug, can you deliver. Each answer is the claim, then the proof, then one button to the fullest
@@ -47,15 +47,17 @@ const faqs: Faq[] = [
       <>
         <p>Most of my work is TypeScript and React on the front, with Node.js or Python APIs behind it.</p>
         <p>
-          I have done it in three setups: leading development on {link('/work/tu-do', 'Tu-Do')}, a client project (
-          {tudo.myMergedPrs} of the team’s {tudo.teamMergedPrs} merged pull requests); writing the Express routes for
-          registration, reviews and publishing on {link('/work/skillmatch', 'SkillMatch')} ({skillmatch.myMergedPrs} of{' '}
-          {skillmatch.teamMergedPrs}); and building {link('/work/signaldesk', 'SignalDesk')} and{' '}
-          {link('/work/network-growth-assistant', 'Network Growth Assistant')} alone, from the database to deployment.
+          I have done it in four setups: building {link('/work/traceback', 'Traceback')} alone, from the deterministic
+          pipeline to a published VS Code extension; leading development on {link('/work/tu-do', 'Tu-Do')}, a client
+          project ({tudo.myMergedPrs} of the team’s {tudo.teamMergedPrs} merged pull requests); writing the Express
+          routes for registration, reviews and publishing on {link('/work/skillmatch', 'SkillMatch')} (
+          {skillmatch.myMergedPrs} of {skillmatch.teamMergedPrs}); and building {link('/work/signaldesk', 'SignalDesk')}{' '}
+          and {link('/work/network-growth-assistant', 'Network Growth Assistant')} alone, from the database to
+          deployment.
         </p>
       </>
     ),
-    cta: { to: '/work/tu-do', label: 'See Tu-Do' },
+    cta: { to: '/work/traceback', label: 'See Traceback' },
   },
   {
     id: 'next',
@@ -82,8 +84,10 @@ const faqs: Faq[] = [
         </p>
         <p>
           {link('/work/signaldesk', 'SignalDesk')}’s {signaldesk.backendTests} backend and {signaldesk.frontendTests}{' '}
-          frontend tests fake the network and the model, so CI runs them on every push with no API keys. Tests don’t
-          catch everything, though: Tu-Do’s client testing found bugs our unit tests had passed.
+          frontend tests fake the network and the model, so CI runs them on every push with no API keys.{' '}
+          {link('/work/traceback', 'Traceback')} adds {traceback.tests} automated tests and a 186-case benchmark with
+          committed reports, so parser and AI changes are measured. Tests don’t catch everything, though: Tu-Do’s client
+          testing found bugs our unit tests had passed.
         </p>
       </>
     ),
@@ -120,8 +124,10 @@ const faqs: Faq[] = [
           through any code linked on this site.
         </p>
         <p>
-          In {link('/work/network-growth-assistant', 'Network Growth Assistant')}, every drafted message must pass a
-          check so it cannot claim something the record doesn’t back up, such as saying we have met. I also run local
+          In {link('/work/traceback', 'Traceback')}, a local model only explains errors that deterministic code already
+          parsed and grouped; every response is schema-checked and falls back to a labelled baseline when the server is
+          down. In {link('/work/network-growth-assistant', 'Network Growth Assistant')}, every drafted message must pass
+          a check so it cannot claim something the record doesn’t back up, such as saying we have met. I also run local
           models through LM Studio and Ollama, and built a {link('/work/discord-ai-bridge', 'Discord bot')} around one.
         </p>
       </>

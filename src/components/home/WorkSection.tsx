@@ -106,7 +106,7 @@ function WorkSection() {
       <Reveal>
         <FeaturedWork />
       </Reveal>
-      <div className="mt-[clamp(56px,6vw,88px)] grid grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] min-[720px]:grid-cols-2 min-[1030px]:grid-cols-3">
+      <div className="mt-[clamp(56px,6vw,88px)] grid grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] min-[720px]:grid-cols-2">
         {others.map((project, index) => (
           <Reveal key={project.slug} delay={index * 0.1}>
             <div className="h-full min-w-0">
