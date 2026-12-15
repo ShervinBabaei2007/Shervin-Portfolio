@@ -166,9 +166,18 @@ function CaseStudyPage() {
   const relatedNotes = notesForProject(project.slug)
   // The short version for a skimming reader: who it was for, what I did, and the decision worth asking about.
   const glance: [string, string][] = [
-    ...(project.audience ? ([['Built for', project.audience]] as [string, string][]) : []),
+    ...(project.signal?.problem
+      ? ([['Problem', project.signal.problem]] as [string, string][])
+      : project.audience
+        ? ([['Built for', project.audience]] as [string, string][])
+        : []),
     ['My part', project.signal?.ownership ?? project.role],
-    ...(project.signal ? ([['Key decision', project.signal.decision]] as [string, string][]) : []),
+    ...(project.signal
+      ? ([
+          ['Key decision', project.signal.decision],
+          ['Evidence', project.signal.evidence],
+        ] as [string, string][])
+      : []),
   ]
   // Behind a sign-in, the account-free walkthrough comes before the external link.
   const walkthroughFirst = Boolean(project.walkthrough && project.access?.kind === 'account')
@@ -609,7 +618,7 @@ function CaseStudyPage() {
             <dl
               className={cn(
                 'mt-[clamp(32px,4vw,48px)] mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
-                glance.length === 3 && 'min-[1100px]:grid-cols-3',
+                glance.length === 4 ? 'min-[1100px]:grid-cols-4' : glance.length === 3 && 'min-[1100px]:grid-cols-3',
               )}
               aria-label="At a glance"
             >

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  Bot,
   Copy,
   Download,
   FileText,
@@ -188,6 +189,9 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/projects'))}>
             <FolderGit2 /> Projects
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/ai-workflow'))}>
+            <Bot /> AI workflow
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/writeups'))}>
             <NotebookPen /> Writeups

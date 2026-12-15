@@ -27,6 +27,7 @@ const pages = [
   '/writeups/tu-do-theme-switching-at-random',
   '/resume',
   '/writeups',
+  '/ai-workflow',
   '/lab',
   '/how-its-built',
 ]

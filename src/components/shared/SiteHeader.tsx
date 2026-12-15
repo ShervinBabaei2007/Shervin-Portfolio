@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
+  Bot,
   BriefcaseBusiness,
   Download,
   FileText,
@@ -36,23 +37,24 @@ const preloadMobileNav = () => void loadMobileNav().catch(() => {})
 // The header links, one per page.
 const navLinks = [
   { to: '/projects', label: 'Work', section: 'work', pages: ['/projects', '/work/'] },
+  { to: '/ai-workflow', label: 'AI Workflow', section: 'ai', pages: ['/ai-workflow'] },
   { to: '/writeups', label: 'Writeups', section: 'writeups', pages: ['/writeups'] },
-  { to: '/lab', label: 'Lab', section: 'lab', pages: ['/lab'] },
   { to: '/about', label: 'About', section: 'about', pages: ['/about'] },
   { to: '/contact', label: 'Contact', section: 'contact', pages: ['/contact'] },
 ] as const
 
-// The phone tab bar: home and the four main pages. Lab, the one header link left out, is in the phone menu.
+// The phone tab bar: home and the four main pages. Contact, Lab and the rest are in the phone menu.
 const tabLinks = [
   { to: '/', label: 'Home', Icon: House },
   { to: '/projects', label: 'Work', Icon: BriefcaseBusiness },
+  { to: '/ai-workflow', label: 'AI', Icon: Bot },
   { to: '/writeups', label: 'Writeups', Icon: NotebookPen },
   { to: '/about', label: 'About', Icon: UserRound },
-  { to: '/contact', label: 'Contact', Icon: Mail },
 ] as const
 
 // The phone menu holds only what the tab bar does not.
 const menuLinks = [
+  { to: '/contact', label: 'Contact', description: 'Send a message or find my email', Icon: Mail, page: '/contact' },
   { to: '/lab', label: 'Lab', description: 'Try the rate limiter in your browser', Icon: FlaskConical, page: '/lab' },
   { to: '/resume', label: 'Resume', description: 'Projects, skills and education', Icon: FileText, page: '/resume' },
   {

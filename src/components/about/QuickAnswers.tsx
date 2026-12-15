@@ -125,14 +125,13 @@ const faqs: Faq[] = [
         </p>
         <p>
           In {link('/work/traceback', 'Traceback')}, a local model only explains errors that deterministic code already
-          parsed and grouped; every response is schema-checked and falls back to a labelled baseline when the server is
-          down. In {link('/work/network-growth-assistant', 'Network Growth Assistant')}, every drafted message must pass
-          a check so it cannot claim something the record doesn’t back up, such as saying we have met. I also run local
-          models through LM Studio and Ollama, and built a {link('/work/discord-ai-bridge', 'Discord bot')} around one.
+          parsed and grouped. In {link('/work/network-growth-assistant', 'Network Growth Assistant')}, every drafted
+          message must pass a check so it cannot claim something the record doesn’t back up. My skills, agents,
+          corrections, and verification evidence are on the {link('/ai-workflow', 'How I build with AI')} page.
         </p>
       </>
     ),
-    cta: { to: '/writeups/stopping-an-ai-from-inventing-facts', label: 'Read how that check works' },
+    cta: { to: '/ai-workflow', label: 'See how I build with AI' },
   },
   {
     id: 'debug',

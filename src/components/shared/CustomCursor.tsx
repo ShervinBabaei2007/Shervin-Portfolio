@@ -36,7 +36,10 @@ function resolve(element: Element | null): { state: State; target?: Element; tex
   const target = element.closest(INTERACTIVE)
   if (!target) return element.closest(TEXT) ? { state: 'hidden', text: true } : { state: 'idle' }
   const box = target.getBoundingClientRect()
-  const fits = box.width <= SNAP_MAX.width && box.height <= SNAP_MAX.height && target.getClientRects().length === 1
+  const inSnapRegion = target.closest('[data-cursor-snap]') !== null
+  const fits =
+    inSnapRegion ||
+    (box.width <= SNAP_MAX.width && box.height <= SNAP_MAX.height && target.getClientRects().length === 1)
   return { state: fits ? 'snap' : 'hover', target }
 }
 

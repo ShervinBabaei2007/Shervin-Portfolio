@@ -111,6 +111,8 @@ export type Project = {
   preview?: { file: string; lines: string[] }
   /** Recruiter/senior-engineer scan: what I owned, the decision I made, and evidence someone can inspect. */
   signal?: {
+    /** The problem in one sentence, for the case study's opening scan row. */
+    problem?: string
     ownership: string
     decision: string
     evidence: string
@@ -219,6 +221,8 @@ export const projects: Project[] = [
     cardPart:
       'I designed the deterministic pipeline and benchmark, built the web app and VS Code extension, and shipped v1.2.0.',
     signal: {
+      problem:
+        'Beginners hit raw stack traces they cannot explain, and cloud AI tools ask them to upload code and logs.',
       ownership:
         'The whole product: FastAPI and SQLite backend, React and TypeScript web app, VS Code extension, benchmark suite and release pipeline.',
       decision:
@@ -235,30 +239,28 @@ export const projects: Project[] = [
       'After the first public release, feedback from a product designer and another reader on Reddit turned into two GitHub issues: one asked how the product stops people from skipping straight to the answer, and one asked for more than 21 benchmark cases and raw CSV output. v1.2.0 added an optional guided mode and expanded the benchmark to 186 cases with committed per-case CSV.',
     ],
     evidence: {
-      src: '/projects/traceback-landing.webp',
-      narrowSrc: '/projects/traceback-landing-narrow.webp',
-      alt: 'The Traceback public demo home page: a banner says analyses are pre-generated samples from the real pipeline, above the headline “Stop guessing what error messages mean.” and buttons to try the interactive demo or view on GitHub.',
-      title: 'A demo that tells you what it is',
+      src: '/projects/traceback-fingerprint.webp',
+      alt: 'Traceback duplicate detection: a ZeroDivisionError from a Linux path and one from a Windows path at different line numbers both show fingerprint 83bc4e389b744153 with a match badge, while a different TypeError shows a different fingerprint and no match.',
+      title: 'The same error, one fingerprint',
       points: [
         {
-          label: 'The demo',
-          text: 'The hosted demo runs the full interface in the browser with no server. A banner at the top says that every analysis is a pre-generated sample from the real pipeline, and that nothing typed there is sent anywhere.',
+          label: 'Correctness across platforms',
+          text: 'The same ZeroDivisionError on a Linux path and a Windows path, at different line numbers, produces the same fingerprint and a match badge. Duplicate detection does not depend on where the code was saved.',
         },
         {
-          label: 'Generated, not written',
-          text: 'The example analyses are produced by the real backend pipeline with a script and frozen into a generated file. They cannot drift from the product, and CI builds the demo on every push.',
+          label: 'Kept apart',
+          text: 'A different exception type gets a different fingerprint and no match, so unrelated errors are not grouped together just because they happened near each other.',
         },
         {
-          label: 'What it is for',
-          text: 'The demo is the first step in the VS Code extension walkthrough: a student can see the workflow before installing Python, Node.js and a local model.',
+          label: 'Deterministic core',
+          text: 'Fingerprinting runs in the deterministic pipeline, before the local model sees anything. The model explains a grouped error; it does not decide whether two errors are the same.',
         },
       ],
     },
     cardShot: {
-      src: '/projects/traceback-landing.webp',
-      narrowSrc: '/projects/traceback-landing-narrow.webp',
-      alt: 'The Traceback demo home page with the headline “Stop guessing what error messages mean.” and a note that analyses are pre-generated samples from the real pipeline.',
-      caption: 'The public demo, clearly labelled as pre-generated',
+      src: '/projects/traceback-fingerprint.webp',
+      alt: 'Traceback duplicate detection: the same ZeroDivisionError on Linux and Windows shows the same fingerprint and a match badge, while a TypeError shows a different fingerprint.',
+      caption: 'One error, one fingerprint across platforms',
       fit: 'wide',
     },
     architecture: [
@@ -494,6 +496,8 @@ export const projects: Project[] = [
     cardPart:
       'I led development and built the step where staff check each suggested task before it reaches the calendar.',
     signal: {
+      problem:
+        'Chamber staff tracked sponsor payments and promises by hand across contracts, spreadsheets and e-blasts, so details could be missed.',
       ownership: `Led development: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
       decision:
         'Make every contract payment a task on the shared calendar, kept in sync both ways, instead of a separate reminders list.',
@@ -695,6 +699,8 @@ export function readThemeChoice(): ThemeChoice {
     outcome: `Built solo in nine days, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health.`,
     cardPart: 'I built all of it, from the pipeline that groups and compares reports to the React dashboard.',
     signal: {
+      problem:
+        'Reports of one event arrive from many outlets in different words, so readers cannot easily see what outlets agree on or where figures differ.',
       ownership:
         'The whole product: FastAPI backend, React dashboard, database models, CI, and the Docker and Vercel setup.',
       decision:
@@ -786,6 +792,13 @@ export function readThemeChoice(): ThemeChoice {
     github: 'https://github.com/ShervinBabaei2007/SignalDesk',
     live: 'https://signaldesk-lemon.vercel.app',
     access: { kind: 'guest', cta: 'Try the demo', note: 'No sign-up needed: choose “Browse read-only”' },
+    cardShot: {
+      src: '/projects/signaldesk-brief.webp',
+      narrowSrc: '/projects/signaldesk-differ.webp',
+      alt: 'SignalDesk story brief for the Microsoft outage, with the claims outlets agree on on the left and the figures only one outlet reports on the right.',
+      caption: 'Where outlets agree, and where their figures differ',
+      fit: 'wide',
+    },
     evidence: {
       src: '/projects/signaldesk-brief.webp',
       narrowSrc: '/projects/signaldesk-differ.webp',
@@ -903,6 +916,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace.',
     cardPart: 'I built registration, reviews and workshop publishing, and the Express routes behind them.',
     signal: {
+      problem:
+        'Students needed a simple way to find and join short workshops, and instructors needed a way to publish and manage them.',
       ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
       decision:
         'Protect every write route (attend, review, host) with JWT middleware, and keep MongoDB warm with a keepalive ping so the first request of the day is less likely to stall.',
@@ -1099,6 +1114,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     outcome: `Built solo over ${facts.networkGrowth.commits} commits, with 1,564 unit tests, including one that checks pending invitations never count as connections.`,
     cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
     signal: {
+      problem:
+        'Networking and job-search tools inflate progress, count pending invitations as connections, and send messages you did not write.',
       ownership:
         'The whole product: Next.js app, Supabase schema and row-level security, job crawler, and test suites.',
       decision:
@@ -1185,6 +1202,12 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     github: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance',
     live: 'https://linkedin-network-growth-assistance.vercel.app',
     access: { kind: 'account', note: 'Sign-up required' },
+    cardShot: {
+      src: '/projects/nga-candidates.webp',
+      alt: 'Network Growth Assistant candidates table with rows selected for a bulk action and a side panel showing the next step and details to confirm.',
+      caption: 'Candidates and the next step, with details to confirm',
+      fit: 'wide',
+    },
     walkthrough: [
       { step: 'The overview counts connections only once someone accepts, against the goal you set.', shot: 0 },
       {
@@ -2514,8 +2537,11 @@ function redo() {
   },
 ]
 
-/** Projects with a large card on the home page. */
-export const flagshipProjects = projects.filter((project) => project.flagship)
+/** Projects with a large card on the home page, in the order visitors should see them. */
+const flagshipOrder = ['traceback', 'tu-do', 'signaldesk', 'network-growth-assistant', 'skillmatch']
+export const flagshipProjects = flagshipOrder.flatMap((slug) =>
+  projects.filter((project) => project.flagship && project.slug === slug),
+)
 /** The flagship shown wide above the others on the home page. */
 export const featuredProject = flagshipProjects.find((project) => project.featured) ?? flagshipProjects[0]
 /** The rest, listed compactly. */

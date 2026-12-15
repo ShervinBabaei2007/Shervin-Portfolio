@@ -463,6 +463,18 @@ function AboutPage() {
             </Reveal>
           ))}
         </div>
+        <p className="mt-[clamp(40px,5vw,64px)] mb-0 max-w-[78ch] border-t border-foreground/15 pt-6 text-base leading-[1.65] text-text-body">
+          I use AI as an engineering tool, not as the author of my work: I set requirements and constraints, keep
+          context in repository files, review and correct generated changes, and verify results before release. For the
+          workflow, skills, agents, corrections, and benchmark evidence, see{' '}
+          <Link
+            to="/ai-workflow"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary"
+          >
+            how I build with AI
+          </Link>
+          .
+        </p>
       </section>
 
       <section

@@ -148,6 +148,7 @@ test('prerendered pages hydrate without errors', async ({ page }) => {
     '/resume',
     '/how-its-built',
     '/writeups',
+    '/ai-workflow',
     '/lab',
     '/writeups/sliding-window-rate-limiting',
   ]) {
@@ -164,12 +165,12 @@ test('home shows the featured project, the other flagships, and links to every p
     'traceback',
     'tu-do',
     'signaldesk',
-    'skillmatch',
     'network-growth-assistant',
+    'skillmatch',
   ])
   expect(featuredProject.slug).toBe('traceback')
   const headings = page.locator('#work h3')
-  await expect(headings).toHaveText(['Traceback', 'Tu-Do', 'SignalDesk', 'SkillMatch', 'Network Growth Assistant'])
+  await expect(headings).toHaveText(['Traceback', 'Tu-Do', 'SignalDesk', 'Network Growth Assistant', 'SkillMatch'])
   // Only the featured card has a "My part" line; the smaller cards say what each project is.
   await expect(page.locator('#work').getByText('My part:')).toHaveCount(1)
   // Every flagship, team projects included, links to its case study; only the featured one links to its code here.
@@ -233,7 +234,10 @@ test('on a phone the About page leads with the photo and keeps the long lists sh
   await available.click()
   await expect(page.locator('#quick-answers').getByRole('link', { name: 'Read my resume' })).toBeVisible()
   await page.getByRole('button', { name: 'How do you use AI in your work?' }).click()
-  await expect(page.getByRole('link', { name: 'Read how that check works' })).toBeVisible()
+  await expect(page.locator('#quick-answers').getByRole('link', { name: 'See how I build with AI' })).toHaveAttribute(
+    'href',
+    '/ai-workflow',
+  )
   await expect(page.locator('#quick-answers').getByRole('link', { name: /How this site is built/ })).toHaveAttribute(
     'href',
     '/how-its-built',
@@ -360,10 +364,12 @@ test('home lists three writeups and links to all of them', async ({ page }) => {
   await expect(page).toHaveURL(/\/writeups$/)
 })
 
-test('the header lists Work, Writeups, Lab, About and Contact, and one click flips the theme', async ({ page }) => {
+test('the header lists Work, AI Workflow, Writeups, About and Contact, and one click flips the theme', async ({
+  page,
+}) => {
   await page.goto('/')
   const links = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link')
-  await expect(links).toHaveText(['Work', 'Writeups', 'Lab', 'About', 'Contact'])
+  await expect(links).toHaveText(['Work', 'AI Workflow', 'Writeups', 'About', 'Contact'])
   await hydrated(page)
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'Switch to dark theme' }).click()
@@ -474,12 +480,19 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
   await page.goto('/writeups')
   await hydrated(page)
   const tabs = page.getByRole('navigation', { name: 'Pages' })
-  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Work', 'Writeups', 'About', 'Contact'])
+  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Work', 'AI', 'Writeups', 'About'])
   await expect(tabs.getByRole('link', { name: 'Writeups' })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('button', { name: 'Open menu' }).click()
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
-  await expect(menu.getByRole('link')).toHaveCount(3)
-  for (const label of ['Home', 'Work', 'Writeups', 'About', 'Contact'])
+  await expect(menu.getByRole('link')).toHaveCount(4)
+  for (const [label, href] of [
+    ['Contact', '/contact'],
+    ['Lab', '/lab'],
+    ['Resume', '/resume'],
+    ["How it's built", '/how-its-built'],
+  ] as const)
+    await expect(menu.getByRole('link', { name: label })).toHaveAttribute('href', href)
+  for (const label of ['Home', 'Work', 'AI', 'Writeups', 'About'])
     await expect(menu.getByRole('link', { name: label, exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await tabs.getByRole('link', { name: 'Work' }).click()
@@ -721,7 +734,16 @@ test.describe('typography', () => {
   ] as const) {
     test(`no visible text is under ${minimum}px on ${name}, and only the site fonts are used`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      for (const path of ['/', '/about', '/work/skillmatch', '/work/warriors-path', '/resume', '/writeups', '/lab']) {
+      for (const path of [
+        '/',
+        '/about',
+        '/ai-workflow',
+        '/work/skillmatch',
+        '/work/warriors-path',
+        '/resume',
+        '/writeups',
+        '/lab',
+      ]) {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
         await page.evaluate(() => document.fonts.ready)
@@ -955,6 +977,7 @@ test('layout stays within phone, tablet, and desktop viewports', async ({ page }
     await page.setViewportSize({ width, height: 900 })
     for (const path of [
       '/',
+      '/ai-workflow',
       '/work/traceback',
       '/work/tu-do',
       '/work/signaldesk',
@@ -1224,7 +1247,7 @@ test('if the current page’s code cannot load, the prerendered page stays reada
   await expect(page.getByRole('heading', { level: 1, name: 'Shervin Babaei' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
-  await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/projects')
+  await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/projects')
 })
 
 test('the first load does not download the SEO data chunk', async ({ page }) => {
@@ -1408,13 +1431,13 @@ test('the contact form checks a field when you leave it, but stays quiet about e
   await expect(page.locator('#contact-email-error')).toHaveCount(0)
 })
 
-test('a case study answers who it was for, my part, and the key decision, and states the result once', async ({
+test('a case study opens with the problem, my part, the key decision, and evidence, and states the result once', async ({
   page,
 }) => {
   await page.goto('/work/signaldesk')
   const facts = page.getByLabel('At a glance')
   const labels = await facts.locator('dt').allInnerTexts()
-  expect(labels).toEqual(['Built for', 'My part', 'Key decision'])
+  expect(labels).toEqual(['Problem', 'My part', 'Key decision', 'Evidence'])
   // The result is said once, in Outcome, rather than in the glance row as well.
   await expect(facts).not.toContainText('Built solo in nine days')
   await expect(page.locator('#outcome')).toContainText('Built solo in nine days')
@@ -1457,7 +1480,7 @@ test('Work is marked as the current page on the projects page and on a case stud
   for (const path of ['/projects', '/work/skillmatch']) {
     await page.goto(path)
     const nav = page.getByRole('navigation', { name: 'Main navigation' })
-    await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'page')
   }
 })
 
@@ -1722,10 +1745,10 @@ test('the resume PDF is one click away on wide screens: in the header and in the
   expect(response.headers()['content-type']).toContain('pdf')
 })
 
-test('the home sections run work, writeups, about, contact', async ({ page }) => {
+test('the home sections run work, AI workflow, writeups, about, contact', async ({ page }) => {
   await page.goto('/')
   const ids = await page.locator('section[id]').evaluateAll((els) => els.map((el) => el.id))
-  expect(ids).toEqual(['home', 'work', 'writeups', 'about', 'contact'])
+  expect(ids).toEqual(['home', 'work', 'ai-workflow-intro', 'writeups', 'about', 'contact'])
 })
 
 test('on a phone every project card on the projects page fits inside the screen', async ({ page }) => {

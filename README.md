@@ -11,12 +11,13 @@ I'm a full-stack developer based in Vancouver, BC, and a Diploma in Full-Stack W
 ## What you'll find on the site
 
 - **Work:** project case studies with screenshots, the stack behind each one and links to the live apps and code.
+- **AI Workflow:** how I use AI as an engineering tool, with repository excerpts, skills, agents, corrections, and verification evidence.
 - **Writeups:** short notes on things I learned while building.
 - **About:** a bit more about me and what I'm looking for.
 - **Resume:** a one-page resume you can read online or download as a PDF.
 - **Contact:** the quickest way to reach me.
 
-I'm currently open to co-op, internship and software roles in Vancouver, on-site or hybrid.
+I'm open to full-time full-stack developer roles in Vancouver and Toronto starting in May 2027.
 
 ## How it's built
 

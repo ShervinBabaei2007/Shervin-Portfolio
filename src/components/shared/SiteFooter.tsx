@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 // The site's pages, listed in the footer row. Phones reach them from the tab bar and menu instead.
 const footerLinks = [
   { to: '/projects', label: 'Work' },
+  { to: '/ai-workflow', label: 'AI Workflow' },
   { to: '/writeups', label: 'Writeups' },
   { to: '/lab', label: 'Lab' },
   { to: '/about', label: 'About' },

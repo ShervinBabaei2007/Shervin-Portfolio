@@ -45,11 +45,11 @@ const allLink =
 /** Two writeups and the lab as rows on a tinted band, so the section stands apart from the work above it. */
 function WriteupsSection() {
   return (
-    <div className="mt-[clamp(88px,10vw,144px)] bg-surface-hover py-[clamp(56px,7vw,96px)]">
+    <div className="mt-[clamp(56px,6vw,88px)] bg-surface-hover py-[clamp(56px,7vw,96px)]">
       <section className="section-wrap" id="writeups" aria-labelledby="writeups-title">
         <SectionHeading
           id="writeups-title"
-          number="02"
+          number="03"
           title="Writeups"
           className="mb-4 border-b-0 pb-0"
           aside={

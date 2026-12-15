@@ -35,7 +35,7 @@ test.describe('accessibility in the states a visitor can reach', () => {
 
   test('the home page and a case study on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    for (const path of ['/', '/work/skillmatch', '/writeups']) {
+    for (const path of ['/', '/work/skillmatch', '/writeups', '/ai-workflow']) {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
       expect(await violations(page), path).toEqual([])

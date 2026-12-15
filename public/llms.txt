@@ -1,0 +1,33 @@
+# Shervin Babaei
+
+> Personal portfolio of Shervin Babaei, a full-stack developer and BCIT student in Vancouver, open to full-time developer roles in Vancouver and Toronto.
+
+## Core pages
+
+- [About](https://shervin-babaei.me/about): background, engineering principles, selected contributions, toolkit, and quick answers.
+- [Resume](https://shervin-babaei.me/resume): education, selected projects, and technical skills.
+- [AI Workflow](https://shervin-babaei.me/ai-workflow): how I build with AI, with reviewed repository excerpts, reusable skills, agents, correction cases, benchmarks, and security boundaries.
+- [Projects](https://shervin-babaei.me/projects): every project, with stack and case-study links.
+- [Writeups](https://shervin-babaei.me/writeups): notes on bugs in my own projects, root causes, and fixes.
+- [Contact](https://shervin-babaei.me/contact): email and message form.
+- [How this site is built](https://shervin-babaei.me/how-its-built): stack, tests, accessibility, and performance decisions.
+- [Rate-limiter lab](https://shervin-babaei.me/lab): interactive reproduction of a real rate-limit bug.
+
+## Selected projects
+
+- [Traceback](https://shervin-babaei.me/work/traceback): local-first debugging platform with deterministic parsing and schema-checked local AI.
+- [Tu-Do](https://shervin-babaei.me/work/tu-do): client project for the Tri-Cities Chamber of Commerce.
+- [SignalDesk](https://shervin-babaei.me/work/signaldesk): news dashboard that groups reports of one event and compares claims across outlets.
+- [Network Growth Assistant](https://shervin-babaei.me/work/network-growth-assistant): networking and job-search workspace where connections count only after acceptance.
+- [SkillMatch](https://shervin-babaei.me/work/skillmatch): marketplace for workshops with registration, reviews, and publishing.
+- [GitScribe](https://shervin-babaei.me/work/gitscribe): Hack the Break 2026 project, top 6 of 36 teams.
+
+## Elsewhere
+
+- [GitHub](https://github.com/ShervinBabaei2007)
+- [LinkedIn](https://www.linkedin.com/in/shervin-babaei/)
+
+## Notes
+
+- Evidence excerpts on the AI Workflow page are stored at reviewed commits and link to their original repository files.
+- There are no hidden prompts, private system instructions, or unpublished claims on this site.

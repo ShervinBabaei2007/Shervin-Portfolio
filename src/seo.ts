@@ -68,6 +68,7 @@ export const staticRoutes = [
   '/resume',
   '/how-its-built',
   '/projects',
+  '/ai-workflow',
   '/writeups',
   '/lab',
   ...projects.map((project) => `/work/${project.slug}`),
@@ -138,6 +139,29 @@ function pageMeta(pathname: string): PageMeta {
       image: image('home'),
       type: 'article',
       jsonLd: [withContext(person)],
+    }
+  }
+
+  if (path === '/ai-workflow') {
+    return {
+      title: `How I build with AI | ${site.name}`,
+      description:
+        'How I use AI as an engineering tool: repository context, skills and agents, documented corrections, verification, security boundaries, and benchmarks.',
+      path,
+      image: image('home'),
+      type: 'article',
+      jsonLd: [
+        withContext({
+          '@type': 'WebPage',
+          name: 'How I Build with AI',
+          description:
+            'How I use AI as an engineering tool: repository context, skills and agents, documented corrections, verification, security boundaries, and benchmarks.',
+          url: `${site.url}${path}`,
+          author: { '@id': `${site.url}/#person`, '@type': 'Person', name: site.name },
+        }),
+        breadcrumbs({ name: 'AI Workflow', path }),
+        withContext(person),
+      ],
     }
   }
 
