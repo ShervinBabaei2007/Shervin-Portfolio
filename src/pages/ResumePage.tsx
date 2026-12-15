@@ -18,6 +18,7 @@ const ink = 'text-[var(--resume-ink)]'
 const onwardLink =
   'inline-flex min-h-11 items-center text-[15px] text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
 const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
+const headerLink = cn(link, 'inline-flex min-h-6 items-center print:min-h-0')
 const section = 'mt-7 print:mt-[6pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
@@ -183,7 +184,7 @@ function ResumePage() {
             </p>
             {emailLink && (
               <p className="mt-1 text-[13.5px] print:mt-[2pt] print:text-[9.5pt]">
-                <a className={link} href={emailLink.href}>
+                <a className={headerLink} href={emailLink.href}>
                   {emailLink.label}
                 </a>
               </p>
@@ -196,7 +197,7 @@ function ResumePage() {
                       |
                     </span>
                   )}
-                  <a className={link} href={item.href} target="_blank" rel="noreferrer">
+                  <a className={headerLink} href={item.href} target="_blank" rel="noreferrer">
                     {item.label}
                   </a>
                 </Fragment>
