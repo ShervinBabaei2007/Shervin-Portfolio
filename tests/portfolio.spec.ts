@@ -1813,7 +1813,7 @@ test('projects page shows every project as a picture-first card and filters by m
   await page.getByRole('button', { name: /Reset/ }).click()
   await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
   await expect(count).toHaveClass(/sr-only/)
-  // Every card follows the same order: screenshot, name, role and date, summary, tools, links.
+  // Every card follows the same order: cover, name, role and date, summary, tools, links.
   const lead = page.locator('[data-project-card]').filter({ hasText: featuredProject.name }).first()
   const top = async (locator: ReturnType<typeof lead.locator>) => (await locator.boundingBox())!.y
   const image = lead.locator('img').first()
@@ -1827,6 +1827,30 @@ test('projects page shows every project as a picture-first card and filters by m
   expect(await top(meta)).toBeLessThan(await top(tagline))
   expect(await top(tagline)).toBeLessThan(await top(tools))
   expect(await top(tools)).toBeLessThan(await top(link))
+})
+
+test('home featured work and every projects card use the project cover illustrations', async ({ page }) => {
+  for (const project of projects) {
+    expect(project.cover?.src, project.slug).toBe(`/projects/${project.slug}-1600.webp`)
+    expect(project.cover?.alt, project.slug).toMatch(/^Cover illustration: /)
+  }
+  await page.goto('/')
+  const homeCovers = page.locator('#work').getByRole('img', { name: /^Cover illustration: / })
+  await expect(homeCovers).toHaveCount(3)
+  await expect(homeCovers.first()).toHaveAttribute('src', featuredProject.cover!.src)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-480\.webp 480w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-1600\.webp 1600w/)
+  await page.goto('/projects')
+  const cardCovers = page.locator('[data-project-card] img')
+  await expect(cardCovers).toHaveCount(projects.length)
+  // A code preview is only a fallback; it must not draw over a project's cover.
+  await expect(page.locator('[data-project-card] [data-card-preview]')).toHaveCount(0)
+  expect(await cardCovers.evaluateAll((images) => images.map((image) => image.getAttribute('src')).sort())).toEqual(
+    projects.map((project) => project.cover!.src).sort(),
+  )
+  const cover = await page.request.get(featuredProject.cover!.src)
+  expect(cover.status()).toBe(200)
+  expect(cover.headers()['content-type']).toBe('image/webp')
 })
 
 test('on a phone the projects page filters and keeps every project card inside the screen', async ({ page }) => {

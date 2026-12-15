@@ -60,7 +60,7 @@ function byline(project: Project) {
   return `${who} · ${shortDate(project.date)}`
 }
 
-/** A grid of project cards, each in the same order: screenshot, name, role and date, summary, tools, links. */
+/** A grid of project cards, each in the same order: cover, name, role and date, summary, tools, links. */
 function ProjectGrid({ items, headingLevel }: { items: Project[]; headingLevel?: 'h2' | 'h3' }) {
   return (
     <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[760px]:grid-cols-2">

@@ -104,6 +104,8 @@ export type Project = {
   cardProof?: string
   /** A dark stage behind the card picture, for screenshots that are dark themselves. */
   cardStage?: 'ink'
+  /** The 16:9 cover illustration shown on the project's home and Projects page cards. */
+  cover?: { src: string; alt: string }
   /**
    * What the card shows when the project has no screenshot on its card: a file name and a few real lines from the
    * repo or a recorded session. Lines starting with `$` are commands and lines starting with `#` are comments.
@@ -205,6 +207,10 @@ export const projects: Project[] = [
   {
     slug: 'traceback',
     name: 'Traceback',
+    cover: {
+      src: '/projects/traceback-1600.webp',
+      alt: 'Cover illustration: a magnifying glass over a code window with a warning sign.',
+    },
     limits: [
       'The public demo uses pre-generated analyses, not a live model.',
       'The VS Code extension needs the local FastAPI backend running; it is not a hosted service.',
@@ -507,6 +513,10 @@ export const projects: Project[] = [
   {
     slug: 'tu-do',
     name: 'Tu-Do',
+    cover: {
+      src: '/projects/tu-do-1600.webp',
+      alt: 'Cover illustration: a desk calendar with a checked date beside a signed sponsor contract.',
+    },
     limits: [
       'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
       'The public demo uses a sample agreement, sponsor and amounts; they are made up.',
@@ -740,6 +750,10 @@ export function readThemeChoice(): ThemeChoice {
   {
     slug: 'signaldesk',
     name: 'SignalDesk',
+    cover: {
+      src: '/projects/signaldesk-1600.webp',
+      alt: 'Cover illustration: two newspapers side by side with matching lines linked.',
+    },
     limits: [
       'The public demo is read-only; choose “Browse read-only” to see sample stories.',
       'Claim matching compares wording, not meaning, so two outlets saying the same thing differently may not be linked.',
@@ -980,6 +994,10 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
   {
     slug: 'skillmatch',
     name: 'SkillMatch',
+    cover: {
+      src: '/projects/skillmatch-1600.webp',
+      alt: 'Cover illustration: people at a workshop table beside a skill badge.',
+    },
     limits: [
       'Remaining limitation: the review route still checks attendee status separately from the write; the planned fix is the same atomic update as the attend fix.',
       'The team repository holds the released app; my pull requests are linked from both the team repo and my fork.',
@@ -1202,6 +1220,10 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
   {
     slug: 'network-growth-assistant',
     name: 'Network Growth Assistant',
+    cover: {
+      src: '/projects/network-growth-assistant-1600.webp',
+      alt: 'Cover illustration: a network of contacts linked around an invitation envelope.',
+    },
     limits: [
       'The full app needs an account; the walkthrough on this page needs none and uses sample data.',
       'Discovery returns a short list rather than weaker matches, and AI only drafts text: scores and rankings are rules.',
@@ -1415,6 +1437,10 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
   {
     slug: 'gitscribe',
     name: 'GitScribe',
+    cover: {
+      src: '/projects/gitscribe-1600.webp',
+      alt: 'Cover illustration: code windows pointing to a chat bubble with a commit graph.',
+    },
     limits: [
       'Built in 24 hours at Hack the Break 2026; my part was sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path.',
       'Known follow-ups: the hotlinked GitHub logo, inline styles, and a missing loading state while a suggestion is generated.',
@@ -1546,6 +1572,10 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
   {
     slug: 'thinkboard',
     name: 'ThinkBoard',
+    cover: {
+      src: '/projects/thinkboard-1600.webp',
+      alt: 'Cover illustration: a pencil writing on stacked notes.',
+    },
     limits: [
       'The interactive lab uses 10 requests per 10-second window; ThinkBoard uses 50 requests per 60 seconds. Both run the same sliding-window script.',
       'Rate limits are keyed by IP address, so visitors behind one shared address share a budget.',
@@ -1731,6 +1761,10 @@ export default createRateLimiter(ratelimit);`,
   {
     slug: 'linklocker',
     name: 'LinkLocker',
+    cover: {
+      src: '/projects/linklocker-1600.webp',
+      alt: 'Cover illustration: a chain link over a browser window with a download arrow.',
+    },
     limits: [
       'Everything runs on one Azure VM with Nginx and PM2; there is no redundancy if the VM goes down.',
       'Google sign-in is still in testing mode, so only listed test accounts can sign in.',
@@ -1872,6 +1906,10 @@ app.post("/api/links", requireAuth, async (req, res) => {
   {
     slug: 'discord-ai-bridge',
     name: 'Discord AI Bridge',
+    cover: {
+      src: '/projects/discord-ai-bridge-1600.webp',
+      alt: 'Cover illustration: a laptop showing Discord and AI icons with chat bubbles.',
+    },
     limits: [
       'The local model runs in LM Studio; answers need that server running on my machine.',
       'No timeout is set on the model request yet, and replies longer than 2,000 characters are not split yet.',
@@ -2012,6 +2050,10 @@ except requests.exceptions.HTTPError as e:
   {
     slug: 'ollama-rag',
     name: 'Local LLM and RAG Experiments',
+    cover: {
+      src: '/projects/ollama-rag-1600.webp',
+      alt: 'Cover illustration: a PDF page and a question bubble linked to an AI chip.',
+    },
     limits: [
       'Answers are limited by the size of the local model I can run.',
       'Citations that point to the retrieved chunk are a planned next step, not a shipped feature; there is no test question set yet.',
@@ -2149,6 +2191,10 @@ Question:
   {
     slug: 'jicnic',
     name: 'Jicnic',
+    cover: {
+      src: '/projects/jicnic-1600.webp',
+      alt: 'Cover illustration: a picnic basket beside a calendar and a weather icon.',
+    },
     limits: [
       'WebSocket messages carry no data, only “something changed”, so each update triggers one extra request.',
       'The weather forecast needs a server-side API key and is hidden when signed out.',
@@ -2277,6 +2323,10 @@ wss.on("connection", (ws) => {
   {
     slug: 'tic-tac-toe-minimax',
     name: 'Tic-Tac-Toe Minimax AI',
+    cover: {
+      src: '/projects/tic-tac-toe-minimax-1600.webp',
+      alt: 'Cover illustration: a tic-tac-toe board with a branching game tree.',
+    },
     limits: [
       'Plain Minimax searches the full game tree; that is fine for a 3×3 board and would need alpha-beta pruning for larger boards.',
       'The 1,200-game result is against a random player, not against a perfect opponent.',
@@ -2433,6 +2483,10 @@ wss.on("connection", (ws) => {
   {
     slug: 'warriors-path',
     name: 'Warrior’s Path',
+    cover: {
+      src: '/projects/warriors-path-1600.webp',
+      alt: 'Cover illustration: an armoured knight with a treasure chest beside a terminal window.',
+    },
     limits: [
       'Known issue: the save menu prints “saved successfully” before the file is written, so a failed write can still report success. Moving the message after the write and adding a failed-save test is the planned fix; it remains open in the project.',
     ],
@@ -2597,6 +2651,10 @@ $ cat playerSave.json
   {
     slug: 'job-application-tracker',
     name: 'Job Application Tracker',
+    cover: {
+      src: '/projects/job-application-tracker-1600.webp',
+      alt: 'Cover illustration: a briefcase and a checklist beside a résumé.',
+    },
     limits: [
       'Command-line only: data stays in a local SQLite file and is harder to use on a phone.',
       'Editing and deleting entries, sorting by date and CSV export are not built yet.',
@@ -2744,6 +2802,10 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
   {
     slug: 'jinterest',
     name: 'Jinterest',
+    cover: {
+      src: '/projects/jinterest-1600.webp',
+      alt: 'Cover illustration: overlapping photos and colour swatches on a mood board.',
+    },
     limits: [
       'Undo stores a snapshot of the whole board on every change, so memory grows with each step.',
       'Image uploads, multiple boards and automated tests for undo and redo are not built yet.',

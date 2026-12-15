@@ -4,6 +4,7 @@ import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
 import WorkCard, { WorkTools } from '@/components/shared/WorkCard'
 import { featuredProject, flagshipProjects, projects } from '@/data/projects'
+import { cn } from '@/lib/utils'
 
 // The home page features Traceback, Tu-Do and SignalDesk only; the rest are on the Projects page.
 const others = flagshipProjects.filter((project) => project !== featuredProject).slice(0, 2)
@@ -15,24 +16,40 @@ const featuredLink =
   'relative z-[3] inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
 /**
- * The featured project in a framed card: the whole screenshot on a tinted stage, then the name, one line, my part,
- * the tools and the links.
+ * The featured project in a framed card: its cover fills the stage, then the name, one line, my part, the tools and
+ * the links. Without a cover it falls back to the whole screenshot on a tinted stage.
  */
 function FeaturedWork() {
   const project = featuredProject
+  const cover = project.cover
   const shot = project.evidence ?? project.screenshots?.[0]
   const source = project.github ?? project.teamRepo
   return (
     <div className="group relative grid grid-cols-1 overflow-hidden rounded-md border border-border text-foreground min-[1030px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      {/* The screenshot is shown whole, not cropped, so the card shows the full step it is about. */}
-      <div className="flex items-center justify-center bg-stage-1 p-[clamp(16px,2.5vw,32px)]">
-        {shot && (
+      <div
+        className={cn(
+          'overflow-hidden bg-stage-1',
+          cover
+            ? 'relative aspect-[16/9] bg-[#171713] min-[1030px]:aspect-auto'
+            : 'flex items-center justify-center p-[clamp(16px,2.5vw,32px)]',
+        )}
+      >
+        {cover ? (
           <ResponsiveImage
-            src={shot.src}
-            alt={shot.alt}
-            sizes="(min-width: 1100px) 640px, 92vw"
-            className="h-auto w-full rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]"
+            src={cover.src}
+            alt={cover.alt}
+            sizes="(min-width: 1030px) 640px, 92vw"
+            className="absolute inset-0 size-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03]"
           />
+        ) : (
+          shot && (
+            <ResponsiveImage
+              src={shot.src}
+              alt={shot.alt}
+              sizes="(min-width: 1100px) 640px, 92vw"
+              className="h-auto w-full rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]"
+            />
+          )
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-4 bg-card p-[clamp(24px,3vw,44px)]">

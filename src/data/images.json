@@ -1,4 +1,42 @@
 {
+  "/projects/discord-ai-bridge-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/discord-ai-bridge-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/discord-ai-bridge-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/discord-ai-bridge-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
+  "/projects/gitscribe-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/gitscribe-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/gitscribe-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/gitscribe-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
   "/projects/gitscribe-sign-in.webp": {
     "width": 1248,
     "height": 500,
@@ -11,6 +49,25 @@
       {
         "src": "/projects/gitscribe-sign-in-960.webp",
         "width": 960
+      }
+    ]
+  },
+  "/projects/jicnic-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/jicnic-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/jicnic-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/jicnic-1088.webp",
+        "width": 1088
       }
     ]
   },
@@ -29,6 +86,25 @@
       }
     ]
   },
+  "/projects/jinterest-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/jinterest-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/jinterest-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/jinterest-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
   "/projects/jinterest-board.webp": {
     "width": 1600,
     "height": 622,
@@ -44,6 +120,44 @@
       }
     ]
   },
+  "/projects/job-application-tracker-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/job-application-tracker-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/job-application-tracker-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/job-application-tracker-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
+  "/projects/linklocker-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/linklocker-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/linklocker-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/linklocker-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
   "/projects/linklocker-sign-in.webp": {
     "width": 1000,
     "height": 340,
@@ -55,6 +169,25 @@
       }
     ],
     "zoomSrc": "/projects/linklocker-sign-in-1080.webp"
+  },
+  "/projects/network-growth-assistant-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/network-growth-assistant-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/network-growth-assistant-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/network-growth-assistant-1088.webp",
+        "width": 1088
+      }
+    ]
   },
   "/projects/nga-applications.webp": {
     "width": 1600,
@@ -170,6 +303,44 @@
       }
     ]
   },
+  "/projects/ollama-rag-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/ollama-rag-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/ollama-rag-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/ollama-rag-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
+  "/projects/signaldesk-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/signaldesk-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/signaldesk-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/signaldesk-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
   "/projects/signaldesk-brief.webp": {
     "width": 880,
     "height": 440,
@@ -266,6 +437,25 @@
       }
     ]
   },
+  "/projects/skillmatch-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/skillmatch-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/skillmatch-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/skillmatch-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
   "/projects/skillmatch-dashboard-card.webp": {
     "width": 336,
     "height": 400,
@@ -314,6 +504,25 @@
     ],
     "zoomSrc": "/projects/skillmatch-workshop-details-1080.webp"
   },
+  "/projects/thinkboard-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/thinkboard-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/thinkboard-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/thinkboard-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
   "/projects/thinkboard-screen-1.webp": {
     "width": 1000,
     "height": 524,
@@ -361,6 +570,44 @@
       }
     ],
     "zoomSrc": "/projects/thinkboard-screen-4-1080.webp"
+  },
+  "/projects/tic-tac-toe-minimax-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tic-tac-toe-minimax-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tic-tac-toe-minimax-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/tic-tac-toe-minimax-1088.webp",
+        "width": 1088
+      }
+    ]
+  },
+  "/projects/traceback-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/traceback-1088.webp",
+        "width": 1088
+      }
+    ]
   },
   "/projects/traceback-analysis.webp": {
     "width": 1440,
@@ -472,6 +719,25 @@
       }
     ],
     "zoomSrc": "/projects/traceback-vscode-1080.webp"
+  },
+  "/projects/tu-do-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/tu-do-1088.webp",
+        "width": 1088
+      }
+    ]
   },
   "/projects/tu-do-calendar-day.webp": {
     "width": 784,
@@ -593,6 +859,25 @@
       {
         "src": "/projects/tu-do-review-960.webp",
         "width": 960
+      }
+    ]
+  },
+  "/projects/warriors-path-1600.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/warriors-path-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/warriors-path-800.webp",
+        "width": 800
+      },
+      {
+        "src": "/projects/warriors-path-1088.webp",
+        "width": 1088
       }
     ]
   }

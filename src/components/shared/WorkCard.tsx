@@ -18,6 +18,7 @@ function CodePreview({ file, lines }: { file: string; lines: string[] }) {
   return (
     <div
       aria-hidden="true"
+      data-card-preview
       data-theme="dark"
       className={cn(
         'absolute top-[16%] -bottom-3 left-[8%] w-[96%] overflow-hidden rounded-tl-md bg-[var(--ink-panel)] font-mono text-[clamp(11px,1vw,13px)] leading-[1.7] text-foreground shadow-[0_30px_60px_-30px_rgb(27_26_24/0.55)]',
@@ -64,8 +65,9 @@ const textLink =
   'relative z-[3] inline-flex min-h-11 items-center gap-1 text-[15px] text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
 
 /**
- * A card's picture: a tinted stage with the category and date, and the screenshot (or a code preview when there is
- * none) offset to the bottom right. `className` sets the stage's shape; `screenshot` replaces the card's usual picture.
+ * A card's picture: the project cover on a 16:9 stage, or a tinted stage with the category and date and the
+ * screenshot (or a code preview when there is none) offset to the bottom right. `className` sets the stage's shape;
+ * `screenshot` replaces the card's usual picture.
  */
 export function WorkStage({
   project,
@@ -78,14 +80,18 @@ export function WorkStage({
   className?: string
   screenshot?: Screenshot
 }) {
-  const crop = screenshot ? undefined : project.cardShot
-  const shot = screenshot ?? (project.preview || crop ? undefined : (project.screenshots?.[0] ?? project.illustration))
+  const cover = screenshot ? undefined : project.cover
+  const crop = screenshot || cover ? undefined : project.cardShot
+  const shot =
+    screenshot ?? (cover || project.preview || crop ? undefined : (project.screenshots?.[0] ?? project.illustration))
   return (
     <div
       className={cn(
-        'relative aspect-[16/10] overflow-hidden rounded-md',
+        'relative overflow-hidden rounded-md',
         className,
-        project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length],
+        cover
+          ? 'aspect-[16/9] bg-[#171713]'
+          : cn('aspect-[16/10]', project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length]),
       )}
     >
       {/* The label stays light in both themes: it sits on the picture, not on the page. */}
@@ -95,6 +101,14 @@ export function WorkStage({
       >
         {project.category} · {cardDate(project.date)}
       </span>
+      {cover && (
+        <ResponsiveImage
+          src={cover.src}
+          alt={cover.alt}
+          sizes="(min-width: 1100px) 620px, (min-width: 760px) 46vw, 92vw"
+          className="absolute inset-0 size-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03] group-has-[a:focus-visible]:scale-[1.03]"
+        />
+      )}
       {shot && (
         <ResponsiveImage
           src={shot.src}
@@ -138,7 +152,7 @@ export function WorkStage({
           </div>
         </div>
       )}
-      {project.preview && <CodePreview {...project.preview} />}
+      {project.preview && !cover && <CodePreview {...project.preview} />}
     </div>
   )
 }
@@ -197,10 +211,9 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
 }
 
 /**
- * The picture card used on the home page and the Work page: a tinted stage with the category and date, the
- * screenshot (or a code preview when there is none) offset to the bottom right, then the name, one line, what I owned,
- * the main tools, and links to the case study, the live app and the code. A `brief` card
- * leaves out what I owned and the code link.
+ * The picture card used on the home page and the Work page: the project cover with the category and date, then the
+ * name, one line, what I owned, the main tools, and links to the case study, the live app and the code. Without a
+ * cover it falls back to a screenshot or a code preview. A `brief` card leaves out what I owned and the code link.
  *
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.

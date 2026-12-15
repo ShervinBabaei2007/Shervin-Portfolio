@@ -1,9 +1,9 @@
 // Creates smaller copies of every large screenshot in public/projects/ (480px and 960px wide, or 240px for narrow
-// phone shots), an AVIF twin of each WebP file, and records each image's size in src/data/images.json. Components
-// use that file for width/height (no layout shift), srcset (each screen gets the smallest copy that is sharp enough)
-// and the AVIF <source>.
+// phone shots) and of every project cover (480px, 800px and 1088px), an AVIF twin of each WebP file, and records
+// each image's size in src/data/images.json. Components use that file for width/height (no layout shift), srcset
+// (each screen gets the smallest copy that is sharp enough) and the AVIF <source>.
 // Usage: npm run images   (also runs at the end of npm run screenshots)
-import { readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
 import { root } from './lib.mjs'
@@ -12,6 +12,8 @@ import { root } from './lib.mjs'
 const WIDE = [480, 960]
 // Narrow phone screenshots are drawn at 75 to 150px wide on the project cards, so they get a 240px copy instead.
 const NARROW = [240]
+// Project covers are 16:9 and arrive at 1600px with 480, 800 and 1088px copies.
+const COVER = [480, 800, 1088]
 // Screenshots no wider than this count as narrow phone shots.
 const NARROW_MAX = 600
 const dir = resolve(root, 'public/projects')
@@ -20,15 +22,33 @@ const images = {}
 /** The AVIF file name that sits beside a WebP file. */
 const toAvif = (file) => file.replace(/\.webp$/, '.avif')
 // The small copies this script writes end in -<width>.webp, so they are skipped as sources.
-const isCopy = (file) => /-(240|480|960|1080)\.webp$/.test(file)
+const isCopy = (file) => /-(240|480|800|960|1080|1088)\.webp$/.test(file)
+// A 1600px cover is the source; its smaller copies share the same name and a width suffix.
+const isCover = (file) => /-1600\.webp$/.test(file)
 
 for (const file of readdirSync(dir).sort()) {
   if (!file.endsWith('.webp') || isCopy(file)) continue
-  const { width, height } = await sharp(resolve(dir, file)).metadata()
+  const source = resolve(dir, file)
+  const { width, height } = await sharp(source).metadata()
   const entry = { width, height, avif: true, variants: [] }
-  await sharp(resolve(dir, file))
+  await sharp(source)
     .avif({ quality: 73, effort: 4, chromaSubsampling: '4:4:4' })
     .toFile(resolve(dir, toAvif(file)))
+  if (isCover(file)) {
+    for (const target of COVER) {
+      const copy = file.replace(/-1600\.webp$/, `-${target}.webp`)
+      const copyPath = resolve(dir, copy)
+      if (!existsSync(copyPath)) {
+        await sharp(source).resize({ width: target }).webp({ quality: 92, smartSubsample: true }).toFile(copyPath)
+      }
+      await sharp(copyPath)
+        .avif({ quality: 73, effort: 4, chromaSubsampling: '4:4:4' })
+        .toFile(resolve(dir, toAvif(copy)))
+      entry.variants.push({ src: `/projects/${copy}`, width: target })
+    }
+    images[`/projects/${file}`] = entry
+    continue
+  }
   for (const target of width > NARROW_MAX ? WIDE : NARROW) {
     // Only make a copy when it saves real bytes (the original is over 25% wider).
     if (width <= target * 1.25) continue
