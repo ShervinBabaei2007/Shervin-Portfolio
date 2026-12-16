@@ -22,11 +22,10 @@ const link = (to: string, label: string) => (
 
 const { skillmatch, hackathon, tudo, signaldesk, traceback } = facts
 
-// Most important first: can you start, where do you fit, what do you want, is the code tested, is it secure, how do you
-// use AI, how do you debug, can you deliver. Each answer is the claim, then the proof, then one button to the fullest
-// evidence, and each topic is answered here only: "Engineering in practice" and "How I think" above cover leadership
-// and principles. Figures come from src/data, so they cannot drift from the rest of the site. Do not claim more than
-// the case studies and writeups do.
+// Highest priority for a hiring manager first: can you start, where do you fit, what do you want, can you deliver, is
+// the code tested, how do you use AI, is it secure, how do you debug. Each answer is the claim, then the proof, then
+// one button to the fullest evidence, and each topic is answered here only. Figures come from src/data, so they cannot
+// drift from the rest of the site. Do not claim more than the case studies and writeups do.
 const faqs: Faq[] = [
   {
     id: 'available',
@@ -70,6 +69,25 @@ const faqs: Faq[] = [
       </p>
     ),
     cta: { to: '/contact', label: 'Get in touch' },
+  },
+  {
+    id: 'deliver',
+    question: 'Can you deliver under a deadline?',
+    lead: 'I’ve shipped to a team deadline: SkillMatch in four weeks, GitScribe in 24 hours, and Tu-Do at the end of a BCIT term.',
+    body: (
+      <>
+        <p>
+          Our team of three built SkillMatch in about four weeks of active work, late April to late May 2026. At{' '}
+          {hackathon.name} we built {link('/work/gitscribe', 'GitScribe')} in 24 hours and placed in the{' '}
+          {hackathon.placement.toLowerCase()} teams; I built sign-in, navigation and the profile screens.
+        </p>
+        <p>
+          {link('/work/tu-do', 'Tu-Do')} was handed over to the Chamber in December 2026, after a round of usability
+          testing and a round of client testing, each followed by a pull request of fixes.
+        </p>
+      </>
+    ),
+    cta: { to: '/work/skillmatch', label: 'See SkillMatch' },
   },
   {
     id: 'quality',
@@ -146,25 +164,6 @@ const faqs: Faq[] = [
       </p>
     ),
     cta: { to: '/writeups/tu-do-theme-switching-at-random', label: 'Read the full writeup' },
-  },
-  {
-    id: 'deliver',
-    question: 'Can you deliver under a deadline?',
-    lead: 'I’ve shipped to a team deadline: SkillMatch in four weeks, GitScribe in 24 hours, and Tu-Do at the end of a BCIT term.',
-    body: (
-      <>
-        <p>
-          Our team of three built SkillMatch in about four weeks of active work, late April to late May 2026. At{' '}
-          {hackathon.name} we built {link('/work/gitscribe', 'GitScribe')} in 24 hours and placed in the{' '}
-          {hackathon.placement.toLowerCase()} teams; I built sign-in, navigation and the profile screens.
-        </p>
-        <p>
-          {link('/work/tu-do', 'Tu-Do')} was handed over to the Chamber in December 2026, after a round of usability
-          testing and a round of client testing, each followed by a pull request of fixes.
-        </p>
-      </>
-    ),
-    cta: { to: '/work/skillmatch', label: 'See SkillMatch' },
   },
 ]
 

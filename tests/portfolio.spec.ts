@@ -321,13 +321,14 @@ test('the About page tells the story, lists the tools, and answers employer ques
   // The header ends with the resume and GitHub; the photo sits beside the text.
   const hero = page.locator('section[aria-labelledby="about-page-title"]')
   await expect(hero.getByRole('link')).toHaveText(['Resume', /GitHub/])
-  // The sections, in the order a hiring manager reads them. Raw commit activity is a link to GitHub instead.
+  // Quick answers lead so a hiring manager gets the short answers first, then the proof, tools and principles; raw
+  // commit activity is a link to GitHub.
   await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([
+    'Quick answers',
     'Engineering in practice',
     'Selected contributions',
-    'How I think',
     'Technical toolkit',
-    'Quick answers',
+    'How I think',
   ])
   await expect(page.locator('[data-github]')).toHaveCount(0)
   await expect(page.locator('#pull-requests').getByRole('link', { name: /More activity on GitHub/ })).toHaveAttribute(

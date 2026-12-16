@@ -193,8 +193,6 @@ const beyondTheCode: string[] = []
 const foldRow =
   'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-lead text-foreground no-underline transition-colors active:bg-surface-hover min-[720px]:hidden'
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 // An icon for each toolkit group, keyed by its id in skills.ts.
 const groupIcons: Record<(typeof toolkit.groups)[number]['id'], LucideIcon> = {
   frontend: PanelsTopLeft,
@@ -283,13 +281,11 @@ function AchievementCard({ icon: Icon, value, label, detail, to }: (typeof achie
 }
 
 /**
- * The About page, in the order a hiring manager reads it: who I am, what I have achieved, how I think, my best pull
- * requests, my toolkit, a little beyond the code, my GitHub activity, and quick answers.
+ * The About page, in the order a hiring manager reads it: quick answers first, then what I have achieved, my best
+ * pull requests, the tools I use, how I think, and a little beyond the code.
  */
 function AboutPage() {
   const [allPullRequests, setAllPullRequests] = useState(false)
-  // Section numbers follow the order on the page, so they stay right while "Beyond the code" is hidden.
-  const after = beyondTheCode.length ? 1 : 0
   return (
     <>
       <PageHero
@@ -338,10 +334,59 @@ function AboutPage() {
         </div>
       </PageHero>
 
+      <section
+        className="section-wrap py-[clamp(88px,10vw,144px)] max-[719px]:pt-16 max-[719px]:pb-14"
+        id="quick-answers"
+        aria-labelledby="quick-answers-title"
+      >
+        <div className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8 max-[719px]:gap-y-4">
+          <div className="flex flex-[4_1_260px] flex-col gap-5 max-[719px]:gap-2">
+            <div className="flex items-baseline gap-4">
+              <span className="font-mono text-label text-muted-foreground max-[719px]:hidden">01</span>
+              <h2
+                id="quick-answers-title"
+                className="m-0 text-[clamp(2rem,3.8vw,3.25rem)] leading-none tracking-[-0.04em]"
+              >
+                Quick answers
+              </h2>
+            </div>
+            <div className="flex items-end justify-between gap-4">
+              <p className="m-0 max-w-[36ch] text-base leading-[1.55] text-muted-foreground">
+                What a hiring manager usually asks first.
+              </p>
+              <span className="flex-none font-mono text-label text-muted-foreground min-[720px]:hidden">
+                {quickAnswerCount} questions
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-control max-[719px]:hidden">
+              <Link
+                to="/resume"
+                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
+              >
+                Read my resume&nbsp;<span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                to="/how-its-built"
+                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
+              >
+                How this site is built&nbsp;<span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+          <div className="min-w-0 flex-[8_1_420px]">
+            <QuickAnswers />
+          </div>
+        </div>
+        <Link to="/how-its-built" className={cn(foldRow, 'mt-10 border-t')}>
+          How this site is built
+          <ArrowRight size={20} aria-hidden="true" className="flex-none" />
+        </Link>
+      </section>
+
       <section className="section-wrap" id="engineering" aria-labelledby="engineering-title">
         <SectionHeading
           id="engineering-title"
-          number="01"
+          number="02"
           title="Engineering in practice"
           aside="Selected achievements, each linked to the work behind it."
         />
@@ -363,7 +408,7 @@ function AboutPage() {
       >
         <SectionHeading
           id="pull-requests-title"
-          number="02"
+          number="03"
           title="Selected contributions"
           aside="Open-source and team repositories, so you can see my changes next to everyone else’s."
           className="mb-0"
@@ -412,37 +457,6 @@ function AboutPage() {
             More activity on GitHub <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-        </p>
-      </section>
-
-      <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="how-i-think" aria-labelledby="think-title">
-        <SectionHeading id="think-title" number="03" title="How I think" className="border-b-0 pb-0" />
-        <div className="grid grid-cols-1 gap-x-[clamp(28px,3.5vw,56px)] gap-y-[clamp(40px,5vw,64px)] min-[720px]:grid-cols-2 min-[1100px]:grid-cols-3">
-          {principles.map(({ icon: Icon, title, text, evidence: proof }, index) => (
-            <Reveal key={title} delay={(index % 3) * 0.08}>
-              <div className="flex h-full flex-col gap-3 border-t border-foreground/25 pt-5">
-                <Icon size={22} aria-hidden="true" className="text-primary" />
-                <h3 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.03em]">{title}</h3>
-                <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
-                <p className="m-0 mt-auto pt-1 font-mono text-label leading-[1.7] text-muted-foreground">
-                  Evidence: {proof}.
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-[clamp(40px,5vw,64px)] mb-0 max-w-[78ch] border-t border-foreground/15 pt-6 text-base leading-[1.65] text-text-body">
-          I use AI as an engineering tool, not as the author of my work. On Traceback, that meant writing the
-          requirements first, then catching an incomplete audit and a Node 22-only test failure before release. I set
-          the constraints, review the changes, and verify the result. For the workflow, skills, agents, corrections, and
-          benchmark evidence, see{' '}
-          <Link
-            to="/ai-workflow"
-            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
-          >
-            how I build with AI
-          </Link>
-          .
         </p>
       </section>
 
@@ -516,9 +530,47 @@ function AboutPage() {
         </div>
       </section>
 
+      <section
+        className={cn(
+          'section-wrap pt-[clamp(88px,10vw,144px)]',
+          beyondTheCode.length === 0 && 'pb-[clamp(88px,10vw,144px)]',
+        )}
+        id="how-i-think"
+        aria-labelledby="think-title"
+      >
+        <SectionHeading id="think-title" number="05" title="How I think" className="border-b-0 pb-0" />
+        <div className="grid grid-cols-1 gap-x-[clamp(28px,3.5vw,56px)] gap-y-[clamp(40px,5vw,64px)] min-[720px]:grid-cols-2 min-[1100px]:grid-cols-3">
+          {principles.map(({ icon: Icon, title, text, evidence: proof }, index) => (
+            <Reveal key={title} delay={(index % 3) * 0.08}>
+              <div className="flex h-full flex-col gap-3 border-t border-foreground/25 pt-5">
+                <Icon size={22} aria-hidden="true" className="text-primary" />
+                <h3 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.03em]">{title}</h3>
+                <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
+                <p className="m-0 mt-auto pt-1 font-mono text-label leading-[1.7] text-muted-foreground">
+                  Evidence: {proof}.
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-[clamp(40px,5vw,64px)] mb-0 max-w-[78ch] border-t border-foreground/15 pt-6 text-base leading-[1.65] text-text-body">
+          I use AI as an engineering tool, not as the author of my work. On Traceback, that meant writing the
+          requirements first, then catching an incomplete audit and a Node 22-only test failure before release. I set
+          the constraints, review the changes, and verify the result. For the workflow, skills, agents, corrections, and
+          benchmark evidence, see{' '}
+          <Link
+            to="/ai-workflow"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
+          >
+            how I build with AI
+          </Link>
+          .
+        </p>
+      </section>
+
       {beyondTheCode.length > 0 && (
-        <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="beyond" aria-labelledby="beyond-title">
-          <SectionHeading id="beyond-title" number="05" title="Beyond the code" />
+        <section className="section-wrap py-[clamp(88px,10vw,144px)]" id="beyond" aria-labelledby="beyond-title">
+          <SectionHeading id="beyond-title" number="06" title="Beyond the code" />
           <div className="grid max-w-[68ch] gap-4 text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-[1.6] text-text-body">
             {beyondTheCode.map((paragraph) => (
               <p key={paragraph} className="m-0">
@@ -528,55 +580,6 @@ function AboutPage() {
           </div>
         </section>
       )}
-
-      <section
-        className="section-wrap py-[clamp(88px,10vw,144px)] max-[719px]:pt-16 max-[719px]:pb-14"
-        id="quick-answers"
-        aria-labelledby="quick-answers-title"
-      >
-        <div className="flex flex-wrap items-start gap-x-[clamp(40px,6vw,96px)] gap-y-8 max-[719px]:gap-y-4">
-          <div className="flex flex-[4_1_260px] flex-col gap-5 max-[719px]:gap-2">
-            <div className="flex items-baseline gap-4">
-              <span className="font-mono text-label text-muted-foreground max-[719px]:hidden">{pad(5 + after)}</span>
-              <h2
-                id="quick-answers-title"
-                className="m-0 text-[clamp(2rem,3.8vw,3.25rem)] leading-none tracking-[-0.04em]"
-              >
-                Quick answers
-              </h2>
-            </div>
-            <div className="flex items-end justify-between gap-4">
-              <p className="m-0 max-w-[36ch] text-base leading-[1.55] text-muted-foreground">
-                What a hiring manager usually asks first.
-              </p>
-              <span className="flex-none font-mono text-label text-muted-foreground min-[720px]:hidden">
-                {quickAnswerCount} questions
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-control max-[719px]:hidden">
-              <Link
-                to="/resume"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
-              >
-                Read my resume&nbsp;<span aria-hidden="true">→</span>
-              </Link>
-              <Link
-                to="/how-its-built"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
-              >
-                How this site is built&nbsp;<span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-          <div className="min-w-0 flex-[8_1_420px]">
-            <QuickAnswers />
-          </div>
-        </div>
-        <Link to="/how-its-built" className={cn(foldRow, 'mt-10 border-t')}>
-          How this site is built
-          <ArrowRight size={20} aria-hidden="true" className="flex-none" />
-        </Link>
-      </section>
     </>
   )
 }

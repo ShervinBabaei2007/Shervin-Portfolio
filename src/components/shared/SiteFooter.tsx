@@ -60,7 +60,7 @@ function SiteFooter() {
 
   return (
     <footer data-theme="dark" className="site-footer pb-[var(--tab-bar-height)] text-foreground print:hidden">
-      <div className={cn('section-wrap flex flex-col', full && 'pt-[clamp(48px,5vw,72px)] max-[620px]:pt-12')}>
+      <div className={cn('section-wrap flex flex-col', full && 'pt-[clamp(72px,8vw,112px)] max-[620px]:pt-16')}>
         {full && (
           <section
             id="contact"
