@@ -167,7 +167,7 @@ function ContactForm() {
 
   return (
     <form className="flex flex-1 flex-col text-left" noValidate onSubmit={onSubmit}>
-      <p className="m-0 mb-5 text-meta text-muted-foreground">
+      <p className="m-0 mb-5 text-body text-muted-foreground">
         All fields are required.{' '}
         <span className="text-primary" aria-hidden="true">
           *
@@ -178,7 +178,7 @@ function ContactForm() {
         {status === 'sending' ? 'Sending your message…' : ''}
       </p>
       <FieldGroup className="flex-1 gap-6">
-        <div className="grid items-start gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-5 sm:grid-cols-2 sm:gap-7">
           <Field data-invalid={Boolean(errors.name)}>
             <FieldLabel htmlFor="contact-name">
               Name <span aria-hidden="true">*</span>
@@ -276,7 +276,7 @@ function ContactForm() {
             onChange={(event) => update('message', event.target.value)}
             onBlur={() => check('message')}
             placeholder={placeholders[values.topic]}
-            className={cn(FIELD_TEXT, FIELD_BOX, 'field-sizing-fixed min-h-[168px] flex-1')}
+            className={cn(FIELD_TEXT, FIELD_BOX, 'field-sizing-fixed min-h-[150px] flex-1')}
             maxLength={MESSAGE_MAX}
             rows={6}
             aria-invalid={Boolean(errors.message)}
@@ -306,12 +306,12 @@ function ContactForm() {
           </Alert>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex flex-col items-start gap-3">
           <Button
             type="submit"
             disabled={status === 'sending'}
             aria-busy={status === 'sending'}
-            className="h-12 rounded-full bg-primary-fill px-6 text-base text-primary-foreground hover:bg-primary-fill-hover"
+            className="h-12 rounded-full bg-primary-fill px-7 text-base text-primary-foreground hover:bg-primary-fill-hover"
           >
             {status === 'sending' ? (
               <>
@@ -321,7 +321,7 @@ function ContactForm() {
               'Send message'
             )}
           </Button>
-          <p className="m-0 text-control text-muted-foreground">
+          <p className="m-0 text-body text-muted-foreground">
             Sent straight to my inbox. I reply within two business days.
           </p>
         </div>

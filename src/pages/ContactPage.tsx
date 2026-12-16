@@ -18,11 +18,13 @@ const routes = [
   },
 ]
 
-const rowClass = 'flex items-center justify-between gap-4 border-b border-foreground/15 py-[22px]'
-const labelClass = 'block font-mono text-label text-muted-foreground'
-const valueClass = 'block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] font-semibold tracking-[-0.025em]'
+const rowClass = 'flex flex-1 flex-col justify-center border-b border-foreground/15 py-5'
+const labelClass = 'block font-mono text-meta text-muted-foreground'
+const valueClass =
+  'block font-display text-[clamp(1.0625rem,1.55vw,1.4rem)] leading-[1.2] font-semibold tracking-[-0.025em]'
+const valueRowClass = 'flex items-center justify-between gap-3'
 
-/** The Contact page: every way to reach me on the left, the form on the right. */
+/** The Contact page: the form on the left, every other way to reach me in a card on the right. */
 function ContactPage() {
   const { copied, copy } = useCopy()
   const clock = useVancouverClock(15_000)
@@ -34,52 +36,72 @@ function ContactPage() {
 
   return (
     <>
-      <PageHero
-        id="contact-page-title"
-        command="mail shervin"
-
-        title={
-          <>
-            Have an interesting <span className="text-primary">problem?</span>
-          </>
-        }
-        lead={`${availabilityLine()} Graduating ${site.graduation}. Tell me about the role or what you're building.`}
-      />
-      <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="Ways to reach me">
-        <div className="flex flex-wrap items-start gap-[clamp(40px,5vw,72px)]">
+      <div data-theme="dark" className="bg-[var(--ink-panel)] text-foreground">
+        <PageHero
+          id="contact-page-title"
+          command="mail shervin"
+          title={
+            <>
+              Have an interesting <span className="text-primary">problem?</span>
+            </>
+          }
+          lead={`${availabilityLine()} Graduating ${site.graduation}. Tell me about the role or what you're building.`}
+        />
+      </div>
+      <section
+        className="section-wrap pt-[clamp(32px,4vw,48px)] pb-[clamp(88px,10vw,144px)]"
+        aria-labelledby="contact-form-title"
+      >
+        <div className="grid items-start gap-x-[clamp(28px,3.2vw,44px)] gap-y-10 min-[900px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] min-[900px]:items-stretch">
           <Reveal>
-            <div className="min-w-0 flex-[4_1_300px] border-t border-foreground/15">
+            <div className="min-w-0">
+              <div aria-hidden="true" className="flex h-px w-full bg-foreground/40">
+                <span className="block w-[28%] bg-foreground" />
+              </div>
+              <h2 id="contact-form-title" className="mt-8 mb-0 text-h2-section tracking-[-0.03em]">
+                Or send a message
+              </h2>
+              <div className="mt-3">
+                <ContactForm />
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <aside
+              aria-label="Other ways to reach me"
+              className="flex min-w-0 flex-col rounded-xl bg-surface-hover p-[clamp(20px,1.8vw,26px)] min-[900px]:mb-[calc(24px+48px+12px+1.6*var(--type-body))]"
+            >
               <div className={rowClass}>
-                <span className="min-w-0">
-                  <span className={labelClass}>Email</span>
+                <span className={labelClass}>Email</span>
+                <div className={valueRowClass}>
                   <a
                     href={`mailto:${site.email}`}
-                    className={`${valueClass} flex min-h-11 items-center [overflow-wrap:anywhere] text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
+                    className={`${valueClass} [overflow-wrap:anywhere] text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
                   >
                     {site.email}
                   </a>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void copyEmail()}
-                  aria-label={copied ? 'Email copied' : 'Copy email'}
-                  className="h-11 flex-none cursor-pointer rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-label text-foreground transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98]"
-                >
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => void copyEmail()}
+                    aria-label={copied ? 'Email copied' : 'Copy email'}
+                    className="h-10 flex-none cursor-pointer rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-meta text-foreground transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98] pointer-coarse:h-11"
+                  >
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
               {routes.map(({ label, detail, href }) =>
                 href.startsWith('/') ? (
                   <Link
                     key={label}
                     to={href}
-                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
+                    className={`${rowClass} block text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
                   >
-                    <span>
-                      <span className={labelClass}>{label}</span>
+                    <span className={labelClass}>{label}</span>
+                    <span className={valueRowClass}>
                       <span className={valueClass}>{detail}</span>
+                      <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
                     </span>
-                    <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
                   </Link>
                 ) : (
                   <a
@@ -87,29 +109,21 @@ function ContactPage() {
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
+                    className={`${rowClass} block text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
                   >
-                    <span>
-                      <span className={labelClass}>{label}</span>
+                    <span className={labelClass}>{label}</span>
+                    <span className={valueRowClass}>
                       <span className={valueClass}>{detail}</span>
+                      <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
                     </span>
-                    <ArrowUpRight size={18} className="flex-none" aria-hidden="true" />
                   </a>
                 ),
               )}
-              <p className="mt-6 mb-0 font-mono text-label text-muted-foreground">
+              <p className="mt-5 mb-0 font-mono text-meta text-muted-foreground">
                 {site.location}
                 {clock && ` · local time ${clock.short.split(' ')[0]}`}
               </p>
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="flex w-full max-w-[620px] min-w-0 flex-[5_1_460px] flex-col gap-7 rounded-lg border border-foreground/15 bg-surface p-[clamp(24px,3vw,36px)] shadow-[0_24px_48px_-36px_var(--color-shadow)]">
-              <h2 className="m-0 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-[1.12] tracking-[-0.03em]">
-                Or send a message
-              </h2>
-              <ContactForm />
-            </div>
+            </aside>
           </Reveal>
         </div>
       </section>
