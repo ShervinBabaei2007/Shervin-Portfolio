@@ -263,7 +263,7 @@ test('the home AI workflow band pairs the workflow links with one release-review
   const section = page.locator('#ai-workflow-intro')
   await expect(section.getByRole('heading', { level: 2, name: 'How I build with AI' })).toBeVisible()
   await expect(section).toContainText('I define the requirements, review changes, and verify what ships.')
-  await expect(section).toContainText('I use AI to explore ideas and implement scoped tasks.')
+  await expect(section).toContainText('I use AI to explore ideas and implement clear, well-scoped tasks.')
   await expect(section.getByRole('link', { name: 'Explore my workflow' })).toHaveAttribute('href', '/ai-workflow')
   await expect(section.getByRole('link', { name: 'Documentation explorer' })).toHaveAttribute(
     'href',

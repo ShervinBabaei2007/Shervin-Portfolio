@@ -301,17 +301,22 @@ function AboutPage() {
             When something works, I still want to know <span className="font-semibold text-primary">why.</span>
           </>
         }
-        lead={`I'm Shervin, a full-stack developer based in ${site.availability.home}.`}
+        lead={
+          <span className="min-[1280px]:block min-[1280px]:max-w-[648.09px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-align-last:justify]">
+            I'm Shervin, a full-stack developer based in {site.location}.
+          </span>
+        }
         aside={<Portrait />}
       >
-        <div className="mt-5 grid max-w-[56rem] gap-4 text-base leading-[1.65] text-text-body [&_p]:m-0">
-          <p className="text-pretty">
-            On Tu-Do, I built a review step that lets staff check a suggested deadline against the original contract
-            before adding it to their calendar.
+        <div className="mt-5 grid max-w-[56rem] gap-4 text-base leading-[1.65] text-text-body min-[1280px]:max-w-[648.09px] min-[1280px]:text-justify min-[1280px]:[text-align-last:justify] [&_p]:m-0">
+          <p>
+            On Tu-Do, I built the review step that lets staff check each suggested deadline against the original
+            contract before adding it to the Chamber’s team calendar.
           </p>
-          <p className="text-pretty">
+          <p>
             I liked working through both sides of that problem: how the app found the date and what staff needed to see
-            to trust it. I also care about giving honest progress updates and leaving code a teammate can pick up.
+            before trusting it. I also care about giving honest progress updates and leaving code that a teammate can
+            pick up and change.
           </p>
         </div>
         <div className="mt-7 grid grid-cols-2 gap-3 min-[900px]:flex">

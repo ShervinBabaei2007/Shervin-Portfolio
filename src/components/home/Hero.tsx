@@ -91,19 +91,26 @@ function Hero() {
                 .
               </span>
             </h1>
-            <p
-              style={rise(120)}
-              className="rise m-0 mt-4 font-display text-[clamp(1.5rem,2.4vw,2.375rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-foreground"
-            >
-              Full-stack developer <span className="text-primary">in Vancouver.</span>
-            </p>
+            {/* Role and intro share a shrink-to-fit width; the intro font scales with the role so its lines fill it. */}
+            <div className="mt-4 w-fit max-w-full">
+              <p
+                style={rise(120)}
+                className="rise m-0 font-display text-[clamp(1.5rem,2.4vw,2.375rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-foreground"
+              >
+                Full-stack developer <span className="text-primary">in Vancouver.</span>
+              </p>
+              <p
+                style={rise(180)}
+                className="rise m-0 mt-6 w-full text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-text-body [contain:inline-size] min-[1280px]:text-justify min-[1280px]:text-[clamp(0.906rem,1.4496vw,1.4345rem)] min-[1280px]:[text-align-last:justify]"
+              >
+                I build real web apps and developer tools with React, TypeScript, Python and Node.js. I like figuring
+                out why software breaks, then making it more reliable. I care about clear communication and clean,
+                readable code.
+              </p>
+            </div>
           </div>
-          <div data-calm style={rise(180)} className="rise mt-6 max-w-[560px]">
-            <p className="m-0 text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-pretty text-text-body">
-              I build web apps and developer tools with React, TypeScript, Python and Node.js. I like figuring out why
-              software breaks, then making it more reliable.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 max-[620px]:flex-col max-[620px]:items-stretch">
+          <div data-calm style={rise(180)} className="rise mt-7 max-w-[560px]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-[620px]:flex-col max-[620px]:items-stretch">
               {/* A real fragment link: the browser scrolls, HashFocus moves focus to the section heading. */}
               <a
                 href="#work"

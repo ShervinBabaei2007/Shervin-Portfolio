@@ -48,7 +48,7 @@ function PageHero({ id, command, eyebrow, title, lead, children, size = 'large',
               aside && 'max-[899px]:mt-0',
               size === 'large'
                 ? 'text-[clamp(2.5rem,4.8vw,4.5rem)] leading-[1.02]'
-                : 'text-[clamp(2.5rem,4.4vw,4.25rem)] leading-[1.04]',
+                : 'text-[clamp(2.5rem,4.4vw,4.25rem)] leading-[1.04] min-[1280px]:text-[3.96rem]',
             )}
           >
             {title}

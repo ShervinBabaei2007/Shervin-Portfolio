@@ -45,7 +45,11 @@ function ContactPage() {
               Have an interesting <span className="text-primary">problem?</span>
             </>
           }
-          lead={`${availabilityLine()} Graduating ${site.graduation}. Tell me about the role or what you're building.`}
+          lead={
+            <span className="min-[1280px]:block min-[1280px]:max-w-[900px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-wrap:wrap] min-[1280px]:[text-align-last:justify]">
+              {`${availabilityLine()} Graduating ${site.graduation}. Tell me about the role or what you're building next.`}
+            </span>
+          }
         />
       </div>
       <section

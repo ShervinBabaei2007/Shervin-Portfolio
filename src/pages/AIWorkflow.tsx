@@ -107,7 +107,12 @@ function AIWorkflow() {
         id="ai-workflow-title"
         command="cat ai-workflow.md"
         title="How I Build with AI"
-        lead="I use AI to draft code, tests and docs, and I still own what ships. This page shows three times that went wrong on Traceback, what I checked, and what I changed."
+        lead={
+          <span className="min-[1280px]:block min-[1280px]:max-w-[880px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-wrap:wrap] min-[1280px]:[text-align-last:justify]">
+            I use AI to draft code, tests and docs, and I still own what ships. This page shows three times that went
+            wrong on Traceback, what I checked, and what I changed.
+          </span>
+        }
       />
 
       {/* Section tabs: an "On this page" label and underlined links, sticky on wide screens. */}

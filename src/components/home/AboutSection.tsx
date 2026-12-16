@@ -4,7 +4,7 @@ import { portraitSrcSet } from '@/lib/portraits'
 
 // public/about/portrait-sunlit-*, all 4:5.
 const srcSet = (extension: string) => portraitSrcSet('portrait-sunlit', [320, 480, 720, 960, 1080], extension)
-const sizes = '(min-width: 512px) 480px, calc(100vw - 32px)'
+const sizes = '(min-width: 420px) 400px, calc(100vw - 32px)'
 
 const textLink =
   'inline-flex min-h-11 items-center whitespace-nowrap text-control text-foreground underline decoration-foreground/45 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
@@ -20,10 +20,10 @@ function AboutSection() {
             About
           </h2>
         </div>
-        <div className="mt-[clamp(28px,3.5vw,48px)] grid grid-cols-1 items-start gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(0,480px)]">
+        <div className="mt-[clamp(28px,3.5vw,48px)] grid grid-cols-1 items-start gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
           <Reveal>
             <div>
-              <h3 className="m-0 font-display text-[clamp(2rem,3.2vw,2.5rem)] leading-[1.1] font-[650] tracking-[-0.03em] text-foreground">
+              <h3 className="m-0 font-display text-[clamp(2rem,3.2vw,2.5rem)] leading-[1.1] font-[650] tracking-[-0.03em] text-foreground min-[1280px]:max-w-[549px] min-[1280px]:text-justify min-[1280px]:text-[3.27rem] min-[1280px]:[text-align-last:justify]">
                 <span className="inline min-[640px]:block">When something works,</span>{' '}
                 <span className="inline min-[640px]:block">
                   I still want to know <span className="text-primary">why.</span>
@@ -70,7 +70,7 @@ function AboutSection() {
                   alt="Shervin Babaei in an olive long-sleeve shirt beside a lake on a sunny day, with trees and city buildings behind him"
                   loading="lazy"
                   decoding="async"
-                  className="block aspect-[4/5] w-full max-w-[480px] rounded-lg bg-surface-hover object-cover"
+                  className="block aspect-[4/5] w-full max-w-[400px] rounded-lg bg-surface-hover object-cover"
                 />
               </picture>
             </figure>

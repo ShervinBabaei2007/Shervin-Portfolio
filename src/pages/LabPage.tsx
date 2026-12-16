@@ -23,7 +23,12 @@ function LabPage() {
         id="lab-title"
         eyebrow="ThinkBoard · interactive"
         title="Rate-limiter lab"
-        lead="In ThinkBoard, I gave every visitor the same Redis rate-limit key. One busy visitor could spend everyone else's request budget. Send the requests below to see it happen, then switch to one key per visitor."
+        lead={
+          <span className="min-[1280px]:block min-[1280px]:max-w-[750px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-wrap:wrap] min-[1280px]:[text-align-last:justify]">
+            In ThinkBoard, I gave every visitor the same Redis rate-limit key. One busy visitor could spend everyone
+            else's request budget. Send the requests below to see it happen, then switch to one key per visitor.
+          </span>
+        }
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)] print:hidden" aria-label="The experiment">
         <RateLimiterDemo compact />

@@ -26,9 +26,9 @@ function AIWorkflowSection() {
                   How I build with AI
                 </h2>
               </div>
-              <p className="mt-5 mb-0 max-w-[38rem] text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-text-body">
+              <p className="mt-5 mb-0 w-fit max-w-full text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-text-body min-[1120px]:text-justify min-[1120px]:[text-align-last:justify]">
                 <span className="block">I define the requirements, review changes, and verify what ships.</span>
-                <span className="block">I use AI to explore ideas and implement scoped tasks.</span>
+                <span className="block">I use AI to explore ideas and implement clear, well-scoped tasks.</span>
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link

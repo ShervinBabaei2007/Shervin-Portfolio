@@ -101,7 +101,12 @@ function WriteupsIndexPage() {
         id="writeups-index-title"
         command="ls ./writeups"
         title="Writing"
-        lead="Each writeup starts with a bug, a surprising result, or a decision from one of my projects. I explain what happened, what I changed, and how I checked it."
+        lead={
+          <span className="min-[1280px]:block min-[1280px]:max-w-[692px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-align-last:justify]">
+            Each writeup starts with a bug, a surprising result, or a decision from one of my projects. I also explain
+            what happened, what I changed, and how I checked it, with clear steps and evidence.
+          </span>
+        }
         aside={
           <dl
             aria-label="Totals"
