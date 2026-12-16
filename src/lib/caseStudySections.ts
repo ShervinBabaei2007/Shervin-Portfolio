@@ -47,7 +47,17 @@ export function caseStudySections(project: Project): CaseStudySection[] {
     { id: 'run', label: 'See it run', show: Boolean(project.terminal) },
     { id: 'tests', label: 'What the tests prove', show: Boolean(project.testsProve) },
     { id: 'benchmarks', label: project.benchmarks?.title ?? 'Benchmarks', show: Boolean(project.benchmarks) },
-    { id: 'media', label: project.video || project.screenshots ? 'Screens' : 'Illustration', show: hasMedia },
+    {
+      id: 'media',
+      label: project.video
+        ? project.screenshots
+          ? 'Video and screens'
+          : 'Video'
+        : project.screenshots
+          ? 'Screens'
+          : 'Illustration',
+      show: hasMedia,
+    },
     { id: 'outcome', label: 'Outcome and trade-off', show: true },
   ]
   return sections.filter((section) => section.show).map(({ id, label }) => ({ id, label }))

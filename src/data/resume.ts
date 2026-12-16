@@ -102,7 +102,7 @@ export const resumeVariants: ResumeVariant[] = [
       role: 'Development Lead, BCIT client project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
-        'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git workflow, PR template and first Vitest unit tests; authored 35 of 74 merged pull requests.',
+        'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git workflow, PR template and first Vitest unit tests; authored 35 of 75 merged pull requests.',
         'Built a Next.js and TypeScript Review tasks dialog so Chamber staff can keep, edit or dismiss sponsorship tasks suggested by uploaded agreements before saving them to the calendar.',
         'Resolved all seven client-reported issues in one pull request and wrote Vitest regression tests that keep every contract payment and its calendar task in sync.',
       ],
@@ -174,7 +174,7 @@ export const resumeVariants: ResumeVariant[] = [
       role: 'Development Lead, BCIT client project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
-        'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git workflow, PR template and first Vitest unit tests; authored 35 of 74 merged pull requests.',
+        'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, setting up the Git workflow, PR template and first Vitest unit tests; authored 35 of 75 merged pull requests.',
         'Created the Review tasks workflow in Next.js and TypeScript so staff save only tasks they keep or edit.',
         'Fixed all seven client-reported issues in one pull request and added Vitest tests for payment-task sync.',
       ],
@@ -258,7 +258,7 @@ export const resumeVariants: ResumeVariant[] = [
       bullets: [
         'Created the Review tasks dialog in Next.js, React and TypeScript, turning uploaded agreement suggestions into a clear keep, edit or dismiss step before saving.',
         'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce, applying usability testing and client feedback and resolving all seven client-reported issues.',
-        'Wrote Vitest tests for saved theme preferences and contract payment sync, and authored 35 of 74 merged pull requests on the project.',
+        'Wrote Vitest tests for saved theme preferences and contract payment sync, and authored 35 of 75 merged pull requests on the project.',
       ],
     },
     projects: [

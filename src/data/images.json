@@ -303,6 +303,21 @@
       }
     ]
   },
+  "/projects/nga-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/nga-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/nga-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
   "/projects/ollama-rag-1600.webp": {
     "width": 1600,
     "height": 900,
@@ -437,6 +452,21 @@
       }
     ]
   },
+  "/projects/signaldesk-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/signaldesk-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/signaldesk-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
   "/projects/skillmatch-1600.webp": {
     "width": 1600,
     "height": 900,
@@ -491,6 +521,21 @@
       }
     ],
     "zoomSrc": "/projects/skillmatch-registration-1080.webp"
+  },
+  "/projects/skillmatch-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/skillmatch-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/skillmatch-wordmark-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/skillmatch-workshop-details.webp": {
     "width": 403,
@@ -720,6 +765,21 @@
     ],
     "zoomSrc": "/projects/traceback-vscode-1080.webp"
   },
+  "/projects/traceback-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/traceback-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/traceback-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
   "/projects/tu-do-1600.webp": {
     "width": 1600,
     "height": 900,
@@ -750,6 +810,21 @@
       }
     ],
     "zoomSrc": "/projects/tu-do-calendar-day-1080.webp"
+  },
+  "/projects/tu-do-calendar-light.webp": {
+    "width": 2000,
+    "height": 2083,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tu-do-calendar-light-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tu-do-calendar-light-960.webp",
+        "width": 960
+      }
+    ]
   },
   "/projects/tu-do-calendar.webp": {
     "width": 2168,
@@ -862,6 +937,12 @@
       }
     ]
   },
+  "/projects/tu-do-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": []
+  },
   "/projects/warriors-path-1600.webp": {
     "width": 1600,
     "height": 900,
@@ -878,6 +959,156 @@
       {
         "src": "/projects/warriors-path-1088.webp",
         "width": 1088
+      }
+    ]
+  },
+  "/projects/gitscribe-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/gitscribe-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/gitscribe-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/thinkboard-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/thinkboard-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/thinkboard-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/linklocker-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/linklocker-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/linklocker-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/jicnic-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/jicnic-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/jicnic-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/jinterest-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/jinterest-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/jinterest-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/discord-ai-bridge-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/discord-ai-bridge-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/discord-ai-bridge-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/ollama-rag-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/ollama-rag-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/ollama-rag-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/tic-tac-toe-minimax-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/tic-tac-toe-minimax-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/tic-tac-toe-minimax-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/warriors-path-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/warriors-path-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/warriors-path-wordmark-960.webp",
+        "width": 960
+      }
+    ]
+  },
+  "/projects/job-application-tracker-wordmark.webp": {
+    "width": 1600,
+    "height": 900,
+    "avif": true,
+    "variants": [
+      {
+        "src": "/projects/job-application-tracker-wordmark-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/projects/job-application-tracker-wordmark-960.webp",
+        "width": 960
       }
     ]
   }

@@ -77,6 +77,10 @@ export type Project = {
   /** Who built it, above a case study's title ("Client project, team of six"). Defaults from `role`. */
   kicker?: string
   subtitle: string
+  /** A short brand line shown over the case study's opening picture. */
+  catchphrase?: string
+  /** Overrides the catchphrase ink colour when the project's palette needs a different one. */
+  catchphraseColor?: string
   /** One plain-English line for the card face, with no jargon. */
   tagline: string
   /** Two plain sentences: the problem it solves, then who it is for. Shown on the card face. */
@@ -189,7 +193,14 @@ export type Project = {
    * A short silent screen recording of the real app. Record one with
    * `npm run record`, then add it here. `poster` is shown before it plays.
    */
-  video?: { src: string; poster: string; caption: string; type?: 'video/mp4' | 'video/webm' }
+  video?: {
+    src: string
+    poster: string
+    caption: string
+    type?: 'video/mp4' | 'video/webm'
+    /** WebVTT captions or scene descriptions; required so every video has a caption track. */
+    captions: string
+  }
   /** Committed benchmark results, shown as metric cards and bars on the case study. */
   benchmarks?: BenchmarkSummary
   /** Other public links beside the main actions, such as a Marketplace listing or a demo video. */
@@ -201,6 +212,7 @@ export type Project = {
 const tudoRepo = 'https://github.com/Tinabcit/IDSP-3380-Group-6'
 const tracebackRepo = 'https://github.com/ShervinBabaei2007/Traceback'
 const tracebackMarketplace = 'https://marketplace.visualstudio.com/items?itemName=ShervinBabaei2007.traceback-debugger'
+const tracebackVibe100 = 'https://thevibe100.benchcraftdesk.co.uk/new/#app-traceback'
 
 /** All case studies, best work first. The home page, the Work page and the case-study pager all follow this order. */
 export const projects: Project[] = [
@@ -244,6 +256,7 @@ export const projects: Project[] = [
     kicker: 'Solo project, v1.2.0 on the VS Code Marketplace',
     subtitle:
       'A local-first debugging assistant that parses Python and JavaScript stack traces deterministically, groups duplicates, and explains errors with a local model so logs stay on the machine.',
+    catchphrase: 'Stop guessing what error messages mean.',
     tagline:
       'A local-first debugging assistant that turns Python and JavaScript stack traces into plain-English explanations and lessons, without sending code off your machine.',
     nonTechnicalSummary:
@@ -275,6 +288,7 @@ export const projects: Project[] = [
       'Cloud AI tools can explain errors, but they ask you to paste logs, and sometimes source code, into a third-party server. For students working on private or university code, that is a real barrier. Traceback keeps the whole loop on the machine: ingest, parse, categorize, store, group and explain, with no telemetry and no cloud account.',
       'It ships as a React and TypeScript web app, a FastAPI and SQLite backend, a backend-free public demo, and a VS Code extension published on the Marketplace. Every analysis is framed as six questions: what happened, where, why, how to fix it, what concept to learn, and how to prevent it. Analyses are cached per error group, and analysis jobs run asynchronously because a local model can take 15 to 60 seconds.',
       'After the first public release, feedback from a product designer and another reader on Reddit turned into two GitHub issues: one asked how the product stops people from skipping straight to the answer, and one asked for more than 21 benchmark cases and raw CSV output. v1.2.0 added an optional guided mode and expanded the benchmark to 186 cases with committed per-case CSV.',
+      'The Vibe 100, a field guide to apps built with AI, featured Traceback in its list of new vibe-coded apps on 14 December 2026.',
     ],
     evidence: {
       src: '/projects/traceback-fingerprint.webp',
@@ -448,6 +462,7 @@ export const projects: Project[] = [
     return digest[:16]`,
     },
     links: [
+      { label: 'Featured on The Vibe 100', href: tracebackVibe100 },
       { label: 'Marketplace listing', href: tracebackMarketplace },
       { label: 'Demo video', href: 'https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4' },
     ],
@@ -455,6 +470,11 @@ export const projects: Project[] = [
     live: 'https://shervinbabaei2007.github.io/Traceback/',
     access: { kind: 'open', cta: 'Try the live demo', note: 'No install: pre-generated demo analyses' },
     screenshots: [
+      {
+        src: '/projects/traceback-wordmark.webp',
+        alt: 'The Traceback wordmark: a dark rounded icon with sky-blue code lines and a red magnifying glass beside the name Traceback, on a pale blue background with a code window on the left and a card of plain-English questions on the right.',
+        caption: 'The Traceback wordmark and icon',
+      },
       {
         src: '/projects/traceback-demo.webp',
         alt: 'The Traceback interactive demo: a list of example Python and JavaScript errors on the left, with the Python ZeroDivisionError log on the right above what the deterministic pipeline found: exception type ZeroDivisionError, category runtime, severity Medium and fingerprint 83bc4e389b744153.',
@@ -519,7 +539,7 @@ export const projects: Project[] = [
     },
     limits: [
       'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
-      'The public demo uses a sample agreement, sponsor and amounts; they are made up.',
+      'The public demo uses sample sponsors, agreements and amounts. The agreements and amounts are made up.',
       'The contract reader is teammate work; my part is the review step and the team delivery workflow.',
     ],
     example: {
@@ -536,7 +556,7 @@ export const projects: Project[] = [
         },
         {
           label: 'Calendar',
-          text: 'Saving creates the contract, its kept tasks and a reminder for each payment on the shared calendar.',
+          text: 'Saving creates the contract, its kept tasks and a reminder for each payment on the calendar.',
         },
         {
           label: 'Who built what',
@@ -551,50 +571,50 @@ export const projects: Project[] = [
     kicker: 'Client project, six-person team',
     subtitle:
       'A sponsorship tracker for the Tri-Cities Chamber of Commerce: upload a signed agreement, check what it asks for, and every payment and promise lands on one calendar.',
+    catchphrase: 'Every sponsorship promise, on one calendar.',
     tagline:
       'For the Tri-Cities Chamber of Commerce: turn a signed sponsorship agreement into a calendar of payments and promises to sponsors.',
     nonTechnicalSummary:
-      'The Chamber’s sponsorship payments and promises were spread across contracts, spreadsheets and e-blasts, so one could be missed. Tu-Do turns each signed agreement into dated tasks on a calendar that staff and interns share.',
+      'The Chamber’s sponsorship payments and promises were spread across contracts, spreadsheets and email, so one could be missed. Tu-Do turns each signed agreement into dated tasks on one calendar for staff and interns.',
     summary:
-      'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was Development Lead.',
-    role: 'Development Lead, six-person team',
-    team: `A BCIT team of three developers and three designers. I was Development Lead, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
+      'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was one of the three developers.',
+    role: 'Developer, six-person team',
+    team: `A BCIT team of three developers and three designers. I was one of the three developers, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
     highlight: 'Client project, handed over December 2026',
     result:
-      'Development Lead on a six-person team: set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
-    cardProof: 'Development Lead, six-person team · fixed all seven client-reported issues · handed over December 2026',
-    cardPart:
-      'As Development Lead, I built the step where staff check each suggested task before it reaches the calendar.',
+      'Developer on a six-person team: set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
+    cardProof: 'Developer, six-person team · fixed all seven client-reported issues · handed over December 2026',
+    cardPart: 'I built the step where staff check each suggested task before it reaches the calendar.',
     signal: {
       problem:
-        'Chamber staff tracked sponsor payments and promises by hand across contracts, spreadsheets and e-blasts, so details could be missed.',
-      ownership: `As Development Lead: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
+        'Chamber staff tracked sponsor payments and promises by hand across contracts, spreadsheets and email, so details could be missed.',
+      ownership: `As one of the team’s three developers: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
       decision:
-        'Make every contract payment a task on the shared calendar, kept in sync both ways, instead of a separate reminders list.',
+        'Make every unpaid contract payment a task on the calendar, kept in sync both ways with the payment, instead of a separate reminders list.',
       evidence: `${tudoPrsLine}, among them #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.`,
     },
     audience: 'Sponsorship staff and interns at the Tri-Cities Chamber of Commerce',
     overviewTitle: 'The problem',
     overview: [
-      'The Tri-Cities Chamber of Commerce funds its events through sponsorships, and every signed agreement carries payment dates and promises to the sponsor: logo files, tables, tickets, recognition. In our first meeting, staff told us those details were typed in by hand and then lived across contracts, spreadsheets and e-blasts. A payment could be missed or a promise forgotten, and short-term interns struggled to find what was due.',
+      'The Tri-Cities Chamber of Commerce funds its events through sponsorships, and every signed agreement carries payment dates and promises to the sponsor: logo files, tables, tickets, recognition. In our first meeting, staff told us those details were typed in by hand and then lived across contracts, spreadsheets and email. A payment could be missed or a promise forgotten, and short-term interns struggled to find what was due.',
       'Tu-Do keeps each agreement, its payments and its promises on one calendar and task list. We built it during our BCIT term and revised it after a round of usability testing and a round of client testing.',
     ],
     walkthroughLabel: 'Follow one commitment',
     walkthroughIntro:
-      'One promise from a sample agreement, followed through the real app: the sponsor will send logo files by December 7. The agreement, partner and amounts are made up.',
+      'One promise from a sample agreement, followed through the real app: the sponsor will send logo files by December 7. The agreement, partner and amounts are sample data.',
     walkthrough: [
       {
         step: 'Upload the signed agreement. Review tasks lists what the contract asks for, each with the sentence it came from. Staff keep “Get logo files from the partner” and leave the other two unsaved.',
-        shot: 0,
+        shot: 2,
       },
       {
         step: 'Check the form before saving. The reader filled in the event, total, dates and both payments; in this sample it missed the partner, so it was picked by hand.',
-        shot: 1,
-      },
-      { step: 'Save. The contract is created with the kept task and a reminder for each payment.', shot: 2 },
-      {
-        step: 'Open the calendar. December 7 holds the logo task, tied to the gala and the partner, beside the payment reminders on the 4th and 18th.',
         shot: 3,
+      },
+      { step: 'Save. The contract is created with the kept task and a reminder for each payment.', shot: 4 },
+      {
+        step: 'Open the calendar. December 7 holds the logo task, tied to the gala and the partner.',
+        shot: 1,
       },
     ],
     evidence: {
@@ -634,7 +654,7 @@ export const projects: Project[] = [
         links: [{ label: 'PR #41', href: `${tudoRepo}/pull/41` }],
       },
       {
-        text: 'Made every contract payment a task on the calendar. Saving a contract creates one task per unpaid payment, ticking either the task or the payment updates the other, and deleting the contract removes its tasks. Unit tests on the store pin each of those cases.',
+        text: 'Turned contract payments into calendar tasks. Saving a contract creates one task per unpaid payment, ticking either the task or the payment updates the other, and deleting the contract removes its tasks. Unit tests on the store pin each of those cases.',
         links: [
           { label: 'Commit 19e16be', href: `${tudoRepo}/commit/19e16be` },
           { label: 'Store tests', href: `${tudoRepo}/blob/main/tri-cities-chamber/hooks/use-planner-store.test.ts` },
@@ -662,10 +682,10 @@ export const projects: Project[] = [
     outcome:
       'Handed over to the Tri-Cities Chamber of Commerce in December 2026; it is now theirs to use and build on. We have no usage or time-saved figures from the Chamber yet.',
     tradeoff:
-      'We kept Tu-Do’s data in the browser, with no database or API of its own (the only server code is Google sign-in), so the client could react to working screens within weeks instead of waiting on a database. The cost is that staff on different computers do not share data yet. The types refer to each other by id, like database tables, so the store can be swapped for database calls without changing the screens.',
+      'We kept Tu-Do’s data in the browser, with no database or API of its own (the only server piece is a small Auth.js sign-in route, and the public demo skips it), so the client could react to working screens within weeks instead of waiting on a database. The cost is that staff on different computers do not share data yet. The types refer to each other by id, like database tables, so the store can be swapped for database calls without changing the screens.',
     learned:
       'Our unit tests passed while staff still hit bugs, such as the theme switching because two keys each worked on their own. Testing with the people who will use the app found problems that code review did not.',
-    next: 'Move the data from the browser to a shared database, building on a teammate’s Supabase prototype, so every staff member sees the same calendar. Then check the contract reader against more of the Chamber’s own agreements.',
+    next: 'Move the data from the browser to a shared database, building on a teammate’s database sandbox (a Prisma schema mapped to Supabase tables), so every staff member sees the same calendar. Then check the contract reader against more of the Chamber’s own agreements.',
     architecture: [
       { label: 'Upload', detail: 'PDF or Word, read in the browser' },
       { label: 'Contract reader', detail: 'Pattern rules, no AI' },
@@ -688,6 +708,14 @@ export const projects: Project[] = [
     teamRepo: tudoRepo,
     live: 'https://tu-do-tricities.vercel.app',
     access: { kind: 'open', cta: 'Try the demo', note: 'No sign-up: sample data stays in your browser' },
+    links: [{ label: 'Project brochure (PDF)', href: '/projects/tu-do-brochure.pdf' }],
+    video: {
+      src: '/projects/tu-do-promo.mp4',
+      poster: '/projects/tu-do-wordmark.webp',
+      caption:
+        'The two-minute Tu-Do promo video: a Chamber staff member before and after Tu-Do, the team behind it, and the real app screens.',
+      captions: '/projects/tu-do-promo.vtt',
+    },
     keyPr: {
       number: 41,
       title: 'Open Review tasks dialog after a document upload',
@@ -695,6 +723,16 @@ export const projects: Project[] = [
       note: 'Where upload meets review. It turned the hard-coded Review tasks mock-up into a dialog that takes real tasks, opened it after a file is chosen on Add Event and New contract, and creates the saved tasks when the form is submitted.',
     },
     screenshots: [
+      {
+        src: '/projects/tu-do-wordmark.webp',
+        alt: 'The Tu-Do wordmark: navy letters with a yellow hyphen and a yellow check mark inside the final blue circle, on a cream background.',
+        caption: 'The Tu-Do wordmark, used in the app and promo video',
+      },
+      {
+        src: '/projects/tu-do-calendar-light.webp',
+        alt: 'The full Tu-Do calendar in light mode: the December 2026 month grid with Monday, December 7 selected, the day panel showing “Get logo files from the partner” for the Business Excellence Gala and Coastline Credit Union, and the Coming up task list.',
+        caption: 'The full calendar in the light theme, with the day panel and tasks',
+      },
       {
         src: '/projects/tu-do-review-step.webp',
         alt: 'Review tasks dialog listing three tasks from a sample agreement. The logo-files task, due December 7, is marked to keep and expanded to show the contract sentence it came from.',
@@ -709,11 +747,6 @@ export const projects: Project[] = [
         src: '/projects/tu-do-contract.webp',
         alt: 'The saved contract for Coastline Credit Union: $4,000 for the Business Excellence Gala on December 10, nothing received yet, and Deposit and Balance payments due Friday December 4 and Friday December 18.',
         caption: 'The saved contract, with both payments waiting',
-      },
-      {
-        src: '/projects/tu-do-calendar.webp',
-        alt: 'The December 2026 calendar in the dark theme with Monday December 7 selected. The day panel shows one task, “Get logo files from the partner”, for the gala and Coastline Credit Union.',
-        caption: 'December 7 on the calendar, in the dark theme',
       },
     ],
     snippet: {
@@ -782,6 +815,7 @@ export function readThemeChoice(): ThemeChoice {
     flagship: true,
     date: 'Nov 2026',
     subtitle: 'A news dashboard that groups reports of one event and shows where outlets agree and disagree.',
+    catchphrase: 'Cut through the noise. See the story behind the headlines.',
     tagline: 'See what news outlets agree on, and where their numbers differ, for the same event.',
     audience: 'Readers who want to compare how outlets cover the same event',
     nonTechnicalSummary:
@@ -925,6 +959,11 @@ export function readThemeChoice(): ThemeChoice {
     },
     screenshots: [
       {
+        src: '/projects/signaldesk-wordmark.webp',
+        alt: 'The SignalDesk wordmark in light mode: a blue rounded icon with a white lightning bolt beside the name SignalDesk, above a signal feed card and a story brief card on a solid light-blue background.',
+        caption: 'The SignalDesk wordmark and icon in light mode',
+      },
+      {
         src: '/projects/signaldesk-story.webp',
         alt: 'A story page about a Microsoft outage with a brief, what outlets agree on, and a claim-by-claim list.',
         caption: 'One story, compared across outlets',
@@ -1025,6 +1064,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     flagship: true,
     date: 'Spring 2026',
     subtitle: 'A workshop marketplace where students attend, review, and host short classes.',
+    catchphrase: 'Find a short workshop, sign up, or host your own.',
+    catchphraseColor: '#51174e',
     tagline: 'Find a short workshop, sign up, or host your own.',
     audience: 'Students looking for short workshops, and anyone with a skill to teach',
     nonTechnicalSummary:
@@ -1145,6 +1186,11 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     },
     screenshots: [
       {
+        src: '/projects/skillmatch-wordmark.webp',
+        alt: 'The SkillMatch logo: a purple wordmark beside a puzzle-piece mascot, on a lavender background with a Design Fundamentals Workshop card and a reviews card below.',
+        caption: 'The SkillMatch wordmark and mascot in the app colors',
+      },
+      {
         src: '/projects/skillmatch-dashboard.webp',
         alt: 'SkillMatch dashboard on a phone: a search bar, a featured Packaging Design Workshop, topic buttons for Design, Coding, Marketing and UI/UX, and a list of workshops with See More buttons.',
         caption: 'The dashboard: search, featured workshops and topics',
@@ -1249,6 +1295,7 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     flagship: true,
     date: 'Oct 2026 – Current',
     subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
+    catchphrase: 'Grow your network on purpose. Keep your job search organized.',
     tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
     audience: 'People growing a professional network while running a job search',
     nonTechnicalSummary:
@@ -1370,6 +1417,11 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     ],
     screenshots: [
       {
+        src: '/projects/nga-wordmark.webp',
+        alt: 'The Network Growth Assistant wordmark: a blue icon with a white ring beside the name Network Growth Assistant, on a light blue background above an overview card and a follow-ups card.',
+        caption: 'The Network Growth Assistant wordmark and overview in light mode',
+      },
+      {
         src: '/projects/nga-overview.webp',
         alt: 'Network Growth Assistant overview: a connection total against a goal, pipeline tiles, and progress per discipline.',
         caption: 'Overview',
@@ -1466,6 +1518,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     date: 'March 2026',
     subtitle:
       'AI commit-message suggestions, built by a team in 24 hours at Hack the Break 2026. We placed in the top 6 of 36.',
+    catchphrase: 'Upload two versions of a file and get a suggested description of what changed.',
+    catchphraseColor: '#f0e6d0',
     tagline: 'Upload two versions of a file and get a suggested description of what changed.',
     nonTechnicalSummary:
       'Programmers write a short note whenever they save a change, and it is easy to rush. GitScribe suggests that note for them, and it was built by a team of students in 24 hours.',
@@ -1532,12 +1586,17 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     live: 'https://git-scribe-aybm.vercel.app/',
     access: { kind: 'account', note: 'GitHub sign-in required' },
     walkthrough: [
-      { step: '“Continue with GitHub” goes straight to GitHub, with no provider-selection screen.', shot: 0 },
+      { step: '“Continue with GitHub” goes straight to GitHub, with no provider-selection screen.', shot: 1 },
       { step: 'Upload the old version of a file, then the new version.' },
       { step: 'Choose how many suggestions you want.' },
       { step: 'The suggested commit messages appear below, each with a copy button.' },
     ],
     screenshots: [
+      {
+        src: '/projects/gitscribe-wordmark.webp',
+        alt: 'The GitScribe wordmark: an orange rounded icon with a git-branch symbol beside the name GitScribe, on a dark charcoal background above a card comparing an old and new file version and a card with the four steps from GitHub sign-in to copying a suggested commit message.',
+        caption: 'The GitScribe wordmark and icon',
+      },
       {
         src: '/projects/gitscribe-sign-in.webp',
         alt: 'GitScribe sign-in card with a Continue with GitHub button on a dark background.',
@@ -1605,6 +1664,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'Redis rate-limit middleware, and an interactive lab on why one shared key let one visitor block everyone.',
     date: 'March – April 2026',
     subtitle: 'A notes app with a rate-limited Express API.',
+    catchphrase: 'A calm notes app that protects itself from being overloaded.',
+    catchphraseColor: '#f2f4f2',
     tagline: 'A calm notes app that protects itself from being overloaded.',
     nonTechnicalSummary:
       'It is a simple place to write, edit and delete notes, and it slows down anyone who sends too many requests at once. I built every part myself, and you can try the slow-down behaviour on this site.',
@@ -1689,6 +1750,11 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     live: 'https://mern-thinkboard-plum.vercel.app/',
     demo: 'rate-limiter',
     screenshots: [
+      {
+        src: '/projects/thinkboard-wordmark.webp',
+        alt: 'The ThinkBoard wordmark: a green rounded icon with a notebook and pen beside the name ThinkBoard, on a near-black background above a card with two dark note cards and a rate-limit card showing 50 requests per 60 seconds, then HTTP 429.',
+        caption: 'The ThinkBoard wordmark and icon',
+      },
       {
         src: '/projects/thinkboard-screen-1.webp',
         alt: 'ThinkBoard dark notes dashboard with existing notes and a New Note action.',
@@ -1795,6 +1861,7 @@ export default createRateLimiter(ratelimit);`,
     worthALook: 'Google sign-in, and one Azure VM running Express behind Nginx with HTTPS.',
     date: 'October 2026',
     subtitle: 'A URL shortener with Google sign-in, deployed on an Azure VM.',
+    catchphrase: 'Turn a long web address into a short link you can share.',
     tagline: 'Turn a long web address into a short link you can share.',
     nonTechnicalSummary:
       'Long web addresses are awkward to share. LinkLocker gives signed-in people a short link that sends visitors to the original page, and it runs online on a real server.',
@@ -1897,6 +1964,11 @@ app.post("/api/links", requireAuth, async (req, res) => {
     live: 'https://linklocker.northcentralus.cloudapp.azure.com/',
     screenshots: [
       {
+        src: '/projects/linklocker-wordmark.webp',
+        alt: 'The LinkLocker wordmark: a blue rounded icon with a chain-link symbol beside the name LinkLocker, on a pale blue background above a short-link form card and a card listing Google sign-in, a 20-link limit, address checks and HTTPS on Azure.',
+        caption: 'The LinkLocker wordmark and icon',
+      },
+      {
         src: '/projects/linklocker-sign-in.webp',
         alt: 'The live LinkLocker page with a Sign in with Google link and the text Sign in to create short links.',
         caption: 'Live sign-in page (link creation is behind login)',
@@ -1939,6 +2011,8 @@ app.post("/api/links", requireAuth, async (req, res) => {
     worthALook: 'Found and fixed a blocking call that froze the bot for everyone while the AI was thinking.',
     date: 'March – April 2026',
     subtitle: 'A Discord bot that answers questions with a model running on my own machine.',
+    catchphrase: 'A chat bot that answers questions using an AI running on my own computer.',
+    catchphraseColor: '#f2f3f5',
     tagline: 'A chat bot that answers questions using an AI running on my own computer.',
     nonTechnicalSummary:
       'It shows what it takes to put an AI behind a real chat app without a cloud service in between. People in a Discord server can ask a question with one command, and the bot keeps answering others while it thinks.',
@@ -2026,6 +2100,13 @@ app.post("/api/links", requireAuth, async (req, res) => {
     stack: ['Python', 'discord.py', 'LM Studio', 'REST API', 'asyncio'],
     mainStack: ['Python', 'discord.py', 'asyncio', 'LM Studio', 'REST API'],
     github: 'https://github.com/ShervinBabaei2007/Discord-ai-bridge',
+    screenshots: [
+      {
+        src: '/projects/discord-ai-bridge-wordmark.webp',
+        alt: 'The Discord AI Bridge wordmark: a blue rounded icon with a chat bubble beside the name Discord AI Bridge, on a dark grey background above a Discord chat card showing a !.ask question and bot reply, and a before-and-after code card that moves requests.post into asyncio.to_thread.',
+        caption: 'The Discord AI Bridge wordmark and chat illustration',
+      },
+    ],
     snippet: {
       file: 'discord_ai_bridge/main.py',
       href: 'https://github.com/ShervinBabaei2007/Discord-ai-bridge/blob/main/discord_ai_bridge/main.py',
@@ -2079,6 +2160,8 @@ except requests.exceptions.HTTPError as e:
     earlierLine: 'Ask questions about a PDF, offline',
     date: 'June 2026',
     subtitle: 'Two small projects exploring how local models and retrieval work.',
+    catchphrase: 'Ask questions about a PDF using an AI that runs on my own computer.',
+    catchphraseColor: '#f0e6d0',
     tagline: 'Ask questions about a PDF using an AI that runs on my own computer.',
     nonTechnicalSummary:
       'These experiments sort a messy grocery list into sections and answer questions about a document, using only what the document says. They are for anyone curious how AI can work with your own files without sending them to an outside service.',
@@ -2149,6 +2232,13 @@ except requests.exceptions.HTTPError as e:
     stack: ['Python', 'Ollama', 'LangChain', 'ChromaDB'],
     mainStack: ['Python', 'Ollama', 'LangChain', 'ChromaDB'],
     github: 'https://github.com/ShervinBabaei2007/Ollama',
+    screenshots: [
+      {
+        src: '/projects/ollama-rag-wordmark.webp',
+        alt: 'The Local LLM and RAG Experiments wordmark: an orange rounded icon with a document beside the words Local LLM and RAG experiments, on a dark charcoal background above a four-step pipeline card from PDF to ChromaDB and Ollama, and a grounded-answers card quoting I cannot find that information.',
+        caption: 'The Local LLM and RAG Experiments wordmark and pipeline illustration',
+      },
+    ],
     snippet: {
       file: 'pdf-rag.py',
       href: 'https://github.com/ShervinBabaei2007/Ollama/blob/main/pdf-rag.py',
@@ -2222,6 +2312,8 @@ Question:
     worthALook: 'Live WebSocket updates, with the API key kept on the server.',
     date: '2026',
     subtitle: 'Live availability voting for planning a picnic.',
+    catchphrase: 'Plan a picnic with friends and watch everyone’s answers appear live.',
+    catchphraseColor: '#2b231b',
     tagline: 'Plan a picnic with friends and watch everyone’s answers appear live.',
     nonTechnicalSummary:
       'Picking a day that suits a whole group usually means a long chat thread. Here everyone votes on which days they are free, sees each other’s answers instantly, and checks the weather forecast for each day.',
@@ -2314,6 +2406,11 @@ wss.on("connection", (ws) => {
     github: 'https://github.com/ShervinBabaei2007/Jicnic',
     screenshots: [
       {
+        src: '/projects/jicnic-wordmark.webp',
+        alt: 'The Jicnic wordmark: an orange rounded icon with a calendar and check mark beside the name Jicnic, on a warm cream background above a live voting card for Saturday with Yes, Maybe and No choices, and a three-step live update card with a weather forecast row.',
+        caption: 'The Jicnic wordmark and icon',
+      },
+      {
         src: '/projects/jicnic-voting.webp',
         alt: 'Jicnic voting board with five days, yes, maybe, and no buttons, and coloured vote bars for each person.',
         caption: 'Voting board, signed in as a test user',
@@ -2351,6 +2448,8 @@ wss.on("connection", (ws) => {
     earlierLine: 'An opponent that never loses',
     date: 'June 2026',
     subtitle: 'A terminal game with an AI that picks the best move by searching every outcome.',
+    catchphrase: 'A Tic-Tac-Toe opponent that never loses.',
+    catchphraseColor: '#1c1b19',
     tagline: 'A Tic-Tac-Toe opponent that never loses.',
     nonTechnicalSummary:
       'The computer player tries out every way the rest of the game could go before it moves, so the worst it can do is draw. To check it, I made it play 1,200 games against a random player, and it lost none.',
@@ -2475,6 +2574,13 @@ wss.on("connection", (ws) => {
         return best`,
     },
     github: 'https://github.com/ShervinBabaei2007/tic-tac-toe-minimax-ai',
+    screenshots: [
+      {
+        src: '/projects/tic-tac-toe-minimax-wordmark.webp',
+        alt: 'The Tic-Tac-Toe Minimax AI wordmark: an orange rounded icon with a grid beside the words Tic-Tac-Toe and Minimax AI, on a cream background above a full drawn 3x3 board and a card showing 1,200 games with 988 wins, 212 ties and 0 losses.',
+        caption: 'The Tic-Tac-Toe Minimax AI wordmark and game illustration',
+      },
+    ],
     terminal: {
       title: 'python game.py',
       transcript: `After 1200 iterations, we see 0 X wins, 988 O wins, and 212 ties`,
@@ -2510,6 +2616,8 @@ wss.on("connection", (ws) => {
     earlierLine: 'Text RPG with saves and pytest tests',
     date: '2026',
     subtitle: 'A terminal RPG with combat, loot, bosses, and save files.',
+    catchphrase: 'A fighting game you play in a text window, with bosses, loot and saved progress.',
+    catchphraseColor: '#f0e6d0',
     tagline: 'A fighting game you play in a text window, with bosses, loot and saved progress.',
     nonTechnicalSummary:
       'Games are a good way to practise keeping health, items, levels and saves all in agreement. This one is for anyone who wants to fight enemies, level up and pick the game up again later.',
@@ -2612,6 +2720,13 @@ wss.on("connection", (ws) => {
             )`,
     },
     github: 'https://github.com/ShervinBabaei2007/warriors-path',
+    screenshots: [
+      {
+        src: '/projects/warriors-path-wordmark.webp',
+        alt: 'The Warrior’s Path wordmark: an orange rounded icon with crossed swords beside the words Warrior’s Path, on a dark background above a White Tiger battle card showing 62 of 80 health, an enraged boss and a Dragon Scale reward, and a card with level 4, attack 14, 37 kills and JSON save details.',
+        caption: 'The Warrior’s Path wordmark and battle illustration',
+      },
+    ],
     terminal: {
       title: 'python main.py',
       transcript: `==========================================
@@ -2679,6 +2794,8 @@ $ cat playerSave.json
     earlierLine: 'Python and SQLite command-line tool',
     date: '2026',
     subtitle: 'A command-line tool for keeping a job search organized.',
+    catchphrase: 'Keep track of every job you applied for in one place on your own computer.',
+    catchphraseColor: '#1c2530',
     tagline: 'Keep track of every job you applied for in one place on your own computer.',
     nonTechnicalSummary:
       'When you apply to many places, it is easy to forget where you applied, when, and what happened since. This tool is for job seekers who want a simple record with no account and nothing to install.',
@@ -2778,6 +2895,13 @@ $ cat playerSave.json
         )`,
     },
     github: 'https://github.com/ShervinBabaei2007/Job-Application-Tracker',
+    screenshots: [
+      {
+        src: '/projects/job-application-tracker-wordmark.webp',
+        alt: 'The Job Application Tracker wordmark: a blue rounded icon with a clipboard beside the words Job Application and Tracker, on a pale blue-grey background above a table of four applications and a card showing a simple CLI menu and the five status stages.',
+        caption: 'The Job Application Tracker wordmark and menu illustration',
+      },
+    ],
     terminal: {
       title: 'python main.py',
       transcript: `[1] Add application
@@ -2830,6 +2954,8 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     earlierLine: 'Mood board with undo and redo, no framework',
     date: '2026',
     subtitle: 'A mood board built with vanilla JavaScript.',
+    catchphrase: 'A mood board that remembers exactly how you left it.',
+    catchphraseColor: '#f6f0e4',
     tagline: 'A mood board that remembers exactly how you left it.',
     nonTechnicalSummary:
       'You add pictures, resize them and drag them around, and the board is still there when you come back. It is for anyone collecting ideas visually, and I built it with no helper libraries to learn how a web page works underneath.',
@@ -2926,6 +3052,11 @@ function redo() {
     },
     github: 'https://github.com/ShervinBabaei2007/Jinterest',
     screenshots: [
+      {
+        src: '/projects/jinterest-wordmark.webp',
+        alt: 'The Jinterest wordmark: a cream rounded icon with a picture symbol beside the name Jinterest, on a deep sage green background above a mood board card with flat coloured image cards and undo and add-image controls, and a card showing saved card sizes, order, positions and pop-out cards.',
+        caption: 'The Jinterest wordmark and icon',
+      },
       {
         src: '/projects/jinterest-board.webp',
         alt: 'The Jinterest mood board with five image cards of different sizes and a toolbar with undo, redo, and help.',

@@ -1,7 +1,7 @@
 /*
  * Engineering notes: short write-ups that go one level deeper than a case study.
  * Text wrapped in `backticks` renders as inline code.
- * Add new writeups at the bottom of the list. The site orders them on its own: newest month first, best `rank` first.
+ * Add new writeups at the bottom of the list. The site orders them on its own: newest date first.
  *
  * These were drafted from the code in each repository. Read every note before
  * publishing and rewrite anything that does not sound like you: an interviewer
@@ -41,10 +41,7 @@ export type Note = {
   subjects: NoteSubject[]
   /** One optional link to a related interactive or reference page. */
   cta?: { to: string; label: string }
-  /**
-   * How impressive this writeup is, 1 being the best. Within a month the best-ranked comes first. Leave it out
-   * and the writeup goes after the ranked ones, newest first.
-   */
+  /** Optional importance marker; the site lists writeups newest first by date. */
   rank?: number
   /** Shows a "Featured" badge. Use it for the writeups you most want a visitor to open. */
   featured?: boolean
@@ -805,6 +802,174 @@ export function readThemeChoice(): ThemeChoice {
     ],
   },
   {
+    slug: 'tu-do-hidden-required-fields',
+    title: 'The form nobody could submit: what usability testing caught in Tu-Do',
+    summary:
+      'Chamber staff tested our Add Event screen and found a hidden email and phone requirement that stopped the form from saving. Here is what we changed in PR #47, and what we chose to leave for later.',
+    date: '2026-12-12',
+    minutes: 5,
+    project: 'tu-do',
+    subjects: ['Frontend', 'Testing'],
+    rank: 2,
+    body: [
+      {
+        type: 'p',
+        text: 'Tu-Do is the sponsorship tracker our BCIT team built for the Tri-Cities Chamber of Commerce. After the first working screens were ready, we sat down with Chamber staff and watched them use the Add Event and contract screens. The notes from those sessions were short and direct: they asked for more than one sponsor on an event, said email and phone details did not matter for their events, asked why the category fields did not match how they group events, and wanted clearer wording on contracts.',
+      },
+      { type: 'h2', text: 'The dead end behind the form' },
+      {
+        type: 'p',
+        text: 'The worst item was not a feature request. The Add Event form could not be submitted at all. Its email and phone inputs had been hidden in the layout, but the validation still required both fields and checked their formats. A person could fill every field on screen, press Save, and get “Field Required” errors that belonged to inputs they could not see. Nothing on the page explained how to get past them.',
+      },
+      {
+        type: 'code',
+        language: 'ts',
+        file: 'lib/planner/events.ts (before PR #47)',
+        code: `const required = "Field Required";
+for (const key of Object.keys(values) as (keyof EventFormValues)[]) {
+  if (!values[key].trim()) errors[key] = required;
+}
+// Email and phone were in values, so both were required above.
+if (!errors.email && !EMAIL_PATTERN.test(values.email.trim())) {
+  errors.email = "Enter a valid email address.";
+}
+if (!errors.phone && !PHONE_PATTERN.test(values.phone.trim())) {
+  errors.phone = "Enter a valid phone number.";
+}`,
+        caption: 'The validation loop asked for every field in the object, including the two inputs the screen hid.',
+      },
+      {
+        type: 'p',
+        text: 'Our unit tests passed. That is the part worth remembering: one test checked that an empty form marked every field as required, so the tests were protecting the same rule that stopped a real person. We only saw it by watching someone else try to use the form.',
+      },
+      { type: 'h2', text: 'The fix: only require what the person can see' },
+      {
+        type: 'p',
+        text: 'PR #47 changed the form to match the new rules from the sessions. Title, date, address and at least one sponsor are required. A category is required only when the event is a signature event. Email and phone are no longer part of the form or its validation, and a single sponsor field became a list. Later work changed the event types and simplified the form again; PR #47 is the change from this feedback round.',
+      },
+      {
+        type: 'code',
+        language: 'ts',
+        file: 'lib/planner/events.ts (in PR #47)',
+        code: `export function validateEventForm(values: EventFormValues) {
+  const errors: Partial<Record<keyof EventFormValues, string>> = {};
+  if (!values.title.trim()) errors.title = "Field Required";
+  if (cleanSponsors(values.sponsors).length === 0) errors.sponsors = "Field Required";
+  if (!values.date.trim()) errors.date = "Field Required";
+  else if (!isValidISODate(values.date)) errors.date = "Pick a valid date.";
+  if (values.isSignature && !values.category.trim()) errors.category = "Field Required";
+  if (!values.address.trim()) errors.address = "Field Required";
+  return errors;
+}`,
+        caption: 'Only fields that exist on the screen can now block a submit.',
+      },
+      {
+        type: 'list',
+        items: [
+          'Sponsors are kept as a list. One event can have as many sponsors as staff need, and each one gets its own input and Remove button.',
+          '`cleanSponsors` trims each name and drops blanks and repeats, ignoring case, so “ RBC ”, “rbc” and “BCIT” become RBC and BCIT.',
+          '“What we owe the partner” became “Deliverables” on the contract form and detail page, using the client’s word instead of ours.',
+          'New tests covered several sponsors, the category rule and blank sponsor rows. They were written before the code changed, and the old test that demanded email and phone was updated on purpose.',
+        ],
+      },
+      { type: 'h2', text: 'What we chose not to change yet' },
+      {
+        type: 'p',
+        text: 'The same notes asked for repeating Event Series, uploading from Google Drive, automatic task rules for each deliverable and a different way to name comp tickets. None of those shipped in PR #47. The PR lists them as not done so they could not quietly disappear. A small fix that unblocks the main form is worth shipping first; a larger change needs its own design and its own tests.',
+      },
+      { type: 'h2', text: 'What I took from it' },
+      {
+        type: 'p',
+        text: 'A passing test suite can still hide a dead end when the tests encode the wrong rule. The useful check is not only “does this field validate?” but “can a person actually submit this screen?” Usability testing with the people who will use the app is how we answered that question, and it found the problem in one session.',
+      },
+    ],
+  },
+  {
+    slug: 'tu-do-client-testing-fixes',
+    title: 'Search, sticky buttons and seven fixes from Tu-Do’s client testing',
+    summary:
+      'In client testing, Chamber staff said search did not show all their tasks unless they went back, and the calendar could not be searched. Here is the calendar search we added in PR #61, plus the other fixes from that round.',
+    date: '2026-12-10',
+    minutes: 6,
+    project: 'tu-do',
+    subjects: ['Frontend', 'Testing'],
+    rank: 3,
+    body: [
+      {
+        type: 'p',
+        text: 'After usability testing, we put Tu-Do in front of the Chamber again for client testing. Staff tried the calendar, tasks, contracts and partners, and reported seven issues to fix before handover. One of them was the theme bug covered in its own writeup. Another was search.',
+      },
+      { type: 'h2', text: 'What the client wrote down' },
+      { type: 'p', text: 'The testing notes say it plainly:' },
+      {
+        type: 'list',
+        items: [
+          '“Searching for tasks doesn’t show all the tasks for some reason unless you go back.”',
+          '“Include search bar capabilities inside calendar.”',
+          '“Scrolling on sidebar not sticky, could not locate the add task button.”',
+          '“Three dots took to calendar, now confused.” The task table menu was not editing the task.',
+          '“Give comp Tickets remove recipients.”',
+          '“Error handling not shown at bottom; need to fix.”',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Each note names a small gap between what the screen promised and what it did. Search was the clearest. The sidebar search only filtered the sidebar lists and the task table; the calendar grid ignored it, so a match could exist without appearing on the calendar. The sidebar buttons scrolled away with the lists. The task table’s three-dot menu went to the calendar instead of opening edit.',
+      },
+      { type: 'h2', text: 'One search box, three jobs' },
+      {
+        type: 'p',
+        text: 'PR #61 connected the sidebar search to the calendar and added a results list above the month grid. The matching rules live as pure functions in `lib/planner/tasks.ts`, so they can be tested without a browser. `searchTasks` matches a task by title, event name or sponsor name. `searchEvents` matches an event by name, location or typed sponsor names. `calendarSearchResults` merges matching tasks and events into one list, soonest first.',
+      },
+      {
+        type: 'code',
+        language: 'ts',
+        file: 'lib/planner/tasks.ts',
+        code: `export interface CalendarSearchResult {
+  kind: "task" | "event";
+  id: string;
+  title: string;
+  date: ISODate;
+}
+
+export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): CalendarSearchResult[] {
+  const results: CalendarSearchResult[] = [
+    ...events.map((e) => ({ kind: "event" as const, id: e.id, title: e.name, date: e.startDate })),
+    ...tasks.map((t) => ({ kind: "task" as const, id: t.id, title: t.title, date: t.dueDate })),
+  ];
+  return results.sort((a, b) => a.date.localeCompare(b.date));
+}`,
+        caption:
+          'Tasks and events become one sorted list, so the calendar can show both kinds of match in the order they happen.',
+      },
+      {
+        type: 'p',
+        text: 'The list shows the number of matches, up to ten results with their dates, and a Clear search button. Clicking a result jumps the calendar to that day. If more than ten match, it says how many more and asks for a narrower search. The empty state is explicit: no tasks or events match the query.',
+      },
+      { type: 'h2', text: 'The rest of the seven fixes' },
+      {
+        type: 'list',
+        items: [
+          'Sticky sidebar actions: Upload Contract, Add Task and Search stay pinned while the event and partner lists scroll.',
+          'Task table actions: the three dots now open the edit pop-up, and a new calendar icon beside them goes to the task’s day.',
+          'Task templates: the New task form gained a “Start from a template” menu with the sponsor checklist items plus payment follow-up, thank-you and event recap. It fills the title and notes, which stay editable.',
+          'Comp tickets: the recipient section is gone from the Give Comp Tickets dialog.',
+          'Contract upload errors: Save with missing fields scrolls to the first bad field and shows a summary next to Save; an unreadable file shows a clearer message and scrolls it into view.',
+          'Theme switching: Settings and the Theme menu now share one storage key. That fix has a full writeup of its own.',
+        ],
+      },
+      { type: 'h2', text: 'Tests and what I took from it' },
+      {
+        type: 'p',
+        text: 'The search rules, templates and theme key migration each got tests. The PR reported 243 passing tests, and the search tests cover blank queries, case-insensitive matches on name, location and sponsor, and merging tasks and events in date order. A month later the app still uses the same `calendarSearchResults` function; the test suite pins the sorting rule.',
+      },
+      {
+        type: 'p',
+        text: 'The lesson is that a search box makes a promise about everything it sits beside. If the sidebar search filters tasks and events, it should also explain what it found on the screen where those results matter. Pure functions made the rules easy to test, and writing the client’s words down made the fix list concrete.',
+      },
+    ],
+  },
+  {
     slug: 'engineering-with-ai-beyond-code-generation',
     title: 'Engineering with AI: Beyond Code Generation',
     summary:
@@ -977,20 +1142,12 @@ export function readThemeChoice(): ThemeChoice {
 ]
 
 /**
- * The order everywhere the site lists writeups: the newest month first, and inside a month the best-ranked
- * writeup first (see `rank`). Writeups without a rank follow, newest first. Add a new writeup at the bottom of
- * `entries` with today's date and, if it is one of your best, a low `rank`.
+ * The order everywhere the site lists writeups: newest date first, then oldest. For the same date, the later entry
+ * in the list comes first. Add a new writeup at the bottom of `entries` with today's date.
  */
 export const notes: Note[] = entries
   .map((note, index) => ({ note, index }))
-  // The original position breaks the last tie, so later entries in the list come first.
-  .sort(
-    (a, b) =>
-      b.note.date.slice(0, 7).localeCompare(a.note.date.slice(0, 7)) ||
-      (a.note.rank ?? 99) - (b.note.rank ?? 99) ||
-      b.note.date.localeCompare(a.note.date) ||
-      b.index - a.index,
-  )
+  .sort((a, b) => b.note.date.localeCompare(a.note.date) || b.index - a.index)
   .map(({ note }) => note)
 
 /** The writeup with this slug, or undefined if there is none. */

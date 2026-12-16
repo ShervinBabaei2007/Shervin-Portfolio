@@ -468,7 +468,7 @@ test('the header lists Work, About, Engineering and Contact, with Writing, AI Wo
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
 
-test('projects with no screenshots show a labelled illustration that loads', async ({ page }) => {
+test('projects without live screenshots show a labelled wordmark illustration that loads', async ({ page }) => {
   for (const slug of [
     'discord-ai-bridge',
     'warriors-path',
@@ -477,10 +477,15 @@ test('projects with no screenshots show a labelled illustration that loads', asy
     'ollama-rag',
   ]) {
     await page.goto(`/work/${slug}`)
+    const hero = page.locator('[data-case-hero]')
+    await expect(hero.locator('p')).toHaveCount(1)
+    const heroImage = hero.locator('img')
+    await heroImage.scrollIntoViewIfNeeded()
+    await expect.poll(() => heroImage.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     const media = page.locator('#media')
-    await expect(media.getByRole('heading', { name: 'Illustration' })).toBeVisible()
-    await expect(media.getByText(/not a real screenshot/)).toBeVisible()
-    const image = media.getByRole('img')
+    await expect(media.getByRole('heading', { name: 'Screens' })).toBeVisible()
+    await expect(media.getByText(/wordmark and .*illustration/)).toBeVisible()
+    const image = media.getByRole('img').first()
     await image.scrollIntoViewIfNeeded()
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   }
@@ -505,6 +510,7 @@ test('case study is a shareable page with team context, code, and trade-off', as
   await expect(page.getByRole('heading', { name: 'The trade-off' })).toBeVisible()
   await expect(page.locator('[data-code-block]')).toContainText("router.post('/:id/attend'")
   const screenshot = page.getByRole('img', { name: /SkillMatch dashboard/ })
+  await screenshot.scrollIntoViewIfNeeded()
   await expect.poll(() => screenshot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
 
   await page.getByRole('link', { name: /Next/ }).click()
@@ -2419,7 +2425,7 @@ test('the resume leads with a summary and education, then experience, projects, 
   await expect(main).toContainText(
     'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce',
   )
-  await expect(main).toContainText('authored 35 of 74 merged pull requests')
+  await expect(main).toContainText('authored 35 of 75 merged pull requests')
   await expect(main).toContainText('Award: Hack the Break 2026 hackathon, top 6 of 36 teams')
   await expect(main).not.toContainText('Teammates built the contract-reading prototype')
   await expect(main).toContainText('server-side request forgery (SSRF)')
