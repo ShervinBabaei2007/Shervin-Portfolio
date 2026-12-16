@@ -7,7 +7,7 @@ import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
-const availability = 'Vancouver-based · Open to relocation · Available May 2027'
+const availability = 'Vancouver-based · Open to relocation across Canada · Graduating May 2027'
 
 const profiles = [
   { label: 'GitHub', href: site.github },
@@ -101,7 +101,7 @@ function Hero() {
           <div data-calm style={rise(180)} className="rise mt-6 max-w-[560px]">
             <p className="m-0 text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-pretty text-text-body">
               I build web apps and developer tools with React, TypeScript, Python and Node.js. I like figuring out why
-              software breaks and making it more reliable.
+              software breaks, then making it more reliable.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 max-[620px]:flex-col max-[620px]:items-stretch">
               {/* A real fragment link: the browser scrolls, HashFocus moves focus to the section heading. */}

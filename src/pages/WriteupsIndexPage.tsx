@@ -101,7 +101,7 @@ function WriteupsIndexPage() {
         id="writeups-index-title"
         command="ls ./writeups"
         title="Writing"
-        lead="Each writeup starts from real code in one of my projects, explains what it actually does, and ends with what I would change."
+        lead="Each writeup starts with a bug, a surprising result, or a decision from one of my projects. I explain what happened, what I changed, and how I checked it."
         aside={
           <dl
             aria-label="Totals"

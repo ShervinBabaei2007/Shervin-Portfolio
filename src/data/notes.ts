@@ -66,6 +66,10 @@ const entries: Note[] = [
         text: 'SkillMatch shows how full a workshop is and disables the Attend button once every seat is taken. It looks correct when you click through it alone. The problem only appears when two people act at nearly the same moment.',
       },
       {
+        type: 'p',
+        text: 'I fixed this in my fork of the team repository (commit `109983a`). The code below is the first version I proposed; the final version uses `$convert` and is described at the bottom.',
+      },
+      {
         type: 'timeline',
         title: 'Two people, one last seat',
         steps: [
@@ -110,7 +114,7 @@ await workshop.save();                                        // 3. write`,
         type: 'p',
         text: 'Anyone can also skip the button entirely and call `POST /:id/attend` with a valid token, so the UI check was never a guarantee. The rule has to live where the data is.',
       },
-      { type: 'h2', text: 'The fix: let MongoDB decide in one step' },
+      { type: 'h2', text: 'The fix I proposed: let MongoDB decide in one step' },
       {
         type: 'p',
         text: 'MongoDB applies a single-document update atomically. If the conditions and the change are in one `findOneAndUpdate`, there is no gap for another request to slip into: the update only happens if the document still matches at the moment it is written.',
@@ -537,7 +541,7 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
     slug: 'sign-in-behind-a-proxy',
     title: 'Three settings that make sign-in work behind a proxy',
     summary:
-      'LinkLocker runs behind Nginx. That one fact touches the rate limiter, the secure cookie, and the Google callback address. Here is why each setting exists.',
+      'LinkLocker runs behind Nginx, and that one fact touches the rate limiter, the secure cookie, and the Google callback address. Here is why each setting exists.',
     date: '2026-11-07',
     minutes: 5,
     project: 'linklocker',
@@ -982,6 +986,15 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
     rank: 1,
     featured: true,
     body: [
+      { type: 'h2', text: 'Recognizing when an agent is not making progress' },
+      {
+        type: 'p',
+        text: 'AI-assisted development was not always straightforward. During the development of Traceback v1.2.0, a local coding agent spent several hours investigating benchmark data, revisiting decisions that were already resolved, and repeatedly reconstructing its context without producing meaningful implementation progress. It generated a lot of text and appeared busy, but the repository did not move forward.',
+      },
+      {
+        type: 'p',
+        text: 'Rather than assume that more reasoning would eventually solve the problem, I checked the evidence: Git commits, working-tree changes, generated files, benchmark artifacts, and active processes. The inspection showed that little had been produced. That experience taught me that an AI system can look highly productive while accomplishing very little, and that observable deliverables are a more reliable measure of progress than token counts or long explanations. A commit, a passing test, or a new report is evidence. A confident status message is not.',
+      },
       {
         type: 'p',
         text: 'Traceback is a local-first debugging assistant and learning platform for beginner programmers. It parses Python and JavaScript stack traces deterministically, groups duplicates with a SHA-256 fingerprint, and uses a local language model to explain failures through six educational questions. It also became my test of a second problem: how much of a real release can I build with AI coding agents while keeping the engineering responsibility on my side?',
@@ -992,7 +1005,7 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
       },
       {
         type: 'callout',
-        text: 'Built with AI assistance. Guided by engineering decisions. Validated through measurable results.',
+        text: 'I used AI to draft code, tests and docs. I chose the requirements and architecture, reviewed every change, and checked the result with tests and benchmarks.',
       },
       { type: 'h2', text: 'What I used AI for, and what stayed mine' },
       {
@@ -1029,15 +1042,6 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
       {
         type: 'p',
         text: 'Getting a model of that size to run well required understanding how GPU memory, system RAM, expert caching, context windows, CPU threads, quantization, and speculative decoding affect inference performance. I monitored throughput, memory consumption, temperatures, and power allocation to see the trade-offs between model capability, computational efficiency, and hardware limits. A larger context window or more layers on the GPU competes for memory; moving experts to system RAM or increasing CPU threads can make the model fit, but usually at the cost of speed. Those observations were not only an infrastructure exercise. They showed why Traceback could not assume a fast or always-available model.',
-      },
-      { type: 'h2', text: 'Recognizing when an agent is not making progress' },
-      {
-        type: 'p',
-        text: 'AI-assisted development was not always straightforward. During the development of Traceback v1.2.0, a local coding agent spent several hours investigating benchmark data, revisiting decisions that were already resolved, and repeatedly reconstructing its context without producing meaningful implementation progress. It generated a lot of text and appeared busy, but the repository did not move forward.',
-      },
-      {
-        type: 'p',
-        text: 'Rather than assume that more reasoning would eventually solve the problem, I checked the evidence: Git commits, working-tree changes, generated files, benchmark artifacts, and active processes. The inspection showed that little had been produced. That experience taught me that an AI system can look highly productive while accomplishing very little, and that observable deliverables are a more reliable measure of progress than token counts or long explanations. A commit, a passing test, or a new report is evidence. A confident status message is not.',
       },
       { type: 'h2', text: 'Adapting the development strategy' },
       {

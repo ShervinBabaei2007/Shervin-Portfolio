@@ -13,7 +13,7 @@ const routes = [
   { label: 'GitHub', detail: "See what I'm building", href: site.github },
   {
     label: 'Resume',
-    detail: 'Full-Stack, Backend or Frontend PDF',
+    detail: 'Full-Stack, Backend or Frontend versions',
     href: '/resume',
   },
 ]

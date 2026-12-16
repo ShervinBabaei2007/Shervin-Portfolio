@@ -17,12 +17,15 @@ function AIWorkflowSection() {
         <Reveal>
           <div className="grid grid-cols-1 items-start gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[900px]:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
             <div>
-              <h2
-                id="ai-workflow-title"
-                className="m-0 text-[clamp(2.25rem,4.2vw,3.125rem)] leading-[1.02] tracking-[-0.04em]"
-              >
-                How I build with AI
-              </h2>
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-label text-muted-foreground">02</span>
+                <h2
+                  id="ai-workflow-title"
+                  className="m-0 text-[clamp(2.25rem,4.2vw,3.125rem)] leading-[1.02] tracking-[-0.04em]"
+                >
+                  How I build with AI
+                </h2>
+              </div>
               <p className="mt-5 mb-0 max-w-[38rem] text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-text-body">
                 <span className="block">I define the requirements, review changes, and verify what ships.</span>
                 <span className="block">I use AI to explore ideas and implement scoped tasks.</span>
@@ -32,7 +35,7 @@ function AIWorkflowSection() {
                   to="/ai-workflow"
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
                 >
-                  Explore my workflow <ArrowRight size={16} aria-hidden="true" />
+                  See how I build with AI <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link to="/ai-workflow#explorer" className={secondaryLink}>
                   Documentation explorer

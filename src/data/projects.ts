@@ -440,7 +440,7 @@ export const projects: Project[] = [
     tradeoff:
       'Parsing is regex-based and covers common Python, JavaScript and Node formats, not every runtime. Fingerprinting uses only the top frame and normalized message, tuned to avoid splitting duplicates; the cost is four documented cross-group collisions. The VS Code extension needs the local backend running, which keeps one implementation of parsing and prompts at the price of a setup step. The fallback returns a labelled baseline instead of retrying the model, so the user always gets an answer and knows where it came from.',
     learned:
-      'A benchmark is only useful when it reports what failed. The committed report lists the 12 missed errors, 9 of them Python ExceptionGroup traces, and the four fingerprint collisions, which turned into clearer next steps than a single pass rate would have. Measuring the model separately from the deterministic pipeline also made the product rule easy to defend: determinism decides, and the model only explains.',
+      'A benchmark is only useful when it reports what failed. The committed report lists 12 missed errors: 10 Python ExceptionGroup traces, one Node uncaughtException ENOENT trace and one intentionally truncated log. It also lists four fingerprint collisions, which turned into clearer next steps than a single pass rate would have. Measuring the model separately from the deterministic pipeline also made the product rule easy to defend: determinism decides, and the model only explains.',
     next: 'Add a strict fingerprint mode with more frames in the hash, parse Python ExceptionGroup and Node uncaughtException ENOENT logs, add JSON and CSV history export, and run a human evaluation of AI explanations to compare with the automated checks and the same-model rubric.',
     snippet: {
       file: 'backend/app/fingerprint.py',
@@ -578,7 +578,7 @@ export const projects: Project[] = [
       'The Chamber’s sponsorship payments and promises were spread across contracts, spreadsheets and email, so one could be missed. Tu-Do turns each signed agreement into dated tasks on one calendar for staff and interns.',
     summary:
       'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was one of the three developers.',
-    role: 'Developer, six-person team',
+    role: 'Development Lead, six-person team',
     team: `A BCIT team of three developers and three designers. I was one of the three developers, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
     highlight: 'Client project, handed over December 2026',
     result:
@@ -646,7 +646,7 @@ export const projects: Project[] = [
     },
     mine: [
       {
-        text: 'Set up how the team worked: a phased plan with one branch per person so four of us could build in parallel, a PR template that keeps the docs current, shared Claude Code rules that block pushes to main and reads of .env files, and Vitest with the first 46 unit tests.',
+        text: 'Set up how the team worked: a phased plan with one branch per developer, a PR template that keeps the docs current, shared Claude Code rules that block pushes to main and reads of .env files, and Vitest with the first 46 unit tests.',
         links: [{ label: 'PR #4', href: `${tudoRepo}/pull/4` }],
       },
       {
@@ -837,7 +837,7 @@ export function readThemeChoice(): ThemeChoice {
         'The whole product: FastAPI backend, React dashboard, database models, CI, and the Docker and Vercel setup.',
       decision:
         'Show disagreement between outlets instead of a verdict, and withhold a source score when the evidence is thin.',
-      evidence: 'A live app, a public repository with CI, and the safe-fetch source shown below.',
+      evidence: 'A live app, a public repository with CI, and the netguard.py source shown below.',
     },
     overview: [
       'SignalDesk is a website that reads dozens of news feeds and does the comparing for you. It puts the reports about one event into a single story, then shows what the outlets agree on and where they give different figures.',
@@ -1079,14 +1079,14 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       'Fixed a workshop overbooking race with one atomic database update, pinned by a test in which eight sign-ups for the last seat at the same moment end in exactly one booking',
     cardProof: 'Fixed an overbooking race: eight sign-ups for one seat, exactly one booking',
     outcome:
-      'Shipped registration, reviews and workshop publishing, with the Express routes behind them, on a live marketplace.',
+      'Shipped registration, reviews and workshop publishing on the live team marketplace. Later, in my fork, I made the attend route atomic and added the backend’s first tests.',
     cardPart: 'I built registration, reviews and workshop publishing, and the Express routes behind them.',
     signal: {
       problem:
         'Students needed a simple way to find and join short workshops, and instructors needed a way to publish and manage them.',
       ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
       decision:
-        'Protect every write route (attend, review, host) with JWT middleware, and keep MongoDB warm with a keepalive ping so the first request of the day is less likely to stall.',
+        'Treat workshop capacity as a server rule, not only a disabled button. In my fork, I made the attend route atomic and added a test that fires eight requests at one seat.',
       evidence: `PR #70 (linked here), the attend route source, and ${mergedPrsLine} and ${commitsLine} in the team repository.`,
     },
     overview: [
@@ -1567,7 +1567,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     mine: [
       'Built the sign-in card, navigation bar, and profile layout from the team’s Figma designs.',
       'Passed Auth0’s connection option so “Continue with GitHub” goes straight to GitHub instead of stopping at Auth0’s choose-a-provider screen, one fewer screen between a visitor and the app.',
-      'Kept the front end merging cleanly in a shared repo with several teammates pushing during a 24-hour sprint.',
+      'Worked in the shared repo while teammates pushed during the 24-hour sprint; my changes were the sign-in card, navigation bar and profile screens.',
     ],
     tradeoff:
       'We used Auth0’s GitHub connection instead of writing our own OAuth flow. Auth0 handled tokens, refresh, and session storage, which we could not have built safely in 24 hours. The cost is a third-party dependency and less control over the redirect and the look of the sign-in step.',
@@ -1681,6 +1681,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       lines: ['$ open mern-thinkboard-plum.vercel.app', '# refuses extra requests after 50 a minute'],
     },
     signal: {
+      problem:
+        'A notes API needs a limit so one busy visitor cannot use up the request budget or overload the app for everyone else.',
       ownership: 'React UI, Express CRUD API, MongoDB model, and Redis rate-limit middleware.',
       decision: 'Use a sliding-window limiter, then question the shared key when fairness broke down.',
       evidence: 'Interactive reproduction on this site plus the exact middleware source.',
@@ -1716,7 +1718,6 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'If not, the server saves the change to the database.',
       'The page updates and a small message confirms what happened.',
     ],
-    why: 'I wanted a small app where I owned every layer, so I could follow a single request from a button click to the database and back.',
     mine: [
       'Built the React interface and Express API for full create, read, update, and delete on notes.',
       'Added Upstash Redis sliding-window rate limiting as Express middleware: 50 requests per 60 seconds, then HTTP 429.',
@@ -1877,7 +1878,7 @@ export default createRateLimiter(ratelimit);`,
     },
     overview: [
       'LinkLocker is a link shortener. You paste a long web address and get a short one. When someone opens the short link, they are sent to the original page.',
-      'It was a two-person course project. I built the app and the sign-in, and my teammate set up the server it runs on, so it is really online.',
+      'It was a two-person course project. I built the shortener UI and Express routes, plus Google sign-in; my teammate set up the Azure VM, Nginx and HTTPS.',
     ],
     features: [
       { title: 'Short links', text: 'Paste any web address and get a short link back.' },
@@ -2207,7 +2208,7 @@ except requests.exceptions.HTTPError as e:
       'When you ask a question, it finds the 5 pieces whose meaning is closest to your question.',
       'It gives those pieces to the AI with strict instructions to answer only from them.',
     ],
-    why: 'I wanted to see how retrieval-augmented generation works under the hood, using models on my own machine instead of a hosted API.',
+    why: 'I wanted to see how retrieval-augmented generation (RAG) works under the hood: the program finds the relevant parts of a document before the model answers, using models on my own machine instead of a hosted API.',
     mine: [
       'Wrote categorizer.py, which sends a grocery list to a local model and organizes the items into sections.',
       'Wrote pdf-rag.py: load a PDF, split it into chunks, embed them with nomic-embed-text, store them in ChromaDB, retrieve relevant context, and answer with llama3.2.',
@@ -2215,8 +2216,7 @@ except requests.exceptions.HTTPError as e:
     outcome: 'Two working scripts, one for structured output and one for asking questions about a document.',
     tradeoff:
       'Everything runs locally, so there is no API cost and no data leaves the machine, but answer quality is limited by the size of the model I can run.',
-    learned:
-      'Most of a RAG system’s quality (RAG means the AI looks up the relevant part of a document before it answers) comes from how the document is chunked and retrieved, not from the model.',
+    learned: 'Most of a RAG system’s quality comes from how the document is chunked and retrieved, not from the model.',
     next: 'Add citations that point to the retrieved chunk and a small set of test questions to compare chunk sizes.',
     architecture: [
       { label: 'PDF loader', detail: 'LangChain' },
@@ -2593,9 +2593,7 @@ wss.on("connection", (ws) => {
       src: '/projects/warriors-path-1600.webp',
       alt: 'Cover illustration: a knight’s helmet and sword beside a terminal window.',
     },
-    limits: [
-      'Known issue: the save menu prints “saved successfully” before the file is written, so a failed write can still report success. Moving the message after the write and adding a failed-save test is the planned fix; it remains open in the project.',
-    ],
+    limits: ['Known issue: a failed save can still report success. The fix is under “What I’d fix next”.'],
     example: {
       title: 'Fight, level up, save',
       intro: 'A turn-based text RPG with bosses, weighted loot and JSON save files.',
@@ -2670,7 +2668,6 @@ wss.on("connection", (ws) => {
       'Hidden counters keep track of your kills and boss fights, ready to give a guaranteed reward when they reach the limit.',
       'Saving writes everything about your character to a file. Loading reads it back.',
     ],
-    why: 'Games are a compact way to practise state: health, inventory, levels, and saves all have to stay consistent.',
     mine: [
       'Separated combat, progression, inventory, and terminal output into their own classes and functions.',
       'Built turn-based combat, boss encounters with a pity counter, weighted loot, and player progression.',
@@ -2798,20 +2795,20 @@ $ cat playerSave.json
     catchphraseColor: '#1c2530',
     tagline: 'Keep track of every job you applied for in one place on your own computer.',
     nonTechnicalSummary:
-      'When you apply to many places, it is easy to forget where you applied, when, and what happened since. This tool is for job seekers who want a simple record with no account and nothing to install.',
+      'When you apply to many places, it is easy to forget where you applied, when, and what happened since. This tool is for job seekers who want a simple record with no account and no extra software beyond Python.',
     summary:
       'A Python CLI for tracking co-op and junior applications, stored in SQLite, with status updates and filtering.',
     role: 'Solo project',
     team: 'Built on my own.',
-    highlight: 'SQLite-backed, no dependencies',
-    result: 'Runs on your own computer with nothing else to install',
+    highlight: 'SQLite-backed, no extra packages',
+    result: 'Runs on your own computer with Python and no extra packages',
     preview: {
       file: 'python main.py',
       lines: ['[1] Add application  [2] View all', 'Company: Klue', 'Role: Software Co-op', 'Status: Interview'],
     },
     overview: [
       'Job Application Tracker is a small program for keeping track of the jobs you have applied for. When you apply to many places, it is easy to forget where you applied, when, and what happened since.',
-      'It keeps everything in one place on your own computer, with no account and nothing to install.',
+      'It keeps everything in one SQLite file on your own computer. It needs Python, but no account, no server and no extra packages.',
     ],
     features: [
       {

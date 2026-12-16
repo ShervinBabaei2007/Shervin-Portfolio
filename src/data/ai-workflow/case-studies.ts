@@ -99,7 +99,7 @@ export const correctionCases: CorrectionCase[] = [
     decision:
       'I replaced the bare directory with a quoted glob that Node expands itself, declared engines.node >= 22, and verified the fix on both Node 22 and Node 26.',
     outcome:
-      'Commit 9cf7582 fixed the issue. All 42 extension tests pass on Node 22 and Node 26, and CI is green again.',
+      'Commit 9cf7582 fixed the issue. All 55 extension tests pass on Node 22 and Node 26, and CI is green again.',
     verification: 'The audit report records the container reproduction and the check on both Node versions.',
     evidence: [
       { label: 'Audit report', href: `${tracebackRepo}/blob/${tracebackHead}/implementationStructure/AUDIT_REPORT.md` },

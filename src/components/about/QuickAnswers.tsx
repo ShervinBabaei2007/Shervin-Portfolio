@@ -150,7 +150,7 @@ const faqs: Faq[] = [
   {
     id: 'deliver',
     question: 'Can you deliver under a deadline?',
-    lead: 'Yes, on fixed dates with a team.',
+    lead: 'I’ve shipped to a team deadline: SkillMatch in four weeks, GitScribe in 24 hours, and Tu-Do at the end of a BCIT term.',
     body: (
       <>
         <p>

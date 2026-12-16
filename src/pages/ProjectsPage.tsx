@@ -89,7 +89,7 @@ function ProjectsPage() {
         id="projects-title"
         command="ls ./projects"
         title="Projects"
-        lead="Fifteen projects, from client apps to developer tools, each with the code and the story behind it."
+        lead="Fifteen projects I built alone or with a team, from a client sponsorship tracker to a VS Code extension. Each has a case study and a source link."
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All projects">
         <div className="flex flex-col gap-4 border-y border-foreground/15 py-4">

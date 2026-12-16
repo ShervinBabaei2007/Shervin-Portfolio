@@ -56,14 +56,14 @@ test('the AI Workflow page is reachable from the desktop nav, mobile tab bar, ph
 test('the AI Workflow page opens with the short introduction and five sections', async ({ page }) => {
   await page.goto('/ai-workflow')
   await expect(page.locator('#ai-workflow-title + p')).toHaveText(
-    'I use AI to explore solutions, accelerate development and investigate bugs. I define the requirements, review changes and verify what ships.',
+    'I use AI to draft code, tests and docs, and I still own what ships. This page shows three times that went wrong on Traceback, what I checked, and what I changed.',
   )
   const tabs = page.getByRole('navigation', { name: 'AI workflow sections' }).getByRole('link')
   await expect(tabs).toHaveText([
-    'Overview',
     'Engineering judgement',
     'Verification',
     'Project examples',
+    'Overview',
     'Technical documentation',
   ])
   await expect(page.locator('#corrections details')).toHaveCount(3)

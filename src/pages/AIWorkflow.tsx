@@ -41,10 +41,10 @@ const phases = [
 ] as const
 
 const pageLinks = [
-  ['#overview', 'Overview'],
   ['#corrections', 'Engineering judgement'],
   ['#verification', 'Verification'],
   ['#projects', 'Project examples'],
+  ['#overview', 'Overview'],
   ['#explorer', 'Technical documentation'],
 ] as const
 const sectionIds = pageLinks.map(([href]) => href.slice(1))
@@ -107,7 +107,7 @@ function AIWorkflow() {
         id="ai-workflow-title"
         command="cat ai-workflow.md"
         title="How I Build with AI"
-        lead="I use AI to explore solutions, accelerate development and investigate bugs. I define the requirements, review changes and verify what ships."
+        lead="I use AI to draft code, tests and docs, and I still own what ships. This page shows three times that went wrong on Traceback, what I checked, and what I changed."
       />
 
       {/* Section tabs: an "On this page" label and underlined links, sticky on wide screens. */}
@@ -146,14 +146,80 @@ function AIWorkflow() {
       </nav>
 
       <section
-        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pt-[clamp(40px,5vw,64px)] pb-[clamp(64px,8vw,104px)]"
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pt-[clamp(40px,5vw,72px)] pb-[clamp(64px,8vw,104px)]"
+        id="corrections"
+        aria-labelledby="corrections-title"
+      >
+        <SectionHeading
+          id="corrections-title"
+          number="01"
+          title="Engineering judgement"
+          aside="Three real mistakes I caught, and how I handled them."
+        />
+        <FailureCaseStudies cases={featuredCases} />
+      </section>
+
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="verification"
+        aria-labelledby="verification-title"
+      >
+        <SectionHeading
+          id="verification-title"
+          number="02"
+          title="Verification"
+          aside="Tests, evaluations, and what each one can prove."
+        />
+        <VerificationPipeline />
+      </section>
+
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
+        id="projects"
+        aria-labelledby="projects-title"
+      >
+        <SectionHeading
+          id="projects-title"
+          number="03"
+          title="Project examples"
+          aside="Traceback and Tu-Do, from first requirements to release."
+        />
+        <ProjectApplications />
+        <p className="mt-8 mb-0 text-control leading-[1.65] text-muted-foreground">
+          More engineering writeups are listed under{' '}
+          <Link
+            to="/writeups"
+            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
+          >
+            Writing
+          </Link>
+          , including the{' '}
+          <Link
+            to="/writeups/engineering-with-ai-beyond-code-generation"
+            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
+          >
+            long-form Traceback AI writeup
+          </Link>{' '}
+          and the{' '}
+          <Link
+            to="/writeups/stopping-an-ai-from-inventing-facts"
+            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
+          >
+            grounded-message check
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section
+        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
         id="overview"
         aria-labelledby="overview-title"
       >
         <SectionHeading
           id="overview-title"
-          number="01"
-          title="Overview"
+          number="04"
+          title="How the workflow works"
           aside="The four-stage workflow I follow: define, build, verify and release."
         />
         <ol className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4">
@@ -184,72 +250,6 @@ function AIWorkflow() {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section
-        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
-        id="corrections"
-        aria-labelledby="corrections-title"
-      >
-        <SectionHeading
-          id="corrections-title"
-          number="02"
-          title="Engineering judgement"
-          aside="Three real mistakes I caught, and how I handled them."
-        />
-        <FailureCaseStudies cases={featuredCases} />
-      </section>
-
-      <section
-        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
-        id="verification"
-        aria-labelledby="verification-title"
-      >
-        <SectionHeading
-          id="verification-title"
-          number="03"
-          title="Verification"
-          aside="Tests, evaluations, and what each one can prove."
-        />
-        <VerificationPipeline />
-      </section>
-
-      <section
-        className="section-wrap scroll-mt-[calc(var(--header-height)+4rem)] pb-[clamp(64px,8vw,104px)]"
-        id="projects"
-        aria-labelledby="projects-title"
-      >
-        <SectionHeading
-          id="projects-title"
-          number="04"
-          title="Project examples"
-          aside="Traceback and Tu-Do, from first requirements to release."
-        />
-        <ProjectApplications />
-        <p className="mt-8 mb-0 text-control leading-[1.65] text-muted-foreground">
-          More engineering writeups are listed under{' '}
-          <Link
-            to="/writeups"
-            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
-          >
-            Writing
-          </Link>
-          , including the{' '}
-          <Link
-            to="/writeups/engineering-with-ai-beyond-code-generation"
-            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
-          >
-            long-form Traceback AI writeup
-          </Link>{' '}
-          and the{' '}
-          <Link
-            to="/writeups/stopping-an-ai-from-inventing-facts"
-            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
-          >
-            grounded-message check
-          </Link>
-          .
-        </p>
       </section>
 
       <section

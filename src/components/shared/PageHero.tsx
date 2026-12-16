@@ -28,7 +28,7 @@ function PageHero({ id, command, eyebrow, title, lead, children, size = 'large',
         className={cn(
           'relative',
           aside &&
-            'grid grid-cols-1 items-center gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,400px)]',
+            'grid grid-cols-1 items-center gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(0,400px)]',
         )}
       >
         <div data-calm>

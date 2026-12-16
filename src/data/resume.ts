@@ -72,7 +72,7 @@ export const resume = {
   openSource: {
     name: 'Crawlee (Apify)',
     link: { label: 'PR #4163', href: crawleePr },
-    text: 'corrected keepAlive stop() draining docs; merged by maintainers.',
+    text: 'Fixed the keepAlive stop() draining docs; merged by maintainers.',
   },
   education: {
     school: 'British Columbia Institute of Technology (BCIT)',
@@ -89,7 +89,7 @@ export const resumeVariants: ResumeVariant[] = [
   {
     id: 'fullstack',
     label: 'Full-Stack Developer',
-    note: 'Default portfolio resume, full-stack breadth',
+    note: 'Best all-round version; use this unless a role asks for backend or frontend focus.',
     filename: 'Shervin-Babaei-Full-Stack-Developer.pdf',
     href: '/Shervin-Babaei-Full-Stack-Developer.pdf',
     summary:

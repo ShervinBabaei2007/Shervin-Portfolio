@@ -167,13 +167,7 @@ function ContactForm() {
 
   return (
     <form className="flex flex-1 flex-col text-left" noValidate onSubmit={onSubmit}>
-      <p className="m-0 mb-5 text-body text-muted-foreground">
-        All fields are required.{' '}
-        <span className="text-primary" aria-hidden="true">
-          *
-        </span>{' '}
-        marks a required field.
-      </p>
+      <p className="m-0 mb-5 text-body text-muted-foreground">All fields are required.</p>
       <p className="sr-only" role="status" aria-live="polite">
         {status === 'sending' ? 'Sending your message…' : ''}
       </p>

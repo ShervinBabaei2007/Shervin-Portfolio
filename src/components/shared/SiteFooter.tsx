@@ -21,7 +21,7 @@ const profiles = [
   { label: 'GitHub', href: site.github, Icon: Github },
 ]
 
-const available = `Available ${site.availability.from || site.graduation}`
+const available = `Graduating ${site.graduation} · Open to ${site.availability.area}`
 
 const profileRow =
   'group flex min-h-[60px] items-center justify-between gap-4 border-b border-foreground/15 py-4 text-control text-foreground no-underline transition-colors hover:text-primary active:text-primary'

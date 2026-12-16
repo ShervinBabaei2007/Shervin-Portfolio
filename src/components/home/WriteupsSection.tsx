@@ -41,7 +41,7 @@ function WriteupsSection() {
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div>
             <div className="flex items-baseline gap-4">
-              <span className="font-mono text-label text-muted-foreground">02</span>
+              <span className="font-mono text-label text-muted-foreground">03</span>
               <h2
                 id="writeups-title"
                 className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.035em]"

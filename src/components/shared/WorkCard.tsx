@@ -201,7 +201,7 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
 /**
  * The picture card used on the home page and the Work page: the project cover with the category and date, then the
  * name, one line, what I owned, the main tools, and links to the case study, the live app and the code. Without a
- * cover it falls back to a screenshot or a code preview. A `brief` card leaves out what I owned and the code link.
+ * cover it falls back to a screenshot or a code preview. A `brief` card keeps the code link out but still shows "My part" when the project has one.
  *
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
@@ -221,15 +221,15 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: 
       </Heading>
       {meta && <p className="m-0 font-mono text-label text-muted-foreground">{meta}</p>}
       <p className="m-0 max-w-[50ch] text-base leading-normal text-text-body">{project.tagline}</p>
-      {!brief &&
-        !meta &&
-        (project.signal ? (
-          <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
-            <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
-          </p>
-        ) : (
-          <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
-        ))}
+      {project.signal
+        ? (!brief || project.cardPart) && (
+            <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
+              <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
+            </p>
+          )
+        : !brief && (
+            <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
+          )}
       <WorkTools project={project} />
     </div>
   )

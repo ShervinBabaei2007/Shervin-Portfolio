@@ -208,7 +208,7 @@ function Portrait() {
   // The figure is at most 400px wide, and the page width minus its gutters on a phone.
   const sizes = '(min-width: 900px) 400px, calc(100vw - 32px)'
   return (
-    <figure className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[899px]:order-first max-[899px]:max-w-none min-[900px]:justify-self-end">
+    <figure className="m-0 w-full max-w-[400px] min-w-0 justify-self-center max-[1279px]:order-first max-[899px]:max-w-none min-[1280px]:justify-self-end">
       <picture>
         <source type="image/avif" srcSet={portraitSrcSet(portrait.name, portrait.widths, 'avif')} sizes={sizes} />
         <source type="image/webp" srcSet={portraitSrcSet(portrait.name, portrait.widths, 'webp')} sizes={sizes} />
@@ -296,23 +296,22 @@ function AboutPage() {
         id="about-page-title"
         command="cat about.md"
         size="medium"
-        title="When something works, I still want to know why."
-        lead={`I'm Shervin, a full-stack developer based in ${site.availability.home} with a curiosity for what happens beneath the interface.`}
+        title={
+          <>
+            When something works, I still want to know <span className="font-semibold text-primary">why.</span>
+          </>
+        }
+        lead={`I'm Shervin, a full-stack developer based in ${site.availability.home}.`}
         aside={<Portrait />}
       >
-        <div className="mt-5 grid max-w-[64ch] gap-4 text-base leading-[1.65] text-text-body [&_p]:m-0">
-          <p>
-            I enjoy building applications end to end, understanding the systems that power them, and solving the
-            problems that aren’t immediately visible. My work spans frontend development, backend architecture,
-            databases, security and automated testing.
+        <div className="mt-5 grid max-w-[56rem] gap-4 text-base leading-[1.65] text-text-body [&_p]:m-0">
+          <p className="text-pretty">
+            On Tu-Do, I built a review step that lets staff check a suggested deadline against the original contract
+            before adding it to their calendar.
           </p>
-          <p>
-            I was Development Lead on a real client project, contributed to open-source software, and built applications
-            that have taught me as much about engineering decisions as they have about code.
-          </p>
-          <p>
-            I’m graduating from {site.school} in {site.graduation} and looking to join a team that values thoughtful
-            engineering, collaboration and continuous improvement.
+          <p className="text-pretty">
+            I liked working through both sides of that problem: how the app found the date and what staff needed to see
+            to trust it. I also care about giving honest progress updates and leaving code a teammate can pick up.
           </p>
         </div>
         <div className="mt-7 grid grid-cols-2 gap-3 min-[900px]:flex">
@@ -352,36 +351,6 @@ function AboutPage() {
         </ul>
       </section>
 
-      <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="how-i-think" aria-labelledby="think-title">
-        <SectionHeading id="think-title" number="02" title="How I think" className="border-b-0 pb-0" />
-        <div className="grid grid-cols-1 gap-x-[clamp(28px,3.5vw,56px)] gap-y-[clamp(40px,5vw,64px)] min-[720px]:grid-cols-2 min-[1100px]:grid-cols-3">
-          {principles.map(({ icon: Icon, title, text, evidence: proof }, index) => (
-            <Reveal key={title} delay={(index % 3) * 0.08}>
-              <div className="flex h-full flex-col gap-3 border-t border-foreground/25 pt-5">
-                <Icon size={22} aria-hidden="true" className="text-primary" />
-                <h3 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.03em]">{title}</h3>
-                <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
-                <p className="m-0 mt-auto pt-1 font-mono text-label leading-[1.7] text-muted-foreground">
-                  Evidence: {proof}.
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-[clamp(40px,5vw,64px)] mb-0 max-w-[78ch] border-t border-foreground/15 pt-6 text-base leading-[1.65] text-text-body">
-          I use AI as an engineering tool, not as the author of my work: I set requirements and constraints, keep
-          context in repository files, review and correct generated changes, and verify results before release. For the
-          workflow, skills, agents, corrections, and benchmark evidence, see{' '}
-          <Link
-            to="/ai-workflow"
-            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
-          >
-            how I build with AI
-          </Link>
-          .
-        </p>
-      </section>
-
       <section
         className="section-wrap pt-[clamp(88px,10vw,144px)]"
         id="pull-requests"
@@ -389,7 +358,7 @@ function AboutPage() {
       >
         <SectionHeading
           id="pull-requests-title"
-          number="03"
+          number="02"
           title="Selected contributions"
           aside="Open-source and team repositories, so you can see my changes next to everyone else’s."
           className="mb-0"
@@ -438,6 +407,37 @@ function AboutPage() {
             More activity on GitHub <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+        </p>
+      </section>
+
+      <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="how-i-think" aria-labelledby="think-title">
+        <SectionHeading id="think-title" number="03" title="How I think" className="border-b-0 pb-0" />
+        <div className="grid grid-cols-1 gap-x-[clamp(28px,3.5vw,56px)] gap-y-[clamp(40px,5vw,64px)] min-[720px]:grid-cols-2 min-[1100px]:grid-cols-3">
+          {principles.map(({ icon: Icon, title, text, evidence: proof }, index) => (
+            <Reveal key={title} delay={(index % 3) * 0.08}>
+              <div className="flex h-full flex-col gap-3 border-t border-foreground/25 pt-5">
+                <Icon size={22} aria-hidden="true" className="text-primary" />
+                <h3 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.03em]">{title}</h3>
+                <p className="m-0 text-base leading-[1.65] text-text-body">{text}</p>
+                <p className="m-0 mt-auto pt-1 font-mono text-label leading-[1.7] text-muted-foreground">
+                  Evidence: {proof}.
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-[clamp(40px,5vw,64px)] mb-0 max-w-[78ch] border-t border-foreground/15 pt-6 text-base leading-[1.65] text-text-body">
+          I use AI as an engineering tool, not as the author of my work. On Traceback, that meant writing the
+          requirements first, then catching an incomplete audit and a Node 22-only test failure before release. I set
+          the constraints, review the changes, and verify the result. For the workflow, skills, agents, corrections, and
+          benchmark evidence, see{' '}
+          <Link
+            to="/ai-workflow"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
+          >
+            how I build with AI
+          </Link>
+          .
         </p>
       </section>
 

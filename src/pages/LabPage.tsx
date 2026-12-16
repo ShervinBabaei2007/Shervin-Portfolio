@@ -23,7 +23,7 @@ function LabPage() {
         id="lab-title"
         eyebrow="ThinkBoard · interactive"
         title="Rate-limiter lab"
-        lead="Break the assumption. I learn fastest when a system disagrees with me, so here's one mistake you can reproduce yourself."
+        lead="In ThinkBoard, I gave every visitor the same Redis rate-limit key. One busy visitor could spend everyone else's request budget. Send the requests below to see it happen, then switch to one key per visitor."
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)] print:hidden" aria-label="The experiment">
         <RateLimiterDemo compact />

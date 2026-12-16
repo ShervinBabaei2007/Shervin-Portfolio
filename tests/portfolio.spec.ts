@@ -227,11 +227,11 @@ test('home features Traceback, Tu-Do and SignalDesk, and links to every project'
     await expect(page.locator(`a[href="/work/${project.slug}"]`).first()).toBeVisible()
 })
 
-test('the home About band shows 03 About, the summary, and three actions on one row', async ({ page }) => {
+test('the home About band shows 04 About, the summary, and three actions on one row', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   const about = page.locator('#about')
-  await expect(about).toContainText('03')
+  await expect(about).toContainText('04')
   await expect(about.getByRole('heading', { level: 2, name: 'About' })).toBeVisible()
   await expect(about).toContainText('When something works, I still want to know why.')
   await expect(about).toContainText('I’m Shervin, a full-stack developer based in Vancouver.')
@@ -324,8 +324,8 @@ test('the About page tells the story, lists the tools, and answers employer ques
   // The sections, in the order a hiring manager reads them. Raw commit activity is a link to GitHub instead.
   await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([
     'Engineering in practice',
-    'How I think',
     'Selected contributions',
+    'How I think',
     'Technical toolkit',
     'Quick answers',
   ])
