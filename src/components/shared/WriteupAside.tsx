@@ -4,7 +4,7 @@ import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import type { Project } from '@/data/projects'
 
 const linkPill =
-  'inline-flex h-10 items-center gap-2 rounded-full px-4 text-meta no-underline transition-colors pointer-coarse:h-11'
+  'inline-flex h-10 items-center gap-2 rounded-full px-4 text-meta no-underline transition-colors motion-safe:active:scale-[0.98] pointer-coarse:h-11'
 
 /**
  * The "From the project" panel in the rail beside a writeup: which project it comes from, with a screenshot when
@@ -42,7 +42,7 @@ function WriteupAside({ project }: { project: Project }) {
         <Link
           to={`/work/${project.slug}`}
           aria-label={`Read the ${project.name} case study`}
-          className={`${linkPill} bg-foreground text-background hover:bg-primary-fill hover:text-primary-foreground`}
+          className={`${linkPill} bg-foreground text-background hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground`}
         >
           Case study <ArrowRight size={15} aria-hidden="true" />
         </Link>
@@ -52,7 +52,7 @@ function WriteupAside({ project }: { project: Project }) {
             target="_blank"
             rel="noreferrer"
             aria-label={`${project.name} source code on GitHub`}
-            className={`${linkPill} border border-foreground/25 text-foreground hover:bg-foreground hover:text-background`}
+            className={`${linkPill} border border-foreground/25 text-foreground hover:bg-foreground hover:text-background active:bg-foreground active:text-background`}
           >
             Source code <Github size={15} aria-hidden="true" />
           </a>

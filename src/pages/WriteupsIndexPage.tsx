@@ -36,7 +36,7 @@ const preview = (summary: string) => summary.match(/[^.!?]+[.!?]+/)?.[0]?.trim()
 
 const subjectButton = (active: boolean) =>
   cn(
-    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-control transition-colors',
+    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-control transition-colors active:opacity-75',
     active
       ? 'border-foreground font-medium text-foreground'
       : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -46,7 +46,7 @@ function WriteupCard({ note }: { note: Note }) {
   return (
     <Link
       to={`/writeups/${note.slug}`}
-      className="flex h-full flex-col justify-between gap-10 rounded-md bg-surface-hover p-[clamp(22px,2.2vw,28px)] text-foreground no-underline transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)]"
+      className="flex h-full flex-col justify-between gap-10 rounded-md bg-surface-hover p-[clamp(22px,2.2vw,28px)] text-foreground no-underline transition-[box-shadow,translate,scale] hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99]"
     >
       <span className="flex flex-col gap-3.5">
         <span className="flex justify-between gap-3 font-mono text-label text-muted-foreground">
@@ -56,7 +56,7 @@ function WriteupCard({ note }: { note: Note }) {
             {note.featured && <span className="text-primary">Featured</span>}
           </span>
         </span>
-        <span className="font-display text-[clamp(1.3125rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance">
+        <span className="font-display text-card-title font-semibold tracking-[-0.025em] text-balance">
           {note.title}
         </span>
         <span className="text-control leading-normal text-text-body">{preview(note.summary)}</span>
@@ -162,7 +162,7 @@ function WriteupsIndexPage() {
           {subject && (
             <Link
               to="/writeups"
-              className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary"
+              className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary active:text-primary"
             >
               Show all {notes.length}
             </Link>
@@ -171,7 +171,7 @@ function WriteupsIndexPage() {
         {byMonth(shown).map((group) => (
           <div key={group.month} className="mt-[clamp(40px,5vw,64px)]">
             <div className="mb-[clamp(20px,2.4vw,28px)] flex items-baseline justify-between gap-4 border-b border-foreground/15 pb-4">
-              <h2 className="m-0 text-[clamp(1.625rem,2.6vw,2.25rem)] leading-none tracking-[-0.035em]">
+              <h2 className="m-0 text-[clamp(1.625rem,2.6vw,2.25rem)] leading-[1.1] tracking-[-0.03em]">
                 {group.month}
               </h2>
               <span className="font-mono text-label text-muted-foreground">{plural(group.notes.length)}</span>

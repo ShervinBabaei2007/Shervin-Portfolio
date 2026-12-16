@@ -6,9 +6,6 @@ import { cn } from '@/lib/utils'
 
 // The three paper tones the stages cycle through, so neighbouring cards are told apart.
 const stages = ['bg-stage-1', 'bg-stage-2', 'bg-stage-3']
-// Keyboard focus on any of the card's links lifts the picture too, so it is not a mouse-only signal.
-const lift =
-  'transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-x-2.5 group-hover:-translate-y-2.5 group-has-[a:focus-visible]:-translate-x-2.5 group-has-[a:focus-visible]:-translate-y-2.5'
 
 // "Oct 2026 – Current" reads as "Oct 2026" on a card.
 const cardDate = (date: string) => date.replace(/\s*–\s*current/i, '')
@@ -20,10 +17,7 @@ function CodePreview({ file, lines }: { file: string; lines: string[] }) {
       aria-hidden="true"
       data-card-preview
       data-theme="dark"
-      className={cn(
-        'absolute top-[16%] -bottom-3 left-[8%] w-[96%] overflow-hidden rounded-tl-md bg-[var(--ink-panel)] font-mono text-[clamp(11px,1vw,13px)] leading-[1.7] text-foreground shadow-[0_30px_60px_-30px_rgb(27_26_24/0.55)]',
-        lift,
-      )}
+      className="absolute top-[16%] -bottom-3 left-[8%] w-[96%] overflow-hidden rounded-tl-md bg-[var(--ink-panel)] font-mono text-[clamp(11px,1vw,13px)] leading-[1.7] text-foreground shadow-[0_30px_60px_-30px_rgb(27_26_24/0.55)]"
     >
       <div className="flex items-center gap-1.5 border-b border-foreground/10 px-3.5 py-2.5 text-[11px] text-muted-foreground">
         <span className="size-2 rounded-full bg-foreground/15" />
@@ -62,7 +56,7 @@ type WorkCardProps = {
 
 // The card's secondary links: underlined text, raised above the card's stretched link and tall enough to tap.
 const textLink =
-  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 /**
  * A card's picture: the project cover on a 16:9 stage, or a tinted stage with the category and date and the
@@ -106,7 +100,7 @@ export function WorkStage({
           src={cover.src}
           alt={cover.alt}
           sizes="(min-width: 1100px) 620px, (min-width: 760px) 46vw, 92vw"
-          className="absolute inset-0 size-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03] group-has-[a:focus-visible]:scale-[1.03]"
+          className="absolute inset-0 size-full object-cover"
         />
       )}
       {shot && (
@@ -119,7 +113,6 @@ export function WorkStage({
             project.cardStage === 'ink'
               ? 'shadow-[0_30px_70px_-20px_rgb(0_0_0/0.7)]'
               : 'shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]',
-            lift,
           )}
         />
       )}
@@ -134,12 +127,7 @@ export function WorkStage({
               : 'top-[24%] left-[8%] w-[min(88%,440px)] max-[620px]:top-[30%] max-[620px]:left-[4%] max-[620px]:w-[92%] [&_img]:h-auto [&_img]:w-full',
           )}
         >
-          <div
-            className={cn(
-              'h-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block',
-              lift,
-            )}
-          >
+          <div className="h-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)] [&_img]:block">
             {/* A phone gets the narrower crop when there is one, so its text stays readable at that width. */}
             <div className={cn(crop.narrowSrc && 'max-[620px]:hidden')}>
               <ResponsiveImage src={crop.src} alt={crop.alt} sizes="(min-width: 1100px) 490px, 88vw" />
@@ -179,7 +167,7 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
       <Link
         to={`/work/${project.slug}`}
         aria-label={`${project.name} case study`}
-        className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+        className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
       >
         Case study <ArrowRight size={16} aria-hidden="true" />
       </Link>
@@ -222,11 +210,11 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: 
   const Heading = headingLevel
   const text = (
     <div className="flex flex-col gap-2">
-      <Heading className="m-0 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.2] tracking-[-0.03em]">
+      <Heading className="m-0 text-card-title tracking-[-0.025em]">
         <Link
           to={`/work/${project.slug}`}
           data-cursor="view"
-          className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring"
+          className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring active:text-primary"
         >
           {project.name}
         </Link>

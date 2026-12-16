@@ -38,18 +38,19 @@
   --type-control: clamp(0.9375rem, 0.9rem + 0.18vw, 1rem); /* button labels and tappable link text */
 
   /* Reading scale: long articles and leads grow gently with the viewport instead of jumping at a breakpoint. */
-  --type-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem); /* default UI and short body text, 16-17px */
+  --type-body: clamp(1rem, 0.94rem + 0.25vw, 1.125rem); /* default UI and short body text, 16-18px */
   --type-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* card and section leads, 17-20px */
-  --type-prose: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem); /* long article text, 17-19px */
+  --type-prose: clamp(1.0625rem, 0.98rem + 0.42vw, 1.25rem); /* long article text, 17-20px */
+  --type-card: clamp(1.25rem, 1.15rem + 0.45vw, 1.625rem); /* card title, 20-26px */
 
   /* Heading scale (fluid, so no breakpoints). Roughly: hero 44-92px, page title 36-72px, section 28-48px,
-     in-page section 22-30px, sub-section 21-24px. Prose is capped at --measure for a readable line length. */
+     in-page section 26-32px, sub-section 21-24px. Prose is capped at --measure for a readable line length. */
   --type-h1: clamp(2.75rem, 2.1rem + 3.1vw, 5.75rem); /* the home hero, 44-92px */
   --type-title: clamp(2.25rem, 1.75rem + 2.5vw, 4.5rem); /* the title at the top of a page, 36-72px */
   --type-h2-section: clamp(1.75rem, 1.4rem + 1.7vw, 3rem); /* a section of the home page, 28-48px */
-  --type-h2: clamp(1.4rem, 1.25rem + 0.75vw, 1.875rem); /* a section inside a case study or writeup, 22-30px */
+  --type-h2: clamp(1.625rem, 1.3rem + 1vw, 2rem); /* a section inside a case study or writeup, 26-32px */
   --type-h3: clamp(1.3rem, 1.25rem + 0.25vw, 1.5rem); /* a card or sub-section title, 21-24px */
-  --measure: 38rem; /* longest body line: about 72 characters. */
+  --measure: 38rem; /* longest body line: about 65-70 characters at the article size. */
 
   /* Spacing scale. One value per job, so the gap between two sections is never two paddings added together. */
   --space-section: clamp(3.5rem, 2.5rem + 3.5vw, 6.25rem); /* top and bottom padding of a home-page section */
@@ -110,9 +111,13 @@
   a:not([class]) {
     color: var(--color-text-link);
     text-underline-offset: 3px;
+    transition: opacity 150ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   a:not([class]):hover {
     text-decoration-line: underline;
+  }
+  a:not([class]):active {
+    opacity: 0.75;
   }
   main:focus,
   [tabindex='-1']:focus {
@@ -178,12 +183,15 @@
   --text-h2-section: var(--type-h2-section);
   --text-h2-section--line-height: 1.15;
   --text-h2: var(--type-h2);
-  --text-h2--line-height: 1.2;
+  --text-h2--line-height: 1.15;
+  --text-card-title: var(--type-card);
+  --text-card-title--line-height: 1.25;
   --text-h3: var(--type-h3);
   --text-h3--line-height: 1.25;
-  --animate-page-in: page-in 0.2s ease-out both;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-page-in: page-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   --animate-nav-progress: nav-progress 1.1s ease-in-out infinite;
-  --animate-blink: blink 1.4s ease-in-out infinite;
   --font-sans: var(--font-body);
   --font-prose: var(--prose);
   --font-mono: var(--mono);
@@ -267,20 +275,6 @@
   animation: cell-in 0.4s calc(var(--col, 0) * 6ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* Lenis smooth scrolling (see lib/motion.ts), from lenis/dist/lenis.css. */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 @media print {
   [data-reveal],
   [data-heatmap] [data-cell] {
@@ -304,11 +298,10 @@ html.lenis body {
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards;
 }
 
-/* The status dot in the hero card. */
-@keyframes blink {
-  50% {
-    opacity: 0.25;
-  }
+/* A fresh route gets one entrance from PageTransition; Back/Forward gets none. */
+[data-page-transition='enter'] .rise,
+[data-page-transition='instant'] .rise {
+  animation: none;
 }
 
 /* Chrome does not count invisible text as the largest contentful paint, so on a phone the fade-in pushed LCP back

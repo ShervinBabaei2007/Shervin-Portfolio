@@ -258,7 +258,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
                   <span
                     key={index}
                     className={cn(
-                      'h-2 rounded-[2px] transition-colors duration-200',
+                      'h-2 rounded-[2px] transition-colors',
                       index < left ? 'bg-foreground/45' : 'bg-foreground/10',
                     )}
                   />
@@ -267,7 +267,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
               <button
                 type="button"
                 onClick={() => fire(id, count)}
-                className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-primary-fill text-control font-semibold text-primary-foreground transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active"
+                className="mt-4 h-12 w-full cursor-pointer rounded-full border-0 bg-primary-fill text-control font-semibold text-primary-foreground transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active motion-safe:active:scale-[0.98]"
               >
                 {action}
               </button>
@@ -292,7 +292,7 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => reset()}
-          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground"
+          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover motion-safe:active:scale-[0.98]"
         >
           Reset the window
         </button>
@@ -300,14 +300,14 @@ function RateLimiterDemo({ compact = false }: { compact?: boolean }) {
           type="button"
           aria-pressed={manual}
           onClick={toggleManual}
-          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground/[0.1]"
+          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover aria-pressed:border-foreground aria-pressed:bg-foreground/[0.1] motion-safe:active:scale-[0.98]"
         >
           Manual clock {manual ? 'on' : 'off'}
         </button>
         <button
           type="button"
           onClick={advanceWindow}
-          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground"
+          className="h-12 flex-[1_1_180px] cursor-pointer rounded-full border border-foreground/25 bg-transparent px-5 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover motion-safe:active:scale-[0.98]"
         >
           Advance one full window
         </button>

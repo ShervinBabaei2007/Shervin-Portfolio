@@ -10,10 +10,10 @@ import { cn } from '@/lib/utils'
 const others = flagshipProjects.filter((project) => project !== featuredProject).slice(0, 2)
 
 const allLink =
-  'inline-flex min-h-11 items-center gap-1.5 font-mono text-label text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center gap-1.5 font-mono text-label text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 const featuredLink =
-  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'relative z-[3] inline-flex min-h-11 items-center gap-1 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 /**
  * The featured project in a framed card: its cover fills the stage, then the name, one line, my part, the tools and
@@ -39,7 +39,7 @@ function FeaturedWork() {
             src={cover.src}
             alt={cover.alt}
             sizes="(min-width: 1030px) 640px, 92vw"
-            className="absolute inset-0 size-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03]"
+            className="absolute inset-0 size-full object-cover"
           />
         ) : (
           shot && (
@@ -60,7 +60,7 @@ function FeaturedWork() {
           <Link
             to={`/work/${project.slug}`}
             data-cursor="view"
-            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-focus-ring"
+            className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-focus-ring active:text-primary"
           >
             {project.name}
           </Link>

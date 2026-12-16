@@ -295,7 +295,10 @@ function ContactForm() {
             <AlertTitle>Message not sent</AlertTitle>
             <AlertDescription>
               {serverError} You can also email{' '}
-              <a className="underline underline-offset-4" href={`mailto:${site.email}`}>
+              <a
+                className="underline underline-offset-4 transition-opacity hover:opacity-80 active:opacity-75"
+                href={`mailto:${site.email}`}
+              >
                 {site.email}
               </a>
               .

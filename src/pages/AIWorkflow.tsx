@@ -70,7 +70,7 @@ function DocDisclosure({
       id={id}
       className="group scroll-mt-[calc(var(--header-height)+4rem)] overflow-hidden rounded-xl border border-foreground/15 bg-surface transition-colors open:border-primary/30 open:bg-card hover:border-foreground/30"
     >
-      <summary className="flex min-h-[72px] cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[72px] cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card active:bg-surface-hover [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block font-display text-[clamp(1.15rem,1.7vw,1.35rem)] leading-tight font-semibold tracking-[-0.02em] text-foreground">
             {title}
@@ -80,7 +80,11 @@ function DocDisclosure({
         <span className="flex flex-none items-center gap-1.5 rounded-full border border-foreground/20 bg-surface-hover px-3 py-1.5 font-mono text-label text-foreground group-open:border-primary/30 group-open:bg-primary/10 group-open:text-primary">
           <span className="group-open:hidden">Open</span>
           <span className="hidden group-open:inline">Close</span>
-          <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          />
         </span>
       </summary>
       <div className="border-t border-foreground/15 p-[clamp(16px,2.4vw,28px)]">{children}</div>
@@ -126,7 +130,7 @@ function AIWorkflow() {
                     href={href}
                     aria-current={active ? 'location' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-14 items-center text-control font-medium whitespace-nowrap no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      'relative inline-flex min-h-14 items-center text-control font-medium whitespace-nowrap no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:text-primary',
                       active
                         ? 'text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:content-[""]'
                         : 'text-foreground hover:text-primary',
@@ -226,21 +230,21 @@ function AIWorkflow() {
           More engineering writeups are listed under{' '}
           <Link
             to="/writeups"
-            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
+            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
           >
             Writing
           </Link>
           , including the{' '}
           <Link
             to="/writeups/engineering-with-ai-beyond-code-generation"
-            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
+            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
           >
             long-form Traceback AI writeup
           </Link>{' '}
           and the{' '}
           <Link
             to="/writeups/stopping-an-ai-from-inventing-facts"
-            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
+            className="font-medium text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary active:text-primary"
           >
             grounded-message check
           </Link>

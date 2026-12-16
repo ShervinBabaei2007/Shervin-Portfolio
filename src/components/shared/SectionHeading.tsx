@@ -30,10 +30,10 @@ function SectionHeading({ id, number, title, aside, large = false, className }: 
           <h2
             id={id}
             className={cn(
-              'm-0 tracking-[-0.045em]',
+              'm-0 tracking-[-0.035em]',
               large
-                ? 'text-[clamp(2.75rem,5.2vw,4rem)] leading-[0.98]'
-                : 'text-[clamp(1.875rem,3.2vw,3rem)] leading-none tracking-[-0.04em]',
+                ? 'text-[clamp(2.75rem,5.2vw,4rem)] leading-[1.02]'
+                : 'text-[clamp(1.875rem,3.2vw,3rem)] leading-[1.1] tracking-[-0.03em]',
             )}
           >
             {title}

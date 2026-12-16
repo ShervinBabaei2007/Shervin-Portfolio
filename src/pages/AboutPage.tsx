@@ -77,7 +77,10 @@ const achievements: { icon: LucideIcon; value: string; label: string; detail: st
 // An in-text link: to a page on this site, or out to GitHub.
 const evidence = (to: string, label: string) =>
   to.startsWith('/') ? (
-    <Link to={to} className="text-foreground underline underline-offset-4 hover:text-primary">
+    <Link
+      to={to}
+      className="text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
+    >
       {label}
     </Link>
   ) : (
@@ -85,7 +88,7 @@ const evidence = (to: string, label: string) =>
       href={to}
       target="_blank"
       rel="noreferrer"
-      className="text-foreground underline underline-offset-4 hover:text-primary"
+      className="text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
     >
       {label}
       <span className="sr-only"> (opens GitHub)</span>
@@ -188,7 +191,7 @@ const beyondTheCode: string[] = []
 
 // The last row on a phone: a plain link that reads like the rows of a list.
 const foldRow =
-  'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-lead text-foreground no-underline min-[720px]:hidden'
+  'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-lead text-foreground no-underline transition-colors active:bg-surface-hover min-[720px]:hidden'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -249,18 +252,18 @@ function AchievementCard({ icon: Icon, value, label, detail, to }: (typeof achie
   const external = !to.startsWith('/')
   const Arrow = external ? ArrowUpRight : ArrowRight
   const className =
-    'group relative flex h-full flex-col gap-1 rounded-xl border border-foreground/10 bg-surface p-[clamp(18px,2vw,24px)] text-foreground no-underline shadow-[0_0_0_0_transparent] transition-[translate,border-color,box-shadow,background-color] duration-200 ease-out hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1'
+    'group relative flex h-full flex-col gap-1 rounded-xl border border-foreground/10 bg-surface p-[clamp(18px,2vw,24px)] text-foreground no-underline shadow-[0_0_0_0_transparent] transition-[translate,scale,border-color,box-shadow,background-color] hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99]'
   const body = (
     <>
       <span className="mb-3 flex items-start justify-between gap-3">
-        <span className="grid size-10 place-items-center rounded-lg bg-surface-hover text-primary transition-colors duration-200 group-hover:bg-primary-fill group-hover:text-primary-foreground">
+        <span className="grid size-10 place-items-center rounded-lg bg-surface-hover text-primary transition-colors group-hover:bg-primary-fill group-hover:text-primary-foreground">
           <Icon size={20} aria-hidden="true" />
         </span>
-        <span className="grid size-8 place-items-center rounded-full border border-foreground/15 text-muted-foreground transition-[color,border-color,translate] duration-200 group-hover:border-primary group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5">
+        <span className="grid size-8 place-items-center rounded-full border border-foreground/15 text-muted-foreground transition-[color,border-color,translate] group-hover:border-primary group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5">
           <Arrow size={16} aria-hidden="true" />
         </span>
       </span>
-      <span className="font-display text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums transition-colors duration-200 group-hover:text-primary">
+      <span className="font-display text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums transition-colors group-hover:text-primary">
         {value}
       </span>
       <span className="mt-2 text-body font-semibold tracking-[-0.01em]">{label}</span>
@@ -315,7 +318,7 @@ function AboutPage() {
         <div className="mt-7 grid grid-cols-2 gap-3 min-[900px]:flex">
           <Link
             to="/resume"
-            className="inline-flex h-14 items-center justify-center rounded-full bg-foreground px-7 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground min-[900px]:h-12"
+            className="inline-flex h-14 items-center justify-center rounded-full bg-foreground px-7 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98] min-[900px]:h-12"
           >
             Resume
           </Link>
@@ -323,7 +326,7 @@ function AboutPage() {
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-14 items-center justify-center gap-1.5 rounded-full border border-foreground/25 px-7 text-control text-foreground no-underline transition-colors hover:border-foreground min-[900px]:h-12"
+            className="inline-flex h-14 items-center justify-center gap-1.5 rounded-full border border-foreground/25 px-7 text-control text-foreground no-underline transition-colors hover:border-foreground active:border-foreground active:bg-surface-hover motion-safe:active:scale-[0.98] min-[900px]:h-12"
           >
             GitHub <ArrowUpRight size={16} aria-hidden="true" />
             <span className="sr-only"> (opens in a new tab)</span>
@@ -371,7 +374,7 @@ function AboutPage() {
           workflow, skills, agents, corrections, and benchmark evidence, see{' '}
           <Link
             to="/ai-workflow"
-            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
           >
             how I build with AI
           </Link>
@@ -406,7 +409,7 @@ function AboutPage() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-baseline gap-1.5 font-display text-lead leading-snug font-semibold tracking-[-0.02em] text-foreground no-underline hover:text-primary hover:underline hover:underline-offset-4"
+                  className="inline-flex items-baseline gap-1.5 font-display text-lead leading-snug font-semibold tracking-[-0.02em] text-foreground no-underline transition-colors hover:text-primary hover:underline hover:underline-offset-4 active:text-primary"
                 >
                   {title}
                   <ArrowUpRight size={15} aria-hidden="true" className="flex-none translate-y-[2px]" />
@@ -421,7 +424,7 @@ function AboutPage() {
           type="button"
           aria-expanded={allPullRequests}
           onClick={() => setAllPullRequests((all) => !all)}
-          className="mt-6 h-14 w-full cursor-pointer rounded-full border border-foreground/25 bg-transparent px-7 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover min-[720px]:h-12 min-[720px]:w-auto"
+          className="mt-6 h-14 w-full cursor-pointer rounded-full border border-foreground/25 bg-transparent px-7 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover motion-safe:active:scale-[0.98] min-[720px]:h-12 min-[720px]:w-auto"
         >
           {allPullRequests ? 'Show fewer pull requests' : `Show all ${pullRequests.length} pull requests`}
         </button>
@@ -430,7 +433,7 @@ function AboutPage() {
             href={site.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
           >
             More activity on GitHub <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only"> (opens in a new tab)</span>
@@ -474,7 +477,7 @@ function AboutPage() {
             })}
           </div>
           <details className="group rounded-xl border border-foreground/15 bg-surface">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 text-left transition-colors hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 text-left transition-colors hover:bg-surface-hover active:bg-surface-hover [&::-webkit-details-marker]:hidden">
               <span className="min-w-0">
                 <span className="block font-display text-lead font-semibold tracking-[-0.02em] text-foreground">
                   Additional technologies
@@ -548,13 +551,13 @@ function AboutPage() {
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-control max-[719px]:hidden">
               <Link
                 to="/resume"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary"
+                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
               >
                 Read my resume&nbsp;<span aria-hidden="true">→</span>
               </Link>
               <Link
                 to="/how-its-built"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:text-primary"
+                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
               >
                 How this site is built&nbsp;<span aria-hidden="true">→</span>
               </Link>

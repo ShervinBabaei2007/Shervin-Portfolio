@@ -106,7 +106,7 @@ function ProjectsPage() {
                     aria-pressed={pressed}
                     onClick={() => setFilter(id)}
                     className={cn(
-                      'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors',
+                      'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors active:opacity-75',
                       pressed
                         ? 'border-foreground bg-foreground font-medium text-background'
                         : 'border-foreground/25 bg-transparent text-foreground hover:border-foreground',
@@ -129,7 +129,7 @@ function ProjectsPage() {
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 hover:text-primary"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
               >
                 <RotateCcw size={14} aria-hidden="true" /> Reset
               </button>
@@ -184,7 +184,7 @@ function ProjectsPage() {
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className="min-h-11 cursor-pointer text-foreground underline underline-offset-4"
+              className="min-h-11 cursor-pointer text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
             >
               Show all projects
             </button>

@@ -28,21 +28,21 @@ import { notesForProject } from '../data/notes'
 import { findProject, projects, type Contribution, type Project, type ProofLink } from '../data/projects'
 import { site } from '../data/site'
 
-const h2Class = 'm-0 text-[clamp(1.75rem,2.8vw,2.25rem)] leading-[1.1] tracking-[-0.035em]'
+const h2Class = 'm-0 text-h2 tracking-[-0.03em]'
 // Below 720px each section folds behind its own button, which carries the heading instead.
 const sectionH2 = cn(h2Class, 'max-[719px]:hidden')
-const h3Class = 'm-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]'
+const h3Class = 'm-0 text-h3 tracking-[-0.02em]'
 const bodyClass = 'mt-4 mb-0 font-prose text-prose text-text-body'
 const factDt = 'font-mono text-label text-muted-foreground'
 const factDd = 'mt-2 mb-0 font-prose text-control leading-normal text-foreground'
 // The one primary header action.
 const inkPill =
-  'inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground'
+  'inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]'
 // Secondary header actions: underlined text, tall enough to tap.
 const secondaryLink =
-  'inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 const pagerLink =
-  'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
+  'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,translate,scale] hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99] [&:hover_b]:text-primary'
 const pagerLabel = 'flex items-center gap-1.5 font-mono text-label text-muted-foreground'
 const number = (i: number) => String(i + 1).padStart(2, '0')
 
@@ -56,7 +56,7 @@ function ProofLinks({ links }: { links: ProofLink[] }) {
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 font-mono text-label text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-3.5 font-mono text-label text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98]"
           >
             <GitPullRequest size={14} aria-hidden="true" />
             {label}
@@ -78,7 +78,7 @@ function NumberedRows({ rows }: { rows: Contribution[] }) {
           <li key={text} className="grid grid-cols-[36px_1fr] items-start gap-3 border-t border-foreground/15 py-4">
             <span className="pt-[3px] font-mono text-label text-primary">{number(i)}</span>
             <div className="min-w-0">
-              <p className="m-0 font-prose text-body leading-[1.65] text-text-body">{text}</p>
+              <p className="m-0 font-prose text-prose text-text-body">{text}</p>
               {typeof row !== 'string' && <ProofLinks links={row.links} />}
             </div>
           </li>
@@ -115,7 +115,7 @@ function WalkthroughSteps({ project, wide }: { project: Project; wide: boolean }
                 />
               </div>
             )}
-            <p className="m-0 flex gap-3 font-prose text-control leading-normal text-text-body">
+            <p className="m-0 flex gap-3 font-prose text-body leading-[1.65] text-text-body">
               <span className="font-mono text-label text-primary">{number(index)}</span>
               {step}
             </p>
@@ -281,8 +281,8 @@ function CaseStudyPage() {
           </figure>
           {boxes.map(({ label, text }) => (
             <div key={label} className="mt-4 rounded-md border border-foreground/15 bg-surface px-5 py-4">
-              <h3 className="m-0 text-control font-semibold tracking-normal">{label}</h3>
-              <p className="mt-1.5 mb-0 font-prose text-control leading-[1.6] text-text-body">{text}</p>
+              <h3 className="m-0 text-body font-semibold tracking-normal">{label}</h3>
+              <p className="mt-1.5 mb-0 font-prose text-body leading-[1.65] text-text-body">{text}</p>
             </div>
           ))}
         </>
@@ -332,7 +332,7 @@ function CaseStudyPage() {
                 href={project.keyPr.href}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-foreground underline underline-offset-4 hover:text-primary"
+                className="font-semibold text-foreground underline underline-offset-4 hover:text-primary active:text-primary"
               >
                 #{project.keyPr.number} {project.keyPr.title}
               </a>
@@ -365,7 +365,7 @@ function CaseStudyPage() {
             ).map(([label, text]) => (
               <div key={label} className="border-t border-foreground/15 pt-3">
                 <dt className={factDt}>{label}</dt>
-                <dd className="mt-1.5 mb-0 font-prose text-body leading-[1.65] text-text-body">{text}</dd>
+                <dd className="mt-1.5 mb-0 font-prose text-prose text-text-body">{text}</dd>
               </div>
             ))}
           </dl>
@@ -393,14 +393,14 @@ function CaseStudyPage() {
           <h2 className={sectionH2}>What the tests prove</h2>
           <ul className="mt-4 mb-0 grid list-none gap-2.5 p-0">
             {project.testsProve.points.map((point) => (
-              <li key={point} className="flex gap-3 font-prose text-body leading-normal text-foreground">
+              <li key={point} className="flex gap-3 font-prose text-prose text-foreground">
                 <Check className="mt-1 flex-none text-success" size={16} aria-hidden="true" />
                 {point}
               </li>
             ))}
           </ul>
           {project.testsProve.note && (
-            <p className="mt-4 mb-0 font-prose text-control leading-[1.6] text-muted-foreground">
+            <p className="mt-4 mb-0 font-prose text-body leading-[1.6] text-muted-foreground">
               {project.testsProve.note}
             </p>
           )}
@@ -418,7 +418,7 @@ function CaseStudyPage() {
                 className="flex min-w-0 flex-col rounded-lg border border-foreground/15 bg-surface p-[clamp(18px,2.2vw,26px)]"
               >
                 <p className="m-0 font-mono text-label text-primary">{group.kicker}</p>
-                <h3 className="mt-1.5 mb-0 text-[1.25rem] leading-[1.2] tracking-[-0.025em]">{group.title}</h3>
+                <h3 className="mt-1.5 mb-0 text-h3 tracking-[-0.02em]">{group.title}</h3>
                 <dl className="mt-5 mb-0 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-foreground/15 pt-4">
                   {group.metrics.map((metric) => (
                     <div key={metric.label} className="min-w-0">
@@ -522,13 +522,13 @@ function CaseStudyPage() {
         ).map(([title, text]) => (
           <div key={title} className="border-t border-foreground/25 pt-5">
             <h3 className={h3Class}>{title}</h3>
-            <p className="mt-3 mb-0 font-prose text-body leading-[1.65] text-text-body">{text}</p>
+            <p className="mt-3 mb-0 font-prose text-prose text-text-body">{text}</p>
           </div>
         ))}
         {project.limits && project.limits.length > 0 && (
           <div className="border-t border-foreground/25 pt-5 min-[760px]:col-span-2">
             <h3 className={h3Class}>Known limitations</h3>
-            <ul className="mt-3 mb-0 grid list-none gap-2 p-0 font-prose text-body leading-[1.65] text-text-body">
+            <ul className="mt-3 mb-0 grid list-none gap-2 p-0 font-prose text-prose text-text-body">
               {project.limits.map((limit) => (
                 <li key={limit} className="flex gap-2.5">
                   <span aria-hidden="true" className="text-primary">
@@ -560,7 +560,7 @@ function CaseStudyPage() {
             />
             <button
               type="button"
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-3.5 font-mono text-label text-muted-foreground transition-colors hover:border-foreground hover:text-foreground pointer-coarse:h-11"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-3.5 font-mono text-label text-muted-foreground transition-colors hover:border-foreground hover:text-foreground active:bg-surface-hover active:text-foreground pointer-coarse:h-11"
               onClick={() => void copy(`${site.url}/work/${project.slug}`)}
             >
               {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
@@ -578,13 +578,13 @@ function CaseStudyPage() {
               </p>
               <h1
                 id="case-study-title"
-                className="rise mt-3 mb-0 text-[clamp(2.75rem,5.6vw,5rem)] leading-[0.98] font-[650] tracking-[-0.045em]"
+                className="rise mt-3 mb-0 text-[clamp(2.5rem,4.8vw,4.5rem)] leading-[1.02] font-[650] tracking-[-0.035em]"
                 style={{ '--d': '80ms' } as CSSProperties}
               >
                 {project.name}
               </h1>
               <p
-                className="rise mt-5 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] tracking-[-0.012em] text-pretty text-text-body"
+                className="rise mt-5 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] text-pretty text-text-body"
                 style={{ '--d': '160ms' } as CSSProperties}
               >
                 {project.subtitle}
@@ -654,13 +654,11 @@ function CaseStudyPage() {
           {/* One worked example up front, before the long sections. */}
           {project.example && (
             <div data-example className="mt-[clamp(28px,3.5vw,44px)] border-t border-foreground/15 pt-6">
-              <h2 className="m-0 text-[clamp(1.375rem,2vw,1.75rem)] leading-[1.15] tracking-[-0.03em]">
+              <h2 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
                 {project.example.title}
               </h2>
               {project.example.intro && (
-                <p className="mt-2 mb-0 max-w-[68ch] text-base leading-[1.65] text-text-body">
-                  {project.example.intro}
-                </p>
+                <p className="mt-2 mb-0 max-w-[68ch] font-prose text-prose text-text-body">{project.example.intro}</p>
               )}
               <ol className="m-0 mt-4 grid list-none gap-0 border-b border-foreground/15 p-0">
                 {project.example.steps.map((step, stepIndex) => (
@@ -671,7 +669,7 @@ function CaseStudyPage() {
                     <span aria-hidden="true" className="font-mono text-label text-primary">
                       {String(stepIndex + 1).padStart(2, '0')}
                     </span>
-                    <p className="m-0 text-control leading-[1.65] text-text-body">
+                    <p className="m-0 font-prose text-body leading-[1.65] text-text-body">
                       <span className="font-mono text-label text-muted-foreground">{step.label}: </span>
                       {step.text}
                     </p>
@@ -699,7 +697,7 @@ function CaseStudyPage() {
             <h2 id="walkthrough-title" className={h2Class}>
               {project.walkthroughLabel ?? 'See it without an account'}
             </h2>
-            <p className="mt-3 mb-0 max-w-[62ch] text-base leading-[1.6] text-text-body">{walkthroughIntro(project)}</p>
+            <p className="mt-3 mb-0 max-w-[62ch] font-prose text-prose text-text-body">{walkthroughIntro(project)}</p>
             <WalkthroughSteps project={project} wide />
           </section>
         )}
@@ -730,7 +728,7 @@ function CaseStudyPage() {
                       aria-expanded={expanded}
                       aria-controls={`${id}-body`}
                       onClick={() => toggle(id)}
-                      className="flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent py-3 text-left text-foreground"
+                      className="flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent py-3 text-left text-foreground transition-colors active:bg-surface-hover"
                     >
                       {label}
                       <span
@@ -739,10 +737,7 @@ function CaseStudyPage() {
                       >
                         <Plus
                           size={18}
-                          className={cn(
-                            'transition-transform duration-200 motion-reduce:transition-none',
-                            expanded && 'rotate-45',
-                          )}
+                          className={cn('transition-transform motion-reduce:transition-none', expanded && 'rotate-45')}
                         />
                       </span>
                     </button>
@@ -759,7 +754,7 @@ function CaseStudyPage() {
                   <Link
                     key={note.slug}
                     to={`/writeups/${note.slug}`}
-                    className="grid gap-2 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary"
+                    className="grid gap-2 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,translate,scale] hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.99] [&:hover_b]:text-primary"
                   >
                     <span className="font-mono text-label text-muted-foreground">
                       Writeup from this project · {note.minutes} min

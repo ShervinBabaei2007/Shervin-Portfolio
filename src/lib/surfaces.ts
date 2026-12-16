@@ -6,7 +6,7 @@ export const raised = `border-foreground/15 ${raisedShadow}`
 
 /** The outlined pill link under a section ("All 13 projects"); it fills with ink on hover. */
 export const outlinePill =
-  'inline-flex h-11 items-center gap-2.5 rounded-full border border-foreground/25 px-5 text-[15px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background'
+  'inline-flex h-11 items-center gap-2.5 rounded-full border border-foreground/25 px-5 text-[15px] text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98]'
 
 /**
  * A screenshot frame: every frame has the same 16:10 shape and the picture sits whole in its middle, so a row of them

@@ -16,8 +16,12 @@ const tapTarget =
 const accent = 'text-[var(--resume-accent)]'
 const ink = 'text-[var(--resume-ink)]'
 const onwardLink =
-  'inline-flex min-h-11 items-center text-control text-foreground underline decoration-1 underline-offset-4 hover:text-primary'
-const link = cn(accent, 'font-bold no-underline underline-offset-[3px] hover:underline', tapTarget)
+  'inline-flex min-h-11 items-center text-control text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary'
+const link = cn(
+  accent,
+  'font-bold no-underline underline-offset-[3px] transition-opacity hover:underline active:opacity-75',
+  tapTarget,
+)
 const headerLink = cn(link, 'inline-flex min-h-6 items-center print:min-h-0')
 const section = 'mt-7 print:mt-[3pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
@@ -105,7 +109,7 @@ function ResumePage() {
         <a
           href={active.href}
           download={active.filename}
-          className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+          className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
         >
           Download PDF <Download size={16} aria-hidden="true" />
         </a>
@@ -131,7 +135,7 @@ function ResumePage() {
                 key={variant.id}
                 data-resume-option={variant.id}
                 className={cn(
-                  'group flex flex-col justify-between gap-3 rounded-lg border p-3.5 shadow-[0_0_0_0_transparent] transition-[translate,border-color,box-shadow,background-color] duration-200 ease-out hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1',
+                  'group flex flex-col justify-between gap-3 rounded-lg border p-3.5 shadow-[0_0_0_0_transparent] transition-[translate,scale,border-color,box-shadow,background-color] hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99]',
                   selected ? 'border-foreground bg-surface-hover' : 'border-foreground/15 bg-surface',
                 )}
               >
@@ -140,7 +144,7 @@ function ResumePage() {
                   data-cursor-snap
                   onClick={() => chooseVariant(variant.id)}
                   aria-pressed={selected}
-                  className="min-h-11 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary"
+                  className="min-h-11 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary active:text-primary"
                 >
                   <span className="flex flex-wrap items-center gap-2 font-display text-body leading-tight font-semibold tracking-[-0.02em]">
                     {variant.label}
@@ -156,7 +160,7 @@ function ResumePage() {
                   href={variant.href}
                   download={variant.filename}
                   aria-label={`Download ${variant.label} PDF`}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background"
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98]"
                 >
                   Download <Download size={14} aria-hidden="true" />
                 </a>

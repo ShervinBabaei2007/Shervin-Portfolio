@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Reveal from '@/components/shared/Reveal'
 
 const secondaryLink =
-  'inline-flex min-h-11 items-center text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 /** The AI workflow preview: a two-column band with the workflow story on the left and one release-review example on the right. */
 function AIWorkflowSection() {
@@ -30,7 +30,7 @@ function AIWorkflowSection() {
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   to="/ai-workflow"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
                 >
                   Explore my workflow <ArrowRight size={16} aria-hidden="true" />
                 </Link>

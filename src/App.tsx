@@ -1,5 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { isRouteErrorResponse, Outlet, ScrollRestoration, useLocation, useRouteError } from 'react-router'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import {
+  isRouteErrorResponse,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useNavigationType,
+  useRouteError,
+} from 'react-router'
 import { Skeleton } from '@/components/ui/skeleton'
 import NavigationProgress from '@/components/shared/NavigationProgress'
 import SiteFooter from '@/components/shared/SiteFooter'
@@ -7,7 +14,6 @@ import SiteHeader from '@/components/shared/SiteHeader'
 import BackToTop from '@/components/shared/BackToTop'
 import PageTransition from '@/components/shared/PageTransition'
 import { reportError } from './lib/monitoring'
-import { haltSmoothScroll } from './lib/motion'
 import { usePageMeta } from './hooks/usePageMeta'
 import { startTheme, useUiStore, type Scheme } from './stores/ui'
 import { useVisitsStore } from './stores/visits'
@@ -55,10 +61,22 @@ function LazyCursor() {
   ) : null
 }
 
-/** Stops a wheel glide that is still in progress when the page changes, so it doesn't carry on down the new page. */
-function HaltGlideOnNavigate() {
-  const { pathname, hash } = useLocation()
-  useEffect(() => haltSmoothScroll(), [pathname, hash])
+/**
+ * Route changes reset or restore scroll with a jump, not a glide: the browser's scroll-behavior is paused for the
+ * commit (the sibling ScrollRestoration layout effect runs just after this one) and restored on the next frame.
+ * Anchor links keep their smooth scroll. Must render before ScrollRestoration.
+ */
+function InstantScrollOnNavigate() {
+  const { key } = useLocation()
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.scrollBehavior = 'auto'
+    const frame = window.requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))
+    return () => {
+      window.cancelAnimationFrame(frame)
+      root.style.removeProperty('scroll-behavior')
+    }
+  }, [key])
   return null
 }
 
@@ -84,17 +102,18 @@ function focusHashTarget(hash: string) {
  */
 function HashFocus() {
   const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
   useEffect(() => {
     if (!hash) return
     const timer = window.setTimeout(() => {
       const target = document.getElementById(decodeURIComponent(hash.slice(1)))
       if (!target) return
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+      target.scrollIntoView({ behavior: reduced || navigationType === 'POP' ? 'auto' : 'smooth', block: 'start' })
       focusHashTarget(hash)
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [pathname, hash])
+  }, [pathname, hash, navigationType])
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       if (
@@ -146,7 +165,7 @@ export function PageError() {
       </p>
       <h1
         id="page-error-title"
-        className="mt-5 mb-0 max-w-[18ch] text-[clamp(2.875rem,6vw,5.875rem)] leading-[0.95] font-[650] tracking-[-0.045em]"
+        className="mt-5 mb-0 max-w-[18ch] text-[clamp(2.5rem,5.2vw,4.5rem)] leading-[1.02] font-[650] tracking-[-0.035em]"
       >
         This page didn&apos;t load.
       </h1>
@@ -184,8 +203,8 @@ function App() {
         Skip to content
       </a>
       {/* Back and Forward return to where the visitor was; a new page starts at the top, or at its #hash. */}
+      <InstantScrollOnNavigate />
       <ScrollRestoration />
-      <HaltGlideOnNavigate />
       <HashFocus />
       <NavigationProgress />
       <SiteHeader />

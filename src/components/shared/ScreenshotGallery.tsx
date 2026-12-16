@@ -77,7 +77,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
             <button
               type="button"
               className={cn(
-                'group/shot relative grid w-full cursor-zoom-in place-items-center rounded-lg bg-background transition-shadow hover:ring-2 hover:ring-primary/60 [&_img]:block',
+                'group/shot relative grid w-full cursor-zoom-in place-items-center rounded-lg bg-background transition-shadow hover:ring-2 hover:ring-primary/60 active:ring-2 active:ring-primary/60 [&_img]:block',
                 layout === 'strip' &&
                   'min-h-[150px] max-[620px]:min-h-[140px] [&_img]:h-[clamp(190px,30svh,300px)] [&_img]:w-full [&_img]:object-contain max-[620px]:[&_img]:h-[170px]',
                 layout === 'stack' &&
@@ -235,7 +235,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
                   <button
                     type="button"
                     className={cn(
-                      'grid h-28 w-full place-items-center overflow-hidden rounded-md border bg-background p-1 transition-colors md:h-32',
+                      'grid h-28 w-full place-items-center overflow-hidden rounded-md border bg-background p-1 transition-colors active:border-primary/60 md:h-32',
                       i === index ? 'border-primary ring-2 ring-primary/40' : 'hover:border-primary/60',
                     )}
                     onClick={() => showAt(i)}

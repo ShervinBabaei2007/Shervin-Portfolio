@@ -30,7 +30,7 @@ function TableOfContents({ items }: { items: ContentsItem[] }) {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md bg-surface-hover px-4 text-left font-mono text-label text-foreground lg:hidden"
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md bg-surface-hover px-4 text-left font-mono text-label text-foreground transition-colors active:bg-surface-hover lg:hidden"
       >
         <span>
           On this page <span className="text-muted-foreground">· {items.length} sections</span>
@@ -54,7 +54,7 @@ function TableOfContents({ items }: { items: ContentsItem[] }) {
                   'grid min-h-[var(--target)] grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2 text-control no-underline transition-colors pointer-fine:min-h-9',
                   current
                     ? 'bg-surface-hover font-medium text-foreground'
-                    : 'text-muted-foreground hover:bg-surface-hover hover:text-foreground',
+                    : 'text-muted-foreground hover:bg-surface-hover hover:text-foreground active:bg-surface-hover active:text-foreground',
                 )}
               >
                 <span className="font-mono text-label text-primary tabular-nums">

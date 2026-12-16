@@ -27,7 +27,7 @@ const rows = featuredSlugs.map((slug) => {
 })
 
 const allLink =
-  'inline-flex min-h-11 items-center gap-1.5 font-mono text-control font-medium text-primary underline decoration-primary/50 decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-current'
+  'inline-flex min-h-11 items-center gap-1.5 font-mono text-control font-medium text-primary underline decoration-primary/50 decoration-1 underline-offset-4 transition-colors hover:text-foreground hover:decoration-current active:text-foreground'
 
 /** Writing: two featured writeups as large bordered cards, under a single rule and heading. */
 function WriteupsSection() {
@@ -44,7 +44,7 @@ function WriteupsSection() {
               <span className="font-mono text-label text-muted-foreground">02</span>
               <h2
                 id="writeups-title"
-                className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[0.98] tracking-[-0.045em]"
+                className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.035em]"
               >
                 Writing
               </h2>
@@ -63,7 +63,7 @@ function WriteupsSection() {
               <li className="h-full">
                 <Link
                   to={row.to}
-                  className="group flex h-full flex-col rounded-xl border border-foreground/15 bg-surface p-[clamp(22px,2.6vw,32px)] text-foreground no-underline transition-colors hover:border-foreground/35 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="group flex h-full flex-col rounded-xl border border-foreground/15 bg-surface p-[clamp(22px,2.6vw,32px)] text-foreground no-underline transition-colors hover:border-foreground/35 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring active:border-foreground/35 active:bg-surface-hover motion-safe:active:scale-[0.99]"
                 >
                   <span className="flex items-center justify-between gap-3 font-mono text-label">
                     <span className="text-primary">{row.label}</span>
@@ -76,7 +76,7 @@ function WriteupsSection() {
                   <span className="mt-auto flex justify-end pt-7 text-foreground" aria-hidden="true">
                     <ArrowRight
                       size={22}
-                      className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                      className="transition-transform motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none"
                     />
                   </span>
                 </Link>

@@ -81,7 +81,10 @@ function BuiltPage() {
           With a mouse, press{' '}
           <kbd className="rounded-[4px] border border-foreground/20 px-1.5 font-mono text-label text-foreground">I</kbd>{' '}
           on the{' '}
-          <Link className="text-foreground underline underline-offset-[3px] hover:text-primary" to="/">
+          <Link
+            className="text-foreground underline underline-offset-[3px] transition-colors hover:text-primary active:text-primary"
+            to="/"
+          >
             home page
           </Link>{' '}
           to see how each part of it is built. Esc leaves inspect mode.
@@ -89,7 +92,7 @@ function BuiltPage() {
         <button
           type="button"
           onClick={inspectHome}
-          className="mt-5 hidden h-11 cursor-pointer items-center gap-2.5 rounded-full border-0 bg-primary-fill px-5 font-mono text-label font-medium text-primary-foreground transition-colors hover:bg-primary-fill-hover desktop:inline-flex"
+          className="mt-5 hidden h-11 cursor-pointer items-center gap-2.5 rounded-full border-0 bg-primary-fill px-5 font-mono text-label font-medium text-primary-foreground transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active motion-safe:active:scale-[0.98] desktop:inline-flex"
         >
           <span aria-hidden="true" className="text-base">
             ⌖
@@ -130,7 +133,7 @@ function BuiltPage() {
                       href={link.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 underline-offset-4 hover:text-primary"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 underline-offset-4 transition-colors hover:text-primary active:text-primary"
                     >
                       {link.label} <ArrowUpRight size={15} aria-hidden="true" />
                       <span className="sr-only"> (opens in a new tab)</span>

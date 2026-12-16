@@ -893,7 +893,7 @@ export function readThemeChoice(): ThemeChoice {
     cardShot: {
       src: '/projects/signaldesk-brief.webp',
       narrowSrc: '/projects/signaldesk-differ.webp',
-      alt: 'SignalDesk story brief for the Microsoft outage, with the claims outlets agree on on the left and the figures only one outlet reports on the right.',
+      alt: 'SignalDesk story brief for the Microsoft outage, with the claims outlets agree on, on the left, and the figures only one outlet reports on the right.',
       caption: 'Where outlets agree, and where their figures differ',
       fit: 'wide',
     },

@@ -14,7 +14,7 @@ import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
 import { site } from '../data/site'
 
 const footerLink =
-  'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] [&:hover_b]:text-primary'
+  'grid gap-1.5 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,translate,scale] hover:text-foreground hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99] [&:hover_b]:text-primary'
 const footerLabel = 'inline-flex items-center gap-1.5 font-mono text-label text-muted-foreground'
 const footerTitle = 'font-display text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.025em]'
 
@@ -54,7 +54,7 @@ function WriteupPage() {
               </span>
               {project && (
                 <Link
-                  className="inline-flex min-h-8 items-center rounded-full bg-surface-hover px-3 text-foreground no-underline transition-colors hover:text-primary pointer-coarse:min-h-11"
+                  className="inline-flex min-h-8 items-center rounded-full bg-surface-hover px-3 text-foreground no-underline transition-colors hover:text-primary active:text-primary pointer-coarse:min-h-11"
                   to={`/work/${project.slug}`}
                 >
                   {project.name}
@@ -63,13 +63,13 @@ function WriteupPage() {
             </p>
             <h1
               id="note-title"
-              className="rise mt-5 mb-0 text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.98] font-[650] tracking-[-0.045em]"
+              className="rise mt-5 mb-0 text-[clamp(2.5rem,4.8vw,4.5rem)] leading-[1.02] font-[650] tracking-[-0.035em]"
               style={{ '--d': '80ms' } as CSSProperties}
             >
               {note.title}
             </h1>
             <p
-              className="rise mt-6 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] tracking-[-0.012em] text-pretty text-text-body"
+              className="rise mt-6 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] text-pretty text-text-body"
               style={{ '--d': '160ms' } as CSSProperties}
             >
               {note.summary}
@@ -78,7 +78,7 @@ function WriteupPage() {
               <p className="rise mt-5 mb-0" style={{ '--d': '220ms' } as CSSProperties}>
                 <Link
                   to={note.cta.to}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 px-5 text-control text-foreground no-underline transition-colors hover:border-foreground hover:text-primary"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-foreground/25 px-5 text-control text-foreground no-underline transition-colors hover:border-foreground hover:text-primary active:border-foreground active:bg-surface-hover active:text-primary motion-safe:active:scale-[0.98]"
                 >
                   {note.cta.label} <ArrowRight size={15} aria-hidden="true" />
                 </Link>

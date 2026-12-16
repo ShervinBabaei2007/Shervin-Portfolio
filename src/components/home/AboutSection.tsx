@@ -7,7 +7,7 @@ const srcSet = (extension: string) => portraitSrcSet('portrait-sunlit', [320, 48
 const sizes = '(min-width: 420px) 380px, calc(100vw - 32px)'
 
 const textLink =
-  'inline-flex min-h-11 items-center whitespace-nowrap text-control text-foreground underline decoration-foreground/45 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center whitespace-nowrap text-control text-foreground underline decoration-foreground/45 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 /** About: the portrait on the right, with the short summary and three ways to read more on the left. */
 function AboutSection() {
@@ -25,7 +25,7 @@ function AboutSection() {
                 <span className="font-mono text-label text-muted-foreground">03</span>
                 <h2
                   id="about-title"
-                  className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[0.98] tracking-[-0.045em]"
+                  className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.035em]"
                 >
                   About
                 </h2>
@@ -40,7 +40,7 @@ function AboutSection() {
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   to="/about"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
                 >
                   More about me <span aria-hidden="true">→</span>
                 </Link>

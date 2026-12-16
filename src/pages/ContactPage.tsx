@@ -54,7 +54,7 @@ function ContactPage() {
                   <span className={labelClass}>Email</span>
                   <a
                     href={`mailto:${site.email}`}
-                    className={`${valueClass} flex min-h-11 items-center [overflow-wrap:anywhere] text-foreground no-underline hover:text-primary`}
+                    className={`${valueClass} flex min-h-11 items-center [overflow-wrap:anywhere] text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
                   >
                     {site.email}
                   </a>
@@ -63,7 +63,7 @@ function ContactPage() {
                   type="button"
                   onClick={() => void copyEmail()}
                   aria-label={copied ? 'Email copied' : 'Copy email'}
-                  className="h-11 flex-none cursor-pointer rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-label text-foreground transition-colors hover:bg-foreground hover:text-background"
+                  className="h-11 flex-none cursor-pointer rounded-full border border-foreground/25 bg-transparent px-4 font-mono text-label text-foreground transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98]"
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
@@ -73,7 +73,7 @@ function ContactPage() {
                   <Link
                     key={label}
                     to={href}
-                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary`}
+                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
                   >
                     <span>
                       <span className={labelClass}>{label}</span>
@@ -87,7 +87,7 @@ function ContactPage() {
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary`}
+                    className={`${rowClass} text-foreground no-underline transition-colors hover:text-primary active:text-primary`}
                   >
                     <span>
                       <span className={labelClass}>{label}</span>
@@ -105,7 +105,7 @@ function ContactPage() {
           </Reveal>
           <Reveal delay={0.1}>
             <div className="flex w-full max-w-[620px] min-w-0 flex-[5_1_460px] flex-col gap-7 rounded-lg border border-foreground/15 bg-surface p-[clamp(24px,3vw,36px)] shadow-[0_24px_48px_-36px_var(--color-shadow)]">
-              <h2 className="m-0 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-none tracking-[-0.03em]">
+              <h2 className="m-0 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-[1.12] tracking-[-0.03em]">
                 Or send a message
               </h2>
               <ContactForm />

@@ -37,7 +37,7 @@ const achievements = [
 ]
 
 const quietLink =
-  'inline-flex min-h-11 items-center gap-1.5 text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current'
+  'inline-flex min-h-11 items-center gap-1.5 text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 // Staggered entrance: the delay for the .rise rule in tailwind.css.
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
@@ -84,7 +84,7 @@ function Hero() {
             <h1
               id="hero-title"
               style={rise(60)}
-              className="rise m-0 text-[clamp(3rem,6.4vw,6rem)] leading-[0.95] font-[650] tracking-[-0.035em]"
+              className="rise m-0 text-[clamp(3rem,6.4vw,5.75rem)] leading-[1] font-[650] tracking-[-0.035em]"
             >
               {site.name}
               <span className="text-highlight" aria-hidden="true">
@@ -107,7 +107,7 @@ function Hero() {
               {/* A real fragment link: the browser scrolls, HashFocus moves focus to the section heading. */}
               <a
                 href="#work"
-                className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-primary-fill px-[26px] text-control font-medium text-primary-foreground no-underline transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active max-[620px]:h-14 max-[620px]:text-control max-[620px]:font-semibold"
+                className="inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-primary-fill px-[26px] text-control font-medium text-primary-foreground no-underline transition-colors hover:bg-primary-fill-hover active:bg-primary-fill-active motion-safe:active:scale-[0.98] max-[620px]:h-14 max-[620px]:text-control max-[620px]:font-semibold"
               >
                 View selected work <span aria-hidden="true">↓</span>
               </a>
@@ -147,7 +147,7 @@ function Hero() {
                 >
                   <span className="min-w-0">
                     <span className="block font-mono text-label text-primary uppercase">{label}</span>
-                    <span className="mt-1 block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] transition-colors group-hover:text-primary">
+                    <span className="mt-1 block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] transition-colors group-hover:text-primary group-active:text-primary">
                       {value}
                     </span>
                     <span className="mt-0.5 block text-meta leading-snug text-muted-foreground">{detail}</span>
@@ -155,7 +155,7 @@ function Hero() {
                   <ArrowUpRight
                     size={18}
                     aria-hidden="true"
-                    className="flex-none text-muted-foreground transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                    className="flex-none text-muted-foreground transition-[color,translate] group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                   />
                 </Link>
               </li>

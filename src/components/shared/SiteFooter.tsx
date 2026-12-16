@@ -24,7 +24,7 @@ const profiles = [
 const available = `Available ${site.availability.from || site.graduation}`
 
 const profileRow =
-  'group flex min-h-[60px] items-center justify-between gap-4 border-b border-foreground/15 py-4 text-control text-foreground no-underline transition-colors hover:text-primary'
+  'group flex min-h-[60px] items-center justify-between gap-4 border-b border-foreground/15 py-4 text-control text-foreground no-underline transition-colors hover:text-primary active:text-primary'
 
 /** "Copy email", confirmed in place and with a toast (or explained, when the clipboard is blocked). */
 function useCopyEmail() {
@@ -43,7 +43,7 @@ function CopyEmail() {
       type="button"
       onClick={onClick}
       aria-label={copied ? 'Email copied' : 'Copy email'}
-      className="grid size-11 flex-none cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+      className="grid size-11 flex-none cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground active:bg-foreground/10 active:text-foreground"
     >
       {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
     </button>
@@ -69,7 +69,7 @@ function SiteFooter() {
           >
             <h2
               id="contact-title"
-              className="m-0 text-[clamp(1.35rem,6.6vw,6.75rem)] leading-[0.95] font-[650] tracking-[-0.045em] text-nowrap min-[900px]:text-[clamp(3.5rem,7.5vw,6.75rem)]"
+              className="m-0 text-[clamp(1.35rem,6.6vw,6.75rem)] leading-[1] font-[650] tracking-[-0.045em] text-nowrap min-[900px]:text-[clamp(3.5rem,7.5vw,6.75rem)]"
             >
               Have an interesting <span className="text-primary">problem?</span>
             </h2>
@@ -78,24 +78,24 @@ function SiteFooter() {
                 <p className="m-0 flex items-center gap-2.5 text-control text-foreground">
                   <span
                     aria-hidden="true"
-                    className="size-2 flex-none animate-blink rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_20%,transparent)] motion-reduce:animate-none"
+                    className="size-2 flex-none rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-success)_20%,transparent)]"
                   />
                   {available}
                 </p>
                 <div className="flex flex-wrap items-center gap-x-[clamp(16px,2.2vw,28px)] gap-y-3 max-[620px]:w-full max-[620px]:flex-col max-[620px]:items-stretch">
                   <Link
                     to="/contact"
-                    className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground max-[620px]:h-14 max-[620px]:w-full max-[620px]:font-semibold"
+                    className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98] max-[620px]:h-14 max-[620px]:w-full max-[620px]:font-semibold"
                   >
                     Send a message{' '}
-                    <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
+                    <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">
                       →
                     </span>
                   </Link>
                   <div className="flex items-center gap-1 max-[620px]:justify-between">
                     <a
                       href={`mailto:${site.email}`}
-                      className="inline-flex min-h-11 items-center text-control [overflow-wrap:anywhere] text-foreground no-underline transition-colors hover:text-primary"
+                      className="inline-flex min-h-11 items-center text-control [overflow-wrap:anywhere] text-foreground no-underline transition-colors hover:text-primary active:text-primary"
                     >
                       {site.email}
                     </a>
@@ -123,14 +123,14 @@ function SiteFooter() {
                         <Download
                           size={18}
                           aria-hidden="true"
-                          className="flex-none transition-transform duration-200 group-hover:translate-y-0.5"
+                          className="flex-none transition-transform motion-safe:group-hover:translate-y-0.5"
                         />
                       ) : (
                         <>
                           <ArrowUpRight
                             size={18}
                             aria-hidden="true"
-                            className="flex-none transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            className="flex-none transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                           />
                           <span className="sr-only"> (opens in a new tab)</span>
                         </>
@@ -150,7 +150,7 @@ function SiteFooter() {
             {footerLinks.map(({ to, label }) => (
               <Link
                 key={to}
-                className="inline-flex min-h-11 items-center no-underline transition-colors hover:text-primary"
+                className="inline-flex min-h-11 items-center no-underline transition-colors hover:text-primary active:text-primary"
                 to={to}
               >
                 {label}
@@ -158,11 +158,11 @@ function SiteFooter() {
             ))}
           </nav>
           <a
-            className="group inline-flex min-h-11 flex-none items-center gap-1.5 no-underline transition-colors hover:text-primary"
+            className="group inline-flex min-h-11 flex-none items-center gap-1.5 no-underline transition-colors hover:text-primary active:text-primary"
             href="#main"
           >
             Back to top{' '}
-            <span aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5">
+            <span aria-hidden="true" className="transition-transform motion-safe:group-hover:-translate-y-0.5">
               ↑
             </span>
           </a>

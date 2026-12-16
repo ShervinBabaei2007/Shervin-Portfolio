@@ -44,11 +44,11 @@ function PageHero({ id, command, eyebrow, title, lead, children, size = 'large',
             id={id}
             style={rise(80)}
             className={cn(
-              'rise mt-5 mb-0 font-[650] tracking-[-0.045em]',
+              'rise mt-5 mb-0 font-[650] tracking-[-0.035em]',
               aside && 'max-[899px]:mt-0',
               size === 'large'
-                ? 'text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.95]'
-                : 'text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[0.98]',
+                ? 'text-[clamp(2.5rem,4.8vw,4.5rem)] leading-[1.02]'
+                : 'text-[clamp(2.5rem,4.4vw,4.25rem)] leading-[1.04]',
             )}
           >
             {title}
@@ -56,7 +56,7 @@ function PageHero({ id, command, eyebrow, title, lead, children, size = 'large',
           {lead && (
             <p
               style={rise(160)}
-              className="rise mt-6 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] tracking-[-0.012em] text-pretty text-text-body"
+              className="rise mt-6 mb-0 text-[clamp(1.1875rem,1.8vw,1.5rem)] leading-[1.45] text-pretty text-text-body"
             >
               {lead}
             </p>

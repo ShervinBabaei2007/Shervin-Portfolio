@@ -66,7 +66,7 @@ function CodeBlock({
         {showLink && (
           <div className="flex flex-none items-center gap-3">
             <button
-              className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-code-accent hover:bg-code-border pointer-coarse:min-h-11 pointer-coarse:px-3"
+              className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-code-accent transition-colors hover:bg-code-border active:bg-code-border pointer-coarse:min-h-11 pointer-coarse:px-3"
               type="button"
               aria-label={`Copy code from ${snippet.file}`}
               onClick={() => void copyCode()}
@@ -79,7 +79,7 @@ function CodeBlock({
             </span>
             {snippet.href && (
               <a
-                className="hit-area inline-flex items-center gap-1.5 text-code-accent no-underline hover:underline hover:underline-offset-[3px]"
+                className="hit-area inline-flex items-center gap-1.5 text-code-accent no-underline transition-opacity hover:underline hover:underline-offset-[3px] active:opacity-75"
                 href={snippet.href}
                 target="_blank"
                 rel="noreferrer"
