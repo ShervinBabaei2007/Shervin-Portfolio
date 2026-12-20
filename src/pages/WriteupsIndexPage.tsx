@@ -36,7 +36,7 @@ const preview = (summary: string) => summary.match(/[^.!?]+[.!?]+/)?.[0]?.trim()
 
 const subjectButton = (active: boolean) =>
   cn(
-    'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-control transition-colors active:opacity-75',
+    'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 bg-transparent px-1 text-control transition-colors active:opacity-75',
     active
       ? 'border-foreground font-medium text-foreground'
       : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -132,7 +132,7 @@ function WriteupsIndexPage() {
         <div
           role="group"
           aria-label="Filter by subject"
-          className="flex flex-wrap items-center gap-x-5 gap-y-0 border-y border-foreground/15 py-1"
+          className="-mx-[var(--gutter)] scrollbar-none flex items-center gap-x-5 gap-y-0 overflow-x-auto border-y border-foreground/15 px-[var(--gutter)] py-1 min-[700px]:mx-0 min-[700px]:flex-wrap min-[700px]:px-0"
         >
           <span className="font-mono text-label text-muted-foreground">Subject</span>
           <button

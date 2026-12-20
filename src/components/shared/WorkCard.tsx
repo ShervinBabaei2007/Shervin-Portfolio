@@ -81,7 +81,7 @@ export function WorkStage({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-md',
+        'relative overflow-hidden rounded-md max-[620px]:rounded-2xl',
         className,
         cover
           ? 'aspect-[16/9] bg-[#171713]'
@@ -163,11 +163,11 @@ export function WorkTools({ project, limit = 4 }: { project: Project; limit?: nu
 export function WorkLinks({ project, noCode = false }: { project: Project; noCode?: boolean }) {
   const source = noCode ? undefined : (project.github ?? project.teamRepo)
   return (
-    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1">
+    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2">
       <Link
         to={`/work/${project.slug}`}
         aria-label={`${project.name} case study`}
-        className="relative z-[3] inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
+        className="relative z-[3] inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98] max-[620px]:h-12 max-[620px]:w-full"
       >
         Case study <ArrowRight size={16} aria-hidden="true" />
       </Link>
@@ -234,7 +234,7 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: 
     </div>
   )
   return (
-    <div className="group relative flex h-full min-w-0 flex-col gap-5 text-foreground">
+    <div className="group relative flex h-full min-w-0 flex-col gap-5 text-foreground max-[620px]:gap-6">
       <WorkStage project={project} index={index} />
       {text}
       <WorkLinks project={project} noCode={brief} />

@@ -2282,22 +2282,38 @@ test('the search box has a name, and an exact project name ranks first', async (
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
 })
 
-test('the resume header shows a visible email and short Portfolio, GitHub and LinkedIn links, all clickable, as on the PDF', async ({
+test('the resume header shows clickable phone, email, GitHub, Portfolio and LinkedIn labels, as on the PDF', async ({
   page,
 }) => {
   await page.goto('/resume')
   const header = page.locator('main header')
+  await expect(header.getByRole('link', { name: '604-499-5673', exact: true })).toHaveAttribute(
+    'href',
+    'tel:+16044995673',
+  )
   await expect(header.getByRole('link', { name: 'shervinb22@gmail.com', exact: true })).toHaveAttribute(
     'href',
     'mailto:shervinb22@gmail.com',
+  )
+  await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/ShervinBabaei2007',
   )
   await expect(header.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute(
     'href',
     'https://shervin-babaei.me',
   )
-  await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /github\.com/)
-  await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', /linkedin\.com/)
-  await expect(header).toContainText('shervinb22@gmail.com')
+  await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/shervin-babaei/',
+  )
+  await expect(header.getByRole('link')).toHaveText([
+    '604-499-5673',
+    'shervinb22@gmail.com',
+    'GitHub',
+    'Portfolio',
+    'LinkedIn',
+  ])
   await expect(header).not.toContainText('shervin-babaei.me')
   await expect(header).not.toContainText('github.com/')
   await expect(header).not.toContainText('linkedin.com/')
@@ -2399,21 +2415,20 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume leads with a summary and education, then experience, projects, open source and skills, and reads cleanly as text', async ({
+test('the resume leads with a summary and education, then experience, projects and skills, and reads cleanly as text', async ({
   page,
 }) => {
   await page.goto('/resume')
-  // A new grad: a short summary and education first, then the experience, projects, open source and skills.
+  // A new grad: a short summary and education first, then the experience, projects and skills.
   await expect(page.locator('main h2')).toHaveText([
     'Professional Summary',
     'Education',
     'Experience',
     'Selected Projects',
-    'Open Source',
     'Technical Skills',
   ])
   await expect(page.getByRole('region', { name: 'Professional Summary' })).toContainText(
-    'Full-stack developer with hands-on experience in React, TypeScript, Python and PostgreSQL.',
+    'Full-stack developer building web applications and developer tools with React, TypeScript, Node.js, Python and PostgreSQL.',
   )
   const skills = page.getByRole('region', { name: 'Technical Skills' })
   await expect(skills).toContainText('Backend: Node.js')
@@ -2423,17 +2438,16 @@ test('the resume leads with a summary and education, then experience, projects, 
   await expect(main.locator('header')).toContainText('Vancouver, BC | Open to relocation across Canada')
   await expect(main.locator('header')).not.toContainText('Available May 2027')
   await expect(main.locator('.resume-sheet')).not.toContainText('·')
-  await expect(main).toContainText(
-    'Development Lead on a six-person BCIT client team for the Tri-Cities Chamber of Commerce',
-  )
+  await expect(main).toContainText('Development Lead, BCIT industry client project')
   await expect(main).toContainText('authored 35 of 75 merged pull requests')
-  await expect(main).toContainText('Award: Hack the Break 2026 hackathon, top 6 of 36 teams')
+  await expect(main).toContainText('British Columbia Institute of Technology (BCIT)')
+  await expect(main).toContainText('Diploma in Full-Stack Web Development | Expected May 2027')
+  await expect(main).toContainText('Academic Average: 91%')
+  await expect(main).toContainText('Hack the Break 2026 — Top 6 of 36 teams')
   await expect(main).not.toContainText('Teammates built the contract-reading prototype')
   await expect(main).toContainText('server-side request forgery (SSRF)')
   await expect(main).toContainText('composite foreign keys')
-  await expect(main).toContainText('PR #4163')
-  await expect(main).toContainText('Expected May 2027')
-  await expect(main).toContainText('88% average')
+  await expect(main).not.toContainText('PR #4163')
   await expect(main).not.toContainText(/co-op|internship|CI\/CD/i)
 })
 

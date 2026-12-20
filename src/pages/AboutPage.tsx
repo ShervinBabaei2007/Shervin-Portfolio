@@ -220,7 +220,7 @@ function Portrait() {
           fetchPriority="high"
           decoding="async"
           draggable={false}
-          className="block aspect-[4/5] w-full rounded-lg bg-surface-hover object-cover select-none max-[899px]:aspect-[4/3] max-[899px]:object-[50%_15%]"
+          className="block aspect-[4/5] w-full rounded-lg bg-surface-hover object-cover select-none max-[899px]:aspect-[16/10] max-[899px]:max-h-[240px] max-[899px]:rounded-2xl max-[899px]:object-[50%_22%]"
         />
       </picture>
     </figure>

@@ -125,12 +125,12 @@ function AIWorkflow() {
             On this page
           </span>
           <span aria-hidden="true" className="hidden h-8 w-px shrink-0 bg-foreground/20 min-[900px]:block" />
-          <ul className="m-0 flex min-w-0 flex-1 list-none flex-wrap items-center gap-x-6 p-0 min-[1200px]:justify-between">
+          <ul className="m-0 -mx-[var(--gutter)] scrollbar-none flex min-w-0 flex-1 list-none items-center gap-x-6 overflow-x-auto p-0 px-[var(--gutter)] min-[900px]:mx-0 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:px-0 min-[1200px]:justify-between">
             {pageLinks.map(([href, label]) => {
               const id = href.slice(1)
               const active = activeId === id
               return (
-                <li key={href} className="min-w-0">
+                <li key={href} className="min-w-0 shrink-0">
                   <a
                     href={href}
                     aria-current={active ? 'location' : undefined}

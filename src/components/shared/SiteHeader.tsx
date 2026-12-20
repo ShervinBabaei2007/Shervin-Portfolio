@@ -27,6 +27,7 @@ import ScrollProgress from '@/components/shared/ScrollProgress'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { site } from '@/data/site'
 import { hitArea } from '@/lib/hitArea'
+import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/ui'
 
 // Started early (focus, touch) so the menu is usually ready by the time it is opened.
@@ -182,7 +183,16 @@ function SiteHeader() {
   const [menuEverOpened, setMenuEverOpened] = useState(false)
   const [menuLoading, setMenuLoading] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
-  const activeSection = useActiveSection(Object.keys(sectionOwner), pathname === '/')
+  // On phones the tab bar stays on Home while reading the home page, instead of hopping between sections on scroll.
+  const [mobile, setMobile] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 959px)')
+    const update = () => setMobile(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  const activeSection = useActiveSection(Object.keys(sectionOwner), pathname === '/' && !mobile)
   const activeOwner = activeSection ? sectionOwner[activeSection] : null
 
   // On phone widths, fetch the menu once the browser is idle, so the first tap slides it open with no wait.
@@ -214,6 +224,7 @@ function SiteHeader() {
     const engineering = engineeringLinks.find((item) => item.to === to)
     return engineering ? currentFor(engineering) : undefined
   }
+  const activeTab = tabLinks.findIndex(({ to }) => Boolean(tabCurrent(to)))
 
   return (
     <>
@@ -328,23 +339,32 @@ function SiteHeader() {
       {/* Outside the header: its backdrop blur would otherwise make the header the box this bar is fixed to. */}
       <nav
         aria-label="Pages"
-        className="site-tab-bar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-nav-border px-[max(4px,calc((100%-36rem)/2))] pb-[env(safe-area-inset-bottom)] min-[960px]:hidden print:hidden"
+        className="site-tab-bar fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[30rem] rounded-[26px] border border-foreground/10 p-1.5 min-[960px]:hidden print:hidden"
       >
-        {tabLinks.map(({ to, label, Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            aria-current={tabCurrent(to)}
-            className="group relative flex h-16 flex-col items-center justify-center gap-1 text-label leading-none text-nav-text no-underline transition-colors active:bg-surface-hover active:text-foreground aria-[current]:font-medium aria-[current]:text-primary"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute top-1.5 size-1 rounded-full bg-primary opacity-0 transition-opacity group-aria-[current]:opacity-100"
-            />
-            <Icon className="size-[22px] stroke-[1.75] group-aria-[current]:stroke-2" aria-hidden="true" />
-            {label}
-          </Link>
-        ))}
+        <div className="relative grid h-16 grid-cols-5">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-[20px] bg-surface shadow-[0_1px_4px_rgb(27_26_24/0.1)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
+              activeTab < 0 && 'opacity-0',
+            )}
+            style={{ transform: `translateX(${Math.max(activeTab, 0) * 100}%)` }}
+          />
+          {tabLinks.map(({ to, label, Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              aria-current={tabCurrent(to)}
+              className="group relative z-10 flex flex-col items-center justify-center gap-1 rounded-[20px] text-label leading-none text-nav-text no-underline transition-[color,transform] duration-200 active:scale-[0.94] active:text-foreground aria-[current]:font-medium aria-[current]:text-primary"
+            >
+              <Icon
+                aria-hidden="true"
+                className="size-[21px] stroke-[1.75] transition-[transform,stroke-width] duration-300 ease-[cubic-bezier(.32,.72,0,1)] group-aria-[current]:-translate-y-0.5 group-aria-[current]:scale-110 group-aria-[current]:stroke-[2] motion-reduce:transition-none"
+              />
+              {label}
+            </Link>
+          ))}
+        </div>
       </nav>
     </>
   )

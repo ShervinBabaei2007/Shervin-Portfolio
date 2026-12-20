@@ -201,7 +201,7 @@ function QuickAnswers() {
                   {expanded ? <Minus size={16} /> : <Plus size={16} />}
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="grid gap-3 pt-5 pr-[clamp(16px,2.4vw,24px)] pb-6 pl-[calc(clamp(16px,2.4vw,24px)+2rem+0.75rem)] text-base leading-[1.65] text-text-body [&_p]:m-0">
+              <AccordionContent className="grid gap-3 pt-5 pr-[clamp(16px,2.4vw,24px)] pb-6 pl-[calc(clamp(16px,2.4vw,24px)+2rem+0.75rem)] text-base leading-[1.65] text-text-body max-[620px]:pl-[clamp(16px,2.4vw,24px)] [&_p]:m-0">
                 <p className="font-display text-lead leading-[1.35] font-semibold tracking-[-0.015em] text-foreground">
                   {lead}
                 </p>

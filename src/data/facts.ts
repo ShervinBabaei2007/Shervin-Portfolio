@@ -3,7 +3,7 @@
  * Each one must stay checkable against a repo, a commit history, or a transcript.
  */
 export const facts = {
-  gpa: '88%',
+  gpa: '91%',
   hackathon: { name: 'Hack the Break 2026', placement: 'Top 6 of 36', teams: 36 },
   /** Network Growth Assistant, my solo project: `vitest run` and the pgTAP plans in supabase/tests (2026-12-04). */
   tests: { unit: 1564, database: 305 },

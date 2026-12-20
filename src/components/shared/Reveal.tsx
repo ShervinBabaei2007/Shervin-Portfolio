@@ -17,7 +17,7 @@ function Reveal({ children, delay = 0 }: { children: ReactElement; delay?: numbe
   useEffect(() => {
     const element = ref.current
     if (!element || typeof IntersectionObserver === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 959px)').matches) return
     if (element.getBoundingClientRect().top < window.innerHeight) return // already on screen
 
     element.dataset.reveal = 'pending' // hidden by tailwind.css until it arrives; print always shows it

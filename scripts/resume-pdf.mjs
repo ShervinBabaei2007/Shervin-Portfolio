@@ -58,12 +58,13 @@ try {
     }, title)
     const target = resolve(root, 'public', variant.filename)
     await page.pdf({ path: target, format: 'Letter', printBackground: false, preferCSSPageSize: true, tagged: true })
-    setPdfInfo(target, {
+    const info = {
       title,
       author: resume.name,
       subject: 'Software Development Resume',
       keywords: `${variant.label}, Software Development, ${variant.skills[0][1]}`,
-    })
+    }
+    setPdfInfo(target, info)
     // Also update the built copy, so a deploy of the current dist/ serves the new PDFs.
     const distTarget = resolve(root, 'dist', variant.filename)
     if (existsSync(resolve(root, 'dist'))) copyFileSync(target, distTarget)

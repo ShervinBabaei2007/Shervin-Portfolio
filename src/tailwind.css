@@ -63,18 +63,19 @@
 
 @media (max-width: 959px) {
   :root {
-    --tab-bar-height: calc(64px + env(safe-area-inset-bottom));
+    /* The floating tab bar sits 10px above the safe area and is 64px tall, with room to clear it. */
+    --tab-bar-height: calc(92px + env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 620px) {
   :root {
-    --space-section: 3.125rem;
-    --space-page: 3rem;
-    --space-heading: 1.5rem;
-    --space-block: 2rem;
-    --space-card: 1.25rem;
-    --pad-card: 1.25rem;
+    --space-section: 4rem;
+    --space-page: 3.75rem;
+    --space-heading: 1.75rem;
+    --space-block: 2.25rem;
+    --space-card: 1.5rem;
+    --pad-card: 1.375rem;
   }
 }
 
@@ -98,6 +99,7 @@
     min-width: 320px;
     font-size: var(--type-body);
     line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
   }
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--color-focus-ring);
@@ -218,6 +220,14 @@
   --color-code-foreground: var(--color-code-text);
 }
 
+/* Hide the scrollbar on horizontally scrolling phone rows while keeping them keyboard and swipe scrollable. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Extends the clickable area to the 44px touch target without changing layout. */
 @utility hit-area {
   position: relative;
@@ -305,9 +315,11 @@
 }
 
 /* Chrome does not count invisible text as the largest contentful paint, so on a phone the fade-in pushed LCP back
-   until after the app's JavaScript had loaded (the deferred loader in prerender.mjs starts on the first LCP entry). */
-@media print, (max-width: 620px) {
-  .rise {
+   until after the app's JavaScript had loaded (the deferred loader in prerender.mjs starts on the first LCP entry).
+   Mobile layouts also show the page and hero straight away, with no entrance motion. */
+@media print, (max-width: 959px) {
+  .rise,
+  .animate-page-in {
     animation: none;
   }
 }
@@ -464,7 +476,17 @@
 }
 
 .site-tab-bar {
-  background: var(--color-canvas);
+  background: color-mix(in srgb, var(--color-canvas) 96%, transparent);
+  box-shadow:
+    0 18px 40px -18px rgb(27 26 24 / 0.35),
+    0 0 0 1px color-mix(in srgb, var(--color-foreground) 6%, transparent) inset;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-tab-bar {
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
 }
 
 /* The footer is an ink panel with a faint warm glow behind its heading, so the black band has some depth. */

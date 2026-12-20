@@ -1,6 +1,7 @@
 import { Download } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { resume, resumeVariants, type ResumeLink, type ResumeVariantId } from '../data/resume'
 
@@ -34,8 +35,8 @@ const body = 'text-control leading-[1.5] print:text-[10.5pt] print:leading-[1.1]
 const small = 'text-meta leading-[1.5] print:text-[10pt] print:leading-[1.1]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
 const rowDate = `${small} whitespace-nowrap`
-const emailLink = resume.links.find((item) => item.href.startsWith('mailto:'))
-const profileLinks = resume.links.filter((item) => !item.href.startsWith('mailto:'))
+const contactLinks = resume.links.filter((item) => item.href.startsWith('mailto:') || item.href.startsWith('tel:'))
+const profileLinks = resume.links.filter((item) => item.href.startsWith('http'))
 
 /** A row of small links on a project or experience entry: "Code | Case study". */
 function LinkList({ links }: { links: ResumeLink[] }) {
@@ -127,7 +128,7 @@ function ResumePage() {
             All three are one page. Full-Stack Developer is the default.
           </p>
         </div>
-        <div className="mt-3 grid gap-3 min-[720px]:grid-cols-3">
+        <div className="mt-3 grid gap-2.5 min-[720px]:grid-cols-3 min-[720px]:gap-3">
           {resumeVariants.map((variant) => {
             const selected = variant.id === active.id
             return (
@@ -135,7 +136,7 @@ function ResumePage() {
                 key={variant.id}
                 data-resume-option={variant.id}
                 className={cn(
-                  'group flex flex-col justify-between gap-3 rounded-lg border p-3.5 shadow-[0_0_0_0_transparent] transition-[translate,scale,border-color,box-shadow,background-color] hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99]',
+                  'group flex flex-col justify-between gap-3 rounded-lg border p-3.5 shadow-[0_0_0_0_transparent] transition-[translate,scale,border-color,box-shadow,background-color] hover:border-primary/60 hover:bg-surface-hover/40 hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.99] max-[620px]:flex-row max-[620px]:items-center max-[620px]:gap-2 max-[620px]:rounded-xl max-[620px]:p-2.5 max-[620px]:pl-3.5',
                   selected ? 'border-foreground bg-surface-hover' : 'border-foreground/15 bg-surface',
                 )}
               >
@@ -144,25 +145,27 @@ function ResumePage() {
                   data-cursor-snap
                   onClick={() => chooseVariant(variant.id)}
                   aria-pressed={selected}
-                  className="min-h-11 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary active:text-primary"
+                  className="min-h-11 min-w-0 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary active:text-primary max-[620px]:flex-1"
                 >
                   <span className="flex flex-wrap items-center gap-2 font-display text-body leading-tight font-semibold tracking-[-0.02em]">
                     {variant.label}
                     {selected && (
-                      <span className="rounded-full bg-primary-fill px-2 py-0.5 font-mono text-label leading-none font-medium text-primary-foreground">
+                      <Badge className="bg-primary-fill px-2 py-0.5 font-mono text-label leading-none font-medium text-primary-foreground">
                         Selected
-                      </span>
+                      </Badge>
                     )}
                   </span>
-                  <span className="mt-1 block text-label leading-snug text-muted-foreground">{variant.note}</span>
+                  <span className="mt-1 block text-label leading-snug text-muted-foreground max-[620px]:hidden">
+                    {variant.note}
+                  </span>
                 </button>
                 <a
                   href={variant.href}
                   download={variant.filename}
                   aria-label={`Download ${variant.label} PDF`}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98]"
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98] max-[620px]:size-11 max-[620px]:flex-none max-[620px]:justify-center max-[620px]:px-0"
                 >
-                  Download <Download size={14} aria-hidden="true" />
+                  <span className="max-[620px]:sr-only">Download</span> <Download size={14} aria-hidden="true" />
                 </a>
               </div>
             )
@@ -186,13 +189,20 @@ function ResumePage() {
             <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">
               {resume.location} | Open to relocation across Canada
             </p>
-            {emailLink && (
-              <p className="mt-1 text-[13.5px] print:mt-[2pt] print:text-[9.5pt]">
-                <a className={headerLink} href={emailLink.href}>
-                  {emailLink.label}
-                </a>
-              </p>
-            )}
+            <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] print:mt-[2pt] print:gap-x-[7pt] print:text-[9.5pt]">
+              {contactLinks.map((item, index) => (
+                <Fragment key={item.href}>
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-[var(--resume-dot)]">
+                      |
+                    </span>
+                  )}
+                  <a className={headerLink} href={item.href}>
+                    {item.label}
+                  </a>
+                </Fragment>
+              ))}
+            </p>
             <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] print:mt-[1pt] print:gap-x-[7pt] print:text-[9.5pt]">
               {profileLinks.map((item, index) => (
                 <Fragment key={item.href}>
@@ -216,22 +226,18 @@ function ResumePage() {
             <p className={body}>{active.summary}</p>
           </section>
 
-          {/* Graduating in May 2027: education first says new grad before the experience and projects show the work. */}
+          {/* Graduating in May 2027: education first says new grad before the experience and projects show the work.
+              Each line is one text run, so PDF parsers keep the program, average and award before Experience. */}
           <section className={section} aria-labelledby="resume-education">
             <h2 id="resume-education" className={sectionHeading}>
               Education
             </h2>
-            <div className={rowSplit}>
-              <strong className="text-body font-bold print:text-[12pt]">{resume.education.school}</strong>
-              <span className={rowDate}>{resume.education.date}</span>
-            </div>
-            <div className={cn(rowSplit, 'mt-0.5 print:mt-[1pt]')}>
-              <span className={body}>{resume.education.program}</span>
-              <span className={rowDate}>{resume.education.gpa}</span>
-            </div>
-            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
-              <b className="font-bold">Award:</b> {resume.education.award}
+            <p className="text-body leading-[1.5] font-bold print:text-[12pt] print:leading-[1.1]">
+              {resume.education.school}
             </p>
+            <p className={cn(body, 'mt-0.5 print:mt-[1pt]')}>{resume.education.programLine}</p>
+            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>{resume.education.gpaLine}</p>
+            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>{resume.education.award}</p>
           </section>
 
           <section className={section} aria-labelledby="resume-experience">
@@ -288,19 +294,6 @@ function ResumePage() {
                 <Bullets bullets={project.bullets} />
               </div>
             ))}
-          </section>
-
-          <section className={section} aria-labelledby="resume-open-source">
-            <h2 id="resume-open-source" className={sectionHeading}>
-              Open Source
-            </h2>
-            <p className={body}>
-              <strong className="font-bold">{resume.openSource.name}</strong> |{' '}
-              <a className={link} href={resume.openSource.link.href} target="_blank" rel="noreferrer">
-                {resume.openSource.link.label}
-              </a>
-              : {resume.openSource.text}
-            </p>
           </section>
 
           <section className={section} aria-labelledby="resume-skills">

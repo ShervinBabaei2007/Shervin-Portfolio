@@ -37,7 +37,7 @@ const factDt = 'font-mono text-label text-muted-foreground'
 const factDd = 'mt-2 mb-0 font-prose text-control leading-normal text-foreground'
 // The one primary header action.
 const inkPill =
-  'inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]'
+  'inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98] max-[620px]:h-12 max-[620px]:w-full'
 // Secondary header actions: underlined text, tall enough to tap.
 const secondaryLink =
   'inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
@@ -600,7 +600,10 @@ function CaseStudyPage() {
             </div>
 
             {/* One filled action, then the plain links. */}
-            <div data-calm className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div
+              data-calm
+              className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 max-[620px]:flex-col max-[620px]:items-stretch max-[620px]:gap-y-3"
+            >
               {primary && (
                 <a
                   href={primary.href}
@@ -611,10 +614,18 @@ function CaseStudyPage() {
                 </a>
               )}
               {secondary.length > 0 && (
-                <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0">
+                <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0 max-[620px]:grid max-[620px]:w-full max-[620px]:grid-cols-2 max-[620px]:gap-2">
                   {secondary.map((item) => (
-                    <li key={item.label} className="flex flex-wrap items-center gap-x-2">
-                      <a href={item.href} target="_blank" rel="noreferrer" className={secondaryLink}>
+                    <li key={item.label} className="flex flex-wrap items-center gap-x-2 max-[620px]:min-w-0">
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={cn(
+                          secondaryLink,
+                          'max-[620px]:w-full max-[620px]:justify-center max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/20 max-[620px]:px-3 max-[620px]:py-2 max-[620px]:text-center max-[620px]:text-label max-[620px]:leading-tight max-[620px]:whitespace-normal max-[620px]:no-underline',
+                        )}
+                      >
                         {item.label} {item.icon}
                       </a>
                     </li>
@@ -736,14 +747,17 @@ function CaseStudyPage() {
             </div>
           }
         >
-          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(56px,7vw,88px)] max-[719px]:gap-0 max-[719px]:border-t max-[719px]:border-foreground/15">
+          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(56px,7vw,88px)] max-[719px]:gap-3">
             {sections.map(({ id, label }) => {
               const expanded = open.includes(id)
               return (
                 <section
                   key={id}
                   id={id}
-                  className="scroll-mt-24 max-[719px]:border-b max-[719px]:border-foreground/15"
+                  className={cn(
+                    'scroll-mt-24 max-[719px]:overflow-hidden max-[719px]:rounded-2xl max-[719px]:border max-[719px]:bg-surface max-[719px]:transition-colors',
+                    expanded ? 'max-[719px]:border-primary/30' : 'max-[719px]:border-foreground/15',
+                  )}
                 >
                   <h2 className="m-0 text-[1.375rem] leading-[1.2] tracking-[-0.03em] min-[720px]:hidden">
                     <button
@@ -751,12 +765,15 @@ function CaseStudyPage() {
                       aria-expanded={expanded}
                       aria-controls={`${id}-body`}
                       onClick={() => toggle(id)}
-                      className="flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent py-3 text-left text-foreground transition-colors active:bg-surface-hover"
+                      className="flex min-h-[68px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent px-4 py-3 text-left text-foreground transition-colors active:bg-surface-hover"
                     >
                       {label}
                       <span
                         aria-hidden="true"
-                        className="grid size-10 flex-none place-items-center rounded-full bg-surface-hover"
+                        className={cn(
+                          'grid size-10 flex-none place-items-center rounded-full transition-colors',
+                          expanded ? 'bg-primary-fill text-primary-foreground' : 'bg-surface-hover',
+                        )}
                       >
                         <Plus
                           size={18}
@@ -765,7 +782,10 @@ function CaseStudyPage() {
                       </span>
                     </button>
                   </h2>
-                  <div id={`${id}-body`} className={cn('max-[719px]:pb-10', !expanded && 'max-[719px]:hidden')}>
+                  <div
+                    id={`${id}-body`}
+                    className={cn('max-[719px]:px-4 max-[719px]:pb-6', !expanded && 'max-[719px]:hidden')}
+                  >
                     {views[id]()}
                   </div>
                 </section>

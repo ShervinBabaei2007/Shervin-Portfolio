@@ -9,7 +9,7 @@ Tailwind CSS. Shipped a VS Code extension and responsive dashboards, and was Dev
 Graduating from BCIT in May 2027.
 EDUCATION
 British Columbia Institute of Technology (BCIT)                                                    Expected May 2027
-Diploma in Full-Stack Web Development                                                                    88% average
+Diploma in Full-Stack Web Development                                                                   91% average
 Award: Hack the Break 2026 hackathon, top 6 of 36 teams
 EXPERIENCE
 Tu-Do | Sponsorship tracker for the Tri-Cities Chamber of Commerce                                      Sep – Dec 2026

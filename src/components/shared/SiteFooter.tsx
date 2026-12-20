@@ -69,7 +69,7 @@ function SiteFooter() {
           >
             <h2
               id="contact-title"
-              className="m-0 text-[clamp(1.35rem,6.6vw,6.75rem)] leading-[1] font-[650] tracking-[-0.045em] text-nowrap min-[900px]:text-[clamp(3.5rem,7.5vw,6.75rem)]"
+              className="m-0 text-[clamp(1.5rem,7vw,6.75rem)] leading-[1.02] font-[650] tracking-[-0.045em] text-balance min-[900px]:text-[clamp(3.5rem,7.5vw,6.75rem)] min-[900px]:leading-[1] min-[900px]:text-nowrap"
             >
               Have an interesting <span className="text-primary">problem?</span>
             </h2>

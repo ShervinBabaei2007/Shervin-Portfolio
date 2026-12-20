@@ -98,9 +98,13 @@ function ProjectsPage() {
       />
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" aria-label="All projects">
         <div className="flex flex-col gap-4 border-y border-foreground/15 py-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex flex-col gap-2.5 min-[720px]:flex-row min-[720px]:flex-wrap min-[720px]:items-center min-[720px]:gap-x-3 min-[720px]:gap-y-2">
             <span className="font-mono text-label text-muted-foreground">Filter</span>
-            <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
+            <div
+              role="group"
+              aria-label="Filter projects"
+              className="-mx-[var(--gutter)] scrollbar-none flex gap-2 overflow-x-auto px-[var(--gutter)] py-1 min-[720px]:mx-0 min-[720px]:flex-wrap min-[720px]:overflow-visible min-[720px]:px-0 min-[720px]:py-0"
+            >
               {filterDefs.map(({ id, label, match }) => {
                 const count = projects.filter(match).length
                 const pressed = filter === id
@@ -111,7 +115,7 @@ function ProjectsPage() {
                     aria-pressed={pressed}
                     onClick={() => setFilter(id)}
                     className={cn(
-                      'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors active:opacity-75',
+                      'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors active:opacity-75',
                       pressed
                         ? 'border-foreground bg-foreground font-medium text-background'
                         : 'border-foreground/25 bg-transparent text-foreground hover:border-foreground',
@@ -134,7 +138,7 @@ function ProjectsPage() {
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
               >
                 <RotateCcw size={14} aria-hidden="true" /> Reset
               </button>

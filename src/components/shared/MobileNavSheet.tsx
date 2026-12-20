@@ -1,8 +1,10 @@
-import { ArrowRight, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Monitor, Moon, Sun, X, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { useUiStore } from '@/stores/ui'
+import { useUiStore, type Preference } from '@/stores/ui'
 
 /** A page link in the menu; `current` becomes its aria-current. */
 export type MobileNavLink = {
@@ -22,9 +24,9 @@ const themes = [
   { value: 'system', label: 'System', Icon: Monitor },
 ] as const
 
-// Each block trails the panel in from the right, a beat after the one above, so the menu glides open.
+// Each block rises into place a beat after the one above it, so the bottom sheet settles gently.
 const glide =
-  'animate-in duration-[1000ms] ease-[cubic-bezier(.32,.72,0,1)] fade-in-0 [animation-fill-mode:both] slide-in-from-right-12'
+  'animate-in duration-500 ease-[cubic-bezier(.32,.72,0,1)] fade-in-0 [animation-fill-mode:both] slide-in-from-bottom-4 motion-reduce:animate-none'
 const groupLabel = 'm-0 font-mono text-label text-muted-foreground'
 
 type MobileNavSheetProps = {
@@ -37,8 +39,9 @@ type MobileNavSheetProps = {
 }
 
 /**
- * The phone menu. The tab bar along the bottom already reaches the main pages, so this holds the rest: the other
- * pages, the theme and the profiles. Loaded on the first tap of the menu button (see SiteHeader).
+ * The phone menu, as a bottom sheet within thumb reach. The tab bar along the bottom already reaches the main
+ * pages, so this holds the rest: the other pages, the theme and the profiles. Loaded on the first tap of the menu
+ * button (see SiteHeader).
  */
 function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: MobileNavSheetProps) {
   const preference = useUiStore((state) => state.preference)
@@ -46,31 +49,44 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
-        className="w-full gap-0 overflow-y-auto border-l-0 bg-canvas sm:max-w-full"
+        side="bottom"
+        showCloseButton={false}
+        className="max-h-[92dvh] w-full gap-0 overflow-y-auto rounded-t-[28px] border-t border-foreground/15 bg-canvas sm:max-w-full"
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           onClosed()
         }}
       >
-        <SheetHeader className="h-[var(--header-height)] shrink-0 flex-row items-center gap-0 border-b border-nav-border px-[var(--gutter)] py-0 pr-16">
+        <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-11 shrink-0 rounded-full bg-foreground/15" />
+        <SheetHeader className="flex-row items-center gap-0 border-b border-nav-border px-[var(--gutter)] py-3">
           <SheetTitle className="font-display text-lead font-bold tracking-[-0.02em]">
             Shervin Babaei<span className="text-[1.7em] leading-[0] text-highlight">.</span>
           </SheetTitle>
           <SheetDescription className="sr-only">More pages, theme and profiles</SheetDescription>
+          <SheetClose asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close menu"
+              className="ml-auto rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </SheetClose>
         </SheetHeader>
 
-        <div className="grid gap-9 px-[var(--gutter)] pt-7 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <div className="grid gap-4 px-[var(--gutter)] pt-4 pb-[max(20px,env(safe-area-inset-bottom))]">
           <nav className="grid gap-2.5" aria-label="Mobile navigation">
             <p className={groupLabel}>More pages</p>
             <ul className="m-0 grid list-none gap-2 p-0">
               {links.map(({ to, label, description, Icon, current }, index) => (
-                <li key={to} style={{ animationDelay: `${380 + index * 90}ms` }} className={glide}>
+                <li key={to} style={{ animationDelay: `${160 + index * 55}ms` }} className={glide}>
                   <SheetClose asChild>
                     <Link
                       to={to}
                       aria-current={current}
-                      className="group grid min-h-[72px] grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg border border-foreground/10 px-3.5 py-3 text-foreground no-underline transition-colors active:bg-surface-hover aria-[current]:border-foreground/25 aria-[current]:bg-surface-hover"
+                      className="group grid min-h-[72px] grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 rounded-2xl border border-foreground/10 bg-surface px-4 py-3 text-foreground no-underline transition-[background-color,border-color,transform] active:scale-[0.99] active:bg-surface-hover aria-[current]:border-foreground/25 aria-[current]:bg-surface-hover"
                     >
                       <span
                         aria-hidden="true"
@@ -95,7 +111,9 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
             </ul>
           </nav>
 
-          <div style={{ animationDelay: `${380 + links.length * 90}ms` }} className={cn('grid gap-2.5', glide)}>
+          <Separator className="bg-foreground/10" />
+
+          <div style={{ animationDelay: `${200 + links.length * 55}ms` }} className={cn('grid gap-2.5', glide)}>
             <p id="mobile-theme-label" className={groupLabel}>
               Theme
             </p>
@@ -105,35 +123,39 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
               className="grid grid-cols-3 gap-1 rounded-full bg-surface-hover p-1"
             >
               {themes.map(({ value, label, Icon }) => (
-                <button
+                <Button
                   key={value}
                   type="button"
+                  variant="ghost"
                   aria-pressed={preference === value}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent bg-transparent text-control text-text-body transition-colors aria-pressed:border-foreground aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
-                  onClick={() => setPreference(value)}
+                  onClick={() => setPreference(value as Preference)}
+                  className="h-11 cursor-pointer gap-2 rounded-full border border-transparent px-2 text-control font-normal text-text-body hover:bg-background/60 hover:text-foreground aria-pressed:border-foreground/20 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground aria-pressed:shadow-sm"
                 >
                   <Icon className="size-4" aria-hidden="true" />
                   {label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
-          <div style={{ animationDelay: `${470 + links.length * 90}ms` }} className={cn('grid gap-2.5', glide)}>
+          <Separator className="bg-foreground/10" />
+
+          <div style={{ animationDelay: `${240 + links.length * 55}ms` }} className={cn('grid gap-2.5', glide)}>
             <p className={groupLabel}>Elsewhere</p>
             <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
               {socials.map(({ label, href, Icon, external, download }) => (
                 <li key={label}>
-                  <a
-                    href={href}
-                    download={download}
-                    className="flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-lg border border-foreground/15 px-2 text-center text-meta leading-tight text-foreground no-underline transition-colors active:bg-surface-hover"
-                    {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-auto min-h-[68px] w-full flex-col gap-1.5 rounded-2xl border-foreground/15 bg-surface px-2 py-2.5 text-meta leading-tight font-normal text-foreground shadow-none hover:bg-surface-hover"
                   >
-                    <Icon className="size-5" aria-hidden="true" />
-                    {label}
-                    {external && <span className="sr-only"> (opens in a new tab)</span>}
-                  </a>
+                    <a href={href} download={download} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                      <Icon className="size-5" aria-hidden="true" />
+                      {label}
+                      {external && <span className="sr-only"> (opens in a new tab)</span>}
+                    </a>
+                  </Button>
                 </li>
               ))}
             </ul>
