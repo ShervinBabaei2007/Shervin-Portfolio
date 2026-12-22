@@ -11,16 +11,16 @@ Source of truth: the current repository source and local prerender. The live sit
 
 This is the highest-impact issue on the site, but it is a deployment problem, not a copy edit. Several live pages show old facts that contradict the current source. Recruiters may see the old version.
 
-| Route | What the live site shows | What the current source shows |
-| --- | --- | --- |
-| `/` | Older hero line (“Full-stack developer who goes down the stack”), four selected projects (SignalDesk, Network Growth Assistant, SkillMatch, GitScribe), “All 7 writeups”, 13 projects, older stats | Hero “Full-stack developer in Vancouver.”, featured Traceback, then Tu-Do and SignalDesk, “All 11 writeups”, “All 15 projects” |
-| `/projects` | Title “Everything I’ve built”, 14 projects, no Traceback | Title “Projects”, “Fifteen projects…”, 15 cards including Traceback |
-| `/writeups` | 8 writeups, 7 projects, reading-minutes stat | 11 writeups, 8 projects, no minutes stat; 3 newer writeups exist at direct URLs but are missing from the index |
-| `/about` | Older layout (“I keep following the request…”, Story / Tools / Quick answers) | Current layout: achievements, How I think, Selected contributions, Technical toolkit, 8 Quick answers |
-| `/resume` | Older résumé: SkillMatch “Apr 2025 – May 2025”, “1,500+ automated unit and E2E tests”, “GPA: 88%”, no variants | Three variants; SkillMatch “Apr – May 2026”, 1,564 unit tests plus 305 database tests, “88% average” |
-| Footer | Varies by cached page: “Open to full-time developer roles in Vancouver or Toronto” and “Available May 2027” | `availabilityLine()` says “Based in Vancouver. Seeking full-time developer roles. Open to relocation across Canada.” |
-| `/work/gitscribe` | “At a glance” leaves Key decision blank | Key decision is present in source |
-| Writeups index | Does not list `engineering-with-ai-beyond-code-generation`, `tu-do-hidden-required-fields` or `tu-do-client-testing-fixes` | All 11 are included |
+| Route             | What the live site shows                                                                                                                                                                           | What the current source shows                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `/`               | Older hero line (“Full-stack developer who goes down the stack”), four selected projects (SignalDesk, Network Growth Assistant, SkillMatch, GitScribe), “All 7 writeups”, 13 projects, older stats | Hero “Full-stack developer in Vancouver.”, featured Traceback, then Tu-Do and SignalDesk, “All 11 writeups”, “All 15 projects” |
+| `/projects`       | Title “Everything I’ve built”, 14 projects, no Traceback                                                                                                                                           | Title “Projects”, “Fifteen projects…”, 15 cards including Traceback                                                            |
+| `/writeups`       | 8 writeups, 7 projects, reading-minutes stat                                                                                                                                                       | 11 writeups, 8 projects, no minutes stat; 3 newer writeups exist at direct URLs but are missing from the index                 |
+| `/about`          | Older layout (“I keep following the request…”, Story / Tools / Quick answers)                                                                                                                      | Current layout: achievements, How I think, Selected contributions, Technical toolkit, 8 Quick answers                          |
+| `/resume`         | Older résumé: SkillMatch “Apr 2025 – May 2025”, “1,500+ automated unit and E2E tests”, “GPA: 88%”, no variants                                                                                     | Three variants; SkillMatch “Apr – May 2026”, 1,564 unit tests plus 305 database tests, “88% average”                           |
+| Footer            | Varies by cached page: “Open to full-time developer roles in Vancouver or Toronto” and “Available May 2027”                                                                                        | `availabilityLine()` says “Based in Vancouver. Seeking full-time developer roles. Open to relocation across Canada.”           |
+| `/work/gitscribe` | “At a glance” leaves Key decision blank                                                                                                                                                            | Key decision is present in source                                                                                              |
+| Writeups index    | Does not list `engineering-with-ai-beyond-code-generation`, `tu-do-hidden-required-fields` or `tu-do-client-testing-fixes`                                                                         | All 11 are included                                                                                                            |
 
 **Action:** rebuild from the current source and redeploy. Then recheck those pages, and the three direct writeup URLs, on the live domain. No rewrite makes a stale deploy correct.
 
@@ -37,29 +37,31 @@ This is the highest-impact issue on the site, but it is a deployment problem, no
 **Original excerpt (`WorkCard.tsx`):**
 
 ```tsx
-      {!brief &&
-        !meta &&
-        (project.signal ? (
-          <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
-            <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
-          </p>
-        ) : (
-          <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
-        ))}
+{
+  !brief &&
+    !meta &&
+    (project.signal ? (
+      <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
+        <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
+      </p>
+    ) : (
+      <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
+    ))
+}
 ```
 
 **Paste-ready replacement:**
 
 ```tsx
-      {project.signal ? (
-        (!brief || project.cardPart) && (
-          <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
-            <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
-          </p>
-        )
-      ) : (
-        !brief && <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
-      )}
+{
+  project.signal
+    ? (!brief || project.cardPart) && (
+        <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
+          <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
+        </p>
+      )
+    : !brief && <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
+}
 ```
 
 The existing copy in `src/data/projects.ts` is already ready to show:
@@ -564,31 +566,31 @@ All 11 live at `/writeups/<slug>` and use `src/data/notes.ts` for copy and `src/
 
 ### The other eight writeups — Keep
 
-| Route | Why keep it |
-| --- | --- |
-| `/writeups/tu-do-hidden-required-fields` | Best example of symptom-first writing: staff hit invisible validation errors, the tests protected the bug, then the fix and follow-up. |
-| `/writeups/tu-do-client-testing-fixes` | Concrete client feedback → grouped fixes → verification. The seven items and PR #61 are easy to follow. |
-| `/writeups/tu-do-theme-switching-at-random` | Starts with the “ghost” symptom, narrows to two storage keys, then shows the migration and tests. |
-| `/writeups/when-two-outlets-give-different-numbers` | The agreement/disagreement examples and the 5% rule make an abstract comparison concrete, and the limits are clear. |
-| `/writeups/stopping-an-ai-from-inventing-facts` | Starts with a real embarrassing failure mode, then rules, code and limits. |
-| `/writeups/fetching-links-you-dont-trust` | Explains SSRF and DNS rebinding in plain language, then the four checks and tests. |
-| `/writeups/one-blocking-call-froze-my-bot` | Symptom first, root cause, one-line fix, why not aiohttp, and what is still wrong. |
-| `/writeups/sliding-window-rate-limiting` | Starts from a misconception about `slidingWindow`, then shows the Lua estimate and the trade-off. |
+| Route                                               | Why keep it                                                                                                                            |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `/writeups/tu-do-hidden-required-fields`            | Best example of symptom-first writing: staff hit invisible validation errors, the tests protected the bug, then the fix and follow-up. |
+| `/writeups/tu-do-client-testing-fixes`              | Concrete client feedback → grouped fixes → verification. The seven items and PR #61 are easy to follow.                                |
+| `/writeups/tu-do-theme-switching-at-random`         | Starts with the “ghost” symptom, narrows to two storage keys, then shows the migration and tests.                                      |
+| `/writeups/when-two-outlets-give-different-numbers` | The agreement/disagreement examples and the 5% rule make an abstract comparison concrete, and the limits are clear.                    |
+| `/writeups/stopping-an-ai-from-inventing-facts`     | Starts with a real embarrassing failure mode, then rules, code and limits.                                                             |
+| `/writeups/fetching-links-you-dont-trust`           | Explains SSRF and DNS rebinding in plain language, then the four checks and tests.                                                     |
+| `/writeups/one-blocking-call-froze-my-bot`          | Symptom first, root cause, one-line fix, why not aiohttp, and what is still wrong.                                                     |
+| `/writeups/sliding-window-rate-limiting`            | Starts from a misconception about `slidingWindow`, then shows the Lua estimate and the trade-off.                                      |
 
 ---
 
 ## Shared UI, navigation and form copy (reviewed once)
 
-| Element | Source | Decision | Note |
-| --- | --- | --- | --- |
-| Desktop nav: Work, About, Engineering (Writing, AI Workflow, Lab, How it's built), Contact | `src/components/shared/SiteHeader.tsx` | Keep | Labels are recruiter-friendly. Only optional nits: “AI Workflow” in the menu vs “AI workflow” in the footer, and “Work” in nav vs “Projects” as the page H1. Pick one casing if you touch the header; keep “Work” otherwise. |
-| Mobile tabs and menu: Home, Work, AI, Writing, About; Contact, Lab, Resume, How it's built; GitHub, LinkedIn, Resume PDF | `SiteHeader.tsx` | Keep | Short tab labels work; menu descriptions (“Try the rate limiter in your browser”, “The stack and tests behind this site”) are direct. |
-| Footer CTA and availability | `src/components/shared/SiteFooter.tsx` | Light edit | The CTA “Have an interesting problem?” and “Send a message →” are good. Fix the ambiguous availability line below. |
-| Project cards and buttons | `WorkCard.tsx`, case study components | Light edit | Apply edit #1 so “My part” is always visible. CTA labels are consistent: “Case study”, “Try the live demo”/“Live app”, “Code”/“Team repo”. Keep. |
-| Search / command palette | `CommandPaletteDialog.tsx` | Keep, one question | Placeholder “Search projects, writing, skills, pages…” and empty state are good. Check whether About and How it's built are intentionally missing from the Pages list. |
-| Screenshot captions and alt text | `src/data/projects.ts` | Keep | Captions are specific (“Staff check a suggested task against its source sentence”, “The same error on Linux and Windows produces one fingerprint”). Alt text describes the actual screen. One exception is the SignalDesk “safe-fetch” wording in the evidence line (fixed above), not a caption. |
-| Contact form copy and labels | `ContactForm.tsx` | Light edit | Field labels and topic choices are clear; simplify the required note as shown under Contact. Keep the privacy line and reply time. |
-| 404 and footer legal row | `NotFoundPage.tsx`, `SiteFooter.tsx` | Keep | No change. |
+| Element                                                                                                                  | Source                                 | Decision           | Note                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop nav: Work, About, Engineering (Writing, AI Workflow, Lab, How it's built), Contact                               | `src/components/shared/SiteHeader.tsx` | Keep               | Labels are recruiter-friendly. Only optional nits: “AI Workflow” in the menu vs “AI workflow” in the footer, and “Work” in nav vs “Projects” as the page H1. Pick one casing if you touch the header; keep “Work” otherwise.                                                                      |
+| Mobile tabs and menu: Home, Work, AI, Writing, About; Contact, Lab, Resume, How it's built; GitHub, LinkedIn, Resume PDF | `SiteHeader.tsx`                       | Keep               | Short tab labels work; menu descriptions (“Try the rate limiter in your browser”, “The stack and tests behind this site”) are direct.                                                                                                                                                             |
+| Footer CTA and availability                                                                                              | `src/components/shared/SiteFooter.tsx` | Light edit         | The CTA “Have an interesting problem?” and “Send a message →” are good. Fix the ambiguous availability line below.                                                                                                                                                                                |
+| Project cards and buttons                                                                                                | `WorkCard.tsx`, case study components  | Light edit         | Apply edit #1 so “My part” is always visible. CTA labels are consistent: “Case study”, “Try the live demo”/“Live app”, “Code”/“Team repo”. Keep.                                                                                                                                                  |
+| Search / command palette                                                                                                 | `CommandPaletteDialog.tsx`             | Keep, one question | Placeholder “Search projects, writing, skills, pages…” and empty state are good. Check whether About and How it's built are intentionally missing from the Pages list.                                                                                                                            |
+| Screenshot captions and alt text                                                                                         | `src/data/projects.ts`                 | Keep               | Captions are specific (“Staff check a suggested task against its source sentence”, “The same error on Linux and Windows produces one fingerprint”). Alt text describes the actual screen. One exception is the SignalDesk “safe-fetch” wording in the evidence line (fixed above), not a caption. |
+| Contact form copy and labels                                                                                             | `ContactForm.tsx`                      | Light edit         | Field labels and topic choices are clear; simplify the required note as shown under Contact. Keep the privacy line and reply time.                                                                                                                                                                |
+| 404 and footer legal row                                                                                                 | `NotFoundPage.tsx`, `SiteFooter.tsx`   | Keep               | No change.                                                                                                                                                                                                                                                                                        |
 
 **Footer availability edit.** In `src/components/shared/SiteFooter.tsx`:
 
@@ -604,54 +606,54 @@ Source of routes: `src/routes.ts`, `src/seo.ts` (`staticRoutes`), `src/data/proj
 
 ### Static pages
 
-| Route | Source | Status | Rendered check | Short reason |
-| --- | --- | --- | --- | --- |
-| `/` | `src/pages/HomePage.tsx` + home components | Light edit | Live read; live differs from source | Hero/About preview need concrete details; two cards hide “My part”; fix section numbering. |
-| `/about` | `src/pages/AboutPage.tsx`, `QuickAnswers.tsx` | Rewrite | Live read; live differs from source | Generic opening and principles before proof; rest is strong. |
-| `/contact` | `src/pages/ContactPage.tsx`, `ContactForm.tsx` | Light edit | Live read; close to source | Fix PDF label mismatch and redundant required-field sentence. |
-| `/resume` | `src/data/resume.ts`, `src/pages/ResumePage.tsx` | Light edit | Live read; live is older and differs | Fix Tu-Do title, open-source fragment and variant note; redeploy the three PDFs. |
-| `/how-its-built` | `src/pages/BuiltPage.tsx` | Keep | Live read; matches source closely | Specific, measured and honest; only re-measure after changes. |
-| `/projects` | `src/pages/ProjectsPage.tsx`, `WorkCard.tsx` | Light edit | Live read; live differs from source | Lead gets concrete; show “My part” on every card. |
-| `/ai-workflow` | `src/pages/AIWorkflow.tsx` + components | Rewrite | Live read; matches source closely | Lead with a real failure, move framework later, fix 42/55 test count. |
-| `/writeups` | `src/pages/WriteupsIndexPage.tsx`, `notes.ts` | Light edit | Live read; live differs from source | Lead should match symptom-first articles; one summary preview is too short. |
-| `/lab` | `src/pages/LabPage.tsx`, `RateLimiterDemo.tsx` | Light edit | Live read; close to source | Hero states a habit claim instead of the experiment. |
-| `/404` (`*`) | `src/pages/NotFoundPage.tsx` | Keep | Live returns HTTP 404; body checked in local prerender only | Direct and useful; not in sitemap. |
+| Route            | Source                                           | Status     | Rendered check                                              | Short reason                                                                               |
+| ---------------- | ------------------------------------------------ | ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/`              | `src/pages/HomePage.tsx` + home components       | Light edit | Live read; live differs from source                         | Hero/About preview need concrete details; two cards hide “My part”; fix section numbering. |
+| `/about`         | `src/pages/AboutPage.tsx`, `QuickAnswers.tsx`    | Rewrite    | Live read; live differs from source                         | Generic opening and principles before proof; rest is strong.                               |
+| `/contact`       | `src/pages/ContactPage.tsx`, `ContactForm.tsx`   | Light edit | Live read; close to source                                  | Fix PDF label mismatch and redundant required-field sentence.                              |
+| `/resume`        | `src/data/resume.ts`, `src/pages/ResumePage.tsx` | Light edit | Live read; live is older and differs                        | Fix Tu-Do title, open-source fragment and variant note; redeploy the three PDFs.           |
+| `/how-its-built` | `src/pages/BuiltPage.tsx`                        | Keep       | Live read; matches source closely                           | Specific, measured and honest; only re-measure after changes.                              |
+| `/projects`      | `src/pages/ProjectsPage.tsx`, `WorkCard.tsx`     | Light edit | Live read; live differs from source                         | Lead gets concrete; show “My part” on every card.                                          |
+| `/ai-workflow`   | `src/pages/AIWorkflow.tsx` + components          | Rewrite    | Live read; matches source closely                           | Lead with a real failure, move framework later, fix 42/55 test count.                      |
+| `/writeups`      | `src/pages/WriteupsIndexPage.tsx`, `notes.ts`    | Light edit | Live read; live differs from source                         | Lead should match symptom-first articles; one summary preview is too short.                |
+| `/lab`           | `src/pages/LabPage.tsx`, `RateLimiterDemo.tsx`   | Light edit | Live read; close to source                                  | Hero states a habit claim instead of the experiment.                                       |
+| `/404` (`*`)     | `src/pages/NotFoundPage.tsx`                     | Keep       | Live returns HTTP 404; body checked in local prerender only | Direct and useful; not in sitemap.                                                         |
 
 ### Project case studies
 
-| Route | Source | Status | Rendered check | Short reason |
-| --- | --- | --- | --- | --- |
-| `/work/traceback` | `src/data/projects.ts` | Light edit | Live read; source checked | Reconcile 9 vs 10 ExceptionGroup count; keep the rest. |
-| `/work/tu-do` | `src/data/projects.ts` | Light edit | Live read; source newer | Fix role title and “four of us” line; example and limits are strong. |
-| `/work/signaldesk` | `src/data/projects.ts` | Light edit | Live read; source newer | Evidence names `safe-fetch`; code is `netguard.py`. |
-| `/work/skillmatch` | `src/data/projects.ts` | Light edit | Live read; source newer | “Key decision” mixes two ideas; outcome must state fork vs team app. |
-| `/work/network-growth-assistant` | `src/data/projects.ts` | Keep | Live read; source checked | Clear security story, ownership, tests and limits. |
-| `/work/gitscribe` | `src/data/projects.ts` | Light edit | Live read; source newer | Replace vague “kept merging cleanly” claim; verify role title. |
-| `/work/thinkboard` | `src/data/projects.ts` | Light edit | Live read; source newer | Add Problem row; remove duplicate `why`. |
-| `/work/linklocker` | `src/data/projects.ts` | Light edit | Live read; source newer | “I built the app” overstates; make the two-person split specific. |
-| `/work/discord-ai-bridge` | `src/data/projects.ts` | Keep | Live read; source checked | Symptom-first, clear trade-off and remaining bugs. |
-| `/work/jicnic` | `src/data/projects.ts` | Keep | Live read; source checked | Short and concrete. |
-| `/work/ollama-rag` | `src/data/projects.ts` | Light edit | Live read; source checked | Define RAG at first mention, remove second definition. |
-| `/work/tic-tac-toe-minimax` | `src/data/projects.ts` | Keep | Live read; source checked | Measured result and honest limits. |
-| `/work/warriors-path` | `src/data/projects.ts` | Light edit | Live read; source checked | Duplicate `why` and duplicate save-bug explanation. |
-| `/work/job-application-tracker` | `src/data/projects.ts` | Light edit | Live read; source checked | “Nothing to install” is inaccurate; Python is required. |
-| `/work/jinterest` | `src/data/projects.ts` | Keep | Live read; source checked | Memorable “Mood Jorts” detail and clear trade-off. |
+| Route                            | Source                 | Status     | Rendered check            | Short reason                                                         |
+| -------------------------------- | ---------------------- | ---------- | ------------------------- | -------------------------------------------------------------------- |
+| `/work/traceback`                | `src/data/projects.ts` | Light edit | Live read; source checked | Reconcile 9 vs 10 ExceptionGroup count; keep the rest.               |
+| `/work/tu-do`                    | `src/data/projects.ts` | Light edit | Live read; source newer   | Fix role title and “four of us” line; example and limits are strong. |
+| `/work/signaldesk`               | `src/data/projects.ts` | Light edit | Live read; source newer   | Evidence names `safe-fetch`; code is `netguard.py`.                  |
+| `/work/skillmatch`               | `src/data/projects.ts` | Light edit | Live read; source newer   | “Key decision” mixes two ideas; outcome must state fork vs team app. |
+| `/work/network-growth-assistant` | `src/data/projects.ts` | Keep       | Live read; source checked | Clear security story, ownership, tests and limits.                   |
+| `/work/gitscribe`                | `src/data/projects.ts` | Light edit | Live read; source newer   | Replace vague “kept merging cleanly” claim; verify role title.       |
+| `/work/thinkboard`               | `src/data/projects.ts` | Light edit | Live read; source newer   | Add Problem row; remove duplicate `why`.                             |
+| `/work/linklocker`               | `src/data/projects.ts` | Light edit | Live read; source newer   | “I built the app” overstates; make the two-person split specific.    |
+| `/work/discord-ai-bridge`        | `src/data/projects.ts` | Keep       | Live read; source checked | Symptom-first, clear trade-off and remaining bugs.                   |
+| `/work/jicnic`                   | `src/data/projects.ts` | Keep       | Live read; source checked | Short and concrete.                                                  |
+| `/work/ollama-rag`               | `src/data/projects.ts` | Light edit | Live read; source checked | Define RAG at first mention, remove second definition.               |
+| `/work/tic-tac-toe-minimax`      | `src/data/projects.ts` | Keep       | Live read; source checked | Measured result and honest limits.                                   |
+| `/work/warriors-path`            | `src/data/projects.ts` | Light edit | Live read; source checked | Duplicate `why` and duplicate save-bug explanation.                  |
+| `/work/job-application-tracker`  | `src/data/projects.ts` | Light edit | Live read; source checked | “Nothing to install” is inaccurate; Python is required.              |
+| `/work/jinterest`                | `src/data/projects.ts` | Keep       | Live read; source checked | Memorable “Mood Jorts” detail and clear trade-off.                   |
 
 ### Writing / engineering articles
 
-| Route | Source | Status | Rendered check | Short reason |
-| --- | --- | --- | --- | --- |
+| Route                                                  | Source              | Status                       | Rendered check                              | Short reason                                                                |
+| ------------------------------------------------------ | ------------------- | ---------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
 | `/writeups/engineering-with-ai-beyond-code-generation` | `src/data/notes.ts` | Rewrite (opening/order only) | Live read directly; missing from live index | Starts with product description and slogan; move agent-loop incident first. |
-| `/writeups/sliding-window-rate-limiting` | `src/data/notes.ts` | Keep | Live read | Strong misconception → Lua → trade-off structure. |
-| `/writeups/one-blocking-call-froze-my-bot` | `src/data/notes.ts` | Keep | Live read | Symptom first; one-line fix and limits. |
-| `/writeups/fetching-links-you-dont-trust` | `src/data/notes.ts` | Keep | Live read | Plain-language SSRF explanation and tests. |
-| `/writeups/stopping-an-ai-from-inventing-facts` | `src/data/notes.ts` | Keep | Live read | Clear risk, rules, code and limits. |
-| `/writeups/sign-in-behind-a-proxy` | `src/data/notes.ts` | Light edit | Live read | Fix first-sentence card preview only. |
-| `/writeups/when-two-outlets-give-different-numbers` | `src/data/notes.ts` | Keep | Live read | Good illustrative examples and limits. |
-| `/writeups/tu-do-theme-switching-at-random` | `src/data/notes.ts` | Keep | Live read | Ghost symptom → two keys → migration and tests. |
-| `/writeups/tu-do-hidden-required-fields` | `src/data/notes.ts` | Keep | Live read directly; missing from live index | Strongest symptom-first article; tests protected the bug. |
-| `/writeups/tu-do-client-testing-fixes` | `src/data/notes.ts` | Keep | Live read directly; missing from live index | Concrete seven-item fix and PR #61. |
-| `/writeups/skillmatch-attend-race-condition` | `src/data/notes.ts` | Light edit | Live read | Surface fix status before proposed code; rename heading. |
+| `/writeups/sliding-window-rate-limiting`               | `src/data/notes.ts` | Keep                         | Live read                                   | Strong misconception → Lua → trade-off structure.                           |
+| `/writeups/one-blocking-call-froze-my-bot`             | `src/data/notes.ts` | Keep                         | Live read                                   | Symptom first; one-line fix and limits.                                     |
+| `/writeups/fetching-links-you-dont-trust`              | `src/data/notes.ts` | Keep                         | Live read                                   | Plain-language SSRF explanation and tests.                                  |
+| `/writeups/stopping-an-ai-from-inventing-facts`        | `src/data/notes.ts` | Keep                         | Live read                                   | Clear risk, rules, code and limits.                                         |
+| `/writeups/sign-in-behind-a-proxy`                     | `src/data/notes.ts` | Light edit                   | Live read                                   | Fix first-sentence card preview only.                                       |
+| `/writeups/when-two-outlets-give-different-numbers`    | `src/data/notes.ts` | Keep                         | Live read                                   | Good illustrative examples and limits.                                      |
+| `/writeups/tu-do-theme-switching-at-random`            | `src/data/notes.ts` | Keep                         | Live read                                   | Ghost symptom → two keys → migration and tests.                             |
+| `/writeups/tu-do-hidden-required-fields`               | `src/data/notes.ts` | Keep                         | Live read directly; missing from live index | Strongest symptom-first article; tests protected the bug.                   |
+| `/writeups/tu-do-client-testing-fixes`                 | `src/data/notes.ts` | Keep                         | Live read directly; missing from live index | Concrete seven-item fix and PR #61.                                         |
+| `/writeups/skillmatch-attend-race-condition`           | `src/data/notes.ts` | Light edit                   | Live read                                   | Surface fix status before proposed code; rename heading.                    |
 
 ---
 
@@ -659,32 +661,32 @@ Source of routes: `src/routes.ts`, `src/seo.ts` (`staticRoutes`), `src/data/proj
 
 I did not invent details for the gaps below. Each one needs a yes/no answer, a number check or one example from you before publishing.
 
-| # | Claim or conflict | Where it appears | Question / action |
-| --- | --- | --- | --- |
-| 1 | Live site is missing current source content | `/`, `/projects`, `/writeups`, `/about`, `/resume`, `/work/gitscribe`, footers | Rebuild and redeploy from the current source, then recheck those pages and the three missing writeups. |
-| 2 | Tu-Do title: “Development Lead” vs “Developer, six-person team” | `Hero.tsx`, `AboutPage.tsx`, `QuickAnswers.tsx`, `resume.ts`, `projects.ts` | Was “Development Lead” a title the team or client agreed on, or are you describing work you led? Choose one wording and apply it everywhere. |
-| 3 | “so four of us could build in parallel” | `src/data/projects.ts` Tu-Do `mine` bullet | The team had three developers and six people total. Who were the four? Replace with “one branch per developer” unless four people really worked in that repo. |
-| 4 | Traceback missed errors: 9 vs 10 Python `ExceptionGroup` traces | `projects.ts` says “9 of them”; `notes.ts` engineering article says ten + one ENOENT + one truncated | Check the committed benchmark report. If it is 10, update the case study; if it is 9, update the article and the “12 failures” breakdown. |
-| 5 | Traceback extension tests: 42 vs 55 | AI workflow case study says “All 42 extension tests pass”; facts and Traceback case study say 55 | Which count applies to commit `9cf7582`? Update the other reference or explain the before/after. |
-| 6 | SkillMatch atomic attend fix: where does it run? | `projects.ts` says “in my copy of the repo”; writeup shows proposed `$toInt` and final `$convert`; live app status not checked | Is the fix only in your fork, or was it merged to the team repo and deployed? Confirm commit `109983a` uses `$convert` with the fallback and that the 8-request test exists. Update the outcome and writeup status sentence to match. |
-| 7 | SignalDesk test total | Source derives 233 backend + 99 frontend = 332; older live pages said 310 | Confirm the latest CI run still gives 233 and 99. Also confirm “nine days” against commit dates. |
-| 8 | Network Growth Assistant counts and status | 1,564 unit tests, 305 database tests, 265 commits, “no hosted CI”; resume says “Oct 2026 – Present”, project says “Oct 2026 – Current” | Recheck counts against the repo and whether CI is still absent. Pick “Present” or “Current” and use it consistently (note the card date logic strips “Current”). |
-| 9 | SkillMatch dates | Source: “Spring 2026” / “late April to late May 2026”; old live résumé: “Apr 2025 – May 2025” | Confirm 2026 and redeploy. |
-| 10 | “88% average” vs “GPA: 88%” | Source résumé and About use “average”; old live résumé says “GPA” | Use the term on your transcript. “88% average” is the current source wording. |
-| 11 | Hack the Break listed under “Award” | `src/data/resume.ts` education `award` field | Was this an award or a placement/result? If it was a placement, rename the label to “Hackathon” or “Result” so it does not oversell. |
-| 12 | The Vibe 100 feature | Traceback page links to the Vibe 100; date “14 December 2026” | Check the live link includes the `#app-traceback` anchor (or the correct page) and that the feature date and wording are still live. |
-| 13 | AI workflow habit claims need one concrete example each | `/ai-workflow` “Engineering judgement” and “How I work” copy | Which PR or test demonstrates “I read the diff, keep changes small, check that tests fail without the change and pass with it”? Which artifact shows “I restate the problem in my own words” and “I measure performance”? Which release check shows “I publish only with explicit approval”? Add one named link or sentence per claim, or soften the claim. |
-| 14 | Traceback benchmark rubric numbers | Engineering article says “39 of 40” and the benchmark snapshot says 4.49/5 | Confirm both refer to the same run and label the rubric clearly as same-model scoring, not human review. |
-| 15 | GitScribe role title and blank live field | Source: `role: 'UI/UX lead and front-end developer'`; old live page omits Key decision | Confirm the team gave you the “UI/UX lead” title. Redeploy so the source Key decision appears. |
-| 16 | LinkLocker “Milestone C is not reached yet” and 15-of-49 commits | `src/data/projects.ts` | Confirm Milestone C status at publication and that the 15/49 split is still what the repo shows. |
-| 17 | Tu-Do is categorised as `Frontend` | `src/data/projects.ts` `category` and the `/projects` filters | If Tu-Do belongs under `Full-stack` too, change the category or filter mapping. It is currently absent from the Full-stack filter. |
-| 18 | Command palette has no About or How it’s built entry | `CommandPaletteDialog.tsx` Pages list | Is that intentional? If not, add both pages so search matches the header and footer. |
-| 19 | Job Application Tracker requires Python | `projects.ts` overview / nonTechnicalSummary / result | Confirm `python main.py` runs with only the standard library and no extra packages; if so, the rewritten wording is accurate. |
-| 20 | Dated Traceback statements | v1.3.0 “not yet released”, feedback issues #1 and #2 from a product designer and Reddit reader | Recheck the release state and issue numbers right before publishing; dated claims go stale. |
-| 21 | “Available May 2027” | `Hero.tsx`, `SiteFooter.tsx`; `site.availability.from` is empty | Do you want to advertise a start date? If not, use “Graduating May 2027” on the hero and footer. If yes, fill `site.availability.from` with the month and use `availabilityLine()`. |
-| 22 | “All three are one page” | `resume.ts` / `/resume` | Verify after regenerating the PDFs that each variant still fits on one page. |
-| 23 | SignalDesk “safe-fetch source shown below” | `projects.ts` evidence | Change to `netguard.py` (edit shown under SignalDesk); confirm the link target code is the current one. |
-| 24 | Every case-study claim points to open code | Case studies generally | After edits, spot-check that every linked code URL still opens and that no claim points to code you cannot show. |
+| #   | Claim or conflict                                                | Where it appears                                                                                                                       | Question / action                                                                                                                                                                                                                                                                                                                                           |
+| --- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Live site is missing current source content                      | `/`, `/projects`, `/writeups`, `/about`, `/resume`, `/work/gitscribe`, footers                                                         | Rebuild and redeploy from the current source, then recheck those pages and the three missing writeups.                                                                                                                                                                                                                                                      |
+| 2   | Tu-Do title: “Development Lead” vs “Developer, six-person team”  | `Hero.tsx`, `AboutPage.tsx`, `QuickAnswers.tsx`, `resume.ts`, `projects.ts`                                                            | Was “Development Lead” a title the team or client agreed on, or are you describing work you led? Choose one wording and apply it everywhere.                                                                                                                                                                                                                |
+| 3   | “so four of us could build in parallel”                          | `src/data/projects.ts` Tu-Do `mine` bullet                                                                                             | The team had three developers and six people total. Who were the four? Replace with “one branch per developer” unless four people really worked in that repo.                                                                                                                                                                                               |
+| 4   | Traceback missed errors: 9 vs 10 Python `ExceptionGroup` traces  | `projects.ts` says “9 of them”; `notes.ts` engineering article says ten + one ENOENT + one truncated                                   | Check the committed benchmark report. If it is 10, update the case study; if it is 9, update the article and the “12 failures” breakdown.                                                                                                                                                                                                                   |
+| 5   | Traceback extension tests: 42 vs 55                              | AI workflow case study says “All 42 extension tests pass”; facts and Traceback case study say 55                                       | Which count applies to commit `9cf7582`? Update the other reference or explain the before/after.                                                                                                                                                                                                                                                            |
+| 6   | SkillMatch atomic attend fix: where does it run?                 | `projects.ts` says “in my copy of the repo”; writeup shows proposed `$toInt` and final `$convert`; live app status not checked         | Is the fix only in your fork, or was it merged to the team repo and deployed? Confirm commit `109983a` uses `$convert` with the fallback and that the 8-request test exists. Update the outcome and writeup status sentence to match.                                                                                                                       |
+| 7   | SignalDesk test total                                            | Source derives 233 backend + 99 frontend = 332; older live pages said 310                                                              | Confirm the latest CI run still gives 233 and 99. Also confirm “nine days” against commit dates.                                                                                                                                                                                                                                                            |
+| 8   | Network Growth Assistant counts and status                       | 1,564 unit tests, 305 database tests, 265 commits, “no hosted CI”; resume says “Oct 2026 – Present”, project says “Oct 2026 – Current” | Recheck counts against the repo and whether CI is still absent. Pick “Present” or “Current” and use it consistently (note the card date logic strips “Current”).                                                                                                                                                                                            |
+| 9   | SkillMatch dates                                                 | Source: “Spring 2026” / “late April to late May 2026”; old live résumé: “Apr 2025 – May 2025”                                          | Confirm 2026 and redeploy.                                                                                                                                                                                                                                                                                                                                  |
+| 10  | “88% average” vs “GPA: 88%”                                      | Source résumé and About use “average”; old live résumé says “GPA”                                                                      | Use the term on your transcript. “88% average” is the current source wording.                                                                                                                                                                                                                                                                               |
+| 11  | Hack the Break listed under “Award”                              | `src/data/resume.ts` education `award` field                                                                                           | Was this an award or a placement/result? If it was a placement, rename the label to “Hackathon” or “Result” so it does not oversell.                                                                                                                                                                                                                        |
+| 12  | The Vibe 100 feature                                             | Traceback page links to the Vibe 100; date “14 December 2026”                                                                          | Check the live link includes the `#app-traceback` anchor (or the correct page) and that the feature date and wording are still live.                                                                                                                                                                                                                        |
+| 13  | AI workflow habit claims need one concrete example each          | `/ai-workflow` “Engineering judgement” and “How I work” copy                                                                           | Which PR or test demonstrates “I read the diff, keep changes small, check that tests fail without the change and pass with it”? Which artifact shows “I restate the problem in my own words” and “I measure performance”? Which release check shows “I publish only with explicit approval”? Add one named link or sentence per claim, or soften the claim. |
+| 14  | Traceback benchmark rubric numbers                               | Engineering article says “39 of 40” and the benchmark snapshot says 4.49/5                                                             | Confirm both refer to the same run and label the rubric clearly as same-model scoring, not human review.                                                                                                                                                                                                                                                    |
+| 15  | GitScribe role title and blank live field                        | Source: `role: 'UI/UX lead and front-end developer'`; old live page omits Key decision                                                 | Confirm the team gave you the “UI/UX lead” title. Redeploy so the source Key decision appears.                                                                                                                                                                                                                                                              |
+| 16  | LinkLocker “Milestone C is not reached yet” and 15-of-49 commits | `src/data/projects.ts`                                                                                                                 | Confirm Milestone C status at publication and that the 15/49 split is still what the repo shows.                                                                                                                                                                                                                                                            |
+| 17  | Tu-Do is categorised as `Frontend`                               | `src/data/projects.ts` `category` and the `/projects` filters                                                                          | If Tu-Do belongs under `Full-stack` too, change the category or filter mapping. It is currently absent from the Full-stack filter.                                                                                                                                                                                                                          |
+| 18  | Command palette has no About or How it’s built entry             | `CommandPaletteDialog.tsx` Pages list                                                                                                  | Is that intentional? If not, add both pages so search matches the header and footer.                                                                                                                                                                                                                                                                        |
+| 19  | Job Application Tracker requires Python                          | `projects.ts` overview / nonTechnicalSummary / result                                                                                  | Confirm `python main.py` runs with only the standard library and no extra packages; if so, the rewritten wording is accurate.                                                                                                                                                                                                                               |
+| 20  | Dated Traceback statements                                       | v1.3.0 “not yet released”, feedback issues #1 and #2 from a product designer and Reddit reader                                         | Recheck the release state and issue numbers right before publishing; dated claims go stale.                                                                                                                                                                                                                                                                 |
+| 21  | “Available May 2027”                                             | `Hero.tsx`, `SiteFooter.tsx`; `site.availability.from` is empty                                                                        | Do you want to advertise a start date? If not, use “Graduating May 2027” on the hero and footer. If yes, fill `site.availability.from` with the month and use `availabilityLine()`.                                                                                                                                                                         |
+| 22  | “All three are one page”                                         | `resume.ts` / `/resume`                                                                                                                | Verify after regenerating the PDFs that each variant still fits on one page.                                                                                                                                                                                                                                                                                |
+| 23  | SignalDesk “safe-fetch source shown below”                       | `projects.ts` evidence                                                                                                                 | Change to `netguard.py` (edit shown under SignalDesk); confirm the link target code is the current one.                                                                                                                                                                                                                                                     |
+| 24  | Every case-study claim points to open code                       | Case studies generally                                                                                                                 | After edits, spot-check that every linked code URL still opens and that no claim points to code you cannot show.                                                                                                                                                                                                                                            |
 
 ---
 
@@ -718,4 +720,3 @@ Do not rewrite these unless a fact changes. They already do the job.
 3. Regenerate the résumé PDFs if the résumé copy changes.
 4. Rebuild, deploy, and recheck the live routes in “Read this first”, including the three writeups missing from the live index.
 5. Re-measure the bundle size for `/how-its-built` only if code changed.
-
