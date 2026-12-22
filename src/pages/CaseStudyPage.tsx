@@ -651,31 +651,28 @@ function CaseStudyPage() {
 
           {heroShot && (
             // The same screenshot is in the gallery below with its description, so the picture copy is decoration.
-            // Centred and drawn whole: no edge of the screen is cut off.
-            <div
-              className="mt-[clamp(36px,4.5vw,56px)] grid place-items-center rounded-md bg-stage-1 p-[clamp(16px,5%,64px)]"
-              data-case-hero
-            >
-              <div className="relative w-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]">
-                <div aria-hidden="true">
-                  <ResponsiveImage
-                    src={heroShot.src}
-                    alt=""
-                    sizes="(max-width: 1100px) 90vw, 1060px"
-                    priority
-                    className="block h-auto w-full"
-                  />
+            // Centred and drawn whole: no edge of the screen is cut off. The brand line sits below the picture so it
+            // never covers the artwork and stays readable on every cover.
+            <figure className="m-0 mt-[clamp(36px,4.5vw,56px)]" data-case-hero>
+              <div className="grid place-items-center rounded-md bg-stage-1 p-[clamp(16px,5%,64px)]">
+                <div className="w-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]">
+                  <div aria-hidden="true">
+                    <ResponsiveImage
+                      src={heroShot.src}
+                      alt=""
+                      sizes="(max-width: 1100px) 90vw, 1060px"
+                      priority
+                      className="block h-auto w-full"
+                    />
+                  </div>
                 </div>
-                {project.catchphrase && (
-                  <p
-                    className="mx-auto mt-3 mb-0 max-w-[34ch] px-3 text-center font-display text-[1.0625rem] leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-foreground sm:absolute sm:inset-x-0 sm:bottom-[clamp(14px,4.5%,40px)] sm:mt-0 sm:max-w-[24ch] sm:px-5 sm:text-[clamp(1rem,1.7vw,1.5rem)] sm:leading-[1.1] sm:tracking-[-0.025em] sm:text-[color:var(--catchphrase-color)]"
-                    style={{ '--catchphrase-color': project.catchphraseColor ?? '#011d3f' } as CSSProperties}
-                  >
-                    {project.catchphrase}
-                  </p>
-                )}
               </div>
-            </div>
+              {project.catchphrase && (
+                <p className="mx-auto mt-4 mb-0 max-w-[44ch] px-4 text-center font-display text-[clamp(1.0625rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-foreground">
+                  {project.catchphrase}
+                </p>
+              )}
+            </figure>
           )}
 
           {/* The short answers for a skimming reader, in columns with a rule above each. */}

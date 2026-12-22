@@ -77,10 +77,8 @@ export type Project = {
   /** Who built it, above a case study's title ("Client project, team of six"). Defaults from `role`. */
   kicker?: string
   subtitle: string
-  /** A short brand line shown over the case study's opening picture. */
+  /** A short brand line shown under the case study's opening picture. */
   catchphrase?: string
-  /** Overrides the catchphrase ink colour when the project's palette needs a different one. */
-  catchphraseColor?: string
   /** One plain-English line for the card face, with no jargon. */
   tagline: string
   /** Two plain sentences: the problem it solves, then who it is for. Shown on the card face. */
@@ -256,7 +254,6 @@ const allProjects: Project[] = [
     subtitle:
       'A debugging assistant that turns Python and JavaScript errors into plain-English explanations on your own computer. Your code never leaves the machine.',
     catchphrase: 'Stop guessing what error messages mean.',
-    catchphraseColor: '#fff5e8',
     tagline: 'Paste a Python or JavaScript error. Get a plain-English explanation on your own computer.',
     nonTechnicalSummary:
       'A stack trace tells a beginner what failed, but not where the bug is, why it happened, or how to fix it. Traceback reads the error on the user’s own computer, explains it through six plain-language questions, and helps them practise instead of copying an answer.',
@@ -574,7 +571,6 @@ const allProjects: Project[] = [
     subtitle:
       'A sponsorship tracker for the Tri-Cities Chamber of Commerce: upload a signed agreement, check what it asks for, and every payment and promise lands on one calendar.',
     catchphrase: 'Every sponsorship promise, on one calendar.',
-    catchphraseColor: '#ffffe8',
     tagline:
       'For the Tri-Cities Chamber of Commerce: turn a signed sponsorship agreement into a calendar of payments and promises to sponsors.',
     nonTechnicalSummary:
@@ -1068,7 +1064,6 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     date: 'Spring 2026',
     subtitle: 'A workshop marketplace for BCIT students: find a short class, sign up, or host your own.',
     catchphrase: 'Find a short workshop, sign up, or host your own.',
-    catchphraseColor: '#51174e',
     tagline: 'Find a short workshop, sign up, or host your own.',
     audience: 'Students looking for short workshops, and anyone with a skill to teach',
     nonTechnicalSummary:
@@ -1298,7 +1293,6 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     date: 'Oct 2026 – Current',
     subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
     catchphrase: 'Grow your network on purpose. Keep your job search organized.',
-    catchphraseColor: '#fff8e6',
     tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
     audience: 'People growing a professional network while running a job search',
     nonTechnicalSummary:
@@ -1522,7 +1516,6 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     subtitle:
       'AI commit-message suggestions, built by a team in 24 hours at Hack the Break 2026. We placed in the top 6 of 36.',
     catchphrase: 'Upload two versions of a file and get a suggested description of what changed.',
-    catchphraseColor: '#f0e6d0',
     tagline: 'Upload two versions of a file and get a suggested description of what changed.',
     nonTechnicalSummary:
       'Programmers write a short note whenever they save a change, and it is easy to rush. GitScribe suggests that note for them, and it was built by a team of students in 24 hours.',
@@ -1667,7 +1660,6 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     date: 'March – April 2026',
     subtitle: 'A notes app with a rate-limited Express API.',
     catchphrase: 'A notes app that blocks any visitor who sends more than 50 requests a minute.',
-    catchphraseColor: '#f2f4f2',
     tagline: 'A notes app whose API blocks any visitor who sends more than 50 requests a minute.',
     nonTechnicalSummary:
       'It is a simple place to write, edit and delete notes, and it slows down anyone who sends too many requests at once. I built every part myself, and you can try the slow-down behaviour on this site.',
@@ -2016,7 +2008,6 @@ app.post("/api/links", requireAuth, async (req, res) => {
     date: 'March – April 2026',
     subtitle: 'A Discord bot that answers questions with a model running on my own machine.',
     catchphrase: 'A chat bot that answers questions using an AI running on my own computer.',
-    catchphraseColor: '#f2f3f5',
     tagline: 'A chat bot that answers questions using an AI running on my own computer.',
     nonTechnicalSummary:
       'It shows what it takes to put an AI behind a real chat app without a cloud service in between. People in a Discord server can ask a question with one command, and the bot keeps answering others while it thinks.',
@@ -2165,7 +2156,6 @@ except requests.exceptions.HTTPError as e:
     date: 'June 2026',
     subtitle: 'Two small projects exploring how local models and retrieval work.',
     catchphrase: 'Ask questions about a PDF using an AI that runs on my own computer.',
-    catchphraseColor: '#f0e6d0',
     tagline: 'Ask questions about a PDF using an AI that runs on my own computer.',
     nonTechnicalSummary:
       'These experiments sort a messy grocery list into sections and answer questions about a document, using only what the document says. They are for anyone curious how AI can work with your own files without sending them to an outside service.',
@@ -2316,7 +2306,6 @@ Question:
     date: '2026',
     subtitle: 'Live availability voting for planning a picnic.',
     catchphrase: 'Plan a picnic with friends and watch everyone’s answers appear live.',
-    catchphraseColor: '#2b231b',
     tagline: 'Plan a picnic with friends and watch everyone’s answers appear live.',
     nonTechnicalSummary:
       'Picking a day that suits a whole group usually means a long chat thread. Here everyone votes on which days they are free, sees each other’s answers instantly, and checks the weather forecast for each day.',
@@ -2452,7 +2441,6 @@ wss.on("connection", (ws) => {
     date: 'June 2026',
     subtitle: 'A terminal game with an AI that picks the best move by searching every outcome.',
     catchphrase: 'A Tic-Tac-Toe opponent that never loses.',
-    catchphraseColor: '#1c1b19',
     tagline: 'A Tic-Tac-Toe opponent that never loses.',
     nonTechnicalSummary:
       'The computer player tries out every way the rest of the game could go before it moves, so the worst it can do is draw. To check it, I made it play 1,200 games against a random player, and it lost none.',
@@ -2618,7 +2606,6 @@ wss.on("connection", (ws) => {
     date: '2026',
     subtitle: 'A terminal RPG with combat, loot, bosses, and save files.',
     catchphrase: 'A fighting game you play in a text window, with bosses, loot and saved progress.',
-    catchphraseColor: '#f0e6d0',
     tagline: 'A fighting game you play in a text window, with bosses, loot and saved progress.',
     nonTechnicalSummary:
       'Games are a good way to practise keeping health, items, levels and saves all in agreement. This one is for anyone who wants to fight enemies, level up and pick the game up again later.',
@@ -2795,7 +2782,6 @@ $ cat playerSave.json
     date: '2026',
     subtitle: 'A command-line tool for keeping a job search organized.',
     catchphrase: 'Keep track of every job you applied for in one place on your own computer.',
-    catchphraseColor: '#1c2530',
     tagline: 'Keep track of every job you applied for in one place on your own computer.',
     nonTechnicalSummary:
       'When you apply to many places, it is easy to forget where you applied, when, and what happened since. This tool is for job seekers who want a simple record with no account and no extra software beyond Python.',
@@ -2954,7 +2940,6 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     date: '2026',
     subtitle: 'A mood board with drag, resize, undo/redo and auto-save, built with plain HTML, CSS and JavaScript.',
     catchphrase: 'A mood board that remembers exactly how you left it.',
-    catchphraseColor: '#f6f0e4',
     tagline: 'A mood board that remembers exactly how you left it.',
     nonTechnicalSummary:
       'You add pictures, resize them and drag them around, and the board is still there when you come back. It is for anyone collecting ideas visually, and I built it with no helper libraries to learn how a web page works underneath.',
