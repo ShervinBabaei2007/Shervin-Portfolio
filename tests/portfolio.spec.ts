@@ -1841,7 +1841,7 @@ test('projects page shows every project as a picture-first card and filters by m
   await page.getByRole('button', { name: /Reset/ }).click()
   await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
   await expect(count).toHaveClass(/sr-only/)
-  // Every card follows the same order: cover, name, role and date, summary, tools, links.
+  // Every card follows the same order: cover, category and date, name, role, summary, tools, links.
   const lead = page.locator('[data-project-card]').filter({ hasText: featuredProject.name }).first()
   const top = async (locator: ReturnType<typeof lead.locator>) => (await locator.boundingBox())!.y
   const image = lead.locator('img').first()
@@ -1850,11 +1850,89 @@ test('projects page shows every project as a picture-first card and filters by m
   const tagline = lead.getByText(featuredProject.tagline, { exact: true })
   const tools = lead.getByRole('list', { name: `${featuredProject.name} main tools` })
   const link = lead.getByRole('link', { name: `${featuredProject.name} case study` })
-  expect(await top(image)).toBeLessThan(await top(heading))
-  expect(await top(heading)).toBeLessThan(await top(meta))
-  expect(await top(meta)).toBeLessThan(await top(tagline))
+  expect(await top(image)).toBeLessThan(await top(meta))
+  expect(await top(meta)).toBeLessThan(await top(heading))
+  expect(await top(heading)).toBeLessThan(await top(tagline))
   expect(await top(tagline)).toBeLessThan(await top(tools))
   expect(await top(tools)).toBeLessThan(await top(link))
+})
+
+test('projects can be narrowed by tech stack with a multi-select menu', async ({ page }) => {
+  await page.goto('/projects')
+  await hydrated(page)
+  const trigger = page.getByRole('button', { name: /^Stack/ })
+  await trigger.click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.getByRole('menuitemcheckbox', { name: /Python/ }).click()
+  const count = page.getByRole('status').filter({ hasText: 'Showing' })
+  await expect(trigger).toHaveText('Stack: Python')
+  await expect(count).toContainText('Showing 7 of 15 projects using Python.')
+  await expect(page).toHaveURL(/\/projects\?stack=Python$/)
+  // Selecting a second stack narrows to the projects that use both.
+  await page.getByRole('menuitemcheckbox', { name: /React/ }).click()
+  await expect(trigger).toHaveText('Stack: Python +1')
+  await expect(count).toContainText('Showing 2 of 15 projects using Python and React.')
+  await expect(page).toHaveURL(/\/projects\?stack=Python&stack=React$/)
+  await expect(page.locator('[data-project-card] h2, [data-project-card] h3')).toHaveText(['Traceback', 'SignalDesk'])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  // Each chosen stack is listed as a chip that removes it on its own.
+  const chips = page.getByRole('list', { name: 'Selected tech stacks' })
+  await expect(chips.getByRole('button')).toHaveText([/Python/, /React/])
+  await chips.getByRole('button', { name: 'Remove React from the stack filter' }).click()
+  await expect(trigger).toHaveText('Stack: Python')
+  await expect(count).toContainText('Showing 7 of 15 projects using Python.')
+  await expect(page).toHaveURL(/\/projects\?stack=Python$/)
+  await page.getByRole('button', { name: /Reset/ }).click()
+  await expect(trigger).toHaveText('Stack')
+  await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
+  await expect(count).toHaveClass(/sr-only/)
+  await expect(page).not.toHaveURL(/stack=/)
+})
+
+test('a filtered project link can be shared, and Back from a project keeps the filters', async ({ page }) => {
+  // Filters and stacks in the address apply after mount: experiments that use Python.
+  await page.goto('/projects?filter=experiments&stack=Python')
+  await hydrated(page)
+  const count = page.getByRole('status').filter({ hasText: 'Showing' })
+  await expect(count).toContainText('Showing 4 of 15 projects in experiments using Python.')
+  await expect(
+    page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /Experiments/ }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^Stack/ })).toHaveText('Stack: Python')
+  // Unknown values in the address fall back to the full list.
+  await page.goto('/projects?filter=unknown&stack=Nowhere')
+  await hydrated(page)
+  await expect(page.locator('[data-project-card]')).toHaveCount(projects.length)
+  await expect(count).toHaveClass(/sr-only/)
+  // Narrowing to team projects, opening one, then going Back restores the same view.
+  await page
+    .getByRole('group', { name: 'Filter projects' })
+    .getByRole('button', { name: /Team projects/ })
+    .click()
+  await expect(page).toHaveURL(/\/projects\?filter=team$/)
+  await page.getByRole('link', { name: 'Tu-Do case study' }).click()
+  await expect(page).toHaveURL(/\/work\/tu-do$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/projects\?filter=team$/)
+  await expect(page.locator('[data-project-card]')).toHaveCount(4)
+  await expect(count).toContainText('Showing 4 of 15 projects in team projects.')
+})
+
+test('toolkit badges on About open the matching filtered projects', async ({ page }) => {
+  await page.goto('/about')
+  await hydrated(page)
+  const tools = page.locator('#tools')
+  const react = tools.getByRole('link', { name: 'React: show projects that use it' })
+  await expect(react).toHaveAttribute('href', '/projects?stack=React')
+  // A tool used by fewer than two projects is listed but not linked to the stack filter.
+  await expect(tools.getByRole('link', { name: /Tailwind/ })).toHaveCount(0)
+  await react.click()
+  await expect(page).toHaveURL(/\/projects\?stack=React$/)
+  await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText(
+    'Showing 7 of 15 projects using React.',
+  )
 })
 
 test('home featured work and every projects card use the wordmark image from the case study', async ({ page }) => {
@@ -1894,6 +1972,15 @@ test('on a phone the projects page filters and keeps every project card inside t
   await filters.getByRole('button', { name: /All/ }).click()
   await expect(count).toHaveClass(/sr-only/)
   await expect(page.getByRole('heading', { name: featuredProject.name })).toBeVisible()
+  // The stack menu stays inside the screen when opened on a phone.
+  await page.getByRole('button', { name: /^Stack/ }).click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  const box = (await menu.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  expect(box.y + box.height).toBeLessThanOrEqual(844)
 })
 
 test('on a phone each case study section folds behind its heading, and a link to one opens it', async ({ page }) => {

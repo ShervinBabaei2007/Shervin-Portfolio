@@ -1,4 +1,4 @@
-// Generates the illustrated 1600×900 cover art in public/projects/ for every project except Tu-Do.
+// Generates the illustrated 1600×900 cover art in public/projects/ for every project.
 // Usage: CHROME_PATH=/usr/bin/google-chrome node scripts/cover-art.mjs [slug ...]
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -12,6 +12,8 @@ const bodyFont = readFileSync(resolve(root, 'src/assets/fonts/geist-latin-wght-4
 const monoFont = readFileSync(resolve(root, 'src/assets/fonts/jetbrains-mono-latin-wght-400-700.woff2')).toString(
   'base64',
 )
+
+const tudoLogo = readFileSync(resolve(root, 'scripts/assets/tudo-logo-cream.png')).toString('base64')
 
 const style = `
 @font-face { font-family: Bricolage; src: url(data:font/woff2;base64,${displayFont}) format('woff2'); font-weight: 500 700; }
@@ -76,6 +78,7 @@ const S = {
   signaldesk: 'signaldesk-wordmark',
   skillmatch: 'skillmatch-wordmark',
   network: 'nga-wordmark',
+  tudo: 'tu-do-wordmark',
   gitscribe: 'gitscribe-wordmark',
   thinkboard: 'thinkboard-wordmark',
   linklocker: 'linklocker-wordmark',
@@ -93,90 +96,130 @@ const scenes = {}
 scenes.traceback = () => ({
   title: 'Traceback',
   defs: `
-  <radialGradient id="tb-bg" cx="26%" cy="18%" r="95%">
-    <stop offset="0" stop-color="#ffffff"/><stop offset="0.48" stop-color="#e7f1ff"/><stop offset="1" stop-color="#c9dbf5"/>
+  <radialGradient id="tb-bg" cx="20%" cy="12%" r="105%">
+    <stop offset="0" stop-color="#34233f"/><stop offset="0.46" stop-color="#201726"/><stop offset="1" stop-color="#0f0b15"/>
+  </radialGradient>
+  <radialGradient id="tb-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ff7b5e" stop-opacity="0.5"/><stop offset="0.55" stop-color="#ff7b5e" stop-opacity="0.16"/><stop offset="1" stop-color="#ff7b5e" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="tb-code" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#13233f"/><stop offset="1" stop-color="#0a1326"/>
+    <stop offset="0" stop-color="#1d1829"/><stop offset="1" stop-color="#100d18"/>
   </linearGradient>
   <linearGradient id="tb-coral" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ff866e"/><stop offset="1" stop-color="#e5484d"/>
+    <stop offset="0" stop-color="#ff9a72"/><stop offset="1" stop-color="#f24e4e"/>
   </linearGradient>
-  <radialGradient id="tb-glass" cx="38%" cy="34%" r="70%">
-    <stop offset="0" stop-color="#ffffff" stop-opacity="0.86"/><stop offset="0.58" stop-color="#d7efff" stop-opacity="0.42"/><stop offset="1" stop-color="#75c9ff" stop-opacity="0.32"/>
+  <linearGradient id="tb-handle" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff8a63"/><stop offset="1" stop-color="#c93b45"/>
+  </linearGradient>
+  <radialGradient id="tb-glass" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#f7fffb" stop-opacity="0.82"/>
+    <stop offset="0.42" stop-color="#9aebd1" stop-opacity="0.34"/>
+    <stop offset="1" stop-color="#2a7b73" stop-opacity="0.42"/>
   </radialGradient>
-  <linearGradient id="tb-navy" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#254778"/><stop offset="1" stop-color="#0b1730"/>
+  <linearGradient id="tb-paper" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#f2e6d6"/>
   </linearGradient>
+  <clipPath id="tb-lens-clip"><circle cx="868" cy="456" r="108"/></clipPath>
   `,
   body: `
   <rect width="1600" height="900" fill="url(#tb-bg)"/>
-  <rect width="1600" height="900" fill="url(#grid48)" opacity="0.42"/>
-  <circle cx="1370" cy="720" r="260" fill="#ffb4a4" opacity="0.32" filter="url(#blur40)"/>
-  <circle cx="150" cy="760" r="200" fill="#8fc9ff" opacity="0.24" filter="url(#blur40)"/>
-  <path d="M-80 690C230 540 400 770 700 650S1200 420 1710 560V980H-80Z" fill="#ffffff" opacity="0.28"/>
+  <rect width="1600" height="900" fill="url(#grid64)" opacity="0.55"/>
+  <circle cx="900" cy="470" r="430" fill="url(#tb-halo)"/>
+  <circle cx="1420" cy="770" r="300" fill="#7de2c3" opacity="0.12" filter="url(#blur40)"/>
+  <circle cx="160" cy="810" r="230" fill="#ff7b5e" opacity="0.16" filter="url(#blur40)"/>
+  <path d="M-80 760C260 640 460 810 780 700S1280 500 1700 650V980H-80Z" fill="#7de2c3" opacity="0.06"/>
+  <g opacity="0.35" stroke="#ff9a72" stroke-width="2">
+    <path d="M1032 178H1082M1057 153V203"/>
+    <path d="M1460 552H1490M1475 537V567"/>
+    <circle cx="1560" cy="250" r="7" fill="#7de2c3" stroke="none"/>
+    <circle cx="480" cy="120" r="5" fill="#ff9a72" stroke="none"/>
+  </g>
 
-  <g transform="rotate(-4 430 430)">
-    <rect x="90" y="245" width="690" height="410" rx="28" fill="url(#tb-code)" filter="url(#sh)"/>
-    <rect x="90" y="245" width="690" height="58" rx="28" fill="#0c172d"/>
-    <circle cx="132" cy="274" r="8" fill="#ff6b63"/><circle cx="160" cy="274" r="8" fill="#ffc857"/><circle cx="188" cy="274" r="8" fill="#5fd38d"/>
-    <rect x="240" y="262" width="210" height="24" rx="12" fill="#ffffff" opacity="0.08"/>
-    <g class="mono" font-size="17" fill="#8ccfff">
-      <text x="126" y="346" fill="#5c769d">01</text><text x="166" y="346">Traceback (most recent call last):</text>
-      <text x="126" y="384" fill="#5c769d">02</text><text x="166" y="384" fill="#f4f7fb">File "report.py", line 12, in average_score</text>
-      <text x="126" y="422" fill="#5c769d">03</text><text x="199" y="422" fill="#f4f7fb">return total / len(scores)</text>
-      <text x="126" y="460" fill="#5c769d">04</text><text x="166" y="460" fill="#8ccfff">print(average_score([]))</text>
-      <text x="126" y="508" fill="#5c769d">05</text><text x="166" y="508" fill="#ff8f80">ZeroDivisionError: division by zero</text>
+  <g transform="rotate(-4 380 530)" filter="url(#sh)">
+    <rect x="70" y="330" width="660" height="390" rx="26" fill="url(#tb-code)" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+    <rect x="70" y="330" width="660" height="58" rx="26" fill="#17131f"/>
+    <rect x="70" y="370" width="660" height="18" fill="#17131f"/>
+    <circle cx="112" cy="359" r="8" fill="#ff7b5e"/><circle cx="140" cy="359" r="8" fill="#ffd166"/><circle cx="168" cy="359" r="8" fill="#7de2c3"/>
+    <rect x="220" y="347" width="190" height="24" rx="12" fill="#ffffff" opacity="0.08"/>
+    <text x="240" y="364" class="mono" font-size="12" fill="#a99ab8">report.py — Traceback</text>
+    <g class="mono" font-size="16">
+      <text x="108" y="428" fill="#6f6586">01</text><text x="148" y="428" fill="#b8a8c9">Traceback (most recent call last):</text>
+      <text x="108" y="466" fill="#6f6586">02</text><text x="148" y="466" fill="#f3e8dc">File "report.py", line 12, in average_score</text>
+      <text x="108" y="504" fill="#6f6586">03</text><text x="180" y="504" fill="#f3e8dc">return total / len(scores)</text>
+      <text x="108" y="542" fill="#6f6586">04</text><text x="148" y="542" fill="#9be8d4">print(average_score([]))</text>
     </g>
-    <g transform="translate(592 584)">
-      <rect width="122" height="34" rx="17" fill="#ff6b63" opacity="0.18"/>
-      <circle cx="21" cy="17" r="5" fill="#ff8f80"/><text x="34" y="22" class="mono" font-size="12" fill="#ffb4a8">ERROR FOUND</text>
+    <rect x="96" y="574" width="608" height="52" rx="12" fill="#ff6b5c" opacity="0.16" stroke="#ff8066" stroke-opacity="0.35"/>
+    <text x="126" y="607" class="mono" font-size="17" fill="#ff9f8e">ZeroDivisionError: division by zero</text>
+    <g transform="translate(552 664)">
+      <rect width="150" height="36" rx="18" fill="#2b2038" stroke="#ff8066" stroke-opacity="0.4"/>
+      <circle cx="20" cy="18" r="5" fill="#ff8066"/>
+      <text x="34" y="23" class="mono" font-size="12" fill="#ffc1b4">ERROR FOUND</text>
     </g>
+  </g>
+
+  <g filter="url(#sh)">
+    <path d="M968 556L1090 678" stroke="#0f0b15" stroke-width="62" stroke-linecap="round" opacity="0.55"/>
+    <path d="M968 556L1080 668" stroke="url(#tb-handle)" stroke-width="44" stroke-linecap="round"/>
+    <path d="M984 566L1050 632" stroke="#ffc0ae" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
   </g>
 
   <g filter="url(#shSoft)">
-    <circle cx="865" cy="462" r="137" fill="url(#tb-glass)" stroke="url(#tb-coral)" stroke-width="34"/>
-    <circle cx="865" cy="462" r="95" fill="none" stroke="#ffffff" stroke-opacity="0.58" stroke-width="4"/>
-    <path d="M954 551L1080 678" stroke="#152744" stroke-width="52" stroke-linecap="round"/>
-    <path d="M954 551L1038 635" stroke="#3868a6" stroke-width="16" stroke-linecap="round" opacity="0.8"/>
-    <path d="M808 402C842 358 901 349 947 373" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.8"/>
-  </g>
-  <g transform="translate(948 318) rotate(8)" filter="url(#sh2)">
-    <path d="M0-44L46 36H-46Z" fill="url(#tb-coral)" stroke="#fff" stroke-width="4"/>
-    <rect x="-5" y="-15" width="10" height="28" rx="5" fill="#fff"/><circle cx="0" cy="23" r="6" fill="#fff"/>
-  </g>
-
-  <g transform="rotate(5 1275 405)" filter="url(#sh)">
-    <rect x="1110" y="266" width="348" height="330" rx="26" fill="#ffffff" opacity="0.93"/>
-    <rect x="1138" y="296" width="172" height="18" rx="9" fill="#193154"/>
-    <rect x="1138" y="330" width="270" height="10" rx="5" fill="#d7e2f2"/>
-    ${[0, 1, 2, 3]
-      .map(
-        (i) => `
-      <g transform="translate(1138 ${374 + i * 48})">
-        <circle cx="11" cy="11" r="7" fill="${['#38a8ff', '#ff6b63', '#ffbd4a', '#5fd38d'][i]}"/>
-        <rect x="32" y="3" width="${[210, 180, 232, 160][i]}" height="14" rx="7" fill="#2e4264"/>
-        <rect x="32" y="24" width="${[150, 190, 130, 175][i]}" height="8" rx="4" fill="#cbd7e8"/>
-      </g>`,
-      )
-      .join('')}
+    <circle cx="868" cy="456" r="132" fill="url(#tb-glass)"/>
+    <g clip-path="url(#tb-lens-clip)">
+      <rect x="760" y="414" width="230" height="82" rx="14" fill="#3a2333" opacity="0.58"/>
+      <text x="868" y="448" text-anchor="middle" class="mono" font-size="13" fill="#ffd2c6">ZeroDivisionError:</text>
+      <text x="868" y="472" text-anchor="middle" class="mono" font-size="12" fill="#ff9f8e">division by zero</text>
+      <path d="M790 496H946" stroke="#ff8066" stroke-width="2" opacity="0.5"/>
+    </g>
+    <circle cx="868" cy="456" r="132" fill="none" stroke="url(#tb-coral)" stroke-width="32"/>
+    <circle cx="868" cy="456" r="106" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+    <path d="M790 384C824 344 890 332 940 360" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
   </g>
 
-  <g filter="url(#sh2)">
-    <rect x="1112" y="624" width="360" height="92" rx="24" fill="#ffffff" opacity="0.9"/>
-    <circle cx="1158" cy="670" r="22" fill="#0f2142"/>
-    <path d="M1148 670H1168M1158 660V680" stroke="#74ceff" stroke-width="5" stroke-linecap="round"/>
-    <text x="1198" y="669" class="mono" font-size="13" fill="#2f578f">LOCAL-FIRST</text>
-    <text x="1198" y="692" class="sans" font-size="18" font-weight="600" fill="#142a4d">No code leaves your machine</text>
+  <g transform="translate(974 322) rotate(8)" filter="url(#sh2)">
+    <path d="M0-46L48 38H-48Z" fill="url(#tb-coral)" stroke="#fff5e8" stroke-width="4"/>
+    <rect x="-5" y="-16" width="10" height="30" rx="5" fill="#fff"/>
+    <circle cx="0" cy="24" r="6" fill="#fff"/>
+  </g>
+
+  <g transform="rotate(4 1340 450)" filter="url(#sh)">
+    <rect x="1160" y="250" width="366" height="380" rx="26" fill="url(#tb-paper)"/>
+    <rect x="1192" y="280" width="170" height="30" rx="15" fill="#fde3d8"/>
+    <text x="1210" y="300" class="mono" font-size="11" fill="#b24537">PLAIN ENGLISH</text>
+    <text x="1192" y="356" class="sans" font-size="27" font-weight="700" fill="#201726">You divided by zero.</text>
+    <rect x="1192" y="380" width="286" height="9" rx="4.5" fill="#d9cbbd"/>
+    <rect x="1192" y="402" width="230" height="9" rx="4.5" fill="#e6dbcf"/>
+    <g transform="translate(1192 446)">
+      <circle cx="14" cy="14" r="14" fill="#ff6b5c"/>
+      <path d="M8 14H20M14 8V20" stroke="#fff" stroke-width="3.5" stroke-linecap="round" transform="rotate(45 14 14)"/>
+      <text x="42" y="13" class="sans" font-size="16" font-weight="600" fill="#2a1f33">scores is empty</text>
+      <text x="42" y="34" class="sans" font-size="14" fill="#70627d">so len(scores) is 0</text>
+    </g>
+    <g transform="translate(1192 508)">
+      <circle cx="14" cy="14" r="14" fill="#39b99a"/>
+      <path d="M8 14L12 18L20 9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="42" y="13" class="sans" font-size="16" font-weight="600" fill="#2a1f33">Check for an empty list</text>
+      <text x="42" y="34" class="sans" font-size="14" fill="#70627d">before dividing</text>
+    </g>
+    <rect x="1192" y="566" width="302" height="36" rx="18" fill="#201726"/>
+    <text x="1212" y="589" class="mono" font-size="12" fill="#9be8d4">1 MINUTE TO UNDERSTAND</text>
+  </g>
+
+  <g transform="rotate(-2 1330 700)" filter="url(#sh2)">
+    <rect x="1120" y="668" width="392" height="88" rx="24" fill="#fff5e8" opacity="0.97"/>
+    <circle cx="1166" cy="712" r="22" fill="#201726"/>
+    <path d="M1156 712H1176M1166 702V722" stroke="#8ff0d4" stroke-width="5" stroke-linecap="round"/>
+    <text x="1204" y="706" class="mono" font-size="12" fill="#b24537">LOCAL-FIRST</text>
+    <text x="1204" y="731" class="sans" font-size="18" font-weight="600" fill="#201726">No code leaves your machine</text>
   </g>
 
   <g>
-    <rect x="96" y="70" width="330" height="42" rx="21" fill="#162b4d"/>
-    <circle cx="122" cy="91" r="6" fill="#ff7868"/>
-    <text x="142" y="97" class="mono" font-size="15" fill="#eaf4ff">DEBUGGING, MADE CLEAR</text>
-    <text x="92" y="228" class="display" font-size="166" fill="#10213e">Traceback</text>
-    <path d="M96 262H746" stroke="#17345d" stroke-width="3" opacity="0.28"/>
-    <text x="1092" y="98" class="mono" font-size="15" fill="#355a8c">OPEN SOURCE · MIT · VS CODE</text>
+    <rect x="88" y="58" width="300" height="44" rx="22" fill="#2b2038" stroke="#ff8a6b" stroke-opacity="0.45"/>
+    <circle cx="114" cy="80" r="6" fill="#8ff0d4"/>
+    <text x="134" y="86" class="mono" font-size="14" fill="#f5e9dd">DEBUGGING, MADE CLEAR</text>
+    <text x="84" y="214" class="display" font-size="158" fill="#fff5e8"><tspan>Trace</tspan><tspan fill="#ff8066">back</tspan></text>
+    <text x="92" y="264" class="sans" font-size="22" fill="#d9cadf">Turn confusing error messages into plain English — without sending code off your machine.</text>
+    <text x="1510" y="96" text-anchor="end" class="mono" font-size="14" fill="#9be8d4">OPEN SOURCE · MIT · VS CODE</text>
   </g>
   `,
 })
@@ -184,101 +227,238 @@ scenes.traceback = () => ({
 scenes.signaldesk = () => ({
   title: 'SignalDesk',
   defs: `
-  <linearGradient id="sd-bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f4f7ff"/><stop offset="0.5" stop-color="#cfdcff"/><stop offset="1" stop-color="#aebef2"/>
-  </linearGradient>
-  <linearGradient id="sd-blue" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#5b7cff"/><stop offset="1" stop-color="#314fd6"/>
+  <radialGradient id="sd-bg" cx="82%" cy="18%" r="100%">
+    <stop offset="0" stop-color="#fffbe8"/><stop offset="0.48" stop-color="#ffe28b"/><stop offset="1" stop-color="#f6bf52"/>
+  </radialGradient>
+  <linearGradient id="sd-cobalt" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4568ff"/><stop offset="1" stop-color="#1b35b8"/>
   </linearGradient>
   <linearGradient id="sd-paper" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f2ee"/>
+    <stop offset="0" stop-color="#fffef9"/><stop offset="1" stop-color="#f7eedb"/>
   </linearGradient>
-  <linearGradient id="sd-lav" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f4efff"/><stop offset="1" stop-color="#e2d8ff"/>
+  <linearGradient id="sd-paper-old" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f9ebcd"/><stop offset="1" stop-color="#efdcb7"/>
   </linearGradient>
-  <radialGradient id="sd-sun" cx="50%" cy="50%" r="50%">
-    <stop offset="0" stop-color="#8aa4ff" stop-opacity="0.55"/><stop offset="1" stop-color="#8aa4ff" stop-opacity="0"/>
-  </radialGradient>
+  <linearGradient id="sd-card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#fff4de"/>
+  </linearGradient>
+  <linearGradient id="sd-coral" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff8a5b"/><stop offset="1" stop-color="#e5483f"/>
+  </linearGradient>
   `,
   body: `
   <rect width="1600" height="900" fill="url(#sd-bg)"/>
-  <circle cx="1260" cy="420" r="360" fill="url(#sd-sun)"/>
-  ${[220, 300, 380, 460].map((r) => `<circle cx="1260" cy="420" r="${r}" fill="none" stroke="#ffffff" stroke-width="2" opacity="${0.46 - r / 1600}"/>`).join('')}
-  <g opacity="0.24" color="#4864d8"><rect x="60" y="660" width="320" height="180" fill="url(#dots)"/></g>
-  <path d="M0 790C300 700 430 860 760 760S1290 640 1600 760V900H0Z" fill="#7389e9" opacity="0.22"/>
-  <g transform="translate(1500 110) rotate(90)">
-    <text class="mono" font-size="13" fill="#3a4e8f">SIGNAL DESK / ISSUE 01</text>
+  <circle cx="1290" cy="380" r="360" fill="#ff8b58" opacity="0.22" filter="url(#blur40)"/>
+  ${[220, 300, 380, 460].map((r) => `<circle cx="1290" cy="380" r="${r}" fill="none" stroke="#d76a24" stroke-width="2" opacity="${0.2 - r / 2600}"/>`).join('')}
+  <g opacity="0.25" color="#2345c9"><rect x="50" y="620" width="360" height="230" fill="url(#dots)"/></g>
+  <path d="M0 790C300 700 430 860 760 760S1290 640 1600 760V900H0Z" fill="#e6603b" opacity="0.16"/>
+  <g opacity="0.28" color="#182454"><rect x="1260" y="594" width="300" height="210" fill="url(#dots)"/></g>
+  <g transform="translate(1510 116) rotate(90)">
+    <text class="mono" font-size="13" fill="#7a5a22">SIGNAL DESK / ISSUE 01</text>
   </g>
 
-  <g transform="translate(40 195) scale(0.82)">
-  <g transform="rotate(-8 280 520)" filter="url(#sh)">
-    <rect x="72" y="282" width="410" height="488" rx="10" fill="url(#sd-paper)"/>
-    <rect x="102" y="312" width="220" height="16" rx="8" fill="#162449"/>
-    <rect x="102" y="342" width="330" height="10" rx="5" fill="#b8c2d8"/>
-    <rect x="102" y="366" width="350" height="164" rx="8" fill="url(#sd-blue)"/>
-    <circle cx="184" cy="428" r="42" fill="#ffffff" opacity="0.9"/>
-    <path d="M169 428L180 440L201 417" stroke="#4565e8" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="252" y="404" width="160" height="14" rx="7" fill="#fff" opacity="0.85"/>
-    <rect x="252" y="430" width="120" height="10" rx="5" fill="#dbe4ff"/>
-    <rect x="252" y="452" width="140" height="10" rx="5" fill="#dbe4ff"/>
-    ${[0, 1, 2, 3].map((i) => `<rect x="${102 + (i % 2) * 176}" y="${562 + Math.floor(i / 2) * 54}" width="${i % 2 ? 164 : 156}" height="9" rx="4.5" fill="#aeb9ce"/><rect x="${102 + (i % 2) * 176}" y="${582 + Math.floor(i / 2) * 54}" width="${i % 2 ? 136 : 148}" height="9" rx="4.5" fill="#cbd3e2"/>`).join('')}
-  </g>
-  </g>
-
-  <g transform="rotate(4 760 490)" filter="url(#shSoft)">
-    <rect x="532" y="230" width="480" height="520" rx="26" fill="url(#sd-lav)" stroke="#ffffff" stroke-width="2"/>
-    <rect x="566" y="266" width="140" height="34" rx="17" fill="#ffffff"/>
-    <circle cx="588" cy="283" r="7" fill="#5b7cff"/><rect x="606" y="277" width="74" height="12" rx="6" fill="#2d3c68"/>
-    <text x="566" y="342" class="sans" font-size="29" font-weight="700" fill="#172449">One story,</text>
-    <text x="566" y="378" class="sans" font-size="29" font-weight="700" fill="#172449">many outlets.</text>
-    <rect x="566" y="414" width="396" height="2" fill="#b9addf"/>
-    <g transform="translate(566 448)">
-      <circle cx="11" cy="11" r="8" fill="#38a06e"/>
-      <text x="30" y="16" class="mono" font-size="12" fill="#39705a">AGREEMENT</text>
-      ${[0, 1, 2].map((i) => `<rect x="0" y="${32 + i * 34}" width="${i === 2 ? 168 : [210, 186][i]}" height="11" rx="5.5" fill="#53617f"/>`).join('')}
+  <g transform="translate(35 210) scale(0.82)">
+    <g transform="rotate(8 250 560)" filter="url(#sh2)">
+      <rect x="122" y="338" width="386" height="470" rx="12" fill="url(#sd-paper-old)" stroke="#182454" stroke-opacity="0.1" stroke-width="2"/>
+      <rect x="152" y="368" width="190" height="15" rx="7.5" fill="#b43c2d"/>
+      <rect x="152" y="398" width="310" height="9" rx="4.5" fill="#9f8456"/>
+      <rect x="152" y="434" width="310" height="145" rx="8" fill="#ef6a42" opacity="0.78"/>
+      <circle cx="234" cy="504" r="36" fill="#fff7e1" opacity="0.9"/>
+      <path d="M220 504L231 515L250 493" stroke="#b43c2d" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="290" y="474" width="132" height="12" rx="6" fill="#fff7e1" opacity="0.88"/>
+      <rect x="290" y="498" width="96" height="9" rx="4.5" fill="#fff7e1" opacity="0.7"/>
+      <rect x="152" y="606" width="300" height="9" rx="4.5" fill="#a88c61"/>
+      <rect x="152" y="628" width="256" height="9" rx="4.5" fill="#c2ab85"/>
+      <rect x="152" y="650" width="278" height="9" rx="4.5" fill="#c2ab85"/>
     </g>
-    <g transform="translate(802 448)">
-      <circle cx="11" cy="11" r="8" fill="#f08a3c"/>
-      <text x="30" y="16" class="mono" font-size="12" fill="#935724">DIFFERENCE</text>
-      ${[0, 1, 2].map((i) => `<rect x="0" y="${32 + i * 34}" width="${i === 1 ? 152 : [178, 160][i]}" height="11" rx="5.5" fill="#4d5b7c"/>`).join('')}
-    </g>
-    <g transform="translate(566 596)">
-      <rect width="396" height="72" rx="16" fill="#ffffff" opacity="0.78"/>
-      <path d="M30 36H68M58 24L70 36L58 48" stroke="#4666e8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="92" y="24" width="180" height="10" rx="5" fill="#51618b"/>
-      <rect x="92" y="44" width="126" height="9" rx="4.5" fill="#aab5d0"/>
-    </g>
-    <g transform="translate(568 706)" class="mono" font-size="12" fill="#746a9d">
-      <circle cx="8" cy="8" r="4" fill="#38a06e"/><text x="22" y="12">FACTS PINNED TO SOURCES</text>
+    <g transform="rotate(-8 280 520)" filter="url(#sh)">
+      <rect x="72" y="262" width="410" height="488" rx="10" fill="url(#sd-paper)" stroke="#182454" stroke-opacity="0.1" stroke-width="2"/>
+      <text x="102" y="316" class="mono" font-size="13" fill="#b43c2d">MORNING EDITION</text>
+      <rect x="102" y="330" width="238" height="17" rx="8.5" fill="#182454"/>
+      <rect x="102" y="360" width="332" height="10" rx="5" fill="#b9a37e"/>
+      <rect x="102" y="386" width="350" height="164" rx="8" fill="url(#sd-cobalt)"/>
+      <circle cx="184" cy="448" r="42" fill="#ffffff" opacity="0.92"/>
+      <path d="M169 448L180 460L201 437" stroke="#2648cc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="252" y="424" width="160" height="14" rx="7" fill="#fff" opacity="0.85"/>
+      <rect x="252" y="450" width="120" height="10" rx="5" fill="#dbe4ff"/>
+      <rect x="252" y="472" width="140" height="10" rx="5" fill="#dbe4ff"/>
+      ${[0, 1, 2, 3].map((i) => `<rect x="${102 + (i % 2) * 176}" y="${582 + Math.floor(i / 2) * 54}" width="${i % 2 ? 164 : 156}" height="9" rx="4.5" fill="#b19b76"/><rect x="${102 + (i % 2) * 176}" y="${602 + Math.floor(i / 2) * 54}" width="${i % 2 ? 136 : 148}" height="9" rx="4.5" fill="#d0bd9b"/>`).join('')}
     </g>
   </g>
 
-  <g transform="rotate(-5 1250 480)" filter="url(#sh)">
-    <rect x="1094" y="302" width="292" height="348" rx="28" fill="url(#sd-blue)"/>
-    <path d="M1276 380L1217 484H1258L1234 574L1310 458H1264L1296 380Z" fill="#ffffff"/>
-    <rect x="1130" y="592" width="160" height="12" rx="6" fill="#ffffff" opacity="0.8"/>
-    <rect x="1130" y="616" width="112" height="9" rx="4.5" fill="#cdd8ff"/>
+  <g transform="rotate(3 780 490)" filter="url(#shSoft)">
+    <rect x="530" y="220" width="500" height="530" rx="30" fill="url(#sd-card)" stroke="#ffffff" stroke-width="2"/>
+    <rect x="566" y="254" width="218" height="36" rx="18" fill="#182454"/>
+    <circle cx="590" cy="272" r="7" fill="#ffb347"/>
+    <text x="608" y="277" class="mono" font-size="12" fill="#fff7df">1 STORY · 6 OUTLETS</text>
+    <text x="566" y="338" class="sans" font-size="30" font-weight="700" fill="#172354">One story,</text>
+    <text x="566" y="376" class="sans" font-size="30" font-weight="700" fill="#2454d8">many outlets.</text>
+    <rect x="566" y="412" width="426" height="2" fill="#d9c8a6"/>
+    <g transform="translate(566 446)">
+      <circle cx="12" cy="12" r="9" fill="#1d9a64"/>
+      <path d="M8 12L11 15L17 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="32" y="17" class="mono" font-size="12" fill="#276349">AGREEMENT</text>
+      <text x="0" y="42" class="sans" font-size="13" fill="#6a6252">Same facts reported</text>
+      ${[0, 1, 2].map((i) => `<rect x="0" y="${60 + i * 30}" width="${i === 2 ? 168 : [210, 186][i]}" height="10" rx="5" fill="#48566f"/>`).join('')}
+    </g>
+    <g transform="translate(800 446)">
+      <circle cx="12" cy="12" r="9" fill="#ed6a3d"/>
+      <path d="M8 8L16 16M16 8L8 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <text x="32" y="17" class="mono" font-size="12" fill="#9a431f">DIFFERENCE</text>
+      <text x="0" y="42" class="sans" font-size="13" fill="#6a6252">Numbers don’t match</text>
+      ${[0, 1, 2].map((i) => `<rect x="0" y="${60 + i * 30}" width="${i === 1 ? 152 : [180, 160][i]}" height="10" rx="5" fill="#48566f"/>`).join('')}
+    </g>
+    <g transform="translate(566 616)">
+      <rect width="426" height="72" rx="16" fill="#ffffff" stroke="#e8d8b8" stroke-width="2"/>
+      <path d="M30 36H68M58 24L70 36L58 48" stroke="#2648cc" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="92" y="34" class="sans" font-size="16" font-weight="600" fill="#322d3e">Compare sources side by side</text>
+      <rect x="92" y="46" width="170" height="8" rx="4" fill="#c9b89a"/>
+    </g>
+    <g transform="translate(568 718)" class="mono" font-size="12" fill="#7d6b4f">
+      <circle cx="8" cy="8" r="4" fill="#1d9a64"/>
+      <text x="22" y="12">FACTS PINNED TO SOURCES</text>
+    </g>
+  </g>
+
+  <g transform="rotate(-5 1240 480)" filter="url(#sh)">
+    <rect x="1085" y="284" width="300" height="368" rx="30" fill="url(#sd-cobalt)"/>
+    <path d="M1275 366L1212 478H1258L1230 575L1310 448H1262L1296 366Z" fill="#ffffff"/>
+    <rect x="1122" y="590" width="160" height="12" rx="6" fill="#ffffff" opacity="0.82"/>
+    <rect x="1122" y="614" width="112" height="9" rx="4.5" fill="#cdd8ff"/>
+    <text x="1122" y="556" class="mono" font-size="11" fill="#dbe4ff" opacity="0.9">THE SIGNAL</text>
   </g>
 
   <g filter="url(#sh2)">
-    <rect x="1030" y="154" width="246" height="78" rx="39" fill="#ffffff" opacity="0.92"/>
-    <circle cx="1074" cy="193" r="20" fill="#314fd6"/>
-    <path d="M1064 193L1072 201L1086 185" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="1106" y="199" class="sans" font-size="19" font-weight="600" fill="#1e2d57">Group same story</text>
+    <rect x="1024" y="148" width="286" height="82" rx="41" fill="#fffdf6" opacity="0.96"/>
+    <circle cx="1070" cy="189" r="22" fill="#1b9c68"/>
+    <path d="M1059 189L1067 197L1083 179" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1104" y="196" class="sans" font-size="19" font-weight="600" fill="#172354">Group same story</text>
   </g>
-  <g transform="translate(910 710) rotate(-3)" filter="url(#sh2)">
-    <rect width="210" height="58" rx="29" fill="#fff" opacity="0.9"/>
-    <circle cx="34" cy="29" r="9" fill="#f08a3c"/><rect x="56" y="22" width="118" height="13" rx="6.5" fill="#394970"/>
+  <g transform="translate(930 716) rotate(-3)" filter="url(#sh2)">
+    <rect width="234" height="58" rx="29" fill="#fffdf6" opacity="0.96"/>
+    <circle cx="34" cy="29" r="9" fill="#ed6a3d"/>
+    <text x="56" y="35" class="sans" font-size="16" font-weight="600" fill="#322d3e">6 outlets · 1 story</text>
+  </g>
+  <g transform="translate(1468 180) rotate(10)" filter="url(#sh2)">
+    <circle r="40" fill="#ed6a3d"/>
+    <path d="M-17 0H17M0 -17V17" stroke="#fff7df" stroke-width="7" stroke-linecap="round" transform="rotate(45)"/>
   </g>
 
   <g>
-    <rect x="96" y="56" width="404" height="42" rx="21" fill="url(#sd-blue)"/>
-    <circle cx="122" cy="77" r="6" fill="#ffffff" opacity="0.85"/>
-    <text x="142" y="83" class="mono" font-size="15" fill="#ffffff">NEWS INTELLIGENCE, ON AUTOPILOT</text>
-    <text x="92" y="212" class="display" font-size="148" fill="#172449">Signal</text>
-    <text x="92" y="322" class="display" font-size="148" fill="#4666e8">Desk</text>
-    <path d="M96 350H474" stroke="#263a76" stroke-width="3" opacity="0.3"/>
-    <text x="96" y="384" class="sans" font-size="18" fill="#354775">What outlets agree on — and where they differ.</text>
+    <rect x="92" y="54" width="404" height="44" rx="22" fill="#182454"/>
+    <circle cx="118" cy="76" r="6" fill="#ffb347"/>
+    <text x="138" y="82" class="mono" font-size="14" fill="#fff7df">NEWS INTELLIGENCE, ON AUTOPILOT</text>
+    <text x="88" y="198" class="display" font-size="152" fill="#182454">Signal</text>
+    <text x="88" y="316" class="display" font-size="152" fill="#2454d8">Desk</text>
+    <path d="M92 342H474" stroke="#ed6a3d" stroke-width="5" stroke-linecap="round"/>
+    <text x="94" y="382" class="sans" font-size="20" fill="#3b3550">What outlets agree on — and where they differ.</text>
+  </g>
+  `,
+})
+
+scenes.network = () => ({
+  title: 'Network Growth Assistant',
+  defs: `
+  <radialGradient id="ng-bg" cx="18%" cy="15%" r="105%">
+    <stop offset="0" stop-color="#127c70"/><stop offset="0.45" stop-color="#0c625c"/><stop offset="1" stop-color="#073f43"/>
+  </radialGradient>
+  <radialGradient id="ng-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffd166" stop-opacity="0.36"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ng-orb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff1b8"/><stop offset="0.48" stop-color="#ffd166"/><stop offset="1" stop-color="#ee8b4d"/>
+  </linearGradient>
+  <linearGradient id="ng-env" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f0dfbd"/>
+  </linearGradient>
+  <linearGradient id="ng-leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#b6f3d8"/><stop offset="1" stop-color="#55c8a4"/>
+  </linearGradient>
+  `,
+  body: `
+  <rect width="1600" height="900" fill="url(#ng-bg)"/>
+  <circle cx="1220" cy="450" r="390" fill="url(#ng-glow)"/>
+  <g opacity="0.2">
+    ${[
+      [0, 650, 720, 390],
+      [180, 900, 930, 620],
+      [460, 900, 1210, 620],
+      [780, 900, 1490, 620],
+      [1080, 900, 1770, 620],
+      [-60, 470, 590, 250],
+    ]
+      .map(([x1, y1, x2, y2]) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#b7f2e0" stroke-width="2"/>`)
+      .join('')}
+  </g>
+  <circle cx="1360" cy="720" r="260" fill="#8de7c8" opacity="0.16" filter="url(#blur40)"/>
+  <circle cx="1240" cy="470" r="310" fill="#ffd166" opacity="0.16" filter="url(#blur40)"/>
+  <path d="M-80 760C260 620 510 820 840 700S1330 500 1700 640V980H-80Z" fill="#08383c" opacity="0.3"/>
+
+  <g fill="none" stroke-linecap="round" filter="url(#sh2)">
+    <path d="M615 648C790 530 885 450 1020 338" stroke="#ffd166" stroke-width="16" opacity="0.78"/>
+    <path d="M815 722C980 690 1120 610 1276 478" stroke="#8de7c8" stroke-width="14" opacity="0.72"/>
+    <path d="M644 486C750 456 840 442 936 470" stroke="#ffd166" stroke-width="12" opacity="0.48"/>
+  </g>
+  <g>
+    ${[
+      [590, 512, 64, 0],
+      [838, 286, 92, 1],
+      [1120, 262, 62, 2],
+      [1320, 466, 86, 0],
+      [1092, 584, 72, 1],
+      [770, 716, 64, 2],
+    ]
+      .map(
+        ([cx, cy, r, i]) => `
+      <g filter="url(#sh)">
+        <circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="#fff8e6" opacity="0.55"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ng-orb)"/>
+        <circle cx="${cx - r * 0.28}" cy="${cy - r * 0.32}" r="${r * 0.28}" fill="#fff" opacity="0.4"/>
+        <circle cx="${cx}" cy="${cy + 4}" r="${r * 0.24}" fill="#fffdf5" opacity="0.95"/>
+        <path d="M${cx - r * 0.42} ${cy + r * 0.5}C${cx - r * 0.4} ${cy + r * 0.16} ${cx + r * 0.4} ${cy + r * 0.16} ${cx + r * 0.42} ${cy + r * 0.5}Z" fill="#fffdf5" opacity="0.95"/>
+        ${i === 0 ? `<g transform="translate(${cx + r * 0.3} ${cy - r * 0.66})"><circle r="19" fill="#0b6b60" stroke="#fff8e6" stroke-width="3"/><path d="M-7 0L-2 5L8 -6" stroke="#fff8e6" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}
+      </g>`,
+      )
+      .join('')}
+  </g>
+
+  <g transform="rotate(-9 342 470)" filter="url(#shSoft)">
+    <rect x="154" y="422" width="320" height="202" rx="16" fill="url(#ng-env)"/>
+    <path d="M154 422L314 524L474 422" fill="none" stroke="#d2b98f" stroke-width="5"/>
+    <circle cx="314" cy="524" r="34" fill="#0b6b60"/>
+    <path d="M299 524L310 535L330 514" stroke="#fff8e6" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="210" y="456" width="126" height="11" rx="5.5" fill="#bd9f6f" opacity="0.8"/>
+    <rect x="238" y="478" width="70" height="8" rx="4" fill="#d5be94"/>
+  </g>
+
+  <g transform="rotate(-4 1362 180)" filter="url(#sh2)">
+    <rect x="1216" y="128" width="286" height="84" rx="42" fill="#fff8e6" opacity="0.97"/>
+    <circle cx="1262" cy="170" r="20" fill="#0b7c6c"/>
+    <path d="M1252 170L1259 177L1273 161" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1294" y="177" class="sans" font-size="19" font-weight="600" fill="#073f43">Verified match</text>
+  </g>
+
+  <g transform="translate(1116 700) rotate(-3)" filter="url(#sh2)">
+    <rect width="236" height="58" rx="29" fill="#083f42" opacity="0.9"/>
+    <circle cx="34" cy="29" r="9" fill="#ffd166"/>
+    <text x="56" y="35" class="sans" font-size="16" font-weight="600" fill="#fff8e6">Follow-up sent</text>
+  </g>
+
+  <g>
+    <rect x="88" y="58" width="404" height="44" rx="22" fill="#073f43" stroke="#ffd166" stroke-opacity="0.45"/>
+    <circle cx="114" cy="80" r="6" fill="#ffd166"/>
+    <text x="134" y="86" class="mono" font-size="14" fill="#fff8e6">NETWORKING ASSISTANT · TEAM PROJECT</text>
+    <text x="88" y="190" class="display" font-size="110" fill="#fff8e6">Network Growth</text>
+    <text x="88" y="290" class="display" font-size="110" fill="#ffd166">Assistant</text>
+    <path d="M92 318H410" stroke="#8de7c8" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+    <text x="94" y="358" class="sans" font-size="20" fill="#c9ece2">Verified people. Thoughtful follow-ups. No busywork.</text>
+  </g>
+
+  <g transform="translate(1198 748)" filter="url(#sh)">
+    <path d="M0 94H150L138 150H12Z" fill="#ef8b5b"/>
+    <path d="M75 90V20" stroke="#6fd2ad" stroke-width="10" stroke-linecap="round"/>
+    <path d="M75 42C25 42 18 4 18 4C58 0 78 16 75 42Z" fill="url(#ng-leaf)"/>
+    <path d="M75 64C125 64 132 26 132 26C92 22 72 38 75 64Z" fill="#ffd166"/>
   </g>
   `,
 })
@@ -366,87 +546,170 @@ scenes.skillmatch = () => ({
   `,
 })
 
-scenes.network = () => ({
-  title: 'Network Growth Assistant',
-  defs: `
-  <linearGradient id="ng-bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f7fbff"/><stop offset="0.52" stop-color="#d4eaff"/><stop offset="1" stop-color="#a8cdf5"/>
-  </linearGradient>
-  <linearGradient id="ng-blue" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#6bb8ff"/><stop offset="1" stop-color="#2363d6"/>
-  </linearGradient>
-  <radialGradient id="ng-orb" cx="32%" cy="28%" r="72%">
-    <stop offset="0" stop-color="#c9edff"/><stop offset="0.35" stop-color="#5da9ff"/><stop offset="1" stop-color="#1b46ac"/>
+scenes.tudo = () => {
+  const cells = [...['29', '30'], ...Array.from({ length: 31 }, (_, i) => String(i + 1)), '1', '2']
+  const dayLabels = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+    .map(
+      (day, index) =>
+        `<text x="${995 + index * 72}" y="274" text-anchor="middle" class="mono" font-size="10" fill="#7b8ca2">${day}</text>`,
+    )
+    .join('')
+  const calendarCells = cells
+    .map((label, index) => {
+      const row = Math.floor(index / 7)
+      const col = index % 7
+      const x = 962 + col * 72
+      const y = 290 + row * 66
+      if (label === '7' && index === 8) {
+        return `
+      <g filter="url(#sh2)">
+        <rect x="${x}" y="${y}" width="66" height="60" rx="12" fill="url(#td-gold)"/>
+        <text x="${x + 12}" y="${y + 24}" class="sans" font-size="15" font-weight="700" fill="#001d3d">7</text>
+        <path d="M${x + 20} ${y + 42}L${x + 29} ${y + 51}L${x + 47} ${y + 31}" fill="none" stroke="#001d3d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`
+      }
+      const muted = index < 2 || index > 32
+      const note = label === '4' || label === '18' ? '#ffc300' : label === '10' ? '#3c7fe0' : null
+      const noteBar = note ? `<rect x="${x + 12}" y="${y + 43}" width="42" height="6" rx="3" fill="${note}"/>` : ''
+      return `
+      <rect x="${x}" y="${y}" width="66" height="60" rx="11" fill="#ffffff" stroke="#e6dcc7" stroke-width="1.5"/>
+      <text x="${x + 12}" y="${y + 24}" class="sans" font-size="14" font-weight="600" fill="${muted ? '#b3bdcb' : '#3a4d64'}">${label}</text>
+      ${noteBar}`
+    })
+    .join('')
+
+  return {
+    title: 'Tu-Do',
+    defs: `
+  <radialGradient id="td-bg" cx="72%" cy="16%" r="108%">
+    <stop offset="0" stop-color="#1a6abc"/><stop offset="0.42" stop-color="#0b4585"/><stop offset="1" stop-color="#001b39"/>
   </radialGradient>
-  <linearGradient id="ng-env" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#eedfc4"/>
+  <radialGradient id="td-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffc300" stop-opacity="0.4"/><stop offset="0.6" stop-color="#ffc300" stop-opacity="0.12"/><stop offset="1" stop-color="#ffc300" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="td-card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f4ebd6"/>
   </linearGradient>
+  <linearGradient id="td-gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffe06a"/><stop offset="0.5" stop-color="#ffc300"/><stop offset="1" stop-color="#f0ad00"/>
+  </linearGradient>
+  <linearGradient id="td-paper" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#f7efdf"/>
+  </linearGradient>
+  <pattern id="td-grid" width="64" height="64" patternUnits="userSpaceOnUse">
+    <path d="M64 0H0V64" fill="none" stroke="#bcd9ff" stroke-opacity="0.16" stroke-width="1"/>
+  </pattern>
   `,
-  body: `
-  <rect width="1600" height="900" fill="url(#ng-bg)"/>
-  <g opacity="0.22" transform="translate(0 0)">
-    <path d="M0 680L700 420M200 900L900 640M500 900L1200 640M800 900L1500 640M1100 900L1800 640M0 500L600 270M0 320L400 140" stroke="#3d76bb" stroke-width="2"/>
+    body: `
+  <rect width="1600" height="900" fill="url(#td-bg)"/>
+  <rect width="1600" height="900" fill="url(#td-grid)"/>
+  <circle cx="1200" cy="400" r="400" fill="url(#td-glow)"/>
+  <circle cx="230" cy="750" r="300" fill="#4da3ff" opacity="0.16" filter="url(#blur40)"/>
+  <circle cx="840" cy="860" r="230" fill="#ffc300" opacity="0.12" filter="url(#blur40)"/>
+  <path d="M-80 790C280 670 520 830 820 740S1320 610 1700 730V980H-80Z" fill="#00142e" opacity="0.34"/>
+  <g opacity="0.65" stroke="#ffd24a" stroke-width="2">
+    <path d="M892 164H920M906 150V178"/>
+    <path d="M1528 326H1552M1540 314V338"/>
   </g>
-  <circle cx="1340" cy="710" r="250" fill="#ffffff" opacity="0.3" filter="url(#blur40)"/>
-  <circle cx="1230" cy="480" r="310" fill="#7db8ff" opacity="0.2" filter="url(#blur40)"/>
-
-  <g fill="none" stroke-linecap="round" filter="url(#sh2)">
-    <path d="M615 648C790 530 885 450 1020 338" stroke="#3f82e9" stroke-width="16" opacity="0.72"/>
-    <path d="M815 722C980 690 1120 610 1276 478" stroke="#69a9ff" stroke-width="14" opacity="0.75"/>
-    <path d="M644 486C750 456 840 442 936 470" stroke="#2b63c9" stroke-width="12" opacity="0.58"/>
-  </g>
-  <g>
-    ${[
-      [590, 512, 64, 0],
-      [838, 286, 92, 1],
-      [1120, 262, 62, 2],
-      [1320, 466, 86, 0],
-      [1092, 584, 72, 1],
-      [770, 716, 64, 2],
-    ]
-      .map(
-        ([cx, cy, r, i]) => `
-      <g filter="url(#sh)">
-        <circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="#fff" opacity="0.72"/>
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ng-orb)"/>
-        <circle cx="${cx - r * 0.28}" cy="${cy - r * 0.32}" r="${r * 0.28}" fill="#fff" opacity="0.38"/>
-        <circle cx="${cx}" cy="${cy + 4}" r="${r * 0.24}" fill="#fff" opacity="0.92"/>
-        <path d="M${cx - r * 0.42} ${cy + r * 0.5}C${cx - r * 0.4} ${cy + r * 0.16} ${cx + r * 0.4} ${cy + r * 0.16} ${cx + r * 0.42} ${cy + r * 0.5}Z" fill="#fff" opacity="0.92"/>
-        ${i === 0 ? `<g transform="translate(${cx + r * 0.3} ${cy - r * 0.66})"><circle r="19" fill="#32a873"/><path d="M-7 0L-2 5L8 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}
-      </g>`,
-      )
-      .join('')}
-  </g>
-
-  <g transform="rotate(-9 342 470)" filter="url(#shSoft)">
-    <rect x="154" y="422" width="320" height="202" rx="16" fill="url(#ng-env)"/>
-    <path d="M154 422L314 524L474 422" fill="none" stroke="#cfb995" stroke-width="5"/>
-    <circle cx="314" cy="524" r="34" fill="#2b63c9"/>
-    <path d="M299 524L310 535L330 514" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-
-  <g transform="rotate(-4 1362 180)" filter="url(#sh2)">
-    <rect x="1226" y="130" width="268" height="82" rx="41" fill="#1f5fce"/>
-    <circle cx="1270" cy="171" r="18" fill="#fff" opacity="0.92"/>
-    <path d="M1262 171L1268 177L1280 164" stroke="#2b63c9" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="1300" y="177" class="sans" font-size="19" font-weight="600" fill="#fff">Verified match</text>
-  </g>
+  <circle cx="780" cy="182" r="5" fill="#ffc300" opacity="0.7"/>
+  <circle cx="1506" cy="258" r="6" fill="#9cc8ff" opacity="0.55"/>
+  <path d="M1450 676L1468 694M1468 676L1450 694" stroke="#9cc8ff" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
 
   <g>
-    <text x="96" y="82" class="mono" font-size="15" fill="#2b5b9f">NETWORKING ASSISTANT · TEAM PROJECT</text>
-    <text x="92" y="184" class="display" font-size="113" fill="#122b54">Network Growth</text>
-    <text x="92" y="286" class="display" font-size="113" fill="#1f5fce">Assistant</text>
-    <text x="96" y="334" class="sans" font-size="21" fill="#345487">Verified people. Thoughtful follow-ups. No busywork.</text>
+    <rect x="88" y="56" width="440" height="44" rx="22" fill="#001d3d" opacity="0.78" stroke="#ffc300" stroke-opacity="0.55"/>
+    <circle cx="116" cy="78" r="7" fill="#ffc300"/>
+    <text x="136" y="84" class="mono" font-size="13" fill="#ffe9a8">CLIENT PROJECT · TRI-CITIES CHAMBER</text>
+    <text x="1512" y="84" text-anchor="end" class="mono" font-size="13" fill="#bcd9ff">UPLOAD · REVIEW · CALENDAR</text>
+    <g filter="url(#sh2)">
+      <image href="data:image/png;base64,${tudoLogo}" x="82" y="122" width="612" height="135"/>
+    </g>
+    <text x="92" y="316" class="sans" font-size="27" font-weight="600" fill="#e8f2ff">Turn sponsorship contracts into <tspan fill="#ffc300">tasks.</tspan></text>
   </g>
 
-  <g transform="translate(1220 760)" filter="url(#sh)">
-    <path d="M0 94H150L140 164H10Z" fill="#e78a5d"/>
-    <path d="M75 90V20" stroke="#3a805f" stroke-width="10" stroke-linecap="round"/>
-    <path d="M75 42C25 42 18 4 18 4C58 0 78 16 75 42Z" fill="#5aa87e"/>
-    <path d="M75 64C125 64 132 26 132 26C92 22 72 38 75 64Z" fill="#3f9469"/>
+  <g transform="rotate(2 1215 470)" filter="url(#shSoft)">
+    <rect x="930" y="132" width="570" height="676" rx="28" fill="url(#td-card)"/>
+    <path d="M930 160a28 28 0 0 1 28-28h514a28 28 0 0 1 28 28v84H930Z" fill="#001d3d"/>
+    <circle cx="972" cy="169" r="6" fill="#ffc300"/>
+    <text x="990" y="174" class="mono" font-size="11" fill="#ffe08a">SPONSORSHIP CALENDAR</text>
+    <text x="964" y="222" class="sans" font-size="33" font-weight="700" fill="#ffffe8">December 2026</text>
+    <g transform="translate(1448 186)">
+      <circle r="30" fill="url(#td-gold)"/>
+      <path d="M-12 0L-4 8L13 -10" fill="none" stroke="#001d3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    ${dayLabels}
+    ${calendarCells}
+    <path d="M962 638H1468" stroke="#e3d6bc" stroke-width="2" stroke-dasharray="5 7"/>
+    <g transform="translate(962 654)">
+      <rect width="506" height="58" rx="14" fill="#ffffff" stroke="#e8dcc4" stroke-width="1.5"/>
+      <rect x="16" y="15" width="28" height="28" rx="8" fill="#ffc300"/>
+      <path d="M23 29L29 35L38 24" fill="none" stroke="#001d3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="58" y="28" class="sans" font-size="17" font-weight="600" fill="#001d3d">Get logo files from the partner</text>
+      <text x="58" y="47" class="sans" font-size="12" fill="#71829a">Added with the contract</text>
+      <rect x="420" y="16" width="70" height="26" rx="13" fill="#fff3c4"/>
+      <text x="455" y="33" text-anchor="middle" class="mono" font-size="10" fill="#7a5c00">DEC 7</text>
+    </g>
+    <g transform="translate(962 724)">
+      <rect width="506" height="58" rx="14" fill="#ffffff" stroke="#e8dcc4" stroke-width="1.5"/>
+      <rect x="16" y="15" width="28" height="28" rx="8" fill="none" stroke="#001d3d" stroke-width="2.5"/>
+      <text x="58" y="28" class="sans" font-size="17" font-weight="600" fill="#001d3d">Deposit payment · $2,000</text>
+      <text x="58" y="47" class="sans" font-size="12" fill="#71829a">Reminder on the calendar</text>
+      <rect x="420" y="16" width="70" height="26" rx="13" fill="#eaf2ff"/>
+      <text x="455" y="33" text-anchor="middle" class="mono" font-size="10" fill="#28558a">DEC 4</text>
+    </g>
+  </g>
+
+  <path d="M604 630C622 566 650 510 694 462" fill="none" stroke="#ffc300" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 13" opacity="0.95"/>
+  <path d="M944 392C978 392 1004 388 1024 386" fill="none" stroke="#ffc300" stroke-width="5" stroke-linecap="round"/>
+  <path d="M1032 386L1014 375L1014 397Z" fill="#ffc300"/>
+
+  <g transform="rotate(-5 366 640)" filter="url(#shSoft)">
+    <rect x="96" y="430" width="540" height="420" rx="24" fill="url(#td-paper)"/>
+    <rect x="96" y="430" width="540" height="420" rx="24" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="140" cy="474" r="6" fill="#ffc300"/>
+    <text x="158" y="479" class="mono" font-size="11" fill="#667a93">SPONSORSHIP AGREEMENT</text>
+    <text x="128" y="522" class="sans" font-size="26" font-weight="700" fill="#001d3d">Business Excellence Gala</text>
+    <text x="128" y="548" class="sans" font-size="14" fill="#6b7c93">Coastline Credit Union · Total $4,000</text>
+    <path d="M128 568H604" stroke="#e6dcc7" stroke-width="2" stroke-dasharray="4 7"/>
+    <rect x="128" y="586" width="386" height="10" rx="5" fill="#dbd5c7"/>
+    <rect x="128" y="606" width="312" height="10" rx="5" fill="#e7e1d6"/>
+    <rect x="116" y="630" width="492" height="44" rx="11" fill="#ffe27a"/>
+    <rect x="116" y="630" width="492" height="44" rx="11" fill="#ffc300" opacity="0.18"/>
+    <text x="132" y="659" class="sans" font-size="18" font-weight="600" fill="#001d3d">Provide high-resolution logo files by Dec 7.</text>
+    <rect x="128" y="694" width="360" height="10" rx="5" fill="#dbd5c7"/>
+    <rect x="128" y="714" width="270" height="10" rx="5" fill="#e7e1d6"/>
+    <path d="M144 792C170 760 192 812 216 784C236 760 254 796 286 778" fill="none" stroke="#001d3d" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M128 806H330" stroke="#bcc7d4" stroke-width="2"/>
+    <text x="128" y="826" class="mono" font-size="10" fill="#8493a7">AUTHORIZED SIGNATURE</text>
+    <g transform="translate(556 768)">
+      <circle r="44" fill="url(#td-gold)"/>
+      <circle r="34" fill="none" stroke="#001d3d" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="4 5"/>
+      <path d="M-16 1L-5 12L17 -12" fill="none" stroke="#001d3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g transform="rotate(-4 775 390)" filter="url(#shSoft)">
+    <rect x="610" y="326" width="334" height="128" rx="22" fill="#fffdf6" stroke="#ffffff" stroke-width="2"/>
+    <rect x="632" y="354" width="34" height="34" rx="9" fill="url(#td-gold)"/>
+    <path d="M640 371L647 378L659 364" fill="none" stroke="#001d3d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="682" y="380" class="sans" font-size="21" font-weight="700" fill="#001d3d">Get logo files</text>
+    <text x="682" y="406" class="sans" font-size="14" fill="#6b7c93">from the partner</text>
+    <rect x="856" y="350" width="66" height="28" rx="14" fill="#001d3d"/>
+    <text x="889" y="368" text-anchor="middle" class="mono" font-size="10" fill="#ffd866">DEC 7</text>
+    <path d="M636 426H918" stroke="#efe5d0" stroke-width="2" stroke-dasharray="4 6"/>
+    <text x="636" y="441" class="mono" font-size="10" fill="#8b7a55">TASK ADDED TO THE CALENDAR</text>
+  </g>
+
+  <g transform="translate(-32 0) rotate(4 826 596)" filter="url(#sh)">
+    <rect x="676" y="544" width="300" height="104" rx="20" fill="url(#td-gold)"/>
+    <rect x="700" y="570" width="34" height="34" rx="9" fill="#001d3d"/>
+    <path d="M708 587L715 594L727 580" fill="none" stroke="#ffd84d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="750" y="590" class="sans" font-size="21" font-weight="700" fill="#001d3d">Deposit · $2,000</text>
+    <text x="750" y="616" class="sans" font-size="14" font-weight="500" fill="#5a4300">Friday, December 4</text>
+    <text x="750" y="634" class="mono" font-size="10" fill="#6a5306">PAYMENT REMINDER</text>
   </g>
   `,
-})
+  }
+}
 
 scenes.gitscribe = () => ({
   title: 'GitScribe',

@@ -27,6 +27,7 @@ import { Separator } from '@/components/ui/separator'
 import { facts } from '@/data/facts'
 import { site } from '@/data/site'
 import { toolkit } from '@/data/skills'
+import { canFilterByStack } from '@/lib/projectFilters'
 import { portraitSrcSet } from '@/lib/portraits'
 import { cn } from '@/lib/utils'
 
@@ -227,15 +228,31 @@ function Portrait() {
   )
 }
 
-/** A toolkit group's tools as small badges. */
+/** A toolkit group's tools as small badges; tools with matching projects open them filtered. */
 function ToolBadges({ items }: { items: readonly string[] }) {
   return (
     <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
       {items.map((item) => (
         <li key={item}>
-          <Badge variant="secondary" className="h-8 rounded-md px-2.5 text-meta font-normal text-foreground">
-            {item}
-          </Badge>
+          {canFilterByStack(item) ? (
+            <Badge
+              asChild
+              variant="secondary"
+              className="h-8 cursor-pointer rounded-md border border-transparent px-2.5 text-meta font-normal text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              <Link
+                to={`/projects?stack=${encodeURIComponent(item)}`}
+                aria-label={`${item}: show projects that use it`}
+                title={`Show projects using ${item}`}
+              >
+                {item}
+              </Link>
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="h-8 rounded-md px-2.5 text-meta font-normal text-foreground">
+              {item}
+            </Badge>
+          )}
         </li>
       ))}
     </ul>

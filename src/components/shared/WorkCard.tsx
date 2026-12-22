@@ -59,9 +59,9 @@ const textLink =
   'relative z-[3] inline-flex min-h-11 items-center gap-1 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 /**
- * A card's picture: the project cover on a 16:9 stage, or a tinted stage with the category and date and the
- * screenshot (or a code preview when there is none) offset to the bottom right. `className` sets the stage's shape;
- * `screenshot` replaces the card's usual picture.
+ * A card's picture: the project cover on a 16:9 stage, or a tinted stage with the screenshot (or a code preview when
+ * there is none) offset to the bottom right. `className` sets the stage's shape; `screenshot` replaces the card's
+ * usual picture.
  */
 export function WorkStage({
   project,
@@ -88,13 +88,6 @@ export function WorkStage({
           : cn('aspect-[16/10]', project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length]),
       )}
     >
-      {/* The label stays light in both themes: it sits on the picture, not on the page. */}
-      <span
-        data-card-meta
-        className="absolute top-3.5 left-3.5 z-[2] rounded-full bg-[#f3f0ea]/[0.92] px-[11px] py-1.5 font-mono text-label whitespace-nowrap text-[#1b1a18] shadow-[0_2px_10px_-4px_rgb(27_26_24/0.3)] backdrop-blur-sm"
-      >
-        {project.category} · {cardDate(project.date)}
-      </span>
       {cover && (
         <ResponsiveImage
           src={cover.src}
@@ -199,9 +192,10 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
 }
 
 /**
- * The picture card used on the home page and the Work page: the project cover with the category and date, then the
+ * The picture card used on the home page and the Work page: the project cover, then the category and date, the
  * name, one line, what I owned, the main tools, and links to the case study, the live app and the code. Without a
- * cover it falls back to a screenshot or a code preview. A `brief` card keeps the code link out but still shows "My part" when the project has one.
+ * cover it falls back to a screenshot or a code preview. A `brief` card keeps the code link out but still shows
+ * "My part" when the project has one.
  *
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
@@ -209,7 +203,13 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
 function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: WorkCardProps) {
   const Heading = headingLevel
   const text = (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col">
+      <p
+        data-card-meta
+        className="m-0 mb-2.5 inline-flex self-start rounded-full border border-foreground/15 bg-surface-hover px-3 py-1.5 font-mono text-label whitespace-nowrap text-foreground"
+      >
+        {project.category} · {cardDate(project.date)}
+      </p>
       <Heading className="m-0 text-card-title tracking-[-0.025em]">
         <Link
           to={`/work/${project.slug}`}
@@ -219,18 +219,22 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: 
           {project.name}
         </Link>
       </Heading>
-      {meta && <p className="m-0 font-mono text-label text-muted-foreground">{meta}</p>}
-      <p className="m-0 max-w-[50ch] text-base leading-normal text-text-body">{project.tagline}</p>
+      {meta && <p className="m-0 mt-2 font-mono text-label text-muted-foreground">{meta}</p>}
+      <p className="m-0 mt-3 max-w-[54ch] text-base leading-relaxed text-pretty text-text-body">{project.tagline}</p>
       {project.signal
         ? (!brief || project.cardPart) && (
-            <p className="m-0 max-w-[52ch] text-control leading-normal text-foreground">
+            <p className="m-0 mt-3 max-w-[54ch] text-control leading-normal text-pretty text-foreground">
               <span className="font-semibold">My part:</span> {project.cardPart ?? project.signal.ownership}
             </p>
           )
         : !brief && (
-            <p className="m-0 text-control leading-normal text-foreground">{project.cardProof ?? project.result}</p>
+            <p className="m-0 mt-3 max-w-[54ch] text-control leading-normal text-pretty text-foreground">
+              {project.cardProof ?? project.result}
+            </p>
           )}
-      <WorkTools project={project} />
+      <div className="mt-3">
+        <WorkTools project={project} />
+      </div>
     </div>
   )
   return (

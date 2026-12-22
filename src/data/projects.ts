@@ -221,7 +221,7 @@ export const projects: Project[] = [
     name: 'Traceback',
     cover: {
       src: '/projects/traceback-wordmark.webp',
-      alt: 'The Traceback title on a pale blue grid, with a dark code window showing a ZeroDivisionError, a large coral magnifying glass and a card of plain-English questions.',
+      alt: 'The Traceback title on a deep plum background, with a dark code window showing a ZeroDivisionError, a large coral magnifying glass, a cream plain-English explanation card and a local-first badge.',
     },
     limits: [
       'The public demo uses pre-generated analyses, not a live model.',
@@ -257,6 +257,7 @@ export const projects: Project[] = [
     subtitle:
       'A local-first debugging assistant that parses Python and JavaScript stack traces deterministically, groups duplicates, and explains errors with a local model so logs stay on the machine.',
     catchphrase: 'Stop guessing what error messages mean.',
+    catchphraseColor: '#fff5e8',
     tagline:
       'A local-first debugging assistant that turns Python and JavaScript stack traces into plain-English explanations and lessons, without sending code off your machine.',
     nonTechnicalSummary:
@@ -472,7 +473,7 @@ export const projects: Project[] = [
     screenshots: [
       {
         src: '/projects/traceback-wordmark.webp',
-        alt: 'The Traceback title on a pale blue grid, with a dark code window showing a ZeroDivisionError, a large coral magnifying glass and a card of plain-English questions.',
+        alt: 'The Traceback title on a deep plum background, with a dark code window showing a ZeroDivisionError, a large coral magnifying glass, a cream plain-English explanation card and a local-first badge.',
         caption: 'The Traceback wordmark and debugging illustration',
       },
       {
@@ -535,7 +536,7 @@ export const projects: Project[] = [
     name: 'Tu-Do',
     cover: {
       src: '/projects/tu-do-wordmark.webp',
-      alt: 'The Tu-Do wordmark: navy letters with a yellow hyphen and a yellow check mark inside the final blue circle, on a cream background.',
+      alt: 'The Tu-Do logo in cream and yellow on a deep blue background, above a signed sponsorship agreement with a highlighted logo-files clause, two floating task cards and a December 2026 calendar with December 7 checked.',
     },
     limits: [
       'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
@@ -572,6 +573,7 @@ export const projects: Project[] = [
     subtitle:
       'A sponsorship tracker for the Tri-Cities Chamber of Commerce: upload a signed agreement, check what it asks for, and every payment and promise lands on one calendar.',
     catchphrase: 'Every sponsorship promise, on one calendar.',
+    catchphraseColor: '#ffffe8',
     tagline:
       'For the Tri-Cities Chamber of Commerce: turn a signed sponsorship agreement into a calendar of payments and promises to sponsors.',
     nonTechnicalSummary:
@@ -725,8 +727,8 @@ export const projects: Project[] = [
     screenshots: [
       {
         src: '/projects/tu-do-wordmark.webp',
-        alt: 'The Tu-Do wordmark: navy letters with a yellow hyphen and a yellow check mark inside the final blue circle, on a cream background.',
-        caption: 'The Tu-Do wordmark, used in the app and promo video',
+        alt: 'The Tu-Do logo in cream and yellow on a deep blue background, above a signed sponsorship agreement with a highlighted logo-files clause, two floating task cards and a December 2026 calendar with December 7 checked.',
+        caption: 'The Tu-Do wordmark and contract-to-calendar illustration',
       },
       {
         src: '/projects/tu-do-calendar-light.webp',
@@ -785,7 +787,7 @@ export function readThemeChoice(): ThemeChoice {
     name: 'SignalDesk',
     cover: {
       src: '/projects/signaldesk-wordmark.webp',
-      alt: 'The SignalDesk title above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card on the right.',
+      alt: 'The SignalDesk title on a warm yellow background, above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card and a “Group same story” badge.',
     },
     limits: [
       'The public demo is read-only; choose “Browse read-only” to see sample stories.',
@@ -960,7 +962,7 @@ export function readThemeChoice(): ThemeChoice {
     screenshots: [
       {
         src: '/projects/signaldesk-wordmark.webp',
-        alt: 'The SignalDesk title above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card on the right.',
+        alt: 'The SignalDesk title on a warm yellow background, above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card and a “Group same story” badge.',
         caption: 'The SignalDesk wordmark and news comparison illustration',
       },
       {
@@ -1268,7 +1270,7 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     name: 'Network Growth Assistant',
     cover: {
       src: '/projects/nga-wordmark.webp',
-      alt: 'The Network Growth Assistant title above linked blue profile nodes, a sealed invitation envelope and a small potted plant on a light blue background.',
+      alt: 'The Network Growth Assistant title on a deep emerald background, above linked golden profile nodes, a sealed invitation envelope, a “Verified match” badge, a “Follow-up sent” pill and a small potted plant.',
     },
     limits: [
       'The full app needs an account; the walkthrough on this page needs none and uses sample data.',
@@ -1296,6 +1298,7 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     date: 'Oct 2026 – Current',
     subtitle: 'A networking and job-search workspace that counts a connection only once the invitation is accepted.',
     catchphrase: 'Grow your network on purpose. Keep your job search organized.',
+    catchphraseColor: '#fff8e6',
     tagline: 'Track outreach and job applications. A connection counts only once the invitation is accepted.',
     audience: 'People growing a professional network while running a job search',
     nonTechnicalSummary:
@@ -1418,7 +1421,7 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     screenshots: [
       {
         src: '/projects/nga-wordmark.webp',
-        alt: 'The Network Growth Assistant title above linked blue profile nodes, a sealed invitation envelope and a small potted plant on a light blue background.',
+        alt: 'The Network Growth Assistant title on a deep emerald background, above linked golden profile nodes, a sealed invitation envelope, a “Verified match” badge, a “Follow-up sent” pill and a small potted plant.',
         caption: 'The Network Growth Assistant wordmark and network illustration',
       },
       {

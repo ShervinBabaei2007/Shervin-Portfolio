@@ -1,5 +1,7 @@
-import { ArrowUpRight, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { Menu } from '@base-ui/react/menu'
+import { ArrowUpRight, Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import WorkCard from '@/components/shared/WorkCard'
@@ -13,6 +15,7 @@ import {
   type Project,
 } from '@/data/projects'
 import { site } from '@/data/site'
+import { filterableStacks, stackFilters } from '@/lib/projectFilters'
 import { outlinePill } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
 
@@ -44,16 +47,38 @@ const filterDefs: { id: FilterId; label: string; match: (project: Project) => bo
   },
 ]
 
-// The featured project leads, then the other flagships in the order of projects.ts.
+// Keep the menu's order so the same choice always makes the same link.
+const orderStacks = (names: string[]) => filterableStacks.filter((name) => names.includes(name))
+
+/** Reads the category and stack filters from the address, keeping only values the page knows. */
+function readFilters(params: URLSearchParams) {
+  const requestedFilter = params.get('filter')
+  const filter = filterDefs.some((item) => item.id === requestedFilter) ? (requestedFilter as FilterId) : 'all'
+  const stacks = orderStacks(params.getAll('stack'))
+  return { filter, stacks }
+}
+
+/** Turns the active filters into the query string, leaving it empty for the default view. */
+function toParams(filter: FilterId, stacks: string[]) {
+  const params = new URLSearchParams()
+  if (filter !== 'all') params.set('filter', filter)
+  for (const stack of stacks) params.append('stack', stack)
+  return params
+}
+
+const listStacks = (stacks: string[]) =>
+  stacks.length <= 1 ? (stacks[0] ?? '') : `${stacks.slice(0, -1).join(', ')} and ${stacks[stacks.length - 1]}`
+
+/** The featured project leads, then the other flagships in the order of projects.ts. */
 const flagshipOrder = [featuredProject, ...flagshipProjects.filter((project) => project !== featuredProject)]
 
-/** Who built it, without repeating the category and date shown on the cover label. */
+/** Who built it, under the project name. */
 function byline(project: Project) {
   if (project.category === 'Hackathon') return facts.hackathon.placement
   return /^solo/i.test(project.role) ? 'Solo' : /^course/i.test(project.role) ? 'Course project' : 'Team'
 }
 
-/** A grid of project cards, each in the same order: cover, name, role and date, summary, tools, links. */
+/** A grid of project cards, each in the same order: cover, category and date, name, role, summary, tools, links. */
 function ProjectGrid({ items, headingLevel }: { items: Project[]; headingLevel?: 'h2' | 'h3' }) {
   return (
     <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[760px]:grid-cols-2">
@@ -73,15 +98,45 @@ function ProjectGrid({ items, headingLevel }: { items: Project[]; headingLevel?:
 
 /** The Projects page: filterable cards, all with the same picture-first layout. */
 function ProjectsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [filter, setFilter] = useState<FilterId>('all')
+  const [stacks, setStacks] = useState<string[]>([])
+  // The filters live in the address bar, so a filtered list can be shared and Back from a project keeps it. Read
+  // after mount so the first render matches the prerendered full list.
+  useEffect(() => {
+    const next = readFilters(searchParams)
+    setFilter(next.filter)
+    setStacks(next.stacks)
+  }, [searchParams])
+
   const active = filterDefs.find((item) => item.id === filter) ?? filterDefs[0]
-  const keep = (project: Project) => active.match(project)
+  const keep = (project: Project) => active.match(project) && stacks.every((stack) => project.mainStack.includes(stack))
 
   const flagships = flagshipOrder.filter(keep)
   const more = listedProjects.filter(keep)
   const earlier = earlierProjects.filter(keep)
   const total = projects.filter(keep).length
   const filterLabel = active.id === 'all' ? null : active.label.toLowerCase()
+  const hasFilters = filter !== 'all' || stacks.length > 0
+
+  // The trigger names the chosen stacks so the active filter stays visible without opening the menu.
+  const stackLabel =
+    stacks.length === 0
+      ? 'Stack'
+      : stacks.length === 1
+        ? `Stack: ${stacks[0]}`
+        : `Stack: ${stacks[0]} +${stacks.length - 1}`
+
+  const apply = (nextFilter: FilterId, nextStacks: string[]) => {
+    setFilter(nextFilter)
+    setStacks(orderStacks(nextStacks))
+    setSearchParams(toParams(nextFilter, orderStacks(nextStacks)), { replace: true })
+  }
+
+  const toggleStack = (name: string, checked: boolean) =>
+    apply(filter, checked ? [...stacks, name] : stacks.filter((stack) => stack !== name))
+
+  const resetFilters = () => apply('all', [])
 
   return (
     <>
@@ -113,7 +168,7 @@ function ProjectsPage() {
                     key={id}
                     type="button"
                     aria-pressed={pressed}
-                    onClick={() => setFilter(id)}
+                    onClick={() => apply(id, stacks)}
                     className={cn(
                       'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors active:opacity-75',
                       pressed
@@ -134,24 +189,111 @@ function ProjectsPage() {
                 )
               })}
             </div>
-            {filter !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setFilter('all')}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
-              >
-                <RotateCcw size={14} aria-hidden="true" /> Reset
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Menu.Root>
+                <Menu.Trigger
+                  className={cn(
+                    'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control text-foreground transition-colors hover:border-foreground active:opacity-75 data-[popup-open]:border-foreground',
+                    stacks.length > 0 ? 'border-foreground bg-surface-hover' : 'border-foreground/25 bg-transparent',
+                  )}
+                >
+                  <SlidersHorizontal size={14} aria-hidden="true" />
+                  {stackLabel}
+                  <ChevronDown size={14} aria-hidden="true" />
+                </Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Positioner sideOffset={8} align="start" collisionPadding={12} className="z-50">
+                    <Menu.Popup className="max-h-[var(--available-height)] min-w-[15rem] overflow-y-auto overscroll-contain rounded-xl border border-foreground/15 bg-surface p-1.5 text-foreground shadow-[0_18px_40px_-24px_var(--color-shadow)] outline-none">
+                      <Menu.Group>
+                        <Menu.GroupLabel className="px-2.5 pt-2 pb-1.5 font-mono text-label tracking-[0.04em] text-muted-foreground uppercase">
+                          Tech stack · matches all
+                        </Menu.GroupLabel>
+                        {stackFilters.map(([name, count]) => {
+                          const checked = stacks.includes(name)
+                          return (
+                            <Menu.CheckboxItem
+                              key={name}
+                              checked={checked}
+                              onCheckedChange={(next) => toggleStack(name, next)}
+                              className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-control text-foreground outline-none select-none data-[highlighted]:bg-surface-hover"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={cn(
+                                  'grid size-4 shrink-0 place-items-center rounded-[4px] border transition-colors',
+                                  checked
+                                    ? 'border-primary bg-primary text-primary-foreground'
+                                    : 'border-foreground/30 text-transparent',
+                                )}
+                              >
+                                <Check size={12} strokeWidth={3} />
+                              </span>
+                              {name}
+                              <span className="ml-auto pl-3 font-mono text-label text-muted-foreground tabular-nums">
+                                {count}
+                              </span>
+                            </Menu.CheckboxItem>
+                          )
+                        })}
+                      </Menu.Group>
+                      {stacks.length > 0 && (
+                        <>
+                          <Menu.Separator className="my-1.5 h-px bg-foreground/10" />
+                          <Menu.Item
+                            onClick={() => setStacks([])}
+                            className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-control text-foreground outline-none data-[highlighted]:bg-surface-hover"
+                          >
+                            <RotateCcw size={14} aria-hidden="true" /> Clear stack filter
+                          </Menu.Item>
+                        </>
+                      )}
+                    </Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.Root>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start rounded-full px-3 text-control text-foreground underline decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
+                >
+                  <RotateCcw size={14} aria-hidden="true" /> Reset
+                </button>
+              )}
+            </div>
           </div>
+          {stacks.length > 0 && (
+            <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0" aria-label="Selected tech stacks">
+              {stacks.map((name) => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      apply(
+                        filter,
+                        stacks.filter((stack) => stack !== name),
+                      )
+                    }
+                    aria-label={`Remove ${name} from the stack filter`}
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-foreground/25 bg-surface-hover px-3 font-mono text-label text-foreground transition-colors hover:border-foreground active:opacity-75 pointer-coarse:min-h-11"
+                  >
+                    {name}
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {/* Always announced to screen readers; shown on screen only while a filter is active. */}
           <p
-            className={cn('m-0 text-control text-text-body', !filterLabel && 'sr-only')}
+            className={cn('m-0 text-control text-text-body', !hasFilters && 'sr-only')}
             role="status"
             aria-live="polite"
           >
-            {filterLabel
-              ? `Showing ${total} of ${projects.length} projects in ${filterLabel}.`
+            {hasFilters
+              ? `Showing ${total} of ${projects.length} projects${filterLabel ? ` in ${filterLabel}` : ''}${
+                  stacks.length > 0 ? ` using ${listStacks(stacks)}` : ''
+                }.`
               : `Showing all ${projects.length} projects.`}
           </p>
         </div>
@@ -189,10 +331,10 @@ function ProjectsPage() {
 
         {total === 0 && (
           <p className="mt-10 mb-0 text-base text-text-body">
-            No projects match this filter yet.{' '}
+            No projects match these filters yet.{' '}
             <button
               type="button"
-              onClick={() => setFilter('all')}
+              onClick={resetFilters}
               className="min-h-11 cursor-pointer text-foreground underline underline-offset-4 transition-colors hover:text-primary active:text-primary"
             >
               Show all projects
