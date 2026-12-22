@@ -242,7 +242,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
                     aria-label={`Show screenshot ${i + 1}: ${item.caption}`}
                     aria-current={i === index ? 'true' : undefined}
                   >
-                    <ResponsiveImage src={item.src} alt="" sizes="160px" />
+                    <ResponsiveImage src={item.src} alt="" sizes="160px" className="size-full object-contain" />
                   </button>
                 </li>
               ))}

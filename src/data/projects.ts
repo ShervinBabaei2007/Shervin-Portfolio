@@ -108,7 +108,7 @@ export type Project = {
   cardProof?: string
   /** A dark stage behind the card picture, for screenshots that are dark themselves. */
   cardStage?: 'ink'
-  /** The 16:9 cover illustration shown on the project's home and Projects page cards. */
+  /** The 16:9 wordmark cover shown on the project's home and Projects page cards. */
   cover?: { src: string; alt: string }
   /**
    * What the card shows when the project has no screenshot on its card: a file name and a few real lines from the
@@ -220,8 +220,8 @@ export const projects: Project[] = [
     slug: 'traceback',
     name: 'Traceback',
     cover: {
-      src: '/projects/traceback-1600.webp',
-      alt: 'Cover illustration: a magnifying glass over a code window with a warning sign.',
+      src: '/projects/traceback-wordmark.webp',
+      alt: 'The Traceback title on a pale blue grid, with a dark code window showing a ZeroDivisionError, a large coral magnifying glass and a card of plain-English questions.',
     },
     limits: [
       'The public demo uses pre-generated analyses, not a live model.',
@@ -472,8 +472,8 @@ export const projects: Project[] = [
     screenshots: [
       {
         src: '/projects/traceback-wordmark.webp',
-        alt: 'The Traceback wordmark: a dark rounded icon with sky-blue code lines and a red magnifying glass beside the name Traceback, on a pale blue background with a code window on the left and a card of plain-English questions on the right.',
-        caption: 'The Traceback wordmark and icon',
+        alt: 'The Traceback title on a pale blue grid, with a dark code window showing a ZeroDivisionError, a large coral magnifying glass and a card of plain-English questions.',
+        caption: 'The Traceback wordmark and debugging illustration',
       },
       {
         src: '/projects/traceback-demo.webp',
@@ -534,8 +534,8 @@ export const projects: Project[] = [
     slug: 'tu-do',
     name: 'Tu-Do',
     cover: {
-      src: '/projects/tu-do-1600.webp',
-      alt: 'Cover illustration: a desk calendar with a checked date beside a signed contract and a pen.',
+      src: '/projects/tu-do-wordmark.webp',
+      alt: 'The Tu-Do wordmark: navy letters with a yellow hyphen and a yellow check mark inside the final blue circle, on a cream background.',
     },
     limits: [
       'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
@@ -784,8 +784,8 @@ export function readThemeChoice(): ThemeChoice {
     slug: 'signaldesk',
     name: 'SignalDesk',
     cover: {
-      src: '/projects/signaldesk-1600.webp',
-      alt: 'Cover illustration: stacked newspapers with highlighted lines.',
+      src: '/projects/signaldesk-wordmark.webp',
+      alt: 'The SignalDesk title above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card on the right.',
     },
     limits: [
       'The public demo is read-only; choose “Browse read-only” to see sample stories.',
@@ -960,8 +960,8 @@ export function readThemeChoice(): ThemeChoice {
     screenshots: [
       {
         src: '/projects/signaldesk-wordmark.webp',
-        alt: 'The SignalDesk wordmark in light mode: a blue rounded icon with a white lightning bolt beside the name SignalDesk, above a signal feed card and a story brief card on a solid light-blue background.',
-        caption: 'The SignalDesk wordmark and icon in light mode',
+        alt: 'The SignalDesk title above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card on the right.',
+        caption: 'The SignalDesk wordmark and news comparison illustration',
       },
       {
         src: '/projects/signaldesk-story.webp',
@@ -1034,8 +1034,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     slug: 'skillmatch',
     name: 'SkillMatch',
     cover: {
-      src: '/projects/skillmatch-1600.webp',
-      alt: 'Cover illustration: people at a workshop table beside a skill badge.',
+      src: '/projects/skillmatch-wordmark.webp',
+      alt: 'The SkillMatch title above a Design Fundamentals workshop card surrounded by purple and pink puzzle pieces, a review badge and floating accents on a lavender background.',
     },
     limits: [
       'Remaining limitation: the review route still checks attendee status separately from the write; the planned fix is the same atomic update as the attend fix.',
@@ -1187,8 +1187,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     screenshots: [
       {
         src: '/projects/skillmatch-wordmark.webp',
-        alt: 'The SkillMatch logo: a purple wordmark beside a puzzle-piece mascot, on a lavender background with a Design Fundamentals Workshop card and a reviews card below.',
-        caption: 'The SkillMatch wordmark and mascot in the app colors',
+        alt: 'The SkillMatch title above a Design Fundamentals workshop card surrounded by purple and pink puzzle pieces, a review badge and floating accents on a lavender background.',
+        caption: 'The SkillMatch wordmark and workshop illustration',
       },
       {
         src: '/projects/skillmatch-dashboard.webp',
@@ -1267,8 +1267,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     slug: 'network-growth-assistant',
     name: 'Network Growth Assistant',
     cover: {
-      src: '/projects/network-growth-assistant-1600.webp',
-      alt: 'Cover illustration: a network of contacts linked around an invitation envelope.',
+      src: '/projects/nga-wordmark.webp',
+      alt: 'The Network Growth Assistant title above linked blue profile nodes, a sealed invitation envelope and a small potted plant on a light blue background.',
     },
     limits: [
       'The full app needs an account; the walkthrough on this page needs none and uses sample data.',
@@ -1418,8 +1418,8 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     screenshots: [
       {
         src: '/projects/nga-wordmark.webp',
-        alt: 'The Network Growth Assistant wordmark: a blue icon with a white ring beside the name Network Growth Assistant, on a light blue background above an overview card and a follow-ups card.',
-        caption: 'The Network Growth Assistant wordmark and overview in light mode',
+        alt: 'The Network Growth Assistant title above linked blue profile nodes, a sealed invitation envelope and a small potted plant on a light blue background.',
+        caption: 'The Network Growth Assistant wordmark and network illustration',
       },
       {
         src: '/projects/nga-overview.webp',
@@ -1490,8 +1490,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     slug: 'gitscribe',
     name: 'GitScribe',
     cover: {
-      src: '/projects/gitscribe-1600.webp',
-      alt: 'Cover illustration: a code window beside a quill pen and a suggested message card.',
+      src: '/projects/gitscribe-wordmark.webp',
+      alt: 'The GitScribe title beneath a glowing orange quill pen with git-branch lines, between two dark code panels labelled old and new on a charcoal background.',
     },
     limits: [
       'Built in 24 hours at Hack the Break 2026; my part was sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path.',
@@ -1594,8 +1594,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     screenshots: [
       {
         src: '/projects/gitscribe-wordmark.webp',
-        alt: 'The GitScribe wordmark: an orange rounded icon with a git-branch symbol beside the name GitScribe, on a dark charcoal background above a card comparing an old and new file version and a card with the four steps from GitHub sign-in to copying a suggested commit message.',
-        caption: 'The GitScribe wordmark and icon',
+        alt: 'The GitScribe title beneath a glowing orange quill pen with git-branch lines, between two dark code panels labelled old and new on a charcoal background.',
+        caption: 'The GitScribe wordmark and quill illustration',
       },
       {
         src: '/projects/gitscribe-sign-in.webp',
@@ -1632,8 +1632,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     slug: 'thinkboard',
     name: 'ThinkBoard',
     cover: {
-      src: '/projects/thinkboard-1600.webp',
-      alt: 'Cover illustration: notes pinned to a board beside an open notebook and a pencil.',
+      src: '/projects/thinkboard-wordmark.webp',
+      alt: 'The ThinkBoard title above overlapping dark note cards, a frosted glass notebook with a pen and a 50-request rate-limit card on a deep green background.',
     },
     limits: [
       'The interactive lab uses 10 requests per 10-second window; ThinkBoard uses 50 requests per 60 seconds. Both run the same sliding-window script.',
@@ -1753,8 +1753,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     screenshots: [
       {
         src: '/projects/thinkboard-wordmark.webp',
-        alt: 'The ThinkBoard wordmark: a green rounded icon with a notebook and pen beside the name ThinkBoard, on a near-black background above a card with two dark note cards and a rate-limit card showing 50 requests per 60 seconds, then HTTP 429.',
-        caption: 'The ThinkBoard wordmark and icon',
+        alt: 'The ThinkBoard title above overlapping dark note cards, a frosted glass notebook with a pen and a 50-request rate-limit card on a deep green background.',
+        caption: 'The ThinkBoard wordmark and notes illustration',
       },
       {
         src: '/projects/thinkboard-screen-1.webp',
@@ -1829,8 +1829,8 @@ export default createRateLimiter(ratelimit);`,
     slug: 'linklocker',
     name: 'LinkLocker',
     cover: {
-      src: '/projects/linklocker-1600.webp',
-      alt: 'Cover illustration: a ribbon press squeezing a chain link into a short card.',
+      src: '/projects/linklocker-wordmark.webp',
+      alt: 'The LinkLocker title above oversized blue chain links, a short-link card with a QR code and a small padlock on an icy blue background.',
     },
     limits: [
       'Everything runs on one Azure VM with Nginx and PM2; there is no redundancy if the VM goes down.',
@@ -1966,8 +1966,8 @@ app.post("/api/links", requireAuth, async (req, res) => {
     screenshots: [
       {
         src: '/projects/linklocker-wordmark.webp',
-        alt: 'The LinkLocker wordmark: a blue rounded icon with a chain-link symbol beside the name LinkLocker, on a pale blue background above a short-link form card and a card listing Google sign-in, a 20-link limit, address checks and HTTPS on Azure.',
-        caption: 'The LinkLocker wordmark and icon',
+        alt: 'The LinkLocker title above oversized blue chain links, a short-link card with a QR code and a small padlock on an icy blue background.',
+        caption: 'The LinkLocker wordmark and chain-link illustration',
       },
       {
         src: '/projects/linklocker-sign-in.webp',
@@ -1980,8 +1980,8 @@ app.post("/api/links", requireAuth, async (req, res) => {
     slug: 'discord-ai-bridge',
     name: 'Discord AI Bridge',
     cover: {
-      src: '/projects/discord-ai-bridge-1600.webp',
-      alt: 'Cover illustration: a desktop device linked by a cable to a chat window.',
+      src: '/projects/discord-ai-bridge-wordmark.webp',
+      alt: 'The Discord AI Bridge title above a blue chat icon and a glowing AI orb joined by a curved bridge, with floating message tiles on a dark navy background.',
     },
     limits: [
       'The local model runs in LM Studio; answers need that server running on my machine.',
@@ -2104,7 +2104,7 @@ app.post("/api/links", requireAuth, async (req, res) => {
     screenshots: [
       {
         src: '/projects/discord-ai-bridge-wordmark.webp',
-        alt: 'The Discord AI Bridge wordmark: a blue rounded icon with a chat bubble beside the name Discord AI Bridge, on a dark grey background above a Discord chat card showing a !.ask question and bot reply, and a before-and-after code card that moves requests.post into asyncio.to_thread.',
+        alt: 'The Discord AI Bridge title above a blue chat icon and a glowing AI orb joined by a curved bridge, with floating message tiles on a dark navy background.',
         caption: 'The Discord AI Bridge wordmark and chat illustration',
       },
     ],
@@ -2133,8 +2133,8 @@ except requests.exceptions.HTTPError as e:
     slug: 'ollama-rag',
     name: 'Local LLM and RAG Experiments',
     cover: {
-      src: '/projects/ollama-rag-1600.webp',
-      alt: 'Cover illustration: a PDF page and a question bubble linked to an AI chip.',
+      src: '/projects/ollama-rag-wordmark.webp',
+      alt: 'The Local LLM and RAG title above two cream document pages that feed colorful vector beads into a glowing orange orb on a dark charcoal background.',
     },
     limits: [
       'Answers are limited by the size of the local model I can run.',
@@ -2235,7 +2235,7 @@ except requests.exceptions.HTTPError as e:
     screenshots: [
       {
         src: '/projects/ollama-rag-wordmark.webp',
-        alt: 'The Local LLM and RAG Experiments wordmark: an orange rounded icon with a document beside the words Local LLM and RAG experiments, on a dark charcoal background above a four-step pipeline card from PDF to ChromaDB and Ollama, and a grounded-answers card quoting I cannot find that information.',
+        alt: 'The Local LLM and RAG title above two cream document pages that feed colorful vector beads into a glowing orange orb on a dark charcoal background.',
         caption: 'The Local LLM and RAG Experiments wordmark and pipeline illustration',
       },
     ],
@@ -2282,8 +2282,8 @@ Question:
     slug: 'jicnic',
     name: 'Jicnic',
     cover: {
-      src: '/projects/jicnic-1600.webp',
-      alt: 'Cover illustration: a picnic basket beside a calendar and a weather icon.',
+      src: '/projects/jicnic-wordmark.webp',
+      alt: 'The Jicnic title above a cheerful picnic scene with a calendar highlighting Saturday the 12th, a sun, a picnic basket and voting tokens on a warm sky-and-hill background.',
     },
     limits: [
       'WebSocket messages carry no data, only “something changed”, so each update triggers one extra request.',
@@ -2407,8 +2407,8 @@ wss.on("connection", (ws) => {
     screenshots: [
       {
         src: '/projects/jicnic-wordmark.webp',
-        alt: 'The Jicnic wordmark: an orange rounded icon with a calendar and check mark beside the name Jicnic, on a warm cream background above a live voting card for Saturday with Yes, Maybe and No choices, and a three-step live update card with a weather forecast row.',
-        caption: 'The Jicnic wordmark and icon',
+        alt: 'The Jicnic title above a cheerful picnic scene with a calendar highlighting Saturday the 12th, a sun, a picnic basket and voting tokens on a warm sky-and-hill background.',
+        caption: 'The Jicnic wordmark and picnic illustration',
       },
       {
         src: '/projects/jicnic-voting.webp',
@@ -2421,8 +2421,8 @@ wss.on("connection", (ws) => {
     slug: 'tic-tac-toe-minimax',
     name: 'Tic-Tac-Toe Minimax AI',
     cover: {
-      src: '/projects/tic-tac-toe-minimax-1600.webp',
-      alt: 'Cover illustration: a tic-tac-toe board with a branching game tree.',
+      src: '/projects/tic-tac-toe-minimax-wordmark.webp',
+      alt: 'The Tic-Tac-Toe Minimax AI title above a floating wooden board with glossy X and O pieces, smaller branching boards and an undefeated badge on a warm cream background.',
     },
     limits: [
       'Plain Minimax searches the full game tree; that is fine for a 3×3 board and would need alpha-beta pruning for larger boards.',
@@ -2577,7 +2577,7 @@ wss.on("connection", (ws) => {
     screenshots: [
       {
         src: '/projects/tic-tac-toe-minimax-wordmark.webp',
-        alt: 'The Tic-Tac-Toe Minimax AI wordmark: an orange rounded icon with a grid beside the words Tic-Tac-Toe and Minimax AI, on a cream background above a full drawn 3x3 board and a card showing 1,200 games with 988 wins, 212 ties and 0 losses.',
+        alt: 'The Tic-Tac-Toe Minimax AI title above a floating wooden board with glossy X and O pieces, smaller branching boards and an undefeated badge on a warm cream background.',
         caption: 'The Tic-Tac-Toe Minimax AI wordmark and game illustration',
       },
     ],
@@ -2590,8 +2590,8 @@ wss.on("connection", (ws) => {
     slug: 'warriors-path',
     name: 'Warrior’s Path',
     cover: {
-      src: '/projects/warriors-path-1600.webp',
-      alt: 'Cover illustration: a knight’s helmet and sword beside a terminal window.',
+      src: '/projects/warriors-path-wordmark.webp',
+      alt: 'The Warrior’s Path title above a stylized knight helmet and gold sword in front of a glowing archway, with a save-game terminal and ember-lit mountains behind.',
     },
     limits: ['Known issue: a failed save can still report success. The fix is under “What I’d fix next”.'],
     example: {
@@ -2720,7 +2720,7 @@ wss.on("connection", (ws) => {
     screenshots: [
       {
         src: '/projects/warriors-path-wordmark.webp',
-        alt: 'The Warrior’s Path wordmark: an orange rounded icon with crossed swords beside the words Warrior’s Path, on a dark background above a White Tiger battle card showing 62 of 80 health, an enraged boss and a Dragon Scale reward, and a card with level 4, attack 14, 37 kills and JSON save details.',
+        alt: 'The Warrior’s Path title above a stylized knight helmet and gold sword in front of a glowing archway, with a save-game terminal and ember-lit mountains behind.',
         caption: 'The Warrior’s Path wordmark and battle illustration',
       },
     ],
@@ -2764,8 +2764,8 @@ $ cat playerSave.json
     slug: 'job-application-tracker',
     name: 'Job Application Tracker',
     cover: {
-      src: '/projects/job-application-tracker-1600.webp',
-      alt: 'Cover illustration: a clipboard of applications beside a resume, pen and coffee cup.',
+      src: '/projects/job-application-tracker-wordmark.webp',
+      alt: 'The Job Application Tracker title above a resume, a blue clipboard listing applications and a cup of coffee on a pale blue-grey background.',
     },
     limits: [
       'Command-line only: data stays in a local SQLite file and is harder to use on a phone.',
@@ -2895,7 +2895,7 @@ $ cat playerSave.json
     screenshots: [
       {
         src: '/projects/job-application-tracker-wordmark.webp',
-        alt: 'The Job Application Tracker wordmark: a blue rounded icon with a clipboard beside the words Job Application and Tracker, on a pale blue-grey background above a table of four applications and a card showing a simple CLI menu and the five status stages.',
+        alt: 'The Job Application Tracker title above a resume, a blue clipboard listing applications and a cup of coffee on a pale blue-grey background.',
         caption: 'The Job Application Tracker wordmark and menu illustration',
       },
     ],
@@ -2924,8 +2924,8 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     slug: 'jinterest',
     name: 'Jinterest',
     cover: {
-      src: '/projects/jinterest-1600.webp',
-      alt: 'Cover illustration: a mood board of image cards being arranged by hand.',
+      src: '/projects/jinterest-wordmark.webp',
+      alt: 'The Jinterest title above a spread of colorful picture cards with a hand cursor dragging one, plus a small sync icon on a deep sage-green background.',
     },
     limits: [
       'Undo stores a snapshot of the whole board on every change, so memory grows with each step.',
@@ -3051,8 +3051,8 @@ function redo() {
     screenshots: [
       {
         src: '/projects/jinterest-wordmark.webp',
-        alt: 'The Jinterest wordmark: a cream rounded icon with a picture symbol beside the name Jinterest, on a deep sage green background above a mood board card with flat coloured image cards and undo and add-image controls, and a card showing saved card sizes, order, positions and pop-out cards.',
-        caption: 'The Jinterest wordmark and icon',
+        alt: 'The Jinterest title above a spread of colorful picture cards with a hand cursor dragging one, plus a small sync icon on a deep sage-green background.',
+        caption: 'The Jinterest wordmark and mood-board illustration',
       },
       {
         src: '/projects/jinterest-board.webp',

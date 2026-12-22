@@ -25,38 +25,36 @@ function FeaturedWork() {
   const shot = project.evidence ?? project.screenshots?.[0]
   const source = project.github ?? project.teamRepo
   return (
-    <div className="group relative grid grid-cols-1 overflow-hidden rounded-md border border-border text-foreground min-[1030px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <div className="group relative grid grid-cols-1 overflow-hidden rounded-md border border-border text-foreground min-[1240px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div
         className={cn(
           'overflow-hidden bg-stage-1',
-          cover
-            ? 'relative aspect-[16/9] bg-[#171713] min-[1030px]:aspect-auto'
-            : 'flex items-center justify-center p-[clamp(16px,2.5vw,32px)]',
+          cover ? 'relative aspect-[16/9] bg-stage-1' : 'flex items-center justify-center p-[clamp(16px,2.5vw,32px)]',
         )}
       >
         {cover ? (
           <ResponsiveImage
             src={cover.src}
             alt={cover.alt}
-            sizes="(min-width: 1030px) 640px, 92vw"
-            className="absolute inset-0 size-full object-cover"
+            sizes="(min-width: 1240px) 720px, 92vw"
+            className="absolute inset-0 size-full object-contain"
           />
         ) : (
           shot && (
             <ResponsiveImage
               src={shot.src}
               alt={shot.alt}
-              sizes="(min-width: 1100px) 640px, 92vw"
+              sizes="(min-width: 1240px) 720px, 92vw"
               className="h-auto w-full rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]"
             />
           )
         )}
       </div>
-      <div className="flex min-w-0 flex-col gap-4 bg-card p-[clamp(24px,3vw,44px)]">
+      <div className="flex min-w-0 flex-col gap-4 bg-card p-[clamp(24px,3vw,44px)] min-[1240px]:gap-2 min-[1240px]:p-[clamp(20px,1.6vw,28px)]">
         <p className="m-0 font-mono text-label text-muted-foreground">
           {project.featured} · {project.date}
         </p>
-        <h3 className="m-0 text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] tracking-[-0.04em]">
+        <h3 className="m-0 text-[clamp(2rem,3vw,2.375rem)] leading-[1.05] tracking-[-0.04em]">
           <Link
             to={`/work/${project.slug}`}
             data-cursor="view"
@@ -71,10 +69,10 @@ function FeaturedWork() {
             <span className="font-semibold text-foreground">My part:</span> {project.cardPart}
           </p>
         )}
-        <div className="border-t border-dashed border-border pt-4 font-mono [&_ul]:text-label">
+        <div className="border-t border-dashed border-border pt-4 font-mono min-[1240px]:pt-2 [&_ul]:text-label">
           <WorkTools project={project} />
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-4 min-[1240px]:pt-0">
           <Link to={`/work/${project.slug}`} aria-label={`${project.name} case study`} className={featuredLink}>
             Case study <span aria-hidden="true">→</span>
           </Link>

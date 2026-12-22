@@ -102,11 +102,17 @@ function WalkthroughSteps({ project, wide }: { project: Project; wide: boolean }
         return (
           <li key={step} className="flex min-w-0 flex-col gap-3">
             {image && (
-              // The step says what the picture shows, and the full description is in the screens below. A step shows
-              // the top of its screen, so the frames line up and phone shots stay readable.
+              // The step says what the picture shows, and the full description is in the screens below. Phone shots
+              // show the top of the screen so they stay readable; every other picture is fitted whole.
               <div
                 aria-hidden="true"
-                className="aspect-[16/10] overflow-hidden rounded-md bg-stage-1 [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
+                className={cn(
+                  image.src === project.cover?.src ? 'aspect-video' : 'aspect-[16/10]',
+                  'overflow-hidden rounded-md bg-stage-1 [&_img]:block [&_img]:size-full',
+                  screenshotShape(image.src) === 'portrait'
+                    ? '[&_img]:object-cover [&_img]:object-top'
+                    : '[&_img]:object-contain',
+                )}
               >
                 <ResponsiveImage
                   src={image.src}

@@ -84,7 +84,7 @@ export function WorkStage({
         'relative overflow-hidden rounded-md max-[620px]:rounded-2xl',
         className,
         cover
-          ? 'aspect-[16/9] bg-[#171713]'
+          ? 'aspect-[16/9] bg-stage-1'
           : cn('aspect-[16/10]', project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length]),
       )}
     >
@@ -100,7 +100,7 @@ export function WorkStage({
           src={cover.src}
           alt={cover.alt}
           sizes="(min-width: 1100px) 620px, (min-width: 760px) 46vw, 92vw"
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full object-contain"
         />
       )}
       {shot && (

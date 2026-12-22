@@ -1857,17 +1857,18 @@ test('projects page shows every project as a picture-first card and filters by m
   expect(await top(tools)).toBeLessThan(await top(link))
 })
 
-test('home featured work and every projects card use the project cover illustrations', async ({ page }) => {
+test('home featured work and every projects card use the wordmark image from the case study', async ({ page }) => {
   for (const project of projects) {
-    expect(project.cover?.src, project.slug).toBe(`/projects/${project.slug}-1600.webp`)
-    expect(project.cover?.alt, project.slug).toMatch(/^Cover illustration: /)
+    const hero = project.screenshots?.[0]
+    expect(project.cover, project.slug).toEqual({ src: hero?.src, alt: hero?.alt })
+    expect(project.cover?.src, project.slug).toMatch(/-wordmark\.webp$/)
   }
   await page.goto('/')
-  const homeCovers = page.locator('#work').getByRole('img', { name: /^Cover illustration: / })
+  const homeCovers = page.locator('#work img')
   await expect(homeCovers).toHaveCount(3)
   await expect(homeCovers.first()).toHaveAttribute('src', featuredProject.cover!.src)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-480\.webp 480w/)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-1600\.webp 1600w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-wordmark-480\.webp 480w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-wordmark\.webp 1600w/)
   await page.goto('/projects')
   const cardCovers = page.locator('[data-project-card] img')
   await expect(cardCovers).toHaveCount(projects.length)

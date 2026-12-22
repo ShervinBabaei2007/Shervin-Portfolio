@@ -19,7 +19,7 @@ function WriteupAside({ project }: { project: Project }) {
       <div className="mt-3 flex items-start gap-3.5">
         {shot && (
           <div
-            className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[4px] bg-stage-1 [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:object-top"
+            className="aspect-video w-24 shrink-0 overflow-hidden rounded-[4px] bg-stage-1 [&_img]:block [&_img]:size-full [&_img]:object-contain"
             aria-hidden="true"
           >
             <ResponsiveImage src={shot.src} alt="" sizes="96px" />
