@@ -52,10 +52,7 @@ function ContactPage() {
           }
         />
       </div>
-      <section
-        className="section-wrap pt-[clamp(32px,4vw,48px)] pb-[clamp(88px,10vw,144px)]"
-        aria-labelledby="contact-form-title"
-      >
+      <section className="section-wrap pt-[clamp(32px,4vw,48px)] pb-[clamp(88px,10vw,144px)]" aria-label="Contact form">
         <div className="grid items-start gap-x-[clamp(28px,3.2vw,44px)] gap-y-10 min-[900px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] min-[900px]:items-stretch">
           <Reveal>
             <div className="min-w-0">

@@ -24,7 +24,7 @@ const achievements = [
   },
   {
     label: 'Client team',
-    value: 'Development Lead',
+    value: 'Developer',
     detail: 'Six-person team · Tri-Cities Chamber',
     to: '/work/tu-do',
   },

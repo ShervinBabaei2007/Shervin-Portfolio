@@ -529,8 +529,7 @@ export const evidenceProjects: EvidenceProject[] = [
     commitSha: tracebackHead,
     summary:
       'A local-first debugging assistant where the deterministic pipeline decides and an optional local model explains, with a requirement audit, benchmarks, and a public v1.3.0 plan in progress.',
-    attribution:
-      'Sole author. AI coding assistants drafted changes under direction; I reviewed changes and authorized releases.',
+    attribution: 'Sole author. I wrote and reviewed the changes myself, using local LLMs and Claude as AI assistants.',
     files: tracebackDocs,
   },
   {

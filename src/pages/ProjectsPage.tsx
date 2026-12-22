@@ -19,7 +19,7 @@ import { filterableStacks, stackFilters } from '@/lib/projectFilters'
 import { outlinePill } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
 
-type FilterId = 'all' | 'full-stack' | 'developer-tools' | 'team' | 'experiments'
+type FilterId = 'all' | 'full-stack' | 'developer-tools' | 'team' | 'course'
 
 // Filters come from accurate metadata: category, role/teamRepo, and the earlier-project line.
 const filterDefs: { id: FilterId; label: string; match: (project: Project) => boolean }[] = [
@@ -32,8 +32,7 @@ const filterDefs: { id: FilterId; label: string; match: (project: Project) => bo
   {
     id: 'developer-tools',
     label: 'Developer tools',
-    match: (project) =>
-      project.category === 'AI tools' || ['gitscribe', 'job-application-tracker'].includes(project.slug),
+    match: (project) => project.category === 'AI tools' || project.slug === 'gitscribe',
   },
   {
     id: 'team',
@@ -41,8 +40,8 @@ const filterDefs: { id: FilterId; label: string; match: (project: Project) => bo
     match: (project) => /team|lead/i.test(project.role) || Boolean(project.teamRepo),
   },
   {
-    id: 'experiments',
-    label: 'Experiments',
+    id: 'course',
+    label: 'Course projects',
     match: (project) => Boolean(project.earlierLine) || /^course/i.test(project.role),
   },
 ]
@@ -52,7 +51,9 @@ const orderStacks = (names: string[]) => filterableStacks.filter((name) => names
 
 /** Reads the category and stack filters from the address, keeping only values the page knows. */
 function readFilters(params: URLSearchParams) {
-  const requestedFilter = params.get('filter')
+  // Old shared links use the former filter name; they still open the course projects.
+  const raw = params.get('filter') ?? ''
+  const requestedFilter = raw === 'experiments' ? 'course' : raw
   const filter = filterDefs.some((item) => item.id === requestedFilter) ? (requestedFilter as FilterId) : 'all'
   const stacks = orderStacks(params.getAll('stack'))
   return { filter, stacks }
@@ -146,8 +147,8 @@ function ProjectsPage() {
         title="Projects"
         lead={
           <span className="min-[1280px]:block min-[1280px]:max-w-[795px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-wrap:wrap] min-[1280px]:[text-align-last:justify]">
-            Fifteen projects I built alone or with a team, from a client sponsorship tracker to a VS Code extension.
-            Each has a case study and a source link.
+            Ten projects I built alone or with a team, from a client sponsorship tracker to a VS Code extension. Each
+            has a case study and a source link.
           </span>
         }
       />
@@ -305,7 +306,10 @@ function ProjectsPage() {
         )}
 
         {more.length > 0 && (
-          <section aria-labelledby="more-projects-title" className="mt-[clamp(56px,7vw,88px)]">
+          <section
+            aria-labelledby="more-projects-title"
+            className={flagships.length > 0 ? 'mt-[clamp(56px,7vw,88px)]' : 'mt-[clamp(24px,3vw,36px)]'}
+          >
             <h2
               id="more-projects-title"
               className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground"

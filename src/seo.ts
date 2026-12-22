@@ -159,7 +159,7 @@ function pageMeta(pathname: string): PageMeta {
           url: `${site.url}${path}`,
           author: { '@id': `${site.url}/#person`, '@type': 'Person', name: site.name },
         }),
-        breadcrumbs({ name: 'AI Workflow', path }),
+        breadcrumbs({ name: 'AI workflow', path }),
         withContext(person),
       ],
     }
@@ -249,7 +249,7 @@ function pageMeta(pathname: string): PageMeta {
             ? { sameAs: [project.live, ...(project.links?.map((link) => link.href) ?? [])].filter(Boolean) }
             : {}),
         }),
-        breadcrumbs({ name: 'Work', path: '/projects' }, { name: project.name, path }),
+        breadcrumbs({ name: 'Projects', path: '/projects' }, { name: project.name, path }),
         withContext(person),
       ],
     }

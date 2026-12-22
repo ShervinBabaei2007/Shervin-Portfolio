@@ -19,7 +19,7 @@ const pages = [
   '/work/tu-do',
   '/work/network-growth-assistant',
   '/work/skillmatch',
-  '/work/warriors-path',
+  '/work/jinterest',
   '/work/signaldesk',
   '/work/thinkboard',
   '/work/discord-ai-bridge',

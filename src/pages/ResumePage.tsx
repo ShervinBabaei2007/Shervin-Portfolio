@@ -101,19 +101,32 @@ function ResumePage() {
   return (
     <article
       className="section-wrap max-w-[880px] pt-[clamp(40px,6vw,72px)] pb-[clamp(88px,10vw,144px)] print:m-0 print:w-full print:max-w-none print:p-0"
-      aria-labelledby="resume-title"
+      aria-labelledby="resume-page-title"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3.5 print:hidden">
+      <div className="print:hidden">
         <p className="m-0 font-mono text-label text-muted-foreground">
           <span className="text-primary">~</span> $ cat resume.pdf
         </p>
-        <a
-          href={active.href}
-          download={active.filename}
-          className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
-        >
-          Download PDF <Download size={16} aria-hidden="true" />
-        </a>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h1
+              id="resume-page-title"
+              className="m-0 text-[clamp(2.5rem,4.4vw,3.5rem)] leading-[1.04] font-[650] tracking-[-0.035em]"
+            >
+              Resume
+            </h1>
+            <p className="mt-3 mb-0 max-w-[58ch] text-base leading-[1.6] text-text-body">
+              One page. Pick the version that fits the role, preview it below, or download the PDF.
+            </p>
+          </div>
+          <a
+            href={active.href}
+            download={active.filename}
+            className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
+          >
+            Download PDF <Download size={16} aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       <section className="mt-5 print:hidden" aria-labelledby="resume-versions-title">
@@ -176,15 +189,15 @@ function ResumePage() {
       <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.2]">
         <div data-resume-variant={active.id}>
           <header className="text-center">
-            <h1
-              id="resume-title"
+            <p
+              data-resume-name
               className={cn(
                 ink,
                 'font-[family-name:inherit] text-[38px] leading-[1.1] font-bold tracking-normal print:text-[24pt]',
               )}
             >
               {resume.name}
-            </h1>
+            </p>
             <p className="mt-1 text-lead font-bold print:mt-[2pt] print:text-[12pt]">{active.label}</p>
             <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">
               {resume.location} | Open to relocation across Canada

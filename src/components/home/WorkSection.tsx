@@ -6,7 +6,7 @@ import WorkCard, { WorkTools } from '@/components/shared/WorkCard'
 import { featuredProject, flagshipProjects, projects } from '@/data/projects'
 import { cn } from '@/lib/utils'
 
-// The home page features Traceback, Tu-Do and SignalDesk only; the rest are on the Projects page.
+// The home page features the top project and the next two flagships; the rest are on the Projects page.
 const others = flagshipProjects.filter((project) => project !== featuredProject).slice(0, 2)
 
 const allLink =

@@ -36,16 +36,16 @@ const MobileNavSheet = lazy(loadMobileNav)
 // Early downloads ignore failures; LazyBoundary handles them if the menu is actually opened.
 const preloadMobileNav = () => void loadMobileNav().catch(() => {})
 
-// The desktop navigation: Work and About, an Engineering disclosure, and Contact. Resume sits beside them.
+// The desktop navigation: Projects and About, an Engineering disclosure, and Contact. Resume sits beside them.
 const primaryLinks = [
-  { to: '/projects', label: 'Work', section: 'work', pages: ['/projects', '/work/'] },
+  { to: '/projects', label: 'Projects', section: 'work', pages: ['/projects', '/work/'] },
   { to: '/about', label: 'About', section: 'about', pages: ['/about'] },
 ] as const
 
 // Grouped under Engineering so the main row stays short. Ordinary links inside a native disclosure button.
 const engineeringLinks = [
   { to: '/writeups', label: 'Writing', pages: ['/writeups'] },
-  { to: '/ai-workflow', label: 'AI Workflow', pages: ['/ai-workflow'] },
+  { to: '/ai-workflow', label: 'AI workflow', pages: ['/ai-workflow'] },
   { to: '/lab', label: 'Lab', page: '/lab' },
   { to: '/how-its-built', label: "How it's built", page: '/how-its-built' },
 ] as const
@@ -55,7 +55,7 @@ const contactLink = { to: '/contact', label: 'Contact', page: '/contact' } as co
 // The phone tab bar: home and the four main pages. Contact, Lab and the rest are in the phone menu.
 const tabLinks = [
   { to: '/', label: 'Home', Icon: House },
-  { to: '/projects', label: 'Work', Icon: BriefcaseBusiness },
+  { to: '/projects', label: 'Projects', Icon: BriefcaseBusiness },
   { to: '/ai-workflow', label: 'AI', Icon: Bot },
   { to: '/writeups', label: 'Writing', Icon: NotebookPen },
   { to: '/about', label: 'About', Icon: UserRound },

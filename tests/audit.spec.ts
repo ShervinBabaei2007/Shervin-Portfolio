@@ -332,7 +332,7 @@ test.describe('small controls on touch screens', () => {
     const filterBox = await filter.boundingBox()
     expect(filterBox!.height).toBeGreaterThanOrEqual(43.5)
     await filter.tap()
-    await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText('Showing 4 of 15 projects')
+    await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText('Showing 4 of 10 projects')
     await page.goto('/contact')
     await hydrated(page)
     const copyEmail = await page.getByRole('button', { name: 'Copy email' }).boundingBox()

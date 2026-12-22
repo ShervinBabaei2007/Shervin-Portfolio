@@ -97,13 +97,13 @@ export const resumeVariants: ResumeVariant[] = [
     filename: 'Shervin-Babaei-Full-Stack-Developer.pdf',
     href: '/Shervin-Babaei-Full-Stack-Developer.pdf',
     summary:
-      'Full-stack developer building web applications and developer tools with React, TypeScript, Node.js, Python and PostgreSQL. Led development on a six-person client project for the Tri-Cities Chamber of Commerce, published a VS Code debugging extension, and built a FastAPI news comparison platform. Graduating from BCIT in May 2027.',
+      'Full-stack developer building web applications and developer tools with React, TypeScript, Node.js, Python and PostgreSQL. Worked as a developer on a six-person client project for the Tri-Cities Chamber of Commerce, published a VS Code debugging extension, and built a FastAPI news comparison platform. Graduating from BCIT in May 2027.',
     experience: {
       name: 'Tu-Do',
       detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
       links: tudoLinks,
       date: 'Sep – Dec 2026',
-      role: 'Development Lead, BCIT industry client project',
+      role: 'Developer, BCIT industry client project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
         'Set up the Git workflow, pull request template and first Vitest unit tests for a six-person BCIT client team, and authored 35 of 75 merged pull requests.',
@@ -165,13 +165,13 @@ export const resumeVariants: ResumeVariant[] = [
     filename: 'Shervin-Babaei-Backend-Developer.pdf',
     href: '/Shervin-Babaei-Backend-Developer.pdf',
     summary:
-      'Backend developer building REST APIs, data pipelines and database-backed applications with Python, FastAPI, Node.js and PostgreSQL. Built a local-first debugging platform, led a six-person client project, and fixed a workshop booking race in a personal fork. Graduating from BCIT in May 2027.',
+      'Backend developer building REST APIs, data pipelines and database-backed applications with Python, FastAPI, Node.js and PostgreSQL. Built a debugging platform, worked on a six-person client project, and fixed a workshop booking race in a personal fork. Graduating from BCIT in May 2027.',
     experience: {
       name: 'Tu-Do',
       detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
       links: tudoLinks,
       date: 'Sep – Dec 2026',
-      role: 'Development Lead, BCIT industry client project',
+      role: 'Developer, BCIT industry client project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
         'Set up the Git workflow, pull request template and first Vitest unit tests for a six-person BCIT client team, and authored 35 of 75 merged pull requests.',
@@ -238,7 +238,7 @@ export const resumeVariants: ResumeVariant[] = [
       detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
       links: tudoLinks,
       date: 'Sep – Dec 2026',
-      role: 'Development Lead, BCIT industry client project',
+      role: 'Developer, BCIT industry client project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
         'Connected agreement upload to a Next.js and TypeScript Review tasks dialog where Chamber staff keep, edit or dismiss suggested sponsorship tasks before saving them to the calendar.',

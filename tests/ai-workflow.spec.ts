@@ -17,14 +17,14 @@ test('the AI Workflow page is reachable from the desktop nav, mobile tab bar, ph
   await expect(engineering).toHaveAttribute('aria-expanded', 'false')
   await engineering.click()
   await expect(engineering).toHaveAttribute('aria-expanded', 'true')
-  await expect(nav.getByRole('link', { name: 'AI Workflow' })).toHaveAttribute('href', '/ai-workflow')
-  await nav.getByRole('link', { name: 'AI Workflow' }).click()
+  await expect(nav.getByRole('link', { name: 'AI workflow' })).toHaveAttribute('href', '/ai-workflow')
+  await nav.getByRole('link', { name: 'AI workflow' }).click()
   await expect(page).toHaveURL(/\/ai-workflow$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I Build with AI')
   // Navigating closes the disclosure; reopening it shows the current page on its link.
   await expect(engineering).toHaveAttribute('aria-expanded', 'false')
   await engineering.click()
-  await expect(nav.getByRole('link', { name: 'AI Workflow' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: 'AI workflow' })).toHaveAttribute('aria-current', 'page')
   await page.keyboard.press('Escape')
 
   // Reloading the URL serves the prerendered page, then hydrates it.
@@ -56,16 +56,19 @@ test('the AI Workflow page is reachable from the desktop nav, mobile tab bar, ph
 test('the AI Workflow page opens with the short introduction and five sections', async ({ page }) => {
   await page.goto('/ai-workflow')
   await expect(page.locator('#ai-workflow-title + p')).toHaveText(
-    'I use AI to draft code, tests and docs, and I still own what ships. This page shows three times that went wrong on Traceback, what I checked, and what I changed.',
+    'I use AI as an assistant for code, tests and docs, and I still own what ships. Here is the workflow I follow, three times it went wrong on Traceback, and what I checked and changed.',
   )
   const tabs = page.getByRole('navigation', { name: 'AI workflow sections' }).getByRole('link')
   await expect(tabs).toHaveText([
-    'Engineering judgement',
+    'The workflow',
+    'Correction cases',
     'Verification',
     'Project examples',
-    'Overview',
     'Technical documentation',
   ])
+  // The workflow overview leads, before the correction cases and the rest.
+  const sections = await page.locator('main section[id]').evaluateAll((items) => items.map((item) => item.id))
+  expect(sections.slice(0, 5)).toEqual(['overview', 'corrections', 'verification', 'projects', 'explorer'])
   await expect(page.locator('#corrections details')).toHaveCount(3)
   await expect(page.locator('#projects [data-slot="card"]')).toHaveCount(2)
   await expect(page.locator('#explorer details').first()).not.toHaveAttribute('open', '')

@@ -57,12 +57,20 @@ function LabPage() {
             The interesting part isn&apos;t the mistake. It&apos;s being able to reproduce it, explain the system behind
             it, and ship the better design.
           </p>
-          <Link
-            to="/work/thinkboard"
-            className={`${outlinePill} max-[620px]:h-14 max-[620px]:w-full max-[620px]:justify-center`}
-          >
-            Read the ThinkBoard case study <span aria-hidden="true">→</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 max-[620px]:w-full max-[620px]:flex-col max-[620px]:items-stretch">
+            <Link
+              to="/writeups/sliding-window-rate-limiting"
+              className="inline-flex min-h-11 items-center justify-center text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
+            >
+              Read the rate-limiter writeup
+            </Link>
+            <Link
+              to="/work/thinkboard"
+              className={`${outlinePill} max-[620px]:h-14 max-[620px]:w-full max-[620px]:justify-center`}
+            >
+              Read the ThinkBoard case study <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </section>
     </>

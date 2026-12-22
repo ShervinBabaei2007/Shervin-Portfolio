@@ -48,10 +48,11 @@ test('hero states the role, location and availability, then leads to the work wi
   // The name is the H1, the first and largest thing on the page; the role and location sit under it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shervin Babaei.')
   await expect(page.getByRole('heading', { level: 1, name: 'Shervin Babaei' })).toBeVisible()
-  await expect(page.locator('#hero-title + p')).toContainText('Full-stack developer')
-  await expect(page.locator('#hero-title + p')).toContainText('Vancouver')
+  const role = page.locator('#hero-title + div > p').first()
+  await expect(role).toContainText('Full-stack developer')
+  await expect(role).toContainText('Vancouver')
   const home = page.locator('#home')
-  await expect(home).toContainText('Vancouver-based · Open to relocation · Available May 2027')
+  await expect(home).toContainText('Vancouver-based · Open to relocation across Canada · Graduating May 2027')
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#work')
   await expect(home).not.toContainText('shervinb22')
@@ -75,7 +76,7 @@ test('hero states the role, location and availability, then leads to the work wi
   await expect(home.getByRole('link', { name: /Published extension/ })).toHaveAttribute('href', '/work/traceback')
   const clientTeam = home.getByRole('link', { name: /Client team/ })
   await expect(clientTeam).toHaveAttribute('href', '/work/tu-do')
-  await expect(clientTeam).toContainText('Development Lead')
+  await expect(clientTeam).toContainText('Developer')
   await expect(clientTeam).toContainText('Six-person team · Tri-Cities Chamber')
   await expect(home.getByRole('link', { name: /Hackathon/ })).toHaveAttribute('href', '/work/gitscribe')
   await expect(home).not.toContainText('automated tests')
@@ -113,7 +114,7 @@ test('on a phone the hero leads with availability, stacks its actions, and keeps
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const home = page.locator('#home')
-  await expect(home.getByText(/Vancouver-based · Open to relocation · Available May 2027/)).toBeVisible()
+  await expect(home.getByText(/Vancouver-based · Open to relocation across Canada · Graduating May 2027/)).toBeVisible()
   const work = await home.getByRole('link', { name: /View selected work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Resume (PDF)', exact: true }).boundingBox()
   expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
@@ -186,19 +187,19 @@ test('prerendered pages hydrate without errors', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('home features Traceback, Tu-Do and SignalDesk, and links to every project', async ({ page }) => {
+test('home features the top projects, and links to every project', async ({ page }) => {
   await page.goto('/')
   expect(flagshipProjects.map((project) => project.slug)).toEqual([
-    'traceback',
     'tu-do',
-    'signaldesk',
+    'traceback',
     'network-growth-assistant',
+    'signaldesk',
     'skillmatch',
   ])
-  expect(featuredProject.slug).toBe('traceback')
+  expect(featuredProject.slug).toBe('tu-do')
   // Only the three featured projects appear on the home page.
-  await expect(page.locator('#work h3')).toHaveText(['Traceback', 'Tu-Do', 'SignalDesk'])
-  await expect(page.locator('#work').getByText('My part:')).toHaveCount(1)
+  await expect(page.locator('#work h3')).toHaveText(['Tu-Do', 'Traceback', 'Network Growth Assistant'])
+  await expect(page.locator('#work').getByText('My part:')).toHaveCount(3)
   for (const project of flagshipProjects.slice(0, 3))
     await expect(page.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
       'href',
@@ -209,7 +210,7 @@ test('home features Traceback, Tu-Do and SignalDesk, and links to every project'
   await expect(page.locator('#writeups li')).toHaveCount(2)
   await expect(page.locator('#lab')).toHaveCount(0)
   await expect(page.locator('#about')).not.toContainText('Discord bot')
-  await expect(page.locator('#about')).toContainText('clear communication, honest progress updates')
+  await expect(page.locator('#about')).toContainText('honest progress updates and code a teammate can pick up')
   // Each card shows its main tools and opens the live app and the code in one click.
   const first = page.locator('#work').getByRole('list', { name: `${flagshipProjects[0].name} main tools` })
   await expect(first.getByRole('listitem')).toHaveCount(Math.min(4, flagshipProjects[0].mainStack.length))
@@ -264,7 +265,7 @@ test('the home AI workflow band pairs the workflow links with one release-review
   await expect(section.getByRole('heading', { level: 2, name: 'How I build with AI' })).toBeVisible()
   await expect(section).toContainText('I define the requirements, review changes, and verify what ships.')
   await expect(section).toContainText('I use AI to explore ideas and implement clear, well-scoped tasks.')
-  await expect(section.getByRole('link', { name: 'Explore my workflow' })).toHaveAttribute('href', '/ai-workflow')
+  await expect(section.getByRole('link', { name: 'See how I build with AI' })).toHaveAttribute('href', '/ai-workflow')
   await expect(section.getByRole('link', { name: 'Documentation explorer' })).toHaveAttribute(
     'href',
     '/ai-workflow#explorer',
@@ -325,7 +326,7 @@ test('the About page tells the story, lists the tools, and answers employer ques
   // commit activity is a link to GitHub.
   await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText([
     'Quick answers',
-    'Engineering in practice',
+    'Selected achievements',
     'Selected contributions',
     'Technical toolkit',
     'How I think',
@@ -435,22 +436,22 @@ test('home lists two writeups and links to all of them', async ({ page }) => {
   await expect(page).toHaveURL(/\/writeups$/)
 })
 
-test('the header lists Work, About, Engineering and Contact, with Writing, AI Workflow, Lab and How it is built in the Engineering disclosure', async ({
+test('the header lists Projects, About, Engineering and Contact, with Writing, AI workflow, Lab and How it is built in the Engineering disclosure', async ({
   page,
 }) => {
   await page.goto('/')
   await hydrated(page)
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
-  await expect(nav.getByRole('link')).toHaveText(['Work', 'About', 'Contact'])
+  await expect(nav.getByRole('link')).toHaveText(['Projects', 'About', 'Contact'])
   const engineering = nav.getByRole('button', { name: 'Engineering' })
   await expect(engineering).toHaveAttribute('aria-expanded', 'false')
   await engineering.click()
   await expect(engineering).toHaveAttribute('aria-expanded', 'true')
   const menu = page.locator('#engineering-menu')
-  await expect(menu.getByRole('link')).toHaveText(['Writing', 'AI Workflow', 'Lab', "How it's built"])
+  await expect(menu.getByRole('link')).toHaveText(['Writing', 'AI workflow', 'Lab', "How it's built"])
   for (const [label, href] of [
     ['Writing', '/writeups'],
-    ['AI Workflow', '/ai-workflow'],
+    ['AI workflow', '/ai-workflow'],
     ['Lab', '/lab'],
     ["How it's built", '/how-its-built'],
   ] as const)
@@ -460,7 +461,7 @@ test('the header lists Work, About, Engineering and Contact, with Writing, AI Wo
   await expect(engineering).toHaveAttribute('aria-expanded', 'false')
   await expect(engineering).toBeFocused()
   await engineering.click()
-  await menu.getByRole('link', { name: 'AI Workflow' }).click()
+  await menu.getByRole('link', { name: 'AI workflow' }).click()
   await expect(page).toHaveURL(/\/ai-workflow$/)
   await hydrated(page)
   await page.waitForLoadState('networkidle')
@@ -470,13 +471,7 @@ test('the header lists Work, About, Engineering and Contact, with Writing, AI Wo
 })
 
 test('projects without live screenshots show a labelled wordmark illustration that loads', async ({ page }) => {
-  for (const slug of [
-    'discord-ai-bridge',
-    'warriors-path',
-    'job-application-tracker',
-    'tic-tac-toe-minimax',
-    'ollama-rag',
-  ]) {
+  for (const slug of ['discord-ai-bridge']) {
     await page.goto(`/work/${slug}`)
     const hero = page.locator('[data-case-hero]')
     await expect(hero.locator('p')).toHaveCount(1)
@@ -516,7 +511,10 @@ test('case study is a shareable page with team context, code, and trade-off', as
 
   await page.getByRole('link', { name: /Next/ }).click()
   await expect(page).toHaveURL(new RegExp(`/work/${neighbour('skillmatch', 1)}$`))
-  await page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('link', { name: 'Work', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'breadcrumb' })
+    .getByRole('link', { name: 'Projects', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/projects$/)
 })
 
@@ -545,7 +543,7 @@ test('case study opens with actions and one contents list to its sections', asyn
   await page.waitForLoadState('networkidle')
   await page
     .getByRole('navigation', { name: 'On this page' })
-    .getByRole('link', { name: 'Outcome and trade-off' })
+    .getByRole('link', { name: 'Outcome, limits and lessons' })
     .click()
   await expect(page).toHaveURL(/#outcome$/)
   await expect(page.locator('#outcome')).toBeInViewport()
@@ -647,7 +645,7 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
   await page.goto('/writeups')
   await hydrated(page)
   const tabs = page.getByRole('navigation', { name: 'Pages' })
-  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Work', 'AI', 'Writing', 'About'])
+  await expect(tabs.getByRole('link')).toHaveText(['Home', 'Projects', 'AI', 'Writing', 'About'])
   await expect(tabs.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('button', { name: 'Open menu' }).click()
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
@@ -659,10 +657,10 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
     ["How it's built", '/how-its-built'],
   ] as const)
     await expect(menu.getByRole('link', { name: label })).toHaveAttribute('href', href)
-  for (const label of ['Home', 'Work', 'AI', 'Writing', 'About'])
+  for (const label of ['Home', 'Projects', 'AI', 'Writing', 'About'])
     await expect(menu.getByRole('link', { name: label, exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await tabs.getByRole('link', { name: 'Work' }).click()
+  await tabs.getByRole('link', { name: 'Projects' }).click()
   await expect(page).toHaveURL(/\/projects$/)
   await page.setViewportSize({ width: 1280, height: 900 })
   await expect(tabs).toBeHidden()
@@ -927,7 +925,7 @@ test.describe('typography', () => {
         '/about',
         '/ai-workflow',
         '/work/skillmatch',
-        '/work/warriors-path',
+        '/work/jinterest',
         '/resume',
         '/writeups',
         '/lab',
@@ -1090,19 +1088,19 @@ test.describe('the end of a page', () => {
 
   test('the project pager does not wrap around', async ({ page }) => {
     const pager = () => page.getByRole('navigation', { name: 'More case studies' })
-    // First project: nothing before it, so the left slot goes back to the work list.
+    // First project: nothing before it, so the left slot goes back to the project list.
     await page.goto(`/work/${projects[0].slug}`)
     await expect(pager().getByRole('link', { name: /Previous/ })).toHaveCount(0)
-    await expect(pager().getByRole('link', { name: /Back to work/ })).toHaveAttribute('href', '/projects')
+    await expect(pager().getByRole('link', { name: /All projects/ })).toHaveAttribute('href', '/projects')
     await expect(pager().getByRole('link', { name: /Next/ })).toHaveAttribute('href', `/work/${projects[1].slug}`)
-    // Last project: nothing after it, so the right slot goes back to the work list.
+    // Last project: nothing after it, so the right slot goes back to the project list.
     await page.goto(`/work/${projects.at(-1)!.slug}`)
     await expect(pager().getByRole('link', { name: /Next/ })).toHaveCount(0)
     await expect(pager().getByRole('link', { name: /Previous/ })).toHaveAttribute(
       'href',
       `/work/${projects.at(-2)!.slug}`,
     )
-    await expect(pager().getByRole('link', { name: /Back to work/ })).toHaveAttribute('href', '/projects')
+    await expect(pager().getByRole('link', { name: /All projects/ })).toHaveAttribute('href', '/projects')
   })
 })
 
@@ -1133,11 +1131,6 @@ test('a project card shows its category and date on one line on a phone', async 
     // One line of 13px mono text plus its padding is about 32px; a wrapped label would be twice that.
     .evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height > 40).length)
   expect(wrapped).toBe(0)
-})
-
-test('terminal projects show a recorded session', async ({ page }) => {
-  await page.goto('/work/warriors-path')
-  await expect(page.locator('[data-terminal-block]')).toContainText('Victory! Survived 10 rounds.')
 })
 
 test('unknown routes show a 404 page', async ({ page }) => {
@@ -1192,6 +1185,14 @@ test('layout stays within phone, tablet, and desktop viewports', async ({ page }
       const clipped = await page.evaluate(() =>
         [...document.querySelectorAll('main p, main h1, main h2, main pre, main li')]
           .filter((el) => !el.closest('pre') && !el.closest('.project-visual') && !el.closest('[data-slot="carousel"]'))
+          // Rows that scroll sideways (the AI workflow tabs, for example) keep their items reachable by scroll.
+          .filter((el) => {
+            for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+              const overflow = getComputedStyle(parent).overflowX
+              if (overflow === 'auto' || overflow === 'scroll') return false
+            }
+            return true
+          })
           .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
           .map((el) => el.textContent?.slice(0, 40)),
       )
@@ -1211,7 +1212,7 @@ for (const scheme of ['light', 'dark'] as const) {
       '/work/traceback',
       '/work/skillmatch',
       '/work/thinkboard',
-      '/work/warriors-path',
+      '/work/jinterest',
       '/resume',
       '/how-its-built',
       '/projects',
@@ -1463,7 +1464,8 @@ test('a page whose code fails to load shows a reload prompt, not a blank site', 
 
   await page.getByRole('button', { name: 'Search portfolio' }).click()
   await page.getByRole('option', { name: 'Resume', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Shervin Babaei' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Resume' })).toBeVisible()
+  await expect(page.locator('[data-resume-name]')).toHaveText('Shervin Babaei')
 })
 
 test('a slow page keeps the current page on screen, then shows the new one', async ({ page }) => {
@@ -1494,10 +1496,11 @@ test('if the current page’s code cannot load, the prerendered page stays reada
   await page.route(/\/assets\/ResumePage-[\w-]+\.js$/, (route) => route.abort())
   await page.goto('/resume')
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('heading', { level: 1, name: 'Shervin Babaei' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Resume' })).toBeVisible()
+  await expect(page.locator('[data-resume-name]')).toHaveText('Shervin Babaei')
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
-  await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/projects')
+  await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '/projects')
 })
 
 test('the first load does not download the SEO data chunk', async ({ page }) => {
@@ -1542,7 +1545,7 @@ test('the resume keeps the PDF’s navy ink on white, even when the dark theme i
   await expect
     .poll(() =>
       page.evaluate(() => ({
-        heading: getComputedStyle(document.querySelector('h1')!).color,
+        heading: getComputedStyle(document.querySelector('[data-resume-name]')!).color,
         page: getComputedStyle(document.documentElement).backgroundColor,
       })),
     )
@@ -1577,7 +1580,8 @@ test('a missing page file reloads at most once instead of looping', async ({ pag
   await page.goto('/resume')
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(1500)
-  await expect(page.getByRole('heading', { level: 1, name: 'Shervin Babaei' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Resume' })).toBeVisible()
+  await expect(page.locator('[data-resume-name]')).toHaveText('Shervin Babaei')
   // The original load plus one reload; a loop would keep growing this.
   expect(loads).toBe(2)
 })
@@ -1689,8 +1693,8 @@ test('a case study opens with the problem, my part, the key decision, and eviden
   const labels = await facts.locator('dt').allInnerTexts()
   expect(labels).toEqual(['Problem', 'My part', 'Key decision', 'Evidence'])
   // The result is said once, in Outcome, rather than in the glance row as well.
-  await expect(facts).not.toContainText('Built solo in nine days')
-  await expect(page.locator('#outcome')).toContainText('Built solo in nine days')
+  await expect(facts).not.toContainText('332 automated tests')
+  await expect(page.locator('#outcome')).toContainText('332 automated tests')
   await expect(page.locator('#why')).toHaveCount(0)
 })
 
@@ -1726,11 +1730,11 @@ test('a case study states its key result in plain words', async ({ page }) => {
   await expect(page.locator('#outcome')).toContainText('Shipped registration, reviews and workshop publishing')
 })
 
-test('Work is marked as the current page on the projects page and on a case study', async ({ page }) => {
+test('Projects is marked as the current page on the projects page and on a case study', async ({ page }) => {
   for (const path of ['/projects', '/work/skillmatch']) {
     await page.goto(path)
     const nav = page.getByRole('navigation', { name: 'Main navigation' })
-    await expect(nav.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('aria-current', 'page')
   }
 })
 
@@ -1815,26 +1819,26 @@ test('projects page shows every project as a picture-first card and filters by m
       `/work/${project.slug}`,
     )
   await expect(page.getByRole('link', { name: /View more on GitHub/ })).toHaveAttribute('href', /github\.com/)
-  // Filters cover All, Full-stack, Developer tools, Team projects and Experiments, with live counts.
+  // Filters cover All, Full-stack, Developer tools, Team projects and Course projects, with live counts.
   const filters = page.getByRole('group', { name: 'Filter projects' })
   await expect(filters.getByRole('button')).toHaveText([
-    /All 15/,
-    /Full-stack 7/,
-    /Developer tools 5/,
+    /All 10/,
+    /Full-stack 6/,
+    /Developer tools 3/,
     /Team projects 4/,
-    /Experiments 6/,
+    /Course projects 2/,
   ])
   const count = page.getByRole('status').filter({ hasText: 'Showing' })
   // With no filter active, the count stays available to screen readers but takes no visible space.
-  await expect(count).toContainText('Showing all 15 projects.')
+  await expect(count).toContainText('Showing all 10 projects.')
   await expect(count).toHaveClass(/sr-only/)
   await filters.getByRole('button', { name: /Full-stack/ }).click()
-  await expect(count).toContainText('Showing 7 of 15 projects in full-stack.')
+  await expect(count).toContainText('Showing 6 of 10 projects in full-stack.')
   await expect(count).not.toHaveClass(/sr-only/)
   await filters.getByRole('button', { name: /Developer tools/ }).click()
-  await expect(count).toContainText('Showing 5 of 15 projects in developer tools.')
+  await expect(count).toContainText('Showing 3 of 10 projects in developer tools.')
   await filters.getByRole('button', { name: /Team projects/ }).click()
-  await expect(count).toContainText('Showing 4 of 15 projects in team projects.')
+  await expect(count).toContainText('Showing 4 of 10 projects in team projects.')
   await expect(page.locator('[data-project-card]')).toHaveCount(4)
   await expect(page.locator('[data-project-card]').filter({ hasText: 'Tu-Do' })).toBeVisible()
   await expect(page.locator('[data-project-card]').filter({ hasText: 'Traceback' })).toHaveCount(0)
@@ -1866,23 +1870,23 @@ test('projects can be narrowed by tech stack with a multi-select menu', async ({
   await page.getByRole('menuitemcheckbox', { name: /Python/ }).click()
   const count = page.getByRole('status').filter({ hasText: 'Showing' })
   await expect(trigger).toHaveText('Stack: Python')
-  await expect(count).toContainText('Showing 7 of 15 projects using Python.')
+  await expect(count).toContainText('Showing 3 of 10 projects using Python.')
   await expect(page).toHaveURL(/\/projects\?stack=Python$/)
   // Selecting a second stack narrows to the projects that use both.
   await page.getByRole('menuitemcheckbox', { name: /React/ }).click()
-  await expect(trigger).toHaveText('Stack: Python +1')
-  await expect(count).toContainText('Showing 2 of 15 projects using Python and React.')
-  await expect(page).toHaveURL(/\/projects\?stack=Python&stack=React$/)
+  await expect(trigger).toHaveText('Stack: React +1')
+  await expect(count).toContainText('Showing 2 of 10 projects using React and Python.')
+  await expect(page).toHaveURL(/\/projects\?stack=React&stack=Python$/)
   await expect(page.locator('[data-project-card] h2, [data-project-card] h3')).toHaveText(['Traceback', 'SignalDesk'])
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(trigger).toBeFocused()
   // Each chosen stack is listed as a chip that removes it on its own.
   const chips = page.getByRole('list', { name: 'Selected tech stacks' })
-  await expect(chips.getByRole('button')).toHaveText([/Python/, /React/])
+  await expect(chips.getByRole('button')).toHaveText([/React/, /Python/])
   await chips.getByRole('button', { name: 'Remove React from the stack filter' }).click()
   await expect(trigger).toHaveText('Stack: Python')
-  await expect(count).toContainText('Showing 7 of 15 projects using Python.')
+  await expect(count).toContainText('Showing 3 of 10 projects using Python.')
   await expect(page).toHaveURL(/\/projects\?stack=Python$/)
   await page.getByRole('button', { name: /Reset/ }).click()
   await expect(trigger).toHaveText('Stack')
@@ -1892,15 +1896,15 @@ test('projects can be narrowed by tech stack with a multi-select menu', async ({
 })
 
 test('a filtered project link can be shared, and Back from a project keeps the filters', async ({ page }) => {
-  // Filters and stacks in the address apply after mount: experiments that use Python.
-  await page.goto('/projects?filter=experiments&stack=Python')
+  // Old shared links use the former filter name: course projects that use Node.js.
+  await page.goto('/projects?filter=experiments&stack=Node.js')
   await hydrated(page)
   const count = page.getByRole('status').filter({ hasText: 'Showing' })
-  await expect(count).toContainText('Showing 4 of 15 projects in experiments using Python.')
+  await expect(count).toContainText('Showing 1 of 10 projects in course projects using Node.js.')
   await expect(
-    page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /Experiments/ }),
+    page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: /Course projects/ }),
   ).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: /^Stack/ })).toHaveText('Stack: Python')
+  await expect(page.getByRole('button', { name: /^Stack/ })).toHaveText('Stack: Node.js')
   // Unknown values in the address fall back to the full list.
   await page.goto('/projects?filter=unknown&stack=Nowhere')
   await hydrated(page)
@@ -1917,7 +1921,7 @@ test('a filtered project link can be shared, and Back from a project keeps the f
   await page.goBack()
   await expect(page).toHaveURL(/\/projects\?filter=team$/)
   await expect(page.locator('[data-project-card]')).toHaveCount(4)
-  await expect(count).toContainText('Showing 4 of 15 projects in team projects.')
+  await expect(count).toContainText('Showing 4 of 10 projects in team projects.')
 })
 
 test('toolkit badges on About open the matching filtered projects', async ({ page }) => {
@@ -1931,7 +1935,7 @@ test('toolkit badges on About open the matching filtered projects', async ({ pag
   await react.click()
   await expect(page).toHaveURL(/\/projects\?stack=React$/)
   await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText(
-    'Showing 7 of 15 projects using React.',
+    'Showing 7 of 10 projects using React.',
   )
 })
 
@@ -1945,8 +1949,8 @@ test('home featured work and every projects card use the wordmark image from the
   const homeCovers = page.locator('#work img')
   await expect(homeCovers).toHaveCount(3)
   await expect(homeCovers.first()).toHaveAttribute('src', featuredProject.cover!.src)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-wordmark-480\.webp 480w/)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-wordmark\.webp 1600w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark-480\.webp 480w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark\.webp 1600w/)
   await page.goto('/projects')
   const cardCovers = page.locator('[data-project-card] img')
   await expect(cardCovers).toHaveCount(projects.length)
@@ -1965,10 +1969,10 @@ test('on a phone the projects page filters and keeps every project card inside t
   await page.goto('/projects')
   await hydrated(page)
   const filters = page.getByRole('group', { name: 'Filter projects' })
-  await filters.getByRole('button', { name: /Experiments/ }).click()
+  await filters.getByRole('button', { name: /Course projects/ }).click()
   const count = page.getByRole('status').filter({ hasText: 'Showing' })
-  await expect(count).toContainText('Showing 6 of 15 projects in experiments.')
-  await expect(page.getByRole('link', { name: `${earlierProjects[0].name} case study` })).toBeVisible()
+  await expect(count).toContainText('Showing 2 of 10 projects in course projects.')
+  await expect(page.getByRole('link', { name: 'Jinterest case study' })).toBeVisible()
   await filters.getByRole('button', { name: /All/ }).click()
   await expect(count).toHaveClass(/sr-only/)
   await expect(page.getByRole('heading', { name: featuredProject.name })).toBeVisible()
@@ -1983,10 +1987,15 @@ test('on a phone the projects page filters and keeps every project card inside t
   expect(box.y + box.height).toBeLessThanOrEqual(844)
 })
 
-test('on a phone each case study section folds behind its heading, and a link to one opens it', async ({ page }) => {
+test('on a phone a case study opens its first section, folds the rest, and a link to one opens it', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/work/skillmatch')
   await hydrated(page)
+  const first = page.getByRole('button', { name: 'What it is' })
+  await expect(first).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#what-body')).toBeVisible()
   const built = page.getByRole('button', { name: 'What I built' })
   await expect(built).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('#built-body')).toBeHidden()
@@ -1995,7 +2004,10 @@ test('on a phone each case study section folds behind its heading, and a link to
   await expect(page.locator('#built-body')).toBeVisible()
   await page.goto('/work/skillmatch#outcome')
   await hydrated(page)
-  await expect(page.getByRole('button', { name: 'Outcome and trade-off' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('button', { name: 'Outcome, limits and lessons' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
   // On a wide screen the sections are always open and keep their plain headings.
   await page.setViewportSize({ width: 1280, height: 900 })
   await expect(page.locator('#built-body')).toBeVisible()
@@ -2069,7 +2081,7 @@ test('the Traceback writeup opens with the AI disclosure statement', async ({ pa
   const callout = page.locator('#note-body [data-callout]')
   await expect(callout).toBeVisible()
   await expect(callout).toHaveText(
-    'Built with AI assistance. Guided by engineering decisions. Validated through measurable results.',
+    'I used AI to draft code, tests and docs. I chose the requirements and architecture, reviewed every change, and checked the result with tests and benchmarks.',
   )
 })
 
@@ -2088,7 +2100,7 @@ test('on a phone the footer band stacks status, one big action and the contact l
   await page.goto('/about')
   await hydrated(page)
   const band = page.locator('#contact')
-  await expect(band.getByText('Available May 2027')).toBeVisible()
+  await expect(band.getByText('Graduating May 2027 · Open to relocation across Canada')).toBeVisible()
   await expect(band.getByRole('link', { name: /Send a message/ })).toHaveAttribute('href', '/contact')
   const links = band.getByRole('list', { name: 'Profiles and resume' })
   await expect(links.getByRole('listitem')).toHaveCount(3)
@@ -2285,20 +2297,20 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
 test('project cards name the case study, and put what the live app needs in its link name', async ({ page }) => {
   await page.goto('/')
   const work = page.locator('#work')
-  await expect(work.getByRole('link', { name: 'SignalDesk case study' })).toHaveAttribute('href', '/work/signaldesk')
+  await expect(work.getByRole('link', { name: 'Traceback case study' })).toHaveAttribute('href', '/work/traceback')
   const demo = work.getByRole('link', {
-    name: 'Open the SignalDesk live app (No sign-up needed: choose “Browse read-only”)',
+    name: 'Open the Traceback live app (No install: pre-generated demo analyses)',
   })
-  await expect(demo).toHaveText(/Try the demo/)
+  await expect(demo).toHaveText(/Try the live demo/)
   // The access note is not repeated as text beside the link.
-  await expect(work).not.toContainText('No sign-up')
+  await expect(work).not.toContainText('No install')
   await expect(work).not.toContainText('Sign-up required')
   // Each card has one pill-shaped action; the tools are plain text, not a second row of pills.
-  const card = work.getByRole('heading', { name: 'SignalDesk' }).locator('xpath=ancestor::div[2]')
-  await expect(card.getByRole('list', { name: 'SignalDesk main tools' })).toContainText('Python')
+  const card = work.getByRole('heading', { name: 'Traceback' }).locator('xpath=ancestor::div[2]')
+  await expect(card.getByRole('list', { name: 'Traceback main tools' })).toContainText('Python')
   expect(
     await card
-      .getByRole('list', { name: 'SignalDesk main tools' })
+      .getByRole('list', { name: 'Traceback main tools' })
       .locator('li')
       .first()
       .evaluate((el) => getComputedStyle(el).borderRadius),
@@ -2452,12 +2464,12 @@ test('an unknown case study or writeup shows the 404 page inside the site shell'
 test('Back returns to where you were on the previous page', async ({ page }) => {
   await page.goto('/projects')
   await hydrated(page)
-  const link = page.locator('main').getByRole('link', { name: 'Tic-Tac-Toe Minimax AI case study' })
+  const link = page.locator('main').getByRole('link', { name: 'Jinterest case study' })
   await link.scrollIntoViewIfNeeded()
   const before = await page.evaluate(() => window.scrollY)
   expect(before).toBeGreaterThan(400)
   await link.click()
-  await expect(page).toHaveURL(/\/work\/tic-tac-toe-minimax$/)
+  await expect(page).toHaveURL(/\/work\/jinterest$/)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50)
   await page.goBack()
   await expect(page).toHaveURL(/\/projects$/)
@@ -2526,7 +2538,7 @@ test('the resume leads with a summary and education, then experience, projects a
   await expect(main.locator('header')).toContainText('Vancouver, BC | Open to relocation across Canada')
   await expect(main.locator('header')).not.toContainText('Available May 2027')
   await expect(main.locator('.resume-sheet')).not.toContainText('·')
-  await expect(main).toContainText('Development Lead, BCIT industry client project')
+  await expect(main).toContainText('Developer, BCIT industry client project')
   await expect(main).toContainText('authored 35 of 75 merged pull requests')
   await expect(main).toContainText('British Columbia Institute of Technology (BCIT)')
   await expect(main).toContainText('Diploma in Full-Stack Web Development | Expected May 2027')

@@ -47,12 +47,11 @@ const faqs: Faq[] = [
         <p>Most of my work is TypeScript and React on the front, with Node.js or Python APIs behind it.</p>
         <p>
           I have done it in four setups: building {link('/work/traceback', 'Traceback')} alone, from the deterministic
-          pipeline to a published VS Code extension; as Development Lead on {link('/work/tu-do', 'Tu-Do')}, a client
-          project ({tudo.myMergedPrs} of the team’s {tudo.teamMergedPrs} merged pull requests); writing the Express
-          routes for registration, reviews and publishing on {link('/work/skillmatch', 'SkillMatch')} (
-          {skillmatch.myMergedPrs} of {skillmatch.teamMergedPrs}); and building {link('/work/signaldesk', 'SignalDesk')}{' '}
-          and {link('/work/network-growth-assistant', 'Network Growth Assistant')} alone, from the database to
-          deployment.
+          pipeline to a published VS Code extension; as a developer on {link('/work/tu-do', 'Tu-Do')}, a client project
+          ({tudo.myMergedPrs} of the team’s {tudo.teamMergedPrs} merged pull requests); writing the Express routes for
+          registration, reviews and publishing on {link('/work/skillmatch', 'SkillMatch')} ({skillmatch.myMergedPrs} of{' '}
+          {skillmatch.teamMergedPrs}); and building {link('/work/signaldesk', 'SignalDesk')} and{' '}
+          {link('/work/network-growth-assistant', 'Network Growth Assistant')} alone, from the database to deployment.
         </p>
       </>
     ),

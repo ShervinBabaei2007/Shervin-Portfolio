@@ -215,7 +215,7 @@ const tracebackMarketplace = 'https://marketplace.visualstudio.com/items?itemNam
 const tracebackVibe100 = 'https://thevibe100.benchcraftdesk.co.uk/new/#app-traceback'
 
 /** All case studies, best work first. The home page, the Work page and the case-study pager all follow this order. */
-export const projects: Project[] = [
+const allProjects: Project[] = [
   {
     slug: 'traceback',
     name: 'Traceback',
@@ -251,25 +251,23 @@ export const projects: Project[] = [
     },
     category: 'AI tools',
     flagship: true,
-    featured: 'Solo project · Open source',
     date: 'Dec 2026',
     kicker: 'Solo project, v1.2.0 on the VS Code Marketplace',
     subtitle:
-      'A local-first debugging assistant that parses Python and JavaScript stack traces deterministically, groups duplicates, and explains errors with a local model so logs stay on the machine.',
+      'A debugging assistant that turns Python and JavaScript errors into plain-English explanations on your own computer. Your code never leaves the machine.',
     catchphrase: 'Stop guessing what error messages mean.',
     catchphraseColor: '#fff5e8',
-    tagline:
-      'A local-first debugging assistant that turns Python and JavaScript stack traces into plain-English explanations and lessons, without sending code off your machine.',
+    tagline: 'Paste a Python or JavaScript error. Get a plain-English explanation on your own computer.',
     nonTechnicalSummary:
       'A stack trace tells a beginner what failed, but not where the bug is, why it happened, or how to fix it. Traceback reads the error on the user’s own computer, explains it through six plain-language questions, and helps them practise instead of copying an answer.',
     summary:
-      'A local-first debugging assistant and learning platform: a FastAPI and SQLite backend, a React and TypeScript web app, a backend-free public demo, and a VS Code extension published on the Marketplace. I designed it and shipped v1.2.0 in December 2026.',
+      'A debugging assistant that runs on your own computer: a FastAPI and SQLite backend, a React and TypeScript web app, a backend-free public demo, and a VS Code extension on the Marketplace. I designed it and shipped v1.2.0 in December 2026.',
     role: 'Solo project, design to release',
-    team: 'Built on my own. I set the requirements, architecture, benchmark criteria and release scope, and an AI coding assistant drafted code, tests and docs under my direction; I reviewed every change and authorized the release.',
+    team: 'Built on my own. I set the requirements, architecture, benchmark criteria and release scope. I wrote and reviewed the code, tests and docs myself, using local LLMs and Claude as AI assistants.',
     highlight: `${tracebackTestsLine} · ${facts.traceback.benchmarkCases}-case benchmark · v1.2.0 on the VS Code Marketplace`,
     result:
-      'A local-first debugging platform with deterministic parsing, schema-checked local AI, a labelled baseline fallback, and reproducible benchmarks',
-    cardProof: `${facts.traceback.tests} tests · ${facts.traceback.benchmarkCases}-case benchmark · local Qwen4 explanations with a safe fallback`,
+      'Detects 174 of 186 real error cases with 0 false positives, with 180 tests in CI and v1.2.0 on the VS Code Marketplace',
+    cardProof: `${facts.traceback.benchmarkCases}-case benchmark · 174 detected · v1.2.0 on the VS Code Marketplace`,
     cardPart:
       'I designed the deterministic pipeline and benchmark, built the web app and VS Code extension, and shipped v1.2.0.',
     signal: {
@@ -278,7 +276,7 @@ export const projects: Project[] = [
       ownership:
         'The whole product: FastAPI and SQLite backend, React and TypeScript web app, VS Code extension, benchmark suite and release pipeline.',
       decision:
-        'Keep parsing, categorization and duplicate grouping deterministic, and let the local model only explain, with schema validation and a labelled baseline fallback.',
+        'Keep parsing and duplicate grouping separate from the AI: the rules decide, and the local model only explains. A missing or broken model answer falls back to a labelled basic answer.',
       evidence:
         'A 186-case benchmark with committed CSV, JSON and Markdown reports, 180 automated tests in CI, and a v1.2.0 listing on the VS Code Marketplace.',
     },
@@ -290,6 +288,7 @@ export const projects: Project[] = [
       'It ships as a React and TypeScript web app, a FastAPI and SQLite backend, a backend-free public demo, and a VS Code extension published on the Marketplace. Every analysis is framed as six questions: what happened, where, why, how to fix it, what concept to learn, and how to prevent it. Analyses are cached per error group, and analysis jobs run asynchronously because a local model can take 15 to 60 seconds.',
       'After the first public release, feedback from a product designer and another reader on Reddit turned into two GitHub issues: one asked how the product stops people from skipping straight to the answer, and one asked for more than 21 benchmark cases and raw CSV output. v1.2.0 added an optional guided mode and expanded the benchmark to 186 cases with committed per-case CSV.',
       'The Vibe 100, a field guide to apps built with AI, featured Traceback in its list of new vibe-coded apps on 14 December 2026.',
+      'Earlier local AI experiments: PDF question-answering with Ollama and ChromaDB, kept on GitHub.',
     ],
     evidence: {
       src: '/projects/traceback-fingerprint.webp',
@@ -521,6 +520,7 @@ export const projects: Project[] = [
       'shadcn/ui',
       'VS Code Extension API',
       'Local LLMs',
+      'Claude',
       'PolyStrata',
       'Qwen4',
       'Docker',
@@ -568,6 +568,7 @@ export const projects: Project[] = [
     },
     category: 'Frontend',
     flagship: true,
+    featured: 'Client project · Tri-Cities Chamber of Commerce',
     date: 'Sep – Dec 2026',
     kicker: 'Client project, six-person team',
     subtitle:
@@ -580,8 +581,8 @@ export const projects: Project[] = [
       'The Chamber’s sponsorship payments and promises were spread across contracts, spreadsheets and email, so one could be missed. Tu-Do turns each signed agreement into dated tasks on one calendar for staff and interns.',
     summary:
       'A Next.js app our BCIT team of three developers and three designers built for the Tri-Cities Chamber of Commerce and handed over in December 2026. I was one of the three developers.',
-    role: 'Development Lead, six-person team',
-    team: `A BCIT team of three developers and three designers. I was one of the three developers, and ${tudoPrsLine} are mine; Tina Shabestari built the payment and renewal reminder dashboards.`,
+    role: 'Developer, six-person team',
+    team: `A BCIT team of three developers and three designers. On the developer side I wrote ${tudoPrsLine}. Tina Shabestari built the payment and renewal reminder dashboards.`,
     highlight: 'Client project, handed over December 2026',
     result:
       'Developer on a six-person team: set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
@@ -590,7 +591,7 @@ export const projects: Project[] = [
     signal: {
       problem:
         'Chamber staff tracked sponsor payments and promises by hand across contracts, spreadsheets and email, so details could be missed.',
-      ownership: `As one of the team’s three developers: split the plan into phases with one branch per person, set up the team’s first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
+      ownership: `On a team of three developers: set up the team’s Git workflow and first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
       decision:
         'Make every unpaid contract payment a task on the calendar, kept in sync both ways with the payment, instead of a separate reminders list.',
       evidence: `${tudoPrsLine}, among them #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.`,
@@ -648,7 +649,7 @@ export const projects: Project[] = [
     },
     mine: [
       {
-        text: 'Set up how the team worked: a phased plan with one branch per developer, a PR template that keeps the docs current, shared Claude Code rules that block pushes to main and reads of .env files, and Vitest with the first 46 unit tests.',
+        text: 'Set up the team’s Git workflow and wrote its first 46 unit tests with Vitest. Also added a PR template that keeps the docs current and shared Claude Code rules that block pushes to main and reads of .env files.',
         links: [{ label: 'PR #4', href: `${tudoRepo}/pull/4` }],
       },
       {
@@ -823,14 +824,14 @@ export function readThemeChoice(): ThemeChoice {
     nonTechnicalSummary:
       'One event is covered by many outlets in different words, so it is hard to tell what they all say and what only one claims. SignalDesk reads their feeds, puts reports of the same event together, and lists the claims they agree on and the figures they dispute.',
     summary:
-      'A FastAPI and React app that reads RSS feeds, clusters reports into stories by headline wording (and by meaning when embeddings are on), compares claims across outlets, and tracks the health of its own pipeline.',
+      'A news dashboard that groups reports of one event, compares claims across outlets, and shows where they agree and where their figures differ. Built with FastAPI and React.',
     role: 'Solo project, design to deployment',
     team: 'Built solo.',
     highlight: `${signaldeskTestsLine}, ${facts.signaldesk.commits} commits, works with no API keys`,
     result:
-      'An end-to-end news platform with a guard against unsafe network requests, private workspaces per visitor, claim comparisons that show their evidence, and a page that monitors its own pipeline',
-    cardProof: 'Blocks unsafe fetches · private workspaces · explainable claim comparisons',
-    outcome: `Built solo in nine days, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health.`,
+      'Shows where outlets agree and where their numbers differ, with evidence for every claim and a page that monitors the pipeline',
+    cardProof: 'Shows where outlets agree and differ · safe web fetches · private workspaces',
+    outcome: `Built solo, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health.`,
     cardPart: 'I built all of it, from the pipeline that groups and compares reports to the React dashboard.',
     signal: {
       problem:
@@ -881,11 +882,11 @@ export function readThemeChoice(): ThemeChoice {
     ],
     mine: [
       'Built the FastAPI backend: feed ingestion, page enrichment, a scheduler, SQLite by default and PostgreSQL through one variable, and automatic migrations.',
-      'Wrote story clustering with Jaccard and overlap rules over stemmed headline words, a 48-hour gap limit, and optional embedding similarity with a stricter split for groups over 25 reports.',
+      'Grouped reports of the same event by shared headline words, with a 48-hour gap limit and an optional meaning-based match when embeddings are on. Groups over 25 reports get a stricter split.',
       'Wrote the claim comparison: it picks sentences with figures, quotes or attributed statements, matches them across outlets by wording, and marks two outlets’ figures as disputed when they differ by more than 5%.',
       'Built private workspaces with signed, stateless tokens, per-visitor limits, and an SSRF guard (a check that stops the server fetching private addresses) on every feed a stranger adds.',
       {
-        text: 'Closed the DNS rebinding gap in that guard (a hostile DNS server answering one address for the check and another for the connection): each request now connects to the exact address that was checked, keeping the name for the Host header and the HTTPS certificate check, with tests that fake a resolver changing its answer.',
+        text: 'Closed a security gap in that guard: a hostile DNS server could answer one address for the check and another for the connection. Each request now connects to the exact address that was checked, keeps the name for the Host header and the certificate check, and has tests with a fake resolver that changes its answer.',
         links: [
           {
             label: 'Commit',
@@ -1053,33 +1054,32 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
         },
         { label: 'Race', text: 'Both push and save. The workshop ends up with 21 attendees for 20 seats.' },
         {
-          label: 'Fix',
-          text: 'One atomic findOneAndUpdate checks not-already-attending and a free seat with $expr and $convert, then pushes the user only if both hold.',
+          label: 'Fix, later in my fork',
+          text: 'One database update checks “not already attending” and “a free seat is left” together, then adds the user only if both hold.',
         },
         {
           label: 'Proof',
-          text: 'A test fires eight concurrent requests against in-memory MongoDB: exactly one gets 200 and seven get 409. Commit 109983a is linked in the writeup.',
+          text: 'A test fires eight concurrent requests at a one-seat workshop: exactly one gets 200 and seven get 409. Commit 109983a is in my fork, not the team repo.',
         },
       ],
     },
     category: 'Full-stack',
     flagship: true,
     date: 'Spring 2026',
-    subtitle: 'A workshop marketplace where students attend, review, and host short classes.',
+    subtitle: 'A workshop marketplace for BCIT students: find a short class, sign up, or host your own.',
     catchphrase: 'Find a short workshop, sign up, or host your own.',
     catchphraseColor: '#51174e',
     tagline: 'Find a short workshop, sign up, or host your own.',
     audience: 'Students looking for short workshops, and anyone with a skill to teach',
     nonTechnicalSummary:
       'Students wanted an easy way to find focused workshops outside their regular courses, and to teach one if they had a skill to share. SkillMatch lets them browse, register, leave a review and host a class.',
-    summary:
-      'A MERN marketplace for short skill workshops. I built the attend, review, and host-a-workshop flows and was the most active committer on a three-person team.',
+    summary: `A workshop marketplace for BCIT students, built with React, TypeScript, Express and MongoDB. I built registration, reviews and workshop hosting, and wrote ${mergedPrsLine}.`,
     role: 'Backend & DevOps lead, 3-person team',
-    team: `Three-person BCIT team with Clayton Liang and Ky Thai. I was the most active committer: ${commitsLine} and ${mergedPrsLine}.`,
+    team: `Three-person BCIT team with Clayton Liang and Ky Thai. I wrote ${mergedPrsLine} and ${commitsLine}.`,
     highlight: `${mergedPrsLine}, ${commitsLine}`,
     result:
-      'Fixed a workshop overbooking race with one atomic database update, pinned by a test in which eight sign-ups for the last seat at the same moment end in exactly one booking',
-    cardProof: 'Fixed an overbooking race: eight sign-ups for one seat, exactly one booking',
+      'On a three-person team: built registration, reviews and hosting. Later, in my own fork, fixed an overbooking race: 8 requests for 1 seat, exactly 1 booking',
+    cardProof: '28 of 64 merged PRs · fixed an overbooking race in my fork: 8 requests, 1 seat',
     outcome:
       'Shipped registration, reviews and workshop publishing on the live team marketplace. Later, in my fork, I made the attend route atomic and added the backend’s first tests.',
     cardPart: 'I built registration, reviews and workshop publishing, and the Express routes behind them.',
@@ -1307,10 +1307,10 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       'A Next.js and Supabase app for growing a professional network and running a job search: a daily outreach queue, a research assistant that quotes its sources, verified job postings, and an applications board.',
     role: 'Solo project, design to deployment',
     team: `Built on my own. All ${facts.networkGrowth.commits} commits in the repository are mine.`,
-    highlight: `1,564 unit tests, 305 database tests, ${facts.networkGrowth.commits} commits`,
+    highlight: 'Pending invitations never count as connections',
     result:
       'A networking and job-search platform with explainable matching, row-level security on every table, and checks that keep AI-written text from inventing facts',
-    cardProof: 'Explainable matching · row-level security · AI text checked for invented facts',
+    cardProof: 'Explainable matching · database access rules · AI text checked for invented facts',
     outcome: `Built solo over ${facts.networkGrowth.commits} commits, with 1,564 unit tests, including one that checks pending invitations never count as connections.`,
     cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
     signal: {
@@ -1362,9 +1362,9 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       'You search for jobs, save the ones you like, track your applications, and prepare for interviews.',
     ],
     mine: [
-      'Built the Next.js 16 App Router front end with React 19, Tailwind CSS 4, and shadcn/ui, including light and dark themes and lists that turn into cards on a phone.',
-      'Designed the Supabase Postgres schema with row-level security on every table, scoped to the owner, plus Auth (Google, password, emailed link), Storage, and pg_cron jobs.',
-      'Wrote safe-fetch, the only path for fetching outside URLs: it refuses private and reserved addresses, pins the connection to the addresses it just checked, and follows redirects by hand.',
+      'Built the Next.js and React front end, with light and dark themes and lists that turn into cards on a phone.',
+      'Designed the Supabase database with access rules (row-level security) on every table, scoped to the owner, plus sign-in (Google, password, emailed link), file storage, and scheduled jobs.',
+      'Built one safe function for all outside web requests. It refuses private and internal addresses, keeps the connection on the exact address it checked, and follows redirects by hand.',
       'Built Discover, a research assistant over public sources that verifies each fact against the source page and drops any quote it cannot find, with scores computed by visible rules rather than a model.',
       'Built the Jobs search over employers’ own boards, where a posting gets an Apply button only after its link is verified.',
       'Wrote 1,564 unit tests and 305 pgTAP tests (checks that run inside the database itself), and ran axe-core accessibility scans in the Playwright end-to-end suite. The progress tests pin the counting rule: a pending, declined or withdrawn invitation never counts as a connection. I run all of them locally before merging; the repository has no hosted CI.',
@@ -1517,7 +1517,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     },
     category: 'Hackathon',
     flagship: false,
-    worthALook: 'I built sign-in, navigation, the profile UI and the Auth0-to-GitHub entry path in 24 hours.',
+    worthALook: 'I built sign-in, navigation, the profile UI and the GitHub login path in 24 hours.',
     date: 'March 2026',
     subtitle:
       'AI commit-message suggestions, built by a team in 24 hours at Hack the Break 2026. We placed in the top 6 of 36.',
@@ -1527,8 +1527,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     nonTechnicalSummary:
       'Programmers write a short note whenever they save a change, and it is easy to rush. GitScribe suggests that note for them, and it was built by a team of students in 24 hours.',
     summary: `Compare two versions of your code and get a suggested commit message. Built at ${facts.hackathon.name}, where the team placed in the ${facts.hackathon.placement.toLowerCase()}.`,
-    role: 'UI/UX lead and front-end developer',
-    team: 'Hack the Break 2026 team. I built sign-in, navigation, the profile UI and the direct GitHub login; teammates built the FastAPI backend and the OpenAI generation.',
+    role: 'Front-end developer, hackathon team',
+    team: 'Hack the Break 2026 team of five. I built sign-in, navigation, the profile UI and the direct GitHub login; teammates built the FastAPI backend and the OpenAI generation.',
     highlight: hackathonLine,
     result: hackathonLine,
     cardStage: 'ink',
@@ -1570,7 +1570,6 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     mine: [
       'Built the sign-in card, navigation bar, and profile layout from the team’s Figma designs.',
       'Passed Auth0’s connection option so “Continue with GitHub” goes straight to GitHub instead of stopping at Auth0’s choose-a-provider screen, one fewer screen between a visitor and the app.',
-      'Worked in the shared repo while teammates pushed during the 24-hour sprint; my changes were the sign-in card, navigation bar and profile screens.',
     ],
     tradeoff:
       'We used Auth0’s GitHub connection instead of writing our own OAuth flow. Auth0 handled tokens, refresh, and session storage, which we could not have built safely in 24 hours. The cost is a third-party dependency and less control over the redirect and the look of the sign-in step.',
@@ -1667,9 +1666,9 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       'Redis rate-limit middleware, and an interactive lab on why one shared key let one visitor block everyone.',
     date: 'March – April 2026',
     subtitle: 'A notes app with a rate-limited Express API.',
-    catchphrase: 'A calm notes app that protects itself from being overloaded.',
+    catchphrase: 'A notes app that blocks any visitor who sends more than 50 requests a minute.',
     catchphraseColor: '#f2f4f2',
-    tagline: 'A calm notes app that protects itself from being overloaded.',
+    tagline: 'A notes app whose API blocks any visitor who sends more than 50 requests a minute.',
     nonTechnicalSummary:
       'It is a simple place to write, edit and delete notes, and it slows down anyone who sends too many requests at once. I built every part myself, and you can try the slow-down behaviour on this site.',
     summary:
@@ -1692,7 +1691,7 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     },
     overview: [
       'ThinkBoard is a simple notes app. You can write a note, edit it, and delete it, in a calm dark design with nothing in the way.',
-      'I built every part myself so I could follow one action all the way from a button click to the database and back. It also protects itself by limiting how fast anyone can use it.',
+      'I built every part myself. It limits how fast anyone can use it.',
     ],
     features: [
       {
@@ -1838,7 +1837,7 @@ export default createRateLimiter(ratelimit);`,
     limits: [
       'Everything runs on one Azure VM with Nginx and PM2; there is no redundancy if the VM goes down.',
       'Google sign-in is still in testing mode, so only listed test accounts can sign in.',
-      'Milestone C is not reached yet.',
+      'The course’s third milestone is not finished yet.',
     ],
     example: {
       title: 'One server, two doors',
@@ -1870,9 +1869,9 @@ export default createRateLimiter(ratelimit);`,
     nonTechnicalSummary:
       'Long web addresses are awkward to share. LinkLocker gives signed-in people a short link that sends visitors to the original page, and it runs online on a real server.',
     summary:
-      'Paste a long URL, get a short link that redirects to it. Built as a two-person course project, with Google OAuth protecting link creation and the app served over HTTPS from Azure.',
-    role: 'Application and authentication developer, 2-person team',
-    team: 'BCIT course project with a teammate who set up the infrastructure. I made 15 of the 49 commits; they made 34.',
+      'Built as a two-person course project: paste a long URL, get a short link that redirects to it. I built the shortener page, Express routes and Google sign-in; my teammate set up the Azure VM, Nginx and HTTPS.',
+    role: 'Course project, 2-person team',
+    team: 'BCIT course project with one teammate, who set up the Azure VM, Nginx and HTTPS.',
     highlight: 'Google OAuth with passport.js, live on Azure',
     result: 'Sign in with Google, and live on Azure',
     preview: {
@@ -1909,7 +1908,8 @@ export default createRateLimiter(ratelimit);`,
       'Implemented Google OAuth with passport.js, the auth routes, user sessions, and login-protected link creation (Milestone B).',
       'Registered the production OAuth callback and wrote the Milestone B write-up.',
     ],
-    outcome: 'A live shortener at its own HTTPS address. Milestones A and B are complete; Milestone C was not reached.',
+    outcome:
+      'A live shortener at its own HTTPS address. Google sign-in and link creation work in production; the course’s third milestone is not finished.',
     tradeoff:
       'Everything runs on one Azure VM: Nginx terminates HTTPS and forwards to Express on 127.0.0.1:3000, managed by PM2. It keeps the setup small and only Nginx is public, but there is no redundancy if the VM goes down.',
     learned:
@@ -2079,7 +2079,7 @@ app.post("/api/links", requireAuth, async (req, res) => {
     why: 'I wanted to see what it takes to put a locally hosted language model behind a real chat interface, with no cloud API in between.',
     mine: [
       'Connected discord.py to LM Studio’s OpenAI-compatible endpoint and a local Qwen 3.5 9B model, triggered by the !.ask command.',
-      'Moved the blocking HTTP call into a worker thread with asyncio.to_thread(), so the bot keeps handling other messages while a reply is generated.',
+      'The bot froze for everyone while the local model was thinking. I moved that slow request to a background thread with asyncio.to_thread(), so the bot keeps handling other messages while a reply is generated.',
       'Turned connection failures, HTTP errors, and unexpected responses into plain messages in the channel instead of silent failures.',
     ],
     outcome:
@@ -2951,27 +2951,27 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     },
     category: 'Frontend',
     flagship: false,
-    earlierLine: 'Mood board with undo and redo, no framework',
     date: '2026',
-    subtitle: 'A mood board built with vanilla JavaScript.',
+    subtitle: 'A mood board with drag, resize, undo/redo and auto-save, built with plain HTML, CSS and JavaScript.',
     catchphrase: 'A mood board that remembers exactly how you left it.',
     catchphraseColor: '#f6f0e4',
     tagline: 'A mood board that remembers exactly how you left it.',
     nonTechnicalSummary:
       'You add pictures, resize them and drag them around, and the board is still there when you come back. It is for anyone collecting ideas visually, and I built it with no helper libraries to learn how a web page works underneath.',
     summary:
-      'A single-page mood board with resizable, reorderable image cards, draggable pop-outs, undo and redo, and localStorage persistence.',
+      'A single-page mood board with resizable, reorderable image cards, draggable pop-outs, undo and redo, and saved state in the browser. Built with plain HTML, CSS and JavaScript.',
     role: 'Course project',
     team: 'BCIT course assignment, built on my own.',
     highlight: 'Undo/redo and session restore, no framework',
-    result: 'Undo, redo and picks up where you left off, built without a framework',
+    result: 'Undo, redo, and your board is still there after a refresh',
+    cardProof: 'Undo/redo · board saved in the browser · no framework',
     preview: {
       file: '~/jinterest',
       lines: ['$ git clone github.com/ShervinBabaei2007/Jinterest', '# undo, redo, built without a framework'],
     },
     overview: [
       'Jinterest is a mood board you build in your web browser. You add pictures, make them bigger or smaller, drag them around, and when you come back later the board is exactly as you left it. The page itself calls the board “Mood Jorts”.',
-      'I built it without any helper libraries, using only plain HTML, CSS, and JavaScript, to understand how a web page really works underneath.',
+      'I built it with plain HTML, CSS and JavaScript, with no framework, to understand how a web page works underneath.',
     ],
     features: [
       {
@@ -3066,8 +3066,14 @@ function redo() {
   },
 ]
 
+/** Retired from the site list. Their code stays on GitHub. */
+const retired = new Set(['ollama-rag', 'jicnic', 'tic-tac-toe-minimax', 'warriors-path', 'job-application-tracker'])
+
+/** The projects shown on the site. */
+export const projects: Project[] = allProjects.filter((project) => !retired.has(project.slug))
+
 /** Projects with a large card on the home page, in the order visitors should see them. */
-const flagshipOrder = ['traceback', 'tu-do', 'signaldesk', 'network-growth-assistant', 'skillmatch']
+const flagshipOrder = ['tu-do', 'traceback', 'network-growth-assistant', 'signaldesk', 'skillmatch']
 export const flagshipProjects = flagshipOrder.flatMap((slug) =>
   projects.filter((project) => project.flagship && project.slug === slug),
 )

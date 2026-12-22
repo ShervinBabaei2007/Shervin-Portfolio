@@ -47,9 +47,9 @@ const { hackathon, tudo } = facts
 const achievements: { icon: LucideIcon; value: string; label: string; detail: string; to: string }[] = [
   {
     icon: Users,
-    value: 'Development Lead',
-    label: 'Team leadership',
-    detail: `${tudo.teamSize}-person team · Tu-Do for the Tri-Cities Chamber of Commerce`,
+    value: 'Six-person team',
+    label: 'Client project developer',
+    detail: 'Tu-Do for the Tri-Cities Chamber of Commerce',
     to: '/work/tu-do',
   },
   {
@@ -404,8 +404,8 @@ function AboutPage() {
         <SectionHeading
           id="engineering-title"
           number="02"
-          title="Engineering in practice"
-          aside="Selected achievements, each linked to the work behind it."
+          title="Selected achievements"
+          aside="Each one links to the work behind it."
         />
         <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-4">
           {achievements.map((achievement, index) => (

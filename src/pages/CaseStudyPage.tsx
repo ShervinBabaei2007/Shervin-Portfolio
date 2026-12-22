@@ -151,18 +151,20 @@ function CaseStudyPage() {
   const viewProject = useVisitsStore((state) => state.viewProject)
   // Listed under "Recently viewed" in the search palette.
   useEffect(() => afterVisitsLoad(() => viewProject(project.slug)), [project.slug, viewProject])
-  // The sections open on a phone. All start folded; a link to one section opens it.
-  const [open, setOpen] = useState<string[]>([])
+  const sections = caseStudySections(project)
+  const firstSectionId = sections[0]?.id
+  // The sections open on a phone. The first one starts open so the page begins with content; a link to another opens it.
+  const [open, setOpen] = useState<string[]>(() => (firstSectionId ? [firstSectionId] : []))
   useEffect(() => {
     const openLinked = () => {
       const id = window.location.hash.slice(1)
       setOpen((ids) => (id && !ids.includes(id) ? [...ids, id] : ids))
     }
-    setOpen([])
+    setOpen(firstSectionId ? [firstSectionId] : [])
     openLinked()
     window.addEventListener('hashchange', openLinked)
     return () => window.removeEventListener('hashchange', openLinked)
-  }, [project.slug])
+  }, [project.slug, firstSectionId])
   const toggle = (id: string) => setOpen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   const index = projects.indexOf(project)
@@ -231,7 +233,13 @@ function CaseStudyPage() {
   )
   // A wide screenshot makes a good opening picture; a phone shot does not.
   const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
-  const sections = caseStudySections(project)
+  // The two projects the AI workflow page analyses get a direct route there beside their writeups.
+  const aiWorkflowCard =
+    project.slug === 'traceback'
+      ? { title: 'The workflow, corrections and verification behind Traceback', to: '/ai-workflow' }
+      : project.slug === 'tu-do'
+        ? { title: 'The team AI workflow and rules I set up on Tu-Do', to: '/ai-workflow#projects' }
+        : undefined
   // A section only renders when `sections` lists it, so these empty defaults are never shown.
   const { overview = [] } = project
   const [intro, ...boxes] = project.evidence?.points ?? []
@@ -254,7 +262,7 @@ function CaseStudyPage() {
     ),
     why: () => (
       <>
-        <h2 className={sectionH2}>Why</h2>
+        <h2 className={sectionH2}>Why I built it</h2>
         <p className={bodyClass}>{project.why}</p>
       </>
     ),
@@ -525,7 +533,7 @@ function CaseStudyPage() {
     ),
     outcome: () => (
       <div className="grid grid-cols-1 gap-x-[clamp(24px,4vw,48px)] gap-y-8 min-[760px]:grid-cols-2">
-        <h2 className="sr-only max-[719px]:hidden">Outcome and trade-off</h2>
+        <h2 className="sr-only max-[719px]:hidden">Outcome, limits and lessons</h2>
         {(
           [
             ['Outcome', project.outcome ?? project.result.replace(/\.?$/, '.')],
@@ -568,7 +576,7 @@ function CaseStudyPage() {
             <PageBreadcrumb
               trail={[
                 { label: 'Home', to: '/' },
-                { label: 'Work', to: '/projects' },
+                { label: 'Projects', to: '/projects' },
               ]}
               current={project.name}
             />
@@ -797,7 +805,7 @@ function CaseStudyPage() {
                 </section>
               )
             })}
-            {relatedNotes.length > 0 && (
+            {(relatedNotes.length > 0 || aiWorkflowCard) && (
               <div className="grid gap-3 max-[719px]:mt-10">
                 {relatedNotes.map((note) => (
                   <Link
@@ -813,6 +821,17 @@ function CaseStudyPage() {
                     </b>
                   </Link>
                 ))}
+                {aiWorkflowCard && (
+                  <Link
+                    to={aiWorkflowCard.to}
+                    className="grid gap-2 rounded-md bg-surface-hover px-6 py-5 text-foreground no-underline transition-[box-shadow,translate,scale] hover:shadow-[0_18px_40px_-24px_var(--color-shadow)] motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.99] [&:hover_b]:text-primary"
+                  >
+                    <span className="font-mono text-label text-muted-foreground">How I build with AI</span>
+                    <b className="font-display text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.025em]">
+                      {aiWorkflowCard.title} <span aria-hidden="true">→</span>
+                    </b>
+                  </Link>
+                )}
               </div>
             )}
           </div>
@@ -834,9 +853,9 @@ function CaseStudyPage() {
             ) : (
               <Link className={pagerLink} to="/projects">
                 <span className={pagerLabel}>
-                  <ArrowLeft size={15} /> Back to work
+                  <ArrowLeft size={15} /> All projects
                 </span>
-                <b className="font-display text-[1.375rem] font-semibold tracking-[-0.025em]">All projects</b>
+                <b className="font-display text-[1.375rem] font-semibold tracking-[-0.025em]">Project list</b>
               </Link>
             )}
             {next ? (
@@ -849,9 +868,9 @@ function CaseStudyPage() {
             ) : (
               <Link className={cn(pagerLink, 'text-right max-[620px]:text-left')} to="/projects">
                 <span className={cn(pagerLabel, 'justify-end max-[620px]:justify-start')}>
-                  Back to work <ArrowUpRight size={15} />
+                  All projects <ArrowUpRight size={15} />
                 </span>
-                <b className="font-display text-[1.375rem] font-semibold tracking-[-0.025em]">All projects</b>
+                <b className="font-display text-[1.375rem] font-semibold tracking-[-0.025em]">Project list</b>
               </Link>
             )}
           </nav>

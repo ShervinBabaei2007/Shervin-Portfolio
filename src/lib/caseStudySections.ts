@@ -32,7 +32,7 @@ export function caseStudySections(project: Project): CaseStudySection[] {
   const hasMedia = Boolean(project.video || project.screenshots || project.illustration)
   const sections: (CaseStudySection & { show: boolean })[] = [
     { id: 'what', label: project.overviewTitle ?? 'What it is', show: Boolean(project.overview) },
-    { id: 'why', label: 'Why', show: Boolean(project.why) },
+    { id: 'why', label: 'Why I built it', show: Boolean(project.why) },
     { id: 'example', label: project.evidence?.title ?? '', show: Boolean(project.evidence) },
     // Behind a sign-in the walkthrough leads the page above this list instead.
     {
@@ -58,7 +58,7 @@ export function caseStudySections(project: Project): CaseStudySection[] {
           : 'Illustration',
       show: hasMedia,
     },
-    { id: 'outcome', label: 'Outcome and trade-off', show: true },
+    { id: 'outcome', label: 'Outcome, limits and lessons', show: true },
   ]
   return sections.filter((section) => section.show).map(({ id, label }) => ({ id, label }))
 }

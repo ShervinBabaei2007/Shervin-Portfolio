@@ -6,11 +6,13 @@ import {
   FileText,
   FolderGit2,
   FlaskConical,
+  Hammer,
   History,
   Home,
   LocateFixed,
   Mail,
   NotebookPen,
+  UserRound,
   Wrench,
 } from 'lucide-react'
 import { defaultFilter } from 'cmdk'
@@ -190,20 +192,26 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
           <CommandItem onSelect={() => run(() => navigate('/projects'))}>
             <FolderGit2 /> Projects
           </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/about'))}>
+            <UserRound /> About
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/resume'))}>
+            <FileText /> Resume
+          </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/ai-workflow'))}>
             <Bot /> AI workflow
           </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/writeups'))}>
             <NotebookPen /> Writing
           </CommandItem>
-          <CommandItem onSelect={() => run(() => navigate('/contact'))}>
-            <Mail /> Contact
-          </CommandItem>
           <CommandItem onSelect={() => run(() => navigate('/lab'))}>
             <FlaskConical /> Lab: rate-limiter demo
           </CommandItem>
-          <CommandItem onSelect={() => run(() => navigate('/resume'))}>
-            <FileText /> Resume
+          <CommandItem onSelect={() => run(() => navigate('/how-its-built'))}>
+            <Hammer /> How this site is built
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/contact'))}>
+            <Mail /> Contact
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
