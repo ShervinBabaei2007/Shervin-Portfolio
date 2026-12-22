@@ -203,6 +203,8 @@ export type Project = {
   benchmarks?: BenchmarkSummary
   /** Other public links beside the main actions, such as a Marketplace listing or a demo video. */
   links?: ProofLink[]
+  /** A compact link shown beside the case study on cards, such as a walkthrough or the interactive lab. */
+  cardLink?: ProofLink
   /** An interactive demo rendered on the case-study page. */
   demo?: 'rate-limiter'
 }
@@ -249,6 +251,7 @@ const allProjects: Project[] = [
     },
     category: 'AI tools',
     flagship: true,
+    featured: 'Solo project · VS Code Marketplace',
     date: 'Dec 2026',
     kicker: 'Solo project, v1.2.0 on the VS Code Marketplace',
     subtitle:
@@ -263,8 +266,8 @@ const allProjects: Project[] = [
     team: 'Built on my own. I set the requirements, architecture, benchmark criteria and release scope. I wrote and reviewed the code, tests and docs myself, using local LLMs and Claude as AI assistants.',
     highlight: `${tracebackTestsLine} · ${facts.traceback.benchmarkCases}-case benchmark · v1.2.0 on the VS Code Marketplace`,
     result:
-      'Detects 174 of 186 real error cases with 0 false positives, with 180 tests in CI and v1.2.0 on the VS Code Marketplace',
-    cardProof: `${facts.traceback.benchmarkCases}-case benchmark · 174 detected · v1.2.0 on the VS Code Marketplace`,
+      'Detection accuracy: 174 of 186 decisions correct (135 of 147 expected errors, 0 false positives), with 180 tests in CI and v1.2.0 on the VS Code Marketplace',
+    cardProof: '186-case benchmark · 174/186 detection accuracy · v1.2.0 on the VS Code Marketplace',
     cardPart:
       'I designed the deterministic pipeline and benchmark, built the web app and VS Code extension, and shipped v1.2.0.',
     signal: {
@@ -275,7 +278,7 @@ const allProjects: Project[] = [
       decision:
         'Keep parsing and duplicate grouping separate from the AI: the rules decide, and the local model only explains. A missing or broken model answer falls back to a labelled basic answer.',
       evidence:
-        'A 186-case benchmark with committed CSV, JSON and Markdown reports, 180 automated tests in CI, and a v1.2.0 listing on the VS Code Marketplace.',
+        'A 186-case benchmark (26 of them synthetic edge cases) with committed CSV, JSON and Markdown reports, 180 automated tests in CI, and a v1.2.0 listing on the VS Code Marketplace.',
     },
     audience: 'Beginner programming students, and developers who want to debug without uploading code',
     overviewTitle: 'The problem',
@@ -360,7 +363,7 @@ const allProjects: Project[] = [
         ],
       },
       {
-        text: 'Built the reproducible benchmark suite: 186 cases from real captured logs and executable fixtures with a frozen 151/35 dev and holdout split, committed CSV, JSON and Markdown reports, and a separate 40-case live-model evaluation with a selection frozen before any output was seen.',
+        text: 'Built the reproducible benchmark suite: 186 cases from captured logs, executable fixtures and synthetic edge cases, with a frozen 151/35 dev and holdout split, committed CSV, JSON and Markdown reports, and a separate 40-case live-model evaluation with a selection frozen before any output was seen.',
         links: [
           { label: 'Benchmark method', href: `${tracebackRepo}/blob/main/benchmarks/README.md` },
           { label: 'Manifest', href: `${tracebackRepo}/blob/main/benchmarks/fixtures/manifest.json` },
@@ -397,20 +400,38 @@ const allProjects: Project[] = [
           kicker: 'Deterministic pipeline · 186 cases',
           title: 'Parsing, categorization and grouping',
           metrics: [
-            { value: '174 / 186', label: 'errors detected', detail: '0 false positives, 12 false negatives' },
-            { value: '135 / 137', label: 'exception types exact', detail: '137 supported cases with a declared type' },
+            {
+              value: '174 / 186',
+              label: 'detection accuracy',
+              detail: '93.5% of detection decisions; 26 cases are synthetic',
+            },
+            {
+              value: '135 / 147',
+              label: 'expected errors detected',
+              detail: '91.8% recall; 0 false positives, 12 missed',
+            },
+            {
+              value: '135 / 137',
+              label: 'exception types exact',
+              detail: '137 supported cases; separate from detection',
+            },
             { value: '131 / 134', label: 'categories exact', detail: '134 cases with a declared category' },
-            { value: '0.06 ms', label: 'median latency', detail: 'P95 0.39 ms, P99 0.94 ms' },
+            {
+              value: '0.06 ms',
+              label: 'median latency',
+              detail: 'P95 0.39 ms, P99 0.94 ms; pipeline only, no model inference',
+            },
           ],
           bars: [
-            { label: 'Error detection', passed: 174, total: 186 },
+            { label: 'Detection accuracy', passed: 174, total: 186 },
+            { label: 'Expected errors detected', passed: 135, total: 147 },
             { label: 'Exception type', passed: 135, total: 137 },
             { label: 'Categorization', passed: 131, total: 134 },
             { label: 'Duplicate groups', passed: 6, total: 6 },
             { label: 'Unsupported handled', passed: 33, total: 33 },
             { label: 'Holdout overall pass', passed: 34, total: 35 },
           ],
-          note: 'Sources: 21 executable fixtures, 74 CPython traceback cases, 45 MIT-licensed browser and Node captures, 20 reproduced scenarios and 26 synthetic edge cases. The holdout split was frozen before the final run.',
+          note: 'Detection accuracy counts every case with an expected detection or no-detection result: 147 expected a detection and 39 expected none. Sources: 21 executable fixtures, 74 CPython traceback cases, 45 MIT-licensed browser and Node captures, 20 reproduced scenarios and 26 synthetic edge cases. Exception-type and category scores use different cases. The holdout split was frozen before the final run.',
         },
         {
           kicker: 'Live local model · 40 cases',
@@ -459,13 +480,13 @@ const allProjects: Project[] = [
     return digest[:16]`,
     },
     links: [
-      { label: 'Featured on The Vibe 100', href: tracebackVibe100 },
       { label: 'Marketplace listing', href: tracebackMarketplace },
       { label: 'Demo video', href: 'https://shervinbabaei2007.github.io/Traceback/traceback-demo.mp4' },
+      { label: 'Featured on The Vibe 100', href: tracebackVibe100 },
     ],
     github: tracebackRepo,
-    live: 'https://shervinbabaei2007.github.io/Traceback/',
-    access: { kind: 'open', cta: 'Try the live demo', note: 'No install: pre-generated demo analyses' },
+    live: 'https://shervinbabaei2007.github.io/Traceback/#/demo',
+    access: { kind: 'open', cta: 'Explore sample errors', note: 'No install: pre-generated demo analyses' },
     screenshots: [
       {
         src: '/projects/traceback-wordmark.webp',
@@ -536,6 +557,7 @@ const allProjects: Project[] = [
       alt: 'The Tu-Do logo in cream and yellow on a deep blue background, above a signed sponsorship agreement with a highlighted logo-files clause, two floating task cards and a December 2026 calendar with December 7 checked.',
     },
     limits: [
+      'The live app asks you to sign up; the screenshot walkthrough on this page shows the workflow without an account.',
       'All data is stored in the browser. Staff on different computers do not share a calendar yet.',
       'The public demo uses sample sponsors, agreements and amounts. The agreements and amounts are made up.',
       'The contract reader is teammate work; my part is the review step and the team delivery workflow.',
@@ -546,26 +568,21 @@ const allProjects: Project[] = [
       steps: [
         {
           label: 'Upload',
-          text: 'Staff upload the signed agreement. The contract reader suggests tasks, each tied to the sentence it came from.',
+          text: 'Staff upload the signed agreement. Teammates’ contract reader suggests tasks, each tied to the sentence it came from.',
         },
         {
           label: 'Staff review',
-          text: 'Staff keep, edit or dismiss each suggestion. Only saved tasks are created with the contract.',
+          text: 'I connected upload to the Review tasks dialog (PR #41), where staff keep, edit or dismiss each suggestion. Only saved tasks are created with the contract.',
         },
         {
           label: 'Calendar',
           text: 'Saving creates the contract, its kept tasks and a reminder for each payment on the calendar.',
         },
-        {
-          label: 'Who built what',
-          text: 'I connected upload to this review step (PR #41); the reader that fills it is teammates’ work.',
-        },
       ],
-      note: 'The walkthrough below shows the same flow in four screenshots.',
+      note: 'The screenshot walkthrough under “Follow one commitment” shows the same flow in four screens.',
     },
     category: 'Frontend',
     flagship: true,
-    featured: 'Client project · Tri-Cities Chamber of Commerce',
     date: 'Sep – Dec 2026',
     kicker: 'Client project, six-person team',
     subtitle:
@@ -624,15 +641,11 @@ const allProjects: Project[] = [
       points: [
         {
           label: 'Compare with the agreement',
-          text: 'Each suggested task shows the sentence it came from. Here: “The Sponsor will provide high-resolution logo files by December 7, 2026.”',
+          text: 'Each suggested task shows the sentence it came from. Here: “The Sponsor will provide high-resolution logo files by December 7, 2026.” I connected upload to this review step and wrote what happens on Save (PR #41); the contract reader that fills it is teammates’ work.',
         },
         {
           label: 'Keep, edit or dismiss',
           text: 'Only saved tasks are created with the contract, as the footer says. The other two suggestions never reach the calendar.',
-        },
-        {
-          label: 'Who built what',
-          text: 'I connected upload to this review step and wrote what happens on Save (PR #41). The contract reader that fills it is teammates’ work; Tina Shabestari built the first prototype.',
         },
       ],
     },
@@ -706,7 +719,8 @@ const allProjects: Project[] = [
     mainStack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Vitest'],
     teamRepo: tudoRepo,
     live: 'https://tu-do-tricities.vercel.app',
-    access: { kind: 'open', cta: 'Try the demo', note: 'No sign-up: sample data stays in your browser' },
+    access: { kind: 'account', note: 'Sign-up required' },
+    cardLink: { label: 'View walkthrough', href: '/work/tu-do#walkthrough' },
     links: [{ label: 'Project brochure (PDF)', href: '/projects/tu-do-brochure.pdf' }],
     video: {
       src: '/projects/tu-do-promo.mp4',
@@ -787,7 +801,7 @@ export function readThemeChoice(): ThemeChoice {
       alt: 'The SignalDesk title on a warm yellow background, above a folded newspaper and a review card comparing agreement and difference across outlets, with a blue lightning-bolt card and a “Group same story” badge.',
     },
     limits: [
-      'The public demo is read-only; choose “Browse read-only” to see sample stories.',
+      'The public demo is read-only; choose “Browse read-only”, open a story, and compare two reports about the same event.',
       'Claim matching compares wording, not meaning, so two outlets saying the same thing differently may not be linked.',
       'Optional AI and embedding features fall back to rules when they are missing or fail.',
     ],
@@ -1396,6 +1410,7 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     github: 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance',
     live: 'https://linkedin-network-growth-assistance.vercel.app',
     access: { kind: 'account', note: 'Sign-up required' },
+    cardLink: { label: 'View walkthrough', href: '/work/network-growth-assistant#walkthrough' },
     cardShot: {
       src: '/projects/nga-candidates.webp',
       alt: 'Network Growth Assistant candidates table with rows selected for a bulk action and a side panel showing the next step and details to confirm.',
@@ -1743,6 +1758,8 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     mainStack: ['React', 'Node.js', 'Express', 'MongoDB', 'Redis'],
     github: 'https://github.com/ShervinBabaei2007/thinkboard',
     live: 'https://mern-thinkboard-plum.vercel.app/',
+    access: { kind: 'open', note: 'Starts with an empty notes list' },
+    cardLink: { label: 'Try the rate-limiter lab', href: '/lab' },
     demo: 'rate-limiter',
     screenshots: [
       {
@@ -1958,6 +1975,7 @@ app.post("/api/links", requireAuth, async (req, res) => {
     },
     github: 'https://github.com/ShervinBabaei2007/linklocker',
     live: 'https://linklocker.northcentralus.cloudapp.azure.com/',
+    access: { kind: 'account', note: 'Google sign-in required' },
     screenshots: [
       {
         src: '/projects/linklocker-wordmark.webp',
@@ -3058,7 +3076,7 @@ const retired = new Set(['ollama-rag', 'jicnic', 'tic-tac-toe-minimax', 'warrior
 export const projects: Project[] = allProjects.filter((project) => !retired.has(project.slug))
 
 /** Projects with a large card on the home page, in the order visitors should see them. */
-const flagshipOrder = ['tu-do', 'traceback', 'network-growth-assistant', 'signaldesk', 'skillmatch']
+const flagshipOrder = ['traceback', 'tu-do', 'signaldesk', 'network-growth-assistant', 'skillmatch']
 export const flagshipProjects = flagshipOrder.flatMap((slug) =>
   projects.filter((project) => project.flagship && project.slug === slug),
 )

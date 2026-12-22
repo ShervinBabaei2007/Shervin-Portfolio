@@ -27,6 +27,7 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
+import { useResumeDownload } from '@/hooks/useResumeDownload'
 import { notes } from '@/data/notes'
 import { findProject, projects } from '@/data/projects'
 import { site } from '@/data/site'
@@ -59,6 +60,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
   const recentSlugs = useVisitsStore((state) => state.recentProjects)
   const recent = recentSlugs.flatMap((slug) => findProject(slug) ?? [])
   const setInspecting = useUiStore((state) => state.setInspecting)
+  const resumeDownload = useResumeDownload()
   // Inspect mode reads what is under a mouse pointer. This dialog only renders in the browser, so reading the media
   // query here cannot cause a hydration mismatch.
   const canInspect = window.matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -77,8 +79,8 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
   // Saves the resume rather than opening it in a tab: a link with `download`, clicked for the visitor.
   const downloadResume = () => {
     const link = document.createElement('a')
-    link.href = site.resume.href
-    link.download = site.resume.filename
+    link.href = resumeDownload.href
+    link.download = resumeDownload.filename
     link.click()
   }
 

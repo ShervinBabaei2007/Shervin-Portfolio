@@ -52,7 +52,7 @@ test('hero states the role, location and availability, then leads to the work wi
   await expect(role).toContainText('Full-stack developer')
   await expect(role).toContainText('Vancouver')
   const home = page.locator('#home')
-  await expect(home).toContainText('Vancouver-based · Open to relocation across Canada · Graduating May 2027')
+  await expect(home).toContainText('Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada')
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#work')
   await expect(home).not.toContainText('shervinb22')
@@ -71,13 +71,12 @@ test('hero states the role, location and availability, then leads to the work wi
   // Three linked achievements replace the dense metrics strip.
   await expect(home).toContainText('A few things I’ve built')
   await expect(home.locator('a[href="/work/traceback"]').first()).toBeVisible()
-  await expect(home.locator('a[href="/work/tu-do"]').first()).toBeVisible()
+  await expect(home.locator('a[href="https://github.com/Tinabcit/IDSP-3380-Group-6/pull/61"]').first()).toBeVisible()
   await expect(home.locator('a[href="/work/gitscribe"]').first()).toBeVisible()
   await expect(home.getByRole('link', { name: /Published extension/ })).toHaveAttribute('href', '/work/traceback')
-  const clientTeam = home.getByRole('link', { name: /Client team/ })
-  await expect(clientTeam).toHaveAttribute('href', '/work/tu-do')
-  await expect(clientTeam).toContainText('Developer')
-  await expect(clientTeam).toContainText('Six-person team · Tri-Cities Chamber')
+  const clientProject = home.getByRole('link', { name: /Resolved all 7 issues reported in client testing/ })
+  await expect(clientProject).toHaveAttribute('href', 'https://github.com/Tinabcit/IDSP-3380-Group-6/pull/61')
+  await expect(clientProject).toContainText('Tu-Do')
   await expect(home.getByRole('link', { name: /Hackathon/ })).toHaveAttribute('href', '/work/gitscribe')
   await expect(home).not.toContainText('automated tests')
   await expect(home).not.toContainText('benchmark cases')
@@ -114,7 +113,9 @@ test('on a phone the hero leads with availability, stacks its actions, and keeps
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const home = page.locator('#home')
-  await expect(home.getByText(/Vancouver-based · Open to relocation across Canada · Graduating May 2027/)).toBeVisible()
+  await expect(
+    home.getByText(/Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada/),
+  ).toBeVisible()
   const work = await home.getByRole('link', { name: /View selected work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Resume (PDF)', exact: true }).boundingBox()
   expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
@@ -190,15 +191,20 @@ test('prerendered pages hydrate without errors', async ({ page }) => {
 test('home features the top projects, and links to every project', async ({ page }) => {
   await page.goto('/')
   expect(flagshipProjects.map((project) => project.slug)).toEqual([
-    'tu-do',
     'traceback',
-    'network-growth-assistant',
+    'tu-do',
     'signaldesk',
+    'network-growth-assistant',
     'skillmatch',
   ])
-  expect(featuredProject.slug).toBe('tu-do')
+  expect(featuredProject.slug).toBe('traceback')
   // Only the three featured projects appear on the home page.
-  await expect(page.locator('#work h3')).toHaveText(['Tu-Do', 'Traceback', 'Network Growth Assistant'])
+  await expect(page.locator('#work h3')).toHaveText(['Traceback', 'Tu-Do', 'SignalDesk'])
+  await expect(page.getByRole('link', { name: 'View walkthrough for Tu-Do' })).toHaveAttribute(
+    'href',
+    '/work/tu-do#walkthrough',
+  )
+  await expect(page.getByRole('link', { name: /^Sign-up required \(Tu-Do live app\)/ })).toBeVisible()
   await expect(page.locator('#work').getByText('My part:')).toHaveCount(3)
   for (const project of flagshipProjects.slice(0, 3))
     await expect(page.getByRole('link', { name: `${project.name} case study` })).toHaveAttribute(
@@ -214,10 +220,11 @@ test('home features the top projects, and links to every project', async ({ page
   // Each card shows its main tools and opens the live app and the code in one click.
   const first = page.locator('#work').getByRole('list', { name: `${flagshipProjects[0].name} main tools` })
   await expect(first.getByRole('listitem')).toHaveCount(Math.min(4, flagshipProjects[0].mainStack.length))
-  await expect(page.getByRole('link', { name: `Open the ${flagshipProjects[0].name} live app` })).toHaveAttribute(
-    'href',
-    flagshipProjects[0].live!,
-  )
+  await expect(
+    page.getByRole('link', {
+      name: new RegExp(`^Explore sample errors \\(${flagshipProjects[0].name} live app`),
+    }),
+  ).toHaveAttribute('href', flagshipProjects[0].live!)
   await expect(page.getByRole('link', { name: `${featuredProject.name} source code on GitHub` })).toBeVisible()
   // The projects that are not featured are one click away on the Projects page.
   await page.getByRole('link', { name: `All ${projects.length} projects` }).click()
@@ -228,11 +235,11 @@ test('home features the top projects, and links to every project', async ({ page
     await expect(page.locator(`a[href="/work/${project.slug}"]`).first()).toBeVisible()
 })
 
-test('the home About band shows 04 About, the summary, and three actions on one row', async ({ page }) => {
+test('the home About band shows 03 About, the summary, and three actions on one row', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   const about = page.locator('#about')
-  await expect(about).toContainText('04')
+  await expect(about).toContainText('03')
   await expect(about.getByRole('heading', { level: 2, name: 'About' })).toBeVisible()
   await expect(about).toContainText('When something works, I still want to know why.')
   await expect(about).toContainText('I’m Shervin, a full-stack developer based in Vancouver.')
@@ -259,21 +266,22 @@ test('the home About band shows 04 About, the summary, and three actions on one 
   await expect(actions[2]).toHaveAttribute('href', '/how-its-built')
 })
 
-test('the home AI workflow band pairs the workflow links with one release-review example', async ({ page }) => {
+test('the home writing band pairs the SkillMatch race-condition article with the rate-limiter lab', async ({
+  page,
+}) => {
   await page.goto('/')
-  const section = page.locator('#ai-workflow-intro')
-  await expect(section.getByRole('heading', { level: 2, name: 'How I build with AI' })).toBeVisible()
-  await expect(section).toContainText('I define the requirements, review changes, and verify what ships.')
-  await expect(section).toContainText('I use AI to explore ideas and implement clear, well-scoped tasks.')
-  await expect(section.getByRole('link', { name: 'See how I build with AI' })).toHaveAttribute('href', '/ai-workflow')
-  await expect(section.getByRole('link', { name: 'Documentation explorer' })).toHaveAttribute(
-    'href',
-    '/ai-workflow#explorer',
-  )
-  const card = section.getByRole('complementary', { name: 'Release review example' })
-  await expect(card).toContainText('Traceback · Release review')
-  await expect(card.getByRole('heading', { level: 3, name: 'I caught three gaps before release.' })).toBeVisible()
-  await expect(card.getByRole('link', { name: 'See what I found' })).toHaveAttribute('href', '/ai-workflow#corrections')
+  // The AI workflow stays reachable under Engineering; its band no longer takes home page space.
+  await expect(page.locator('#ai-workflow-intro')).toHaveCount(0)
+  await expect(
+    page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Engineering' }),
+  ).toBeVisible()
+  const cards = page.locator('#writeups li')
+  await expect(cards).toHaveCount(2)
+  await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', '/writeups/skillmatch-attend-race-condition')
+  const lab = cards.nth(1).getByRole('link')
+  await expect(lab).toHaveAttribute('href', '/lab')
+  await expect(lab).toContainText('Rate-limiter lab')
+  await expect(lab).toContainText('Visitor B getting 429')
 })
 
 test('on a phone the About page leads with the photo and keeps the long lists short', async ({ page }) => {
@@ -425,13 +433,13 @@ test('home lists two writeups and links to all of them', async ({ page }) => {
   const writing = page.locator('#writeups')
   await expect(writing.getByRole('heading', { level: 2, name: 'Writing' })).toBeVisible()
   await expect(writing).toContainText('What broke, why it happened, and what I changed.')
-  // The two cards: a verified race-condition fix and the flagship Traceback AI writeup.
-  const cards = writing.locator('li a[href^="/writeups/"]')
+  // The two cards: a verified race-condition fix beside the interactive rate-limiter lab.
+  const cards = writing.locator('li a')
   await expect(cards).toHaveCount(2)
   await expect(cards.nth(0)).toContainText('SkillMatch')
-  await expect(cards.nth(1)).toContainText('Traceback')
-  await expect(cards.nth(1)).toContainText('Engineering with AI: Beyond Code Generation')
-  await expect(cards.nth(1)).toHaveAttribute('href', '/writeups/engineering-with-ai-beyond-code-generation')
+  await expect(cards.nth(0)).toHaveAttribute('href', '/writeups/skillmatch-attend-race-condition')
+  await expect(cards.nth(1)).toContainText('Rate-limiter lab')
+  await expect(cards.nth(1)).toHaveAttribute('href', '/lab')
   await page.getByRole('link', { name: `All ${notes.length} writeups` }).click()
   await expect(page).toHaveURL(/\/writeups$/)
 })
@@ -534,7 +542,7 @@ test('the lab is its own page and reachable from the footer', async ({ page }) =
 test('case study opens with actions and one contents list to its sections', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/work/skillmatch')
-  const live = page.getByRole('link', { name: 'Live project' })
+  const live = page.getByRole('link', { name: 'Sign-up required' })
   await expect(live).toHaveAttribute('href', 'https://skillmatch-web.vercel.app/')
   // There is no second "Jump to" row beside the contents list in the left rail.
   await expect(page.getByText('Jump to')).toHaveCount(0)
@@ -580,6 +588,13 @@ test('recruiters can preview and download full-stack, backend and frontend resum
     'href',
     '/Shervin-Babaei-Full-Stack-Developer.pdf',
   )
+  // On the resume page, the header and footer downloads follow the selected version too.
+  const headerResume = page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })
+  const footerResume = page.getByRole('contentinfo').getByRole('link', { name: 'Resume (PDF)' })
+  for (const link of [headerResume.first(), footerResume]) {
+    await expect(link).toHaveAttribute('href', '/Shervin-Babaei-Full-Stack-Developer.pdf')
+    await expect(link).toHaveAttribute('download', 'Shervin-Babaei-Full-Stack-Developer.pdf')
+  }
   for (const variant of resumeVariants) {
     const link = page.getByRole('link', { name: `Download ${variant.label} PDF` })
     await expect(link).toHaveAttribute('href', variant.href)
@@ -601,6 +616,10 @@ test('recruiters can preview and download full-stack, backend and frontend resum
     'href',
     '/Shervin-Babaei-Backend-Developer.pdf',
   )
+  for (const link of [headerResume.first(), footerResume]) {
+    await expect(link).toHaveAttribute('href', '/Shervin-Babaei-Backend-Developer.pdf')
+    await expect(link).toHaveAttribute('download', 'Shervin-Babaei-Backend-Developer.pdf')
+  }
   await expect(sheet).toContainText('SkillMatch')
   await expect(sheet).toContainText('findOneAndUpdate')
   // Frontend changes the emphasis and download.
@@ -612,15 +631,37 @@ test('recruiters can preview and download full-stack, backend and frontend resum
     'href',
     '/Shervin-Babaei-Frontend-Developer.pdf',
   )
+  for (const link of [headerResume.first(), footerResume]) {
+    await expect(link).toHaveAttribute('href', '/Shervin-Babaei-Frontend-Developer.pdf')
+    await expect(link).toHaveAttribute('download', 'Shervin-Babaei-Frontend-Developer.pdf')
+  }
   await expect(sheet).toContainText('axe-core')
-  // A shared link opens the chosen version directly, after hydration.
+  // A shared link opens the chosen version directly, after hydration, and keeps it after a refresh.
   await page.goto('/resume?variant=backend')
   await hydrated(page)
   await expect(page.locator('[data-resume-variant]')).toHaveAttribute('data-resume-variant', 'backend')
   await expect(page.locator('main header')).toContainText('Backend Developer')
-  // The Contact page points to all three versions.
+  await expect(headerResume.first()).toHaveAttribute('href', '/Shervin-Babaei-Backend-Developer.pdf')
+  await page.reload()
+  await hydrated(page)
+  await expect(page.locator('[data-resume-variant]')).toHaveAttribute('data-resume-variant', 'backend')
+  await expect(headerResume.first()).toHaveAttribute('href', '/Shervin-Babaei-Backend-Developer.pdf')
+  await expect(footerResume).toHaveAttribute('href', '/Shervin-Babaei-Backend-Developer.pdf')
+  // The Contact page points to all three versions, and the header returns to the default full-stack copy elsewhere.
   await page.goto('/contact')
   await expect(page.locator('main').getByRole('link', { name: /Resume/ })).toHaveAttribute('href', '/resume')
+  await expect(headerResume.first()).toHaveAttribute('href', '/Shervin-Babaei-Resume.pdf')
+  await expect(headerResume.first()).toHaveAttribute('download', 'Shervin-Babaei-Resume.pdf')
+})
+
+test('the phone menu resume download follows the selected role on the resume page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/resume?variant=backend')
+  await hydrated(page)
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  const menuResume = page.getByRole('link', { name: 'Resume PDF' })
+  await expect(menuResume).toHaveAttribute('href', '/Shervin-Babaei-Backend-Developer.pdf')
+  await expect(menuResume).toHaveAttribute('download', 'Shervin-Babaei-Backend-Developer.pdf')
 })
 
 test('the phone menu opens on tap, navigates, and returns focus to its button', async ({ page }) => {
@@ -1336,7 +1377,7 @@ test('every case study places its limits with the outcome and opens with a worke
   await expect(outcome).toContainText('pre-generated analyses')
   const actions = (await page
     .locator('main header a')
-    .filter({ hasText: /Try the demo|Live project|Source code/ })
+    .filter({ hasText: /Explore sample errors|Try the demo|Live project|Source code/ })
     .first()
     .boundingBox())!
   const limits = (await outcome.getByRole('heading', { name: 'Known limitations' }).boundingBox())!
@@ -1953,8 +1994,8 @@ test('home featured work and every projects card use the wordmark image from the
   const homeCovers = page.locator('#work img')
   await expect(homeCovers).toHaveCount(3)
   await expect(homeCovers.first()).toHaveAttribute('src', `${featuredProject.cover!.src}?v=2`)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark-480\.webp\?v=2 480w/)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark\.webp\?v=2 1600w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-wordmark-480\.webp\?v=2 480w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /traceback-wordmark\.webp\?v=2 1600w/)
   await page.goto('/projects')
   const cardCovers = page.locator('[data-project-card] img')
   await expect(cardCovers).toHaveCount(projects.length)
@@ -2186,7 +2227,7 @@ test('the resume PDF is one click away on wide screens: in the header and in the
 test('the home sections run work, AI workflow, writeups, about, contact', async ({ page }) => {
   await page.goto('/')
   const ids = await page.locator('section[id]').evaluateAll((els) => els.map((el) => el.id))
-  expect(ids).toEqual(['home', 'work', 'ai-workflow-intro', 'writeups', 'about', 'contact'])
+  expect(ids).toEqual(['home', 'work', 'writeups', 'about', 'contact'])
 })
 
 test('on a phone every project card on the projects page fits inside the screen', async ({ page }) => {
@@ -2311,12 +2352,17 @@ test('project cards name the case study, and put what the live app needs in its 
   const work = page.locator('#work')
   await expect(work.getByRole('link', { name: 'Traceback case study' })).toHaveAttribute('href', '/work/traceback')
   const demo = work.getByRole('link', {
-    name: 'Open the Traceback live app (No install: pre-generated demo analyses)',
+    name: 'Explore sample errors (Traceback live app: No install: pre-generated demo analyses)',
   })
-  await expect(demo).toHaveText(/Try the live demo/)
+  await expect(demo).toHaveText(/Explore sample errors/)
   // The access note is not repeated as text beside the link.
   await expect(work).not.toContainText('No install')
-  await expect(work).not.toContainText('Sign-up required')
+  // The signed-in apps show a visible sign-in label; Tu-Do leads with its walkthrough.
+  await expect(work.getByRole('link', { name: 'View walkthrough for Tu-Do' })).toHaveAttribute(
+    'href',
+    '/work/tu-do#walkthrough',
+  )
+  await expect(work.getByRole('link', { name: /^Sign-up required \(Tu-Do live app\)/ })).toBeVisible()
   // Each card has one pill-shaped action; the tools are plain text, not a second row of pills.
   const card = work.getByRole('heading', { name: 'Traceback' }).locator('xpath=ancestor::div[2]')
   await expect(card.getByRole('list', { name: 'Traceback main tools' })).toContainText('Python')
@@ -2329,11 +2375,37 @@ test('project cards name the case study, and put what the live app needs in its 
   ).toBe('0px')
 })
 
+test('project cards label sign-in apps and pair walkthroughs and the lab with their projects', async ({ page }) => {
+  await page.goto('/projects')
+  for (const [name, label] of [
+    ['SkillMatch', 'Sign-up required'],
+    ['GitScribe', 'GitHub sign-in required'],
+    ['LinkLocker', 'Google sign-in required'],
+    ['Network Growth Assistant', 'Sign-up required'],
+  ] as const) {
+    const card = page
+      .locator('[data-project-card]')
+      .filter({ has: page.getByRole('heading', { name }) })
+      .first()
+    await expect(card.getByRole('link', { name: `${label} (${name} live app)` })).toBeVisible()
+  }
+  const nga = page.locator('[data-project-card]').filter({ hasText: 'Network Growth Assistant' }).first()
+  await expect(nga.getByRole('link', { name: 'View walkthrough for Network Growth Assistant' })).toHaveAttribute(
+    'href',
+    '/work/network-growth-assistant#walkthrough',
+  )
+  const thinkboard = page.locator('[data-project-card]').filter({ hasText: 'ThinkBoard' }).first()
+  await expect(thinkboard.getByRole('link', { name: 'Try the rate-limiter lab for ThinkBoard' })).toHaveAttribute(
+    'href',
+    '/lab',
+  )
+})
+
 test('a case study behind a sign-in shows its main workflow without an account', async ({ page }) => {
   await page.goto('/work/network-growth-assistant')
   await expect(page.getByRole('heading', { name: 'See it without an account' })).toBeVisible()
-  // The header has no access notes, only the actions.
-  await expect(page.locator('main header')).not.toContainText(/sign-up/i)
+  // The external app link says it needs a sign-up; the walkthrough stays first.
+  await expect(page.locator('main header').getByRole('link', { name: 'Sign-up required' })).toBeVisible()
   // The account-free walkthrough is the first action, before the external app link.
   const actions = page.locator('main header a')
   await expect(actions.first()).toHaveText(/See it without an account/)
@@ -2355,7 +2427,7 @@ test('SkillMatch leads with a 3-screen registration walkthrough, the team, and o
   const walkthrough = page.locator('#walkthrough')
   await expect(walkthrough.getByRole('heading', { name: 'See registration in 3 screens' })).toBeInViewport()
   await expect(walkthrough.locator('ol > li')).toHaveCount(3)
-  await expect(page.getByRole('link', { name: 'Live project' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign-up required' })).toBeVisible()
 })
 
 test('Tu-Do names the client on its card and links every personal claim to a merged pull request', async ({ page }) => {
@@ -2380,6 +2452,12 @@ test('Tu-Do names the client on its card and links every personal claim to a mer
       `${repo}/pull/${pr}`,
     )
   await expect(page.locator('#feedback')).toContainText('chamber-theme')
+
+  // On a phone the linked walkthrough opens its section from a direct URL too.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/work/tu-do#walkthrough')
+  await hydrated(page)
+  await expect(page.locator('#walkthrough').getByRole('heading', { name: 'Follow one commitment' })).toBeInViewport()
 })
 
 test('the search box has a name, and an exact project name ranks first', async ({ page }) => {
@@ -2450,6 +2528,28 @@ test('all three resume version cards show the same hover effect and orange curso
       .poll(async () => (await layer.locator('[class*="rounded-full"]').first().boundingBox())!.width)
       .toBeCloseTo(box.width + 8, 0)
   }
+})
+
+test('the Selected badge stays in the same corner of every resume version card', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/resume')
+  await hydrated(page)
+  const offsets: { right: number; bottom: number; height: number }[] = []
+  for (const variant of resumeVariants) {
+    const button = page.getByRole('button', { name: new RegExp(variant.label) })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    const card = page.locator(`[data-resume-option="${variant.id}"]`)
+    const badge = card.getByText('Selected', { exact: true })
+    const cardBox = (await card.boundingBox())!
+    const badgeBox = (await badge.boundingBox())!
+    offsets.push({
+      right: Math.round(cardBox.x + cardBox.width - (badgeBox.x + badgeBox.width)),
+      bottom: Math.round(cardBox.y + cardBox.height - (badgeBox.y + badgeBox.height)),
+      height: Math.round(cardBox.height),
+    })
+  }
+  for (const offset of offsets) expect(offset).toEqual(offsets[0])
 })
 
 test('with reduced motion the selected work is visible at once', async ({ browser }) => {

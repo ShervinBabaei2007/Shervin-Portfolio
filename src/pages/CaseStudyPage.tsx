@@ -191,9 +191,10 @@ function CaseStudyPage() {
   const walkthroughFirst = Boolean(project.walkthrough && project.access?.kind === 'account')
   // One primary action: the account-free walkthrough when the app needs a sign-in, otherwise the live app, otherwise
   // the code. Everything else is a plain link beside it.
+  const liveLabel = project.access?.cta ?? (project.access?.kind === 'account' ? project.access.note : 'Live project')
   const liveLink: HeaderLink | undefined = project.live
     ? {
-        label: project.access?.cta ?? 'Live project',
+        label: liveLabel,
         href: project.live,
         external: true,
         icon: <ArrowUpRight size={16} aria-hidden="true" />,
@@ -649,6 +650,39 @@ function CaseStudyPage() {
             </div>
           </header>
 
+          {/* One worked example up front, before the large illustration and the long sections. */}
+          {project.example && (
+            <div data-example className="mt-[clamp(28px,3.5vw,44px)] border-t border-foreground/15 pt-6">
+              <h2 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
+                {project.example.title}
+              </h2>
+              {project.example.intro && (
+                <p className="mt-2 mb-0 max-w-[68ch] font-prose text-prose text-text-body">{project.example.intro}</p>
+              )}
+              <ol className="m-0 mt-4 grid list-none gap-0 border-b border-foreground/15 p-0">
+                {project.example.steps.map((step, stepIndex) => (
+                  <li
+                    key={step.label}
+                    className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-t border-foreground/15 py-3"
+                  >
+                    <span aria-hidden="true" className="font-mono text-label text-primary">
+                      {String(stepIndex + 1).padStart(2, '0')}
+                    </span>
+                    <p className="m-0 font-prose text-body leading-[1.65] text-text-body">
+                      <span className="font-mono text-label text-muted-foreground">{step.label}: </span>
+                      {step.text}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              {project.example.note && (
+                <p className="mt-3 mb-0 font-mono text-label leading-[1.6] text-muted-foreground">
+                  {project.example.note}
+                </p>
+              )}
+            </div>
+          )}
+
           {heroShot && (
             // The same screenshot is in the gallery below with its description, so the picture copy is decoration.
             // Centred and drawn whole: no edge of the screen is cut off. The brand line sits below the picture so it
@@ -695,38 +729,6 @@ function CaseStudyPage() {
                 ))}
               </dl>
             </>
-          )}
-          {/* One worked example up front, before the long sections. */}
-          {project.example && (
-            <div data-example className="mt-[clamp(28px,3.5vw,44px)] border-t border-foreground/15 pt-6">
-              <h2 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
-                {project.example.title}
-              </h2>
-              {project.example.intro && (
-                <p className="mt-2 mb-0 max-w-[68ch] font-prose text-prose text-text-body">{project.example.intro}</p>
-              )}
-              <ol className="m-0 mt-4 grid list-none gap-0 border-b border-foreground/15 p-0">
-                {project.example.steps.map((step, stepIndex) => (
-                  <li
-                    key={step.label}
-                    className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-t border-foreground/15 py-3"
-                  >
-                    <span aria-hidden="true" className="font-mono text-label text-primary">
-                      {String(stepIndex + 1).padStart(2, '0')}
-                    </span>
-                    <p className="m-0 font-prose text-body leading-[1.65] text-text-body">
-                      <span className="font-mono text-label text-muted-foreground">{step.label}: </span>
-                      {step.text}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              {project.example.note && (
-                <p className="mt-3 mb-0 font-mono text-label leading-[1.6] text-muted-foreground">
-                  {project.example.note}
-                </p>
-              )}
-            </div>
           )}
         </div>
       </div>

@@ -1,8 +1,9 @@
 import { Download } from 'lucide-react'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { useUiStore } from '@/stores/ui'
 import { resume, resumeVariants, type ResumeLink, type ResumeVariantId } from '../data/resume'
 
 /*
@@ -85,12 +86,16 @@ function Bullets({ bullets }: { bullets: string[] }) {
 
 /** The /resume page: one optimized default full-stack resume, plus backend and frontend versions to preview or download. */
 function ResumePage() {
-  // The server and first paint show the full-stack default; a ?variant= URL switches after mount.
-  const [variantId, setVariantId] = useState<ResumeVariantId>('fullstack')
+  // The server and first paint show the full-stack default; a ?variant= URL switches after mount. The same selection
+  // drives the header and footer downloads while this page is open.
+  const variantId = useUiStore((state) => state.resumeVariant)
+  const setVariantId = useUiStore((state) => state.setResumeVariant)
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('variant')
-    if (resumeVariants.some((variant) => variant.id === requested)) setVariantId(requested as ResumeVariantId)
-  }, [])
+    setVariantId(
+      resumeVariants.some((variant) => variant.id === requested) ? (requested as ResumeVariantId) : 'fullstack',
+    )
+  }, [setVariantId])
 
   const active = resumeVariants.find((variant) => variant.id === variantId) ?? resumeVariants[0]
   const chooseVariant = (id: ResumeVariantId) => {
@@ -160,26 +165,28 @@ function ResumePage() {
                   aria-pressed={selected}
                   className="min-h-11 min-w-0 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left font-[inherit] text-foreground transition-colors group-hover:text-primary active:text-primary max-[620px]:flex-1"
                 >
-                  <span className="flex flex-wrap items-center gap-2 font-display text-body leading-tight font-semibold tracking-[-0.02em]">
+                  <span className="block font-display text-body leading-tight font-semibold tracking-[-0.02em]">
                     {variant.label}
-                    {selected && (
-                      <Badge className="bg-primary-fill px-2 py-0.5 font-mono text-label leading-none font-medium text-primary-foreground">
-                        Selected
-                      </Badge>
-                    )}
                   </span>
                   <span className="mt-1 block text-label leading-snug text-muted-foreground max-[620px]:hidden">
                     {variant.note}
                   </span>
                 </button>
-                <a
-                  href={variant.href}
-                  download={variant.filename}
-                  aria-label={`Download ${variant.label} PDF`}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98] max-[620px]:size-11 max-[620px]:flex-none max-[620px]:justify-center max-[620px]:px-0"
-                >
-                  <span className="max-[620px]:sr-only">Download</span> <Download size={14} aria-hidden="true" />
-                </a>
+                <div className="flex items-center justify-between gap-2 max-[620px]:flex-none">
+                  <a
+                    href={variant.href}
+                    download={variant.filename}
+                    aria-label={`Download ${variant.label} PDF`}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98] max-[620px]:size-11 max-[620px]:flex-none max-[620px]:justify-center max-[620px]:px-0"
+                  >
+                    <span className="max-[620px]:sr-only">Download</span> <Download size={14} aria-hidden="true" />
+                  </a>
+                  {selected && (
+                    <Badge className="shrink-0 bg-primary-fill px-2 py-0.5 font-mono text-label leading-none font-medium text-primary-foreground">
+                      Selected
+                    </Badge>
+                  )}
+                </div>
               </div>
             )
           })}

@@ -2,6 +2,7 @@ import { ArrowUpRight, Check, Copy, Download, FileText, Github, Linkedin } from 
 import { Link, useLocation } from 'react-router'
 import { toast } from '@/lib/toast'
 import { useCopy } from '@/hooks/useCopy'
+import { useResumeDownload } from '@/hooks/useResumeDownload'
 import { site } from '@/data/site'
 import { cn } from '@/lib/utils'
 
@@ -14,12 +15,6 @@ const footerLinks = [
   { to: '/writeups', label: 'Writing' },
   { to: '/lab', label: 'Lab' },
   { to: '/how-its-built', label: "How it's built" },
-]
-
-const profiles = [
-  { label: 'Resume (PDF)', href: site.resume.href, download: site.resume.filename, Icon: FileText },
-  { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin },
-  { label: 'GitHub', href: site.github, Icon: Github },
 ]
 
 const available = `Graduating ${site.graduation} · Open to ${site.availability.area}`
@@ -57,7 +52,13 @@ function CopyEmail() {
  */
 function SiteFooter() {
   const { pathname } = useLocation()
+  const resumeDownload = useResumeDownload()
   const full = pathname !== '/contact'
+  const profiles = [
+    { label: 'Resume (PDF)', href: resumeDownload.href, download: resumeDownload.filename, Icon: FileText },
+    { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin },
+    { label: 'GitHub', href: site.github, Icon: Github },
+  ]
 
   return (
     <footer data-theme="dark" className="site-footer pb-[var(--tab-bar-height)] text-foreground print:hidden">

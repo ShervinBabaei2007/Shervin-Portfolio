@@ -7,7 +7,7 @@ import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
-const availability = 'Vancouver-based · Open to relocation across Canada · Graduating May 2027'
+const availability = 'Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada'
 
 const profiles = [
   { label: 'GitHub', href: site.github },
@@ -15,7 +15,7 @@ const profiles = [
 ]
 
 // Three linked achievements replace the dense metrics strip: each opens the work behind it.
-const achievements = [
+const achievements: { label: string; value: string; detail: string; to?: string; href?: string }[] = [
   {
     label: 'Published extension',
     value: 'Traceback v1.2.0',
@@ -23,10 +23,10 @@ const achievements = [
     to: '/work/traceback',
   },
   {
-    label: 'Client team',
-    value: 'Developer',
-    detail: 'Six-person team · Tri-Cities Chamber',
-    to: '/work/tu-do',
+    label: 'Client project',
+    value: 'Tu-Do',
+    detail: 'Resolved all 7 issues reported in client testing',
+    href: 'https://github.com/Tinabcit/IDSP-3380-Group-6/pull/61',
   },
   {
     label: 'Hackathon',
@@ -101,11 +101,10 @@ function Hero() {
               </p>
               <p
                 style={rise(180)}
-                className="rise m-0 mt-6 w-full text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-text-body [contain:inline-size] min-[1280px]:text-justify min-[1280px]:text-[clamp(0.906rem,1.4496vw,1.4345rem)] min-[1280px]:[text-align-last:justify]"
+                className="rise m-0 mt-6 w-full text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-text-body"
               >
-                I build real web apps and developer tools with React, TypeScript, Python and Node.js. I like figuring
-                out why software breaks, then making it more reliable. I care about clear communication and clean,
-                readable code.
+                I built the contract review step for a Tri-Cities Chamber of Commerce project and published Traceback, a
+                VS Code extension that helps developers understand Python and JavaScript errors.
               </p>
             </div>
           </div>
@@ -146,12 +145,9 @@ function Hero() {
             A few things I’ve built
           </p>
           <ul className="m-0 mt-3 grid list-none gap-0 p-0">
-            {achievements.map(({ label, value, detail, to }) => (
-              <li key={label} className="border-t border-foreground/15 first:border-t-0">
-                <Link
-                  to={to}
-                  className="group flex min-h-[72px] items-center justify-between gap-4 py-4 text-foreground no-underline"
-                >
+            {achievements.map(({ label, value, detail, to, href }) => {
+              const body = (
+                <>
                   <span className="min-w-0">
                     <span className="block font-mono text-label text-primary uppercase">{label}</span>
                     <span className="mt-1 block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] transition-colors group-hover:text-primary group-active:text-primary">
@@ -164,9 +160,31 @@ function Hero() {
                     aria-hidden="true"
                     className="flex-none text-muted-foreground transition-[color,translate] group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                   />
-                </Link>
-              </li>
-            ))}
+                </>
+              )
+              return (
+                <li key={label} className="border-t border-foreground/15 first:border-t-0">
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 text-foreground no-underline"
+                    >
+                      {body}
+                      <span className="sr-only"> (opens GitHub in a new tab)</span>
+                    </a>
+                  ) : (
+                    <Link
+                      to={to ?? '/'}
+                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 text-foreground no-underline"
+                    >
+                      {body}
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
       </div>

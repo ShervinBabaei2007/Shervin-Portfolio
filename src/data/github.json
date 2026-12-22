@@ -1,9 +1,14 @@
 {
-  "fetchedAt": "2026-12-15T04:28:53.059Z",
+  "fetchedAt": "2026-12-22T21:22:13.996Z",
   "mergedPrs": 90,
   "capped": false,
   "days": {
-    "2026-12-14": 21,
+    "2026-12-22": 7,
+    "2026-12-21": 26,
+    "2026-12-19": 1,
+    "2026-12-16": 5,
+    "2026-12-15": 32,
+    "2026-12-14": 25,
     "2026-12-13": 78,
     "2026-12-11": 1,
     "2026-12-08": 9,
@@ -120,52 +125,94 @@
   },
   "commits": [
     {
-      "sha": "daab59d",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "feat: add AI provider configuration and remote deployment security",
-      "date": "2026-12-14T21:05:05.000-07:00"
+      "sha": "a7188dc",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat: add Writing sort menu, SignalDesk writeup, and refresh colophon",
+      "date": "2026-12-22T13:34:47.000-07:00"
     },
     {
-      "sha": "845bfc3",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "docs: record v1.2.0 Marketplace publication and verification",
-      "date": "2026-12-14T19:53:53.000-07:00"
+      "sha": "3f53391",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "fix: bust cached project image URLs",
+      "date": "2026-12-22T13:05:30.000-07:00"
     },
     {
-      "sha": "77210db",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "docs: surface v1.2.0 benchmark results in README and Marketplace listing",
-      "date": "2026-12-14T19:46:34.000-07:00"
+      "sha": "d548a5a",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "fix: show case study brand lines below the hero image",
+      "date": "2026-12-22T12:52:42.000-07:00"
     },
     {
-      "sha": "0d5c85f",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "docs(changelog): report measured live-AI results and their limits",
-      "date": "2026-12-14T19:35:04.000-07:00"
+      "sha": "54338d2",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "style: format writing audit with Prettier",
+      "date": "2026-12-22T12:15:38.000-07:00"
     },
     {
-      "sha": "1c56ffe",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "docs(bench): correct offline fallback latency to final report value",
-      "date": "2026-12-14T19:34:33.000-07:00"
+      "sha": "7836948",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat: sharpen project copy and apply portfolio audit fixes",
+      "date": "2026-12-22T12:11:47.000-07:00"
     },
     {
-      "sha": "075b8cc",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "docs(bench): finalize AI report with run and scoring commits",
-      "date": "2026-12-14T19:34:16.000-07:00"
+      "sha": "9a7b340",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat: add project stack filter and refresh card covers",
+      "date": "2026-12-22T10:09:46.000-07:00"
     },
     {
-      "sha": "27407d5",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "feat(bench): record raw-run and scoring commits separately",
-      "date": "2026-12-14T19:33:58.000-07:00"
+      "sha": "e1e23db",
+      "repo": "ShervinBabaei2007/Shervin-Portfolio",
+      "message": "feat: refresh project covers with illustrated wordmarks",
+      "date": "2026-12-22T09:11:41.000-07:00"
     },
     {
-      "sha": "bc1d6c5",
-      "repo": "ShervinBabaei2007/Traceback",
-      "message": "docs(bench): publish v1.2.0 live AI benchmark results",
-      "date": "2026-12-14T19:33:28.000-07:00"
+      "sha": "aa5d9c0",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "docs: add releasing and token-security guidance to README",
+      "date": "2026-12-21T21:04:16.000-07:00"
+    },
+    {
+      "sha": "9e8488d",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "chore: release version 1.0.0",
+      "date": "2026-12-21T20:23:09.000-07:00"
+    },
+    {
+      "sha": "4521881",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "chore: remove the unusable claude adapter",
+      "date": "2026-12-21T19:47:10.000-07:00"
+    },
+    {
+      "sha": "c6289b6",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "docs: regenerate examples with rulefix; document three-tool leaderboard",
+      "date": "2026-12-21T19:32:56.000-07:00"
+    },
+    {
+      "sha": "76be180",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "feat: add deterministic rulefix tool + generalize adapter labeling",
+      "date": "2026-12-21T19:32:51.000-07:00"
+    },
+    {
+      "sha": "d0aef6c",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "feat: add Claude Code adapter (stub-tested; run pending cost approval)",
+      "date": "2026-12-21T19:01:01.000-07:00"
+    },
+    {
+      "sha": "653190e",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "feat: add judge-calibration agreement statistics",
+      "date": "2026-12-21T18:12:49.000-07:00"
+    },
+    {
+      "sha": "c231bce",
+      "repo": "ShervinBabaei2007/tracebench",
+      "message": "docs: draft demo script and public post",
+      "date": "2026-12-21T18:09:26.000-07:00"
     }
   ]
 }

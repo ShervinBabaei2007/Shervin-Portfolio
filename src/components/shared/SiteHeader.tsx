@@ -25,6 +25,7 @@ import PendingFlag from '@/components/shared/PendingFlag'
 import { Spinner } from '@/components/ui/spinner'
 import ScrollProgress from '@/components/shared/ScrollProgress'
 import { useActiveSection } from '@/hooks/useActiveSection'
+import { useResumeDownload } from '@/hooks/useResumeDownload'
 import { site } from '@/data/site'
 import { hitArea } from '@/lib/hitArea'
 import { cn } from '@/lib/utils'
@@ -82,11 +83,6 @@ const sectionOwner: Record<string, string> = {
 }
 
 // Profiles and the resume file at the bottom of the phone menu; email is on the Contact page.
-const socials = [
-  { label: 'GitHub', href: site.github, Icon: Github, external: true },
-  { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin, external: true },
-  { label: 'Resume PDF', href: site.resume.href, Icon: Download, download: site.resume.filename },
-]
 
 const navLinkClass =
   'inline-flex h-9 items-center rounded-full px-3.5 text-nav-text no-underline transition-colors hover:bg-surface-hover active:bg-surface-hover aria-[current]:bg-surface-hover aria-[current]:font-medium aria-[current]:text-nav-active'
@@ -179,6 +175,12 @@ function SiteHeader() {
   const scheme = useUiStore((state) => state.scheme)
   const toggleScheme = useUiStore((state) => state.toggleScheme)
   const menuOpen = useUiStore((state) => state.menuOpen)
+  const resumeDownload = useResumeDownload()
+  const socials = [
+    { label: 'GitHub', href: site.github, Icon: Github, external: true },
+    { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin, external: true },
+    { label: 'Resume PDF', href: resumeDownload.href, Icon: Download, download: resumeDownload.filename },
+  ]
   const setMenuOpen = useUiStore((state) => state.setMenuOpen)
   const [menuEverOpened, setMenuEverOpened] = useState(false)
   const [menuLoading, setMenuLoading] = useState(false)
@@ -275,16 +277,16 @@ function SiteHeader() {
           </Button>
           {/* On small screens the resume is the first utility beside the menu button. */}
           <a
-            href={site.resume.href}
-            download={site.resume.filename}
+            href={resumeDownload.href}
+            download={resumeDownload.filename}
             aria-label="Download resume (PDF)"
             className="inline-flex h-11 items-center gap-1 rounded-full px-2 text-label text-foreground no-underline transition-colors hover:bg-surface-hover active:bg-surface-hover max-[359px]:w-11 max-[359px]:justify-center min-[380px]:gap-1.5 min-[380px]:px-3 min-[380px]:text-control min-[960px]:hidden"
           >
             <span className="max-[359px]:sr-only">Resume</span> <Download size={15} aria-hidden="true" />
           </a>
           <a
-            href={site.resume.href}
-            download={site.resume.filename}
+            href={resumeDownload.href}
+            download={resumeDownload.filename}
             aria-label="Download resume (PDF)"
             className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-control text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background max-[959px]:hidden"
           >

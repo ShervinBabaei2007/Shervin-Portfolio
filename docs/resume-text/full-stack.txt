@@ -27,8 +27,8 @@ Solo Developer   | Python, FastAPI, React, TypeScript, SQLite                 Ma
   and a published VS Code extension.
 • Designed a deterministic parsing and SHA-256 fingerprinting pipeline, with Pydantic schema validation and a
   labelled baseline fallback for local AI explanations.
-• Wrote 180 automated tests with pytest, Vitest and node:test, and ran a 186-case benchmark detecting 174 errors
-  with 0 false positives and 0.06 ms median deterministic latency.
+• Published Traceback v1.2.0 on the VS Code Marketplace. The parser detected 135 of 147 expected errors with
+  zero false positives across 186 test cases.
 SignalDesk | News coverage comparison dashboard                                                              Nov 2026
 Solo Developer   | Python, FastAPI, React, TypeScript, PostgreSQL, Docker                       Code    |   Case study
 • Created a FastAPI, PostgreSQL and React dashboard that ingests RSS feeds, clusters reports into stories,

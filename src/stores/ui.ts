@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom'
 import { create } from 'zustand'
+import type { ResumeVariantId } from '@/data/resume'
 
 export type Scheme = 'light' | 'dark'
 export type Preference = Scheme | 'system'
@@ -64,11 +65,14 @@ type UiState = {
   inspecting: boolean
   /** Whether the phone navigation sheet is open. */
   menuOpen: boolean
+  /** The resume version selected on the /resume page; the header and footer downloads follow it there. */
+  resumeVariant: ResumeVariantId
   setPreference: (preference: Preference) => void
   toggleScheme: () => void
   setPaletteOpen: (open: boolean | ((open: boolean) => boolean)) => void
   setInspecting: (on: boolean | ((on: boolean) => boolean)) => void
   setMenuOpen: (open: boolean) => void
+  setResumeVariant: (variant: ResumeVariantId) => void
 }
 
 // Accepts either a value or an updater, like a useState setter.
@@ -86,6 +90,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   paletteOpen: false,
   inspecting: false,
   menuOpen: false,
+  resumeVariant: 'fullstack',
   setPreference: (preference) => {
     const scheme = resolve(preference)
     withSmoothSwitch(() => {
@@ -102,6 +107,7 @@ export const useUiStore = create<UiState>()((set, get) => ({
   setPaletteOpen: (open) => set((state) => ({ paletteOpen: next(open, state.paletteOpen) })),
   setInspecting: (on) => set((state) => ({ inspecting: next(on, state.inspecting) })),
   setMenuOpen: (menuOpen) => set({ menuOpen }),
+  setResumeVariant: (resumeVariant) => set({ resumeVariant }),
 }))
 
 /**

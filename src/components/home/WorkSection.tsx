@@ -24,6 +24,11 @@ function FeaturedWork() {
   const cover = project.cover
   const shot = project.evidence ?? project.screenshots?.[0]
   const source = project.github ?? project.teamRepo
+  const liveLabel = project.access?.cta ?? (project.access?.kind === 'account' ? project.access.note : 'Live app')
+  const liveName =
+    project.access?.note && project.access.note !== liveLabel
+      ? `${liveLabel} (${project.name} live app: ${project.access.note})`
+      : `${liveLabel} (${project.name} live app)`
   return (
     <div className="group relative grid grid-cols-1 overflow-hidden rounded-md border border-border text-foreground min-[1240px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div
@@ -76,15 +81,15 @@ function FeaturedWork() {
           <Link to={`/work/${project.slug}`} aria-label={`${project.name} case study`} className={featuredLink}>
             Case study <span aria-hidden="true">→</span>
           </Link>
+          {project.cardLink && (
+            <Link to={project.cardLink.href} className={featuredLink}>
+              {project.cardLink.label}
+              <span className="sr-only"> for {project.name}</span>
+            </Link>
+          )}
           {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
-              className={featuredLink}
-            >
-              {project.access?.cta ?? 'Live app'}
+            <a href={project.live} target="_blank" rel="noreferrer" aria-label={liveName} className={featuredLink}>
+              {liveLabel}
             </a>
           )}
           {source && (

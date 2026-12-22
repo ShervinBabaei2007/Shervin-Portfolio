@@ -1,6 +1,39 @@
 {
   "repos": [
     {
+      "name": "Traceback",
+      "url": "https://github.com/ShervinBabaei2007/Traceback",
+      "description": "Open-source, local-first AI debugging assistant for Python and JavaScript. Deterministic error analysis, guided debugging, local LLM inference, offline fallback, and VS Code integration. Built to help developers understand errors, not just fix them.",
+      "language": "TypeScript",
+      "homepage": "https://shervinbabaei2007.github.io/Traceback/",
+      "topics": [
+        "ai-assisted-development",
+        "computer-science",
+        "debugging",
+        "developer-tools",
+        "education",
+        "error-analysis",
+        "fastapi",
+        "javascript",
+        "llm",
+        "local-ai",
+        "observability",
+        "offline-first",
+        "privacy-first",
+        "python",
+        "react",
+        "stack-trace",
+        "typescript",
+        "vs-code-extenstion"
+      ],
+      "stars": 6,
+      "pushedAt": "2026-12-17T02:09:35Z",
+      "createdAt": "2026-12-13T15:49:28Z",
+      "commits": 100,
+      "thumbnail": "/repos/Traceback.webp",
+      "score": 28.2
+    },
+    {
       "name": "Network-Growth-Assistance",
       "url": "https://github.com/ShervinBabaei2007/Network-Growth-Assistance",
       "description": "Networking and job search in one place: people worth meeting with every fact traced to a public source, and jobs pulled from companies' own career pages.",
@@ -34,11 +67,11 @@
         "typescript"
       ],
       "stars": 0,
-      "pushedAt": "2026-12-08T20:43:17Z",
+      "pushedAt": "2026-12-16T03:45:21Z",
       "createdAt": "2026-11-14T01:32:41Z",
-      "commits": 68,
+      "commits": 78,
       "thumbnail": "/repos/SignalDesk.webp",
-      "score": 15.4
+      "score": 15.7
     },
     {
       "name": "mkdocs-project-2026",
@@ -138,18 +171,18 @@
       "score": 12.3
     },
     {
-      "name": "Traceback",
-      "url": "https://github.com/ShervinBabaei2007/Traceback",
-      "description": "Local-first debugging assistant and learning platform. Traceback ingests application error logs, parses and groups them deterministically, and uses a local Qwen4 model served by PolyStrata (OpenAI-compatible API) to e...",
-      "language": "TypeScript",
+      "name": "tracebench",
+      "url": "https://github.com/ShervinBabaei2007/tracebench",
+      "description": "Open-source benchmark that measures whether AI developer tools actually fix broken code.",
+      "language": "Python",
       "homepage": null,
       "topics": [],
       "stars": 0,
-      "pushedAt": "2026-12-15T04:05:49Z",
-      "createdAt": "2026-12-13T15:49:28Z",
-      "commits": 99,
-      "thumbnail": "/repos/Traceback.webp",
-      "score": 12.2
+      "pushedAt": "2026-12-22T04:04:18Z",
+      "createdAt": "2026-12-22T01:51:17Z",
+      "commits": 26,
+      "thumbnail": "/repos/tracebench.webp",
+      "score": 8.7
     },
     {
       "name": "warriors-path",

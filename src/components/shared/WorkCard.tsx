@@ -152,9 +152,14 @@ export function WorkTools({ project, limit = 4 }: { project: Project; limit?: nu
   )
 }
 
-/** A card's actions: the case study, the live app and the code (unless `noCode`). */
+/** A card's actions: the case study, any walkthrough or lab link, the live app and the code (unless `noCode`). */
 export function WorkLinks({ project, noCode = false }: { project: Project; noCode?: boolean }) {
   const source = noCode ? undefined : (project.github ?? project.teamRepo)
+  const liveLabel = project.access?.cta ?? (project.access?.kind === 'account' ? project.access.note : 'Live app')
+  const liveName =
+    project.access?.note && project.access.note !== liveLabel
+      ? `${liveLabel} (${project.name} live app: ${project.access.note})`
+      : `${liveLabel} (${project.name} live app)`
   return (
     <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2">
       <Link
@@ -164,16 +169,17 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
       >
         Case study <ArrowRight size={16} aria-hidden="true" />
       </Link>
+      {project.cardLink && (
+        <Link to={project.cardLink.href} className={textLink}>
+          {project.cardLink.label}
+          <span className="sr-only"> for {project.name}</span>
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      )}
       {project.live && (
-        // What the live app needs is in the link's name and on the case study, not beside the link.
-        <a
-          href={project.live}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open the ${project.name} live app${project.access ? ` (${project.access.note})` : ''}`}
-          className={textLink}
-        >
-          {project.access?.cta ?? 'Live app'} <ArrowUpRight size={15} aria-hidden="true" />
+        // The visible label says what the next screen needs; the accessible name includes it and the access note.
+        <a href={project.live} target="_blank" rel="noreferrer" aria-label={liveName} className={textLink}>
+          {liveLabel} <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       )}
       {source && (

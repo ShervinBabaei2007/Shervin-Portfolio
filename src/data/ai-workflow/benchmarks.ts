@@ -86,12 +86,16 @@ export const benchmarkSnapshots: BenchmarkSnapshot[] = [
     runDate: '2026-12-15 01:21:20 UTC',
     commit: '4983198',
     summary:
-      'The rule-based parser found 174 of the 186 test errors and gave 0 false positives. It identified the exact exception type in 135 of 137 supported cases, with a median time of 0.06 ms.',
+      'The rule-based parser handled 174 of 186 detection decisions correctly (93.5% detection accuracy): it detected 135 of 147 expected errors with 0 false positives. It identified the exact exception type in 135 of 137 supported cases, with a median time of 0.06 ms.',
     method:
       '186 cases: 21 executable fixtures, 74 CPython tracebacks, 45 MIT-licensed browser/Node captures, 20 reproduced stderr scenarios, and 26 synthetic edge cases. Expectations were declared independently of parser output; the 151/35 dev/holdout split was frozen before the final run.',
     metrics: [
-      { value: '174 / 186', label: 'errors detected', detail: '0 false positives, 12 false negatives' },
-      { value: '135 / 137', label: 'exception types exact', detail: '137 supported cases with a declared type' },
+      {
+        value: '174 / 186',
+        label: 'detection accuracy',
+        detail: '93.5% of detection decisions; 135/147 expected errors, 0 false positives',
+      },
+      { value: '135 / 137', label: 'exception types exact', detail: '137 supported cases; separate from detection' },
       { value: '131 / 134', label: 'categories exact', detail: '134 cases with a declared category' },
       { value: '6 / 6', label: 'duplicate groups detected', detail: '4 cross-group fingerprint collisions remain' },
       {
@@ -100,7 +104,11 @@ export const benchmarkSnapshots: BenchmarkSnapshot[] = [
         detail: 'reported rather than counted as successes',
       },
       { value: '34 / 35', label: 'holdout cases passing applicable checks', detail: 'detection on holdout: 35 / 35' },
-      { value: '0.06 ms', label: 'median deterministic latency', detail: 'P95 0.39 ms, P99 0.94 ms' },
+      {
+        value: '0.06 ms',
+        label: 'median deterministic latency',
+        detail: 'P95 0.39 ms, P99 0.94 ms; deterministic pipeline only, no model inference',
+      },
     ],
     limitations: [
       'Single-machine snapshot (Python 3.14.4, Node 26.13, Linux x86_64); latency is not a universal claim.',
@@ -109,7 +117,7 @@ export const benchmarkSnapshots: BenchmarkSnapshot[] = [
       'Four pairs of distinct CPython cases share a fingerprint because chain structure and caret position are not hash inputs.',
       'Deterministic latency measures parsing, categorization and fingerprinting only, not model inference.',
     ],
-    sourceUrl: `${tracebackRepo}/blob/4983198bb8a340a3dc9964812b9a0c4c04a11ba6/benchmarks/results/benchmarks-20261215-012120.md`,
+    sourceUrl: `${tracebackRepo}/blob/${tracebackHead}/benchmarks/results/benchmarks-20261215-012120.md`,
   },
   {
     id: 'traceback-ai',

@@ -24,8 +24,8 @@ Solo Developer   | Python, FastAPI, SQLite, React, TypeScript                 Ma
   traces deterministically and groups duplicates by SHA-256 fingerprint.
 • Implemented background analysis jobs with Pydantic schema validation, timeouts and a labelled fallback for local
   model responses; added prompt-injection tests and 76 backend pytest tests.
-• Published v1.2.0 to the VS Code Marketplace; benchmarked 186 cases with 174 errors detected, 0 false positives
-  and 0.06 ms median deterministic latency.
+• Published Traceback v1.2.0 on the VS Code Marketplace. The parser detected 135 of 147 expected errors with
+  zero false positives across 186 test cases.
 SignalDesk | News coverage comparison dashboard                                                              Nov 2026
 Solo Developer   | Python, FastAPI, PostgreSQL, Docker, React, TypeScript                       Code    |   Case study
 • Created a FastAPI pipeline that ingests RSS feeds, clusters stories, compares claims across outlets and tracks

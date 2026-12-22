@@ -122,7 +122,7 @@ export const resumeVariants: ResumeVariant[] = [
         bullets: [
           'Built a local-first debugging assistant that parses Python and JavaScript stack traces, groups duplicate errors by fingerprint, and explains them with a local model without sending code off the machine.',
           'Implemented a FastAPI and SQLite backend with deterministic parsers, background analysis jobs and model responses validated with Pydantic, with a labelled baseline fallback for invalid output.',
-          'Published v1.2.0 to the VS Code Marketplace. On a 186-case benchmark, deterministic parsing detected 174 errors with 0 observed false positives and 0.06 ms median latency.',
+          'Published Traceback v1.2.0 on the VS Code Marketplace. The parser detected 135 of 147 expected errors with zero false positives across 186 test cases.',
         ],
       },
       {
@@ -190,7 +190,7 @@ export const resumeVariants: ResumeVariant[] = [
         bullets: [
           'Built a local-first debugging assistant whose FastAPI, SQLAlchemy and SQLite backend parses Python and JavaScript stack traces and groups duplicate errors by SHA-256 fingerprint.',
           'Implemented background analysis jobs with timeouts, Pydantic response validation and a labelled baseline fallback, with tests covering invalid model output and prompt injection.',
-          'Published v1.2.0 to the VS Code Marketplace. On a 186-case benchmark, deterministic parsing detected 174 errors with 0 observed false positives and 0.06 ms median latency.',
+          'Published Traceback v1.2.0 on the VS Code Marketplace. The parser detected 135 of 147 expected errors with zero false positives across 186 test cases.',
         ],
       },
       {

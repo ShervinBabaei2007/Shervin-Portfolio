@@ -15,7 +15,7 @@ function AboutSection() {
     <div className="pt-[clamp(56px,7vw,96px)]">
       <section className="section-wrap pb-[clamp(88px,10vw,144px)]" id="about" aria-labelledby="about-title">
         <div className="flex items-baseline gap-4 border-b border-foreground/15 pb-5">
-          <span className="font-mono text-label text-muted-foreground">04</span>
+          <span className="font-mono text-label text-muted-foreground">03</span>
           <h2 id="about-title" className="m-0 text-[clamp(2.75rem,5.2vw,4rem)] leading-[1.02] tracking-[-0.035em]">
             About
           </h2>
