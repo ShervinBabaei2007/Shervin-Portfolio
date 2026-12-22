@@ -1264,7 +1264,7 @@ test('fonts: the four Latin variable fonts ship and the three core ones are prel
 test('large screenshots offer a small copy and reserve their space', async ({ page }) => {
   await page.goto('/work/thinkboard')
   const image = page.getByRole('img', { name: /ThinkBoard dark notes dashboard/ })
-  await expect(image).toHaveAttribute('srcset', /thinkboard-screen-1-480\.webp 480w/)
+  await expect(image).toHaveAttribute('srcset', /thinkboard-screen-1-480\.webp\?v=2 480w/)
   await expect(image).toHaveAttribute('width', '1000')
   await expect(image).toHaveAttribute('height', /\d+/)
 })
@@ -1528,7 +1528,7 @@ test('Ctrl+K opens the search palette and jumps to a project', async ({ page }) 
 test('screenshots are served as AVIF to browsers that support it', async ({ page }) => {
   await page.goto('/work/thinkboard')
   const source = page.locator('picture source[type="image/avif"]').first()
-  await expect(source).toHaveAttribute('srcset', /thinkboard-wordmark(-480)?\.avif/)
+  await expect(source).toHaveAttribute('srcset', /thinkboard-wordmark(-480)?\.avif\?v=2/)
   const avif = await page.request.get('/projects/thinkboard-wordmark.avif')
   expect(avif.status()).toBe(200)
   expect(avif.headers()['content-type']).toContain('image/avif')
@@ -1948,16 +1948,16 @@ test('home featured work and every projects card use the wordmark image from the
   await page.goto('/')
   const homeCovers = page.locator('#work img')
   await expect(homeCovers).toHaveCount(3)
-  await expect(homeCovers.first()).toHaveAttribute('src', featuredProject.cover!.src)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark-480\.webp 480w/)
-  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark\.webp 1600w/)
+  await expect(homeCovers.first()).toHaveAttribute('src', `${featuredProject.cover!.src}?v=2`)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark-480\.webp\?v=2 480w/)
+  await expect(homeCovers.first()).toHaveAttribute('srcset', /tu-do-wordmark\.webp\?v=2 1600w/)
   await page.goto('/projects')
   const cardCovers = page.locator('[data-project-card] img')
   await expect(cardCovers).toHaveCount(projects.length)
   // A code preview is only a fallback; it must not draw over a project's cover.
   await expect(page.locator('[data-project-card] [data-card-preview]')).toHaveCount(0)
   expect(await cardCovers.evaluateAll((images) => images.map((image) => image.getAttribute('src')).sort())).toEqual(
-    projects.map((project) => project.cover!.src).sort(),
+    projects.map((project) => `${project.cover!.src}?v=2`).sort(),
   )
   const cover = await page.request.get(featuredProject.cover!.src)
   expect(cover.status()).toBe(200)

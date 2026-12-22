@@ -24,6 +24,9 @@ type ResponsiveImageProps = {
 
 // The AVIF copy sits next to each WebP file under the same name.
 const toAvif = (path: string) => path.replace(/\.webp$/, '.avif')
+// Bump when project images change, so browsers that cached an old file under the same path fetch the new one.
+const ASSET_VERSION = '2'
+const withVersion = (path: string) => `${path}?v=${ASSET_VERSION}`
 
 /**
  * Screenshot with intrinsic width/height (no layout shift), an AVIF source for
@@ -41,18 +44,20 @@ function ResponsiveImage({
   className,
 }: ResponsiveImageProps) {
   const info = catalog[src]
-  const imageSrc = fullResolution ? (info?.zoomSrc ?? src) : src
+  const rawSrc = fullResolution ? (info?.zoomSrc ?? src) : src
   const files = !fullResolution && info?.variants.length ? [...info.variants, { src, width: info.width }] : []
   const srcSetFor = (toFormat: (path: string) => string) =>
-    files.length ? files.map((file) => `${toFormat(file.src)} ${file.width}w`).join(', ') : undefined
+    files.length ? files.map((file) => `${withVersion(toFormat(file.src))} ${file.width}w`).join(', ') : undefined
   // `sizes` only matters when there is a choice of files.
   const sizesAttr = files.length ? sizes : undefined
   return (
     // display: contents keeps the <picture> wrapper from affecting layout; the <img> stays the layout box.
     <picture className="contents">
-      {info?.avif && <source type="image/avif" srcSet={srcSetFor(toAvif) ?? toAvif(imageSrc)} sizes={sizesAttr} />}
+      {info?.avif && (
+        <source type="image/avif" srcSet={srcSetFor(toAvif) ?? withVersion(toAvif(rawSrc))} sizes={sizesAttr} />
+      )}
       <img
-        src={imageSrc}
+        src={withVersion(rawSrc)}
         alt={alt}
         width={info?.width}
         height={info?.height}
