@@ -18,7 +18,17 @@ import { useUiStore } from '@/stores/ui'
 import { site } from '../data/site'
 
 // The main tools named in the text below, as chips under the heading.
-const tools = ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'Playwright', 'axe-core']
+const tools = [
+  'React 19',
+  'TypeScript',
+  'Vite',
+  'React Router',
+  'Tailwind CSS',
+  'shadcn/ui',
+  'Base UI',
+  'Playwright',
+  'axe-core',
+]
 
 const actionsUrl = `https://github.com/${site.siteRepo}/actions`
 const repoUrl = `https://github.com/${site.siteRepo}`
@@ -28,7 +38,7 @@ const sections: { title: string; icon: LucideIcon; body: string; link?: { href: 
   {
     title: 'Stack',
     icon: Layers,
-    body: 'React 19 and TypeScript, bundled with Vite and React Router. Tailwind CSS and shadcn/ui share one set of light and dark colour tokens, and the hand-written CSS covers only tokens, motion, print and the resume layout.',
+    body: 'React 19, TypeScript and React Router, bundled with Vite. Tailwind CSS, shadcn/ui and Base UI share one set of light and dark colour tokens, and the fonts are self-hosted. Hand-written CSS covers only tokens, motion, print, the resume sheet and a few shared pieces such as the header and footer.',
   },
   {
     title: 'Every page is real HTML',
@@ -39,7 +49,7 @@ const sections: { title: string; icon: LucideIcon; body: string; link?: { href: 
   {
     title: 'Tested like a product',
     icon: TestTubeDiagonal,
-    body: 'Playwright drives the built site on desktop and phone sizes, and axe-core checks every page in both themes. ESLint, Prettier and a size budget for the main JavaScript file check the code itself.',
+    body: 'Playwright drives the built site on desktop and phone sizes, and axe-core checks the main pages in both themes. ESLint, Prettier and a size budget for the main JavaScript file check the code itself; GitHub Actions runs them on every push, and CodeQL scans the TypeScript for security issues.',
     link: { href: actionsUrl, label: 'See the CI runs on GitHub Actions' },
   },
   {
@@ -50,7 +60,7 @@ const sections: { title: string; icon: LucideIcon; body: string; link?: { href: 
   {
     title: 'Performance',
     icon: Gauge,
-    body: 'Pages are split into separate chunks, and the prerendered HTML preloads exactly the chunk it needs. Heavier pieces wait for idle or first use, screenshots reserve their space, and phones get smaller copies. Checked 15 Dec 2026 on the production build: the entry chunk measured 130.1 KB gzip against the 135 KB budget in npm run check:bundle.',
+    body: 'Pages are split into separate chunks, and the prerendered HTML preloads exactly the chunk it needs. Heavier pieces wait for idle or first use, screenshots reserve their space, and phones get smaller copies. Checked 22 Dec 2026 on the production build: the entry chunk measured 129.6 KB gzip against the 135 KB budget in npm run check:bundle.',
   },
   {
     title: 'Honest content',

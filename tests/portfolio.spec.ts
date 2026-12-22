@@ -1436,8 +1436,12 @@ test('a case study header has one filled action, the source link beside it, and 
   expect(Math.abs(source.y + source.height / 2 - (demo.y + demo.height / 2))).toBeLessThan(6)
   // The writeup is a card after the last section, not a header link.
   await expect(header.getByRole('link', { name: /writeup/i })).toHaveCount(0)
-  const writeup = (await page.getByRole('link', { name: /Writeup from this project/ }).boundingBox())!
-  expect(writeup.y).toBeGreaterThan((await page.locator('#outcome').boundingBox())!.y)
+  const writeups = page.getByRole('link', { name: /Writeup from this project/ })
+  await expect(writeups).toHaveCount(2)
+  const outcome = (await page.locator('#outcome').boundingBox())!.y
+  for (const writeup of await writeups.all()) {
+    expect((await writeup.boundingBox())!.y).toBeGreaterThan(outcome)
+  }
 })
 
 test('the projects page lists the featured project first', async ({ page }) => {
@@ -2040,6 +2044,13 @@ test('writeups are listed newest first, grouped by month, with subject filters a
   expect(shown).toBeLessThan(notes.length)
   await filters.getByRole('button', { name: /All/ }).click()
   await expect(cards).toHaveCount(notes.length)
+  // The sort menu orders the list by read time, and the choice stays in the address bar.
+  const longest = [...notes].sort((a, b) => b.minutes - a.minutes)[0]
+  await page.getByRole('button', { name: /Sort:/ }).click()
+  await page.getByRole('menuitemradio', { name: 'Longest read' }).click()
+  await expect(page).toHaveURL(/\?sort=longest/)
+  await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText('longest read first')
+  await expect(cards.first()).toHaveAttribute('href', `/writeups/${longest.slug}`)
 })
 
 test('the Contact page has every way to reach me and the form', async ({ page }) => {
@@ -2063,6 +2074,7 @@ test('each new writeup opens and is linked from its project page', async ({ page
     ['linklocker', 'sign-in-behind-a-proxy'],
     ['tu-do', 'tu-do-theme-switching-at-random'],
     ['traceback', 'engineering-with-ai-beyond-code-generation'],
+    ['signaldesk', 'signaldesk-dns-rebinding-feed-guard'],
   ]
   for (const [project, note] of pairs) {
     // The project page ends with a card for each of its writeups.

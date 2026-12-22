@@ -1143,6 +1143,127 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
       },
     ],
   },
+  {
+    slug: 'signaldesk-dns-rebinding-feed-guard',
+    title: 'The feed guard checked one address. SignalDesk connected to another',
+    summary:
+      'SignalDesk lets visitors add their own RSS feeds, so a stranger chooses some links my server fetches. The guard checked every address first. A hostile DNS server could still change the answer before the connection.',
+    date: '2026-12-22',
+    minutes: 5,
+    project: 'signaldesk',
+    subjects: ['Backend', 'Infrastructure', 'Testing'],
+    body: [
+      {
+        type: 'callout',
+        text: 'In plain words: checking a link once is not enough when the server looks the name up again to connect. It must connect to the exact address it checked.',
+      },
+      {
+        type: 'p',
+        text: 'SignalDesk lets a visitor add their own RSS feeds to a private workspace. Those feed URLs come from outside, so a stranger decides where my server sends a request. My server can reach machines on its own private network, and a stranger cannot. That is why every feed URL has to pass a guard in `backend/app/netguard.py` before SignalDesk fetches it.',
+      },
+      { type: 'h2', text: 'What the first guard did right' },
+      {
+        type: 'p',
+        text: 'The guard accepts only `http` and `https` links on allowed ports. It looks up the hostname and refuses the request if any returned address is not public. It also checks every redirect by hand, so a safe page cannot pass the server along to a private one. Those checks stop a link that points straight at a private address, and a link that redirects to one.',
+      },
+      { type: 'h2', text: 'The gap between checking and connecting' },
+      {
+        type: 'p',
+        text: 'The first guard asked the domain name service (DNS) where the host was, approved the answer, and then handed the original URL to the HTTP client. The client looked the name up again to open the connection. A hostile DNS server can answer with a public address on the first lookup and a private one on the second. This is called DNS rebinding. The guard had approved one address, and the request went to another.',
+      },
+      {
+        type: 'timeline',
+        title: 'One feed URL, two DNS answers',
+        steps: [
+          {
+            label: 'Check',
+            text: 'SignalDesk looks up the hostname. The DNS server returns a public address, so the guard allows the feed.',
+          },
+          {
+            label: 'Connect',
+            text: 'The HTTP client looks up the same name again. This time the DNS server returns a private address such as `127.0.0.1` or `169.254.169.254`.',
+          },
+          {
+            label: 'Result',
+            text: 'The server sends the request inside its own network, even though the checked address was public.',
+          },
+        ],
+      },
+      {
+        type: 'p',
+        text: 'The gap was not in the list of private addresses. It was between two separate steps: the check and the connection. Both steps asked the same name and could get different answers.',
+      },
+      { type: 'h2', text: 'The fix: connect to the address that was checked' },
+      {
+        type: 'p',
+        text: 'In commit `0437a86`, the guard returns the checked address, the request is built for that address, and the hostname is kept only where it is still needed. Here is the relevant part of `netguard.py` at that commit:',
+      },
+      {
+        type: 'code',
+        language: 'python',
+        file: 'backend/app/netguard.py',
+        code: `def resolve_public(url: str) -> str:
+    """Check \`url\` like :func:\`check_url\` and return one of the public addresses it resolved to."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise UnsafeURL("Only public http(s) URLs are allowed")
+    try:
+        port = parsed.port
+    except ValueError:
+        raise UnsafeURL("Invalid port") from None
+    if port not in ALLOWED_PORTS:
+        raise UnsafeURL("That port is not allowed")
+    try:
+        infos = socket.getaddrinfo(parsed.hostname, port or 443, proto=socket.IPPROTO_TCP)
+    except OSError:
+        raise UnsafeURL("That host could not be resolved") from None
+    # Take each resolved IP from the sockaddr tuple, stripping any IPv6 zone id ("%eth0").
+    addresses = {info[4][0].split("%")[0] for info in infos}
+    if not addresses or not all(ipaddress.ip_address(a).is_global for a in addresses):
+        raise UnsafeURL("That address is not public")
+    return sorted(addresses)[0]
+
+
+def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_bytes: int = 3_000_000) -> httpx.Response:
+    """GET \`url\`, validating the URL and every redirect hop, and reading at most \`max_bytes\`."""
+    # trust_env=False: a proxy from the environment would look the name up again itself.
+    with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False) as client:
+        # The first request plus up to MAX_REDIRECTS hops, each re-checked before it is requested.
+        for _ in range(MAX_REDIRECTS + 1):
+            target, host_header = _pinned(url, resolve_public(url))
+            request = client.build_request("GET", target, headers={**(headers or {}), "Host": host_header},
+                                           extensions={"sni_hostname": urlparse(url).hostname})
+            resp = client.send(request, stream=True)
+            # ... then follow redirects (each one goes back through resolve_public) and cap the body size`,
+        caption:
+          'The checked address is used for the connection. The hostname stays in the Host header and the TLS certificate check.',
+      },
+      {
+        type: 'p',
+        text: 'The change is small, but each line closes a way for a second lookup to slip in:',
+      },
+      {
+        type: 'list',
+        items: [
+          '`resolve_public` checks every address the hostname returns, not only the first, and returns one public address.',
+          'The request target uses that address, so the HTTP client does not ask DNS again when it connects.',
+          'The real hostname stays in the `Host` header, so the website handles the request normally. `sni_hostname` keeps the TLS certificate check matched to the real name, so a valid certificate is still required.',
+          '`trust_env=False` stops an environment proxy from making its own lookup and connecting somewhere else.',
+          '`follow_redirects=False` makes the code follow each redirect itself, and every hop goes back through `resolve_public` before it is requested.',
+        ],
+      },
+      { type: 'h2', text: 'How I tested it' },
+      {
+        type: 'p',
+        text: 'The tests replace the DNS lookup with a fake resolver that can change its answer between calls. The test checks that the request goes to the address the guard approved, not to the second answer. Other tests cover a feed URL that resolves to a private address, a redirect to a private one, and the workspace rules that keep one visitor’s feeds out of another visitor’s view.',
+      },
+      { type: 'h2', text: 'What this guard does and does not do' },
+      {
+        type: 'p',
+        text: 'The guard controls where the server connects. It does not decide whether a feed is useful, or whether the articles in it are true. It also limits how much the server reads from a feed, so one slow or huge page cannot hold a request open without a limit. The rule I keep from this fix is that a check is only useful when the connection uses its result.',
+      },
+    ],
+  },
 ]
 
 /**
