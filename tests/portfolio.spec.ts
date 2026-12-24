@@ -117,9 +117,8 @@ test('on a phone the hero leads with availability, stacks its actions, and keeps
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const home = page.locator('#home')
-  await expect(
-    home.getByText(/Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada/),
-  ).toBeVisible()
+  await expect(home.getByText('Seeking full-time · May 2027 grad')).toBeVisible()
+  await expect(home.getByText(/Seeking full-time roles · Graduating May 2027/)).toBeHidden()
   const work = await home.getByRole('link', { name: /View selected work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Resume (PDF)', exact: true }).boundingBox()
   expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
