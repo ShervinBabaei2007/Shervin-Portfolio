@@ -7,11 +7,19 @@ import type { ReusableSkill } from '@/data/ai-workflow/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
 /** One skill card: purpose, lifecycle position, notes, and actions for the original SKILL.md text. */
 function SkillCard({ skill, open, onToggle }: { skill: ReusableSkill; open: boolean; onToggle: () => void }) {
   const { copied, copy } = useCopy()
+
+  const copyDefinition = async () => {
+    if (!(await copy(skill.definition))) {
+      toast.error('Could not copy skill file', { description: 'Open the original file on GitHub instead.' })
+    }
+  }
+
   return (
     <Card className="h-full gap-4 border-foreground/15 bg-surface py-5 shadow-none">
       <CardHeader className="gap-2.5 px-5">
@@ -56,7 +64,7 @@ function SkillCard({ skill, open, onToggle }: { skill: ReusableSkill; open: bool
         </Button>
         <Button
           type="button"
-          onClick={() => void copy(skill.definition)}
+          onClick={() => void copyDefinition()}
           aria-label={`Copy ${skill.command} skill definition`}
           variant="secondary"
           className="min-h-11 rounded-full px-4 text-meta"

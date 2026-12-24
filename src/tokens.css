@@ -76,6 +76,14 @@
   /* Status */
   --color-success: #166534;
   --color-warning: #8a4b0a;
+
+  /* Secondary accents: harbour teal for systems and AI work, brass gold for awards and featured marks.
+     They colour dots, tags and tints only, never body text. Both clear 4.5:1 on the page, a card and a hover
+     surface in their own theme (see the accent contrast test in tests/portfolio.spec.ts). */
+  --color-harbour: #0d6b63;
+  --color-harbour-tint: rgb(13 107 99 / 0.1);
+  --color-brass: #855608;
+  --color-brass-tint: rgb(133 86 8 / 0.1);
 }
 
 [data-theme='dark'] {
@@ -136,6 +144,11 @@
 
   --color-success: #4ade80;
   --color-warning: #e8b04b;
+
+  --color-harbour: #5eead4;
+  --color-harbour-tint: rgb(94 234 212 / 0.12);
+  --color-brass: #e8b04b;
+  --color-brass-tint: rgb(232 176 75 / 0.14);
 }
 
 /* The ink panels (the hero status card, the lab bucket, the contact band and footer) are dark islands in both themes.

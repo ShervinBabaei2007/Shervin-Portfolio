@@ -179,7 +179,13 @@ function SiteHeader() {
   const socials = [
     { label: 'GitHub', href: site.github, Icon: Github, external: true },
     { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin, external: true },
-    { label: 'Resume PDF', href: resumeDownload.href, Icon: Download, download: resumeDownload.filename },
+    {
+      label: 'Resume PDF',
+      href: resumeDownload.href,
+      Icon: Download,
+      download: resumeDownload.filename,
+      onClick: resumeDownload.onDownload,
+    },
   ]
   const setMenuOpen = useUiStore((state) => state.setMenuOpen)
   const [menuEverOpened, setMenuEverOpened] = useState(false)
@@ -279,6 +285,7 @@ function SiteHeader() {
           <a
             href={resumeDownload.href}
             download={resumeDownload.filename}
+            onClick={resumeDownload.onDownload}
             aria-label="Download resume (PDF)"
             className="inline-flex h-11 items-center gap-1 rounded-full px-2 text-label text-foreground no-underline transition-colors hover:bg-surface-hover active:bg-surface-hover max-[359px]:w-11 max-[359px]:justify-center min-[380px]:gap-1.5 min-[380px]:px-3 min-[380px]:text-control min-[960px]:hidden"
           >
@@ -287,6 +294,7 @@ function SiteHeader() {
           <a
             href={resumeDownload.href}
             download={resumeDownload.filename}
+            onClick={resumeDownload.onDownload}
             aria-label="Download resume (PDF)"
             className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/20 px-4 text-control text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background max-[959px]:hidden"
           >

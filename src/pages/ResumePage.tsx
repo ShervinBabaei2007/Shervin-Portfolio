@@ -2,6 +2,7 @@ import { Download } from 'lucide-react'
 import { Fragment, useEffect } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
+import { announceResumeDownload } from '@/hooks/useResumeDownload'
 import { cn } from '@/lib/utils'
 import { useUiStore } from '@/stores/ui'
 import { resume, resumeVariants, type ResumeLink, type ResumeVariantId } from '../data/resume'
@@ -127,6 +128,7 @@ function ResumePage() {
           <a
             href={active.href}
             download={active.filename}
+            onClick={() => announceResumeDownload(active.label, active.filename)}
             className="inline-flex h-11 items-center gap-2.5 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
           >
             Download PDF <Download size={16} aria-hidden="true" />
@@ -176,6 +178,7 @@ function ResumePage() {
                   <a
                     href={variant.href}
                     download={variant.filename}
+                    onClick={() => announceResumeDownload(variant.label, variant.filename)}
                     aria-label={`Download ${variant.label} PDF`}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/25 px-4 text-meta text-foreground no-underline transition-colors hover:bg-foreground hover:text-background active:bg-foreground active:text-background motion-safe:active:scale-[0.98] max-[620px]:size-11 max-[620px]:flex-none max-[620px]:justify-center max-[620px]:px-0"
                   >

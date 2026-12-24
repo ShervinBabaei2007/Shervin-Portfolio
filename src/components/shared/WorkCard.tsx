@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import type { Project, Screenshot } from '@/data/projects'
+import { categoryDot, categoryTint } from '@/lib/accents'
 import { cn } from '@/lib/utils'
 
 // The three paper tones the stages cycle through, so neighbouring cards are told apart.
@@ -90,6 +91,12 @@ export function WorkStage({
           : cn('aspect-[16/10]', project.cardStage === 'ink' ? 'bg-[var(--ink-panel)]' : stages[index % stages.length]),
       )}
     >
+      {!cover && project.cardStage !== 'ink' && (
+        <span
+          aria-hidden="true"
+          className={cn('pointer-events-none absolute inset-0', categoryTint(project.category))}
+        />
+      )}
       {cover && (
         <ResponsiveImage
           src={cover.src}
@@ -229,8 +236,12 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, compact 
           <div className="flex min-w-0 flex-col">
             <p
               data-card-meta
-              className="m-0 mb-2 inline-flex self-start rounded-full border border-foreground/15 bg-canvas px-2.5 py-1 font-mono text-label whitespace-nowrap text-foreground"
+              className="m-0 mb-2 inline-flex items-center gap-2 self-start rounded-full border border-foreground/15 bg-canvas px-2.5 py-1 font-mono text-label whitespace-nowrap text-foreground"
             >
+              <span
+                aria-hidden="true"
+                className={cn('size-1.5 flex-none rounded-full', categoryDot(project.category))}
+              />
               {project.category} · {cardDate(project.date)}
             </p>
             <Heading className="m-0 text-[clamp(1.375rem,2vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
@@ -259,8 +270,9 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, compact 
     <div className="flex flex-col">
       <p
         data-card-meta
-        className="m-0 mb-2.5 inline-flex self-start rounded-full border border-foreground/15 bg-surface-hover px-3 py-1.5 font-mono text-label whitespace-nowrap text-foreground"
+        className="m-0 mb-2.5 inline-flex items-center gap-2 self-start rounded-full border border-foreground/15 bg-surface-hover px-3 py-1.5 font-mono text-label whitespace-nowrap text-foreground"
       >
+        <span aria-hidden="true" className={cn('size-1.5 flex-none rounded-full', categoryDot(project.category))} />
         {project.category} · {cardDate(project.date)}
       </p>
       <Heading className="m-0 text-card-title tracking-[-0.025em]">

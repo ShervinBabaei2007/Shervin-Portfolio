@@ -6,7 +6,7 @@ import Reveal from '@/components/shared/Reveal'
 import { useCopy } from '@/hooks/useCopy'
 import { useVancouverClock } from '@/hooks/useVancouverClock'
 import { availabilityLine, site } from '@/data/site'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 const routes = [
   { label: 'LinkedIn', detail: 'Connect professionally', href: site.linkedin },

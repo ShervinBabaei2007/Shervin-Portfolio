@@ -23,6 +23,7 @@ import { useActiveSection } from '@/hooks/useActiveSection'
 import { useCopy } from '@/hooks/useCopy'
 import { caseStudyGroups, caseStudySections, foldedOnPhone, type SectionId } from '@/lib/caseStudySections'
 import { screenshotShape } from '@/lib/images'
+import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
 import { notesForProject } from '../data/notes'
@@ -273,6 +274,12 @@ function CaseStudyPage() {
   let copyLabel = 'Copy link'
   if (copied) copyLabel = 'Link copied'
   else if (failed) copyLabel = 'Copy it from the address bar'
+
+  const copyLink = async () => {
+    if (!(await copy(`${site.url}/work/${project.slug}`))) {
+      toast.error('Could not copy link', { description: 'Copy it from the address bar instead.' })
+    }
+  }
 
   // One renderer per section id; only the ids `sections` lists run.
   const views: Record<SectionId, () => ReactNode> = {
@@ -609,7 +616,7 @@ function CaseStudyPage() {
             <button
               type="button"
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-3.5 font-mono text-label text-muted-foreground transition-colors hover:border-foreground hover:text-foreground active:bg-surface-hover active:text-foreground pointer-coarse:h-11"
-              onClick={() => void copy(`${site.url}/work/${project.slug}`)}
+              onClick={() => void copyLink()}
             >
               {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
               <span className="max-[620px]:sr-only">{copyLabel}</span>

@@ -139,6 +139,32 @@ test('the repository explorer reads reviewed excerpts, switches files, and copie
   await expect(nextFiles.getByRole('button').first()).toHaveAttribute('aria-current', 'true')
 })
 
+test('when the clipboard is blocked, excerpt and skill copy explain what to do', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+    })
+  })
+  await page.goto('/ai-workflow')
+  await hydrated(page)
+  await page.waitForLoadState('networkidle')
+  const explorer = page.locator('#explorer')
+  await explorer.locator('summary').first().click()
+  await explorer
+    .locator('article:visible')
+    .getByRole('button', { name: /Copy excerpt from/ })
+    .click()
+  await expect(page.getByText('Could not copy excerpt')).toBeVisible()
+
+  const section = page.locator('#skills-and-agents')
+  await section.locator('summary').first().click()
+  await section
+    .getByRole('button', { name: /Copy .* skill definition/ })
+    .first()
+    .click()
+  await expect(page.getByText('Could not copy skill file')).toBeVisible()
+})
+
 test('skills expand and copy, and the agent filter hides optional agents', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/ai-workflow')

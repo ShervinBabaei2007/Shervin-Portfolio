@@ -759,6 +759,20 @@ test('the resume links save the PDF rather than open it, from the search palette
   const download = page.waitForEvent('download')
   await page.getByRole('option', { name: /Download resume/ }).click()
   expect((await download).suggestedFilename()).toBe('Shervin-Babaei-Resume.pdf')
+  await expect(page.getByText('Downloading resume')).toBeVisible()
+  await expect(page.getByText('Full-Stack Developer · Shervin-Babaei-Resume.pdf')).toBeVisible()
+})
+
+test('downloading the selected resume version confirms it with a toast', async ({ page }) => {
+  await page.goto('/resume?variant=backend')
+  await hydrated(page)
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('[data-resume-variant]')).toHaveAttribute('data-resume-variant', 'backend')
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download PDF' }).click()
+  await download
+  await expect(page.getByText('Downloading resume')).toBeVisible()
+  await expect(page.getByText('Backend Developer · Shervin-Babaei-Backend-Developer.pdf')).toBeVisible()
 })
 
 test('toasts still appear even though the toast container loads after idle', async ({ page, context }) => {
@@ -957,6 +971,20 @@ test.describe('copy buttons', () => {
     const link = await page.evaluate(() => navigator.clipboard.readText())
     expect(link).toMatch(/^https:\/\/.+\/work\/skillmatch$/)
     await expect(button).toHaveText('Copy link', { timeout: 5000 })
+  })
+
+  test('when the clipboard is blocked, copy link buttons explain what to do', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('blocked')) },
+      })
+    })
+    for (const path of ['/work/skillmatch', '/writeups/skillmatch-attend-race-condition']) {
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+      await page.getByRole('button', { name: 'Copy link' }).click()
+      await expect(page.getByText('Could not copy link')).toBeVisible()
+    }
   })
 })
 
@@ -1754,6 +1782,48 @@ test('form field outlines are at least 3:1 against the page and the card, in lig
     })
     expect(ratios.field, `${theme} against the field`).toBeGreaterThanOrEqual(3)
     expect(ratios.card, `${theme} against a card`).toBeGreaterThanOrEqual(3)
+    await context.close()
+  }
+})
+
+test('accent colours are at least 4.5:1 on the page and both card fills, in light and dark', async ({ browser }) => {
+  for (const theme of ['light', 'dark']) {
+    const context = await browser.newContext()
+    await context.addInitScript((value) => localStorage.setItem('color-scheme', value), theme)
+    const page = await context.newPage()
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    const ratios = await page.evaluate(() => {
+      const rgb = (value: string) => (value.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number)
+      const luminance = (value: string) => {
+        const [r, g, b] = rgb(value).map((channel) => {
+          const v = channel / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const ratio = (a: string, b: string) => {
+        const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+      }
+      // Resolve a token to an rgb() string by painting it on a probe element.
+      const resolve = (token: string) => {
+        const probe = document.createElement('span')
+        probe.style.color = `var(${token})`
+        document.body.append(probe)
+        const color = getComputedStyle(probe).color
+        probe.remove()
+        return color
+      }
+      const accents = ['--color-primary', '--color-harbour', '--color-brass', '--color-text-muted']
+      const surfaces = ['--color-canvas', '--color-surface', '--color-surface-hover']
+      return accents.flatMap((accent) =>
+        surfaces.map((surface) => ({ accent, surface, ratio: ratio(resolve(accent), resolve(surface)) })),
+      )
+    })
+    for (const { accent, surface, ratio } of ratios) {
+      expect(ratio, `${theme} ${accent} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+    }
     await context.close()
   }
 })

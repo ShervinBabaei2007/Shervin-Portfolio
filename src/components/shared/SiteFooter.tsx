@@ -55,7 +55,13 @@ function SiteFooter() {
   const resumeDownload = useResumeDownload()
   const full = pathname !== '/contact'
   const profiles = [
-    { label: 'Resume (PDF)', href: resumeDownload.href, download: resumeDownload.filename, Icon: FileText },
+    {
+      label: 'Resume (PDF)',
+      href: resumeDownload.href,
+      download: resumeDownload.filename,
+      onClick: resumeDownload.onDownload,
+      Icon: FileText,
+    },
     { label: 'LinkedIn', href: site.linkedin, Icon: Linkedin },
     { label: 'GitHub', href: site.github, Icon: Github },
   ]
@@ -106,10 +112,11 @@ function SiteFooter() {
                 </div>
               </div>
               <ul className="m-0 w-full list-none p-0" aria-label="Profiles and resume">
-                {profiles.map(({ label, href, download, Icon }) => (
+                {profiles.map(({ label, href, download, onClick, Icon }) => (
                   <li key={label}>
                     <a
                       href={href}
+                      onClick={onClick}
                       {...(download ? { download } : { target: '_blank', rel: 'noreferrer' })}
                       className={profileRow}
                     >

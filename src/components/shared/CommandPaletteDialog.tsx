@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { defaultFilter } from 'cmdk'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import {
   CommandDialog,
   CommandEmpty,
@@ -82,6 +82,7 @@ function CommandPaletteDialog({ open, onOpenChange }: Props) {
     link.href = resumeDownload.href
     link.download = resumeDownload.filename
     link.click()
+    resumeDownload.onDownload()
   }
 
   // Copies the email address and confirms (or explains the failure) with a toast.

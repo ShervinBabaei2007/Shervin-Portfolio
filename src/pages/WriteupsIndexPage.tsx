@@ -7,6 +7,7 @@ import Reveal from '@/components/shared/Reveal'
 import ReadTag from '@/components/shared/ReadTag'
 import { formatDay, formatMonth, notes, type Note, type NoteSubject } from '@/data/notes'
 import { findProject } from '@/data/projects'
+import { featuredAccent, subjectDot } from '@/lib/accents'
 import { cn } from '@/lib/utils'
 
 type SortId = 'newest' | 'oldest' | 'longest' | 'shortest'
@@ -76,7 +77,7 @@ function WriteupCard({ note }: { note: Note }) {
           <span>{projectName(note.project)}</span>
           <span className="flex gap-3">
             <ReadTag slug={note.slug} />
-            {note.featured && <span className="text-primary">Featured</span>}
+            {note.featured && <span className={featuredAccent}>Featured</span>}
           </span>
         </span>
         <span className="font-display text-card-title font-semibold tracking-[-0.025em] text-balance">
@@ -85,7 +86,10 @@ function WriteupCard({ note }: { note: Note }) {
         <span className="text-control leading-normal text-text-body">{preview(note.summary)}</span>
         <span className="flex flex-wrap gap-x-2 font-mono text-label text-muted-foreground">
           {note.subjects.map((subject) => (
-            <span key={subject}>{subject}</span>
+            <span key={subject} className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className={cn('size-1.5 flex-none rounded-full', subjectDot(subject))} />
+              {subject}
+            </span>
           ))}
         </span>
       </span>
@@ -191,6 +195,7 @@ function WriteupsIndexPage() {
                 onClick={() => apply(name, sort)}
                 className={subjectButton(subject === name)}
               >
+                <span aria-hidden="true" className={cn('size-1.5 flex-none rounded-full', subjectDot(name))} />
                 {name}{' '}
                 <span className="font-mono text-label font-normal text-muted-foreground tabular-nums">{count}</span>
               </button>

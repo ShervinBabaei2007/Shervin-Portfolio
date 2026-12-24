@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import { ArrowUpRight, Download } from 'lucide-react'
+import { useResumeDownload } from '@/hooks/useResumeDownload'
 import { site } from '@/data/site'
 import { useUiStore } from '@/stores/ui'
 
@@ -24,6 +25,7 @@ function Hero() {
   // In the UI store, so another page (How this site is built) can send a visitor here with inspect mode already on.
   const inspecting = useUiStore((state) => state.inspecting)
   const setInspecting = useUiStore((state) => state.setInspecting)
+  const resumeDownload = useResumeDownload()
 
   // Press I to toggle inspect mode (not while typing, not with a modifier, and not inside a dialog), Esc to leave it.
   useEffect(() => {
@@ -97,7 +99,12 @@ function Hero() {
               </a>
               <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 p-0 text-control max-[620px]:justify-center">
                 <li>
-                  <a href={site.resume.href} download={site.resume.filename} className={quietLink}>
+                  <a
+                    href={resumeDownload.href}
+                    download={resumeDownload.filename}
+                    onClick={resumeDownload.onDownload}
+                    className={quietLink}
+                  >
                     Resume (PDF) <Download size={14} aria-hidden="true" />
                   </a>
                 </li>

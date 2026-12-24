@@ -15,7 +15,14 @@ export type MobileNavLink = {
   current: 'page' | 'location' | undefined
 }
 /** A profile or file link; `external` ones open in a new tab, `download` ones save a file. */
-export type MobileNavSocial = { label: string; href: string; Icon: LucideIcon; external?: boolean; download?: string }
+export type MobileNavSocial = {
+  label: string
+  href: string
+  Icon: LucideIcon
+  external?: boolean
+  download?: string
+  onClick?: () => void
+}
 
 // The three segments of the theme switch.
 const themes = [
@@ -143,14 +150,19 @@ function MobileNavSheet({ open, onOpenChange, links, socials, onClosed }: Mobile
           <div style={{ animationDelay: `${240 + links.length * 55}ms` }} className={cn('grid gap-2.5', glide)}>
             <p className={groupLabel}>Elsewhere</p>
             <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
-              {socials.map(({ label, href, Icon, external, download }) => (
+              {socials.map(({ label, href, Icon, external, download, onClick }) => (
                 <li key={label}>
                   <Button
                     asChild
                     variant="outline"
                     className="h-auto min-h-[68px] w-full flex-col gap-1.5 rounded-2xl border-foreground/15 bg-surface px-2 py-2.5 text-meta leading-tight font-normal text-foreground shadow-none hover:bg-surface-hover"
                   >
-                    <a href={href} download={download} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                    <a
+                      href={href}
+                      download={download}
+                      onClick={onClick}
+                      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    >
                       <Icon className="size-5" aria-hidden="true" />
                       {label}
                       {external && <span className="sr-only"> (opens in a new tab)</span>}

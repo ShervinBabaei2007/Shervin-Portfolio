@@ -25,8 +25,9 @@ const CustomCursor = lazy(() => import('@/components/shared/CustomCursor'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 /**
- * The toast container is only needed after something happens (a copied email, a sent message), so it loads
- * once the browser is idle instead of with the first page. It renders nothing on the server, so hydration matches.
+ * The toast container is only needed after something happens (a copied email, a resume download, a sent message),
+ * so it loads once the browser is idle instead of with the first page. It renders nothing on the server, so hydration
+ * matches.
  */
 function LazyToaster({ scheme }: { scheme: Scheme }) {
   const [ready, setReady] = useState(false)

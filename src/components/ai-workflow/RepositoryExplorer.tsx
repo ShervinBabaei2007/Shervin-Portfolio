@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader } from '@/components/ui/card'
+import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
 // Add break points after each slash so long file paths wrap cleanly instead of breaking mid-name.
@@ -78,6 +79,12 @@ function RepositoryExplorer() {
 
   let copyLabel = 'Copy excerpt'
   if (copied) copyLabel = 'Copied'
+
+  const copyExcerpt = async (excerpt: string) => {
+    if (!(await copy(excerpt))) {
+      toast.error('Could not copy excerpt', { description: 'Select the text above and copy it manually.' })
+    }
+  }
 
   return (
     <Card className="mt-8 gap-0 overflow-hidden border-foreground/15 bg-card py-0 shadow-none">
@@ -170,7 +177,7 @@ function RepositoryExplorer() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
-                    onClick={() => void copy(item.excerpt)}
+                    onClick={() => void copyExcerpt(item.excerpt)}
                     aria-label={`Copy excerpt from ${item.filePath}`}
                     variant={copied ? 'default' : 'outline'}
                     className="min-h-11 rounded-full px-4 font-mono text-label"
