@@ -32,8 +32,9 @@ function AboutSection() {
               <div className="mt-6 grid w-full max-w-[24.95em] gap-5 text-[clamp(1.25rem,1.6vw,1.375rem)] leading-[1.6] text-text-body min-[1280px]:max-w-[549px] min-[1280px]:text-justify min-[1280px]:text-[1.375rem] min-[1280px]:[text-align-last:justify]">
                 <p className="m-0">I’m Shervin, a full-stack developer based in Vancouver.</p>
                 <p className="m-0 text-base">
-                  On Tu-Do, I built the review step that lets staff check a suggested deadline against the original
-                  contract before it enters the calendar.
+                  I helped build Tu-Do, a sponsorship platform that keeps Tri-Cities Chamber payments and promises on
+                  one calendar. I built its review step, where staff can check each suggested deadline against the
+                  sentence in the original contract before adding it to the calendar.
                 </p>
                 <p className="m-0 text-base">
                   I liked working through both sides of that issue: how the app found the date and what staff needed to

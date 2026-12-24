@@ -31,6 +31,7 @@
   --color-selection-background: #a83f1b;
   --color-selection-text: #f3f0ea;
   --color-highlight: #c6532c;
+  --color-illustration: #f48b63; /* solid fills inside decorative artwork, never text */
 
   /* Navigation */
   --color-nav-background: rgb(243 240 234 / 0.88);
@@ -97,6 +98,7 @@
   --color-selection-background: #e0784f;
   --color-selection-text: #1b1a18;
   --color-highlight: #e0784f;
+  --color-illustration: #e0784f;
 
   --color-nav-background: rgb(27 26 24 / 0.88);
   --color-nav-border: rgb(243 240 234 / 0.08);

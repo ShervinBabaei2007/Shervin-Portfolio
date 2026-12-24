@@ -2,32 +2,24 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bug,
-  ChevronDown,
-  Database,
-  FlaskConical,
   GitBranch,
   GitMerge,
-  Layers,
-  PanelsTopLeft,
   SearchCode,
   ShieldCheck,
   Trophy,
   Users,
   type LucideIcon,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import QuickAnswers, { quickAnswerCount } from '@/components/about/QuickAnswers'
+import SelectedContributions from '@/components/about/SelectedContributions'
+import TechnicalToolkit from '@/components/about/TechnicalToolkit'
 import PageHero from '@/components/shared/PageHero'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import { facts } from '@/data/facts'
 import { site } from '@/data/site'
-import { toolkit } from '@/data/skills'
-import { canFilterByStack } from '@/lib/projectFilters'
 import { portraitSrcSet } from '@/lib/portraits'
 import { cn } from '@/lib/utils'
 
@@ -39,7 +31,6 @@ const portrait = {
 } as const
 
 const tudoRepo = 'https://github.com/Tinabcit/IDSP-3380-Group-6'
-const skillmatchRepo = 'https://github.com/ClaisaZ/IDSP-MarketPlace-FSWD'
 const crawleePr = 'https://github.com/apify/crawlee/pull/4163'
 const { hackathon, tudo } = facts
 
@@ -133,74 +124,12 @@ const principles: { icon: LucideIcon; title: string; text: string; evidence: Rea
   },
 ]
 
-// My strongest merged pull requests, checked against GitHub: one to an open-source library, then team projects.
-const pullRequests = [
-  {
-    repo: 'Crawlee',
-    number: 4163,
-    href: crawleePr,
-    title: 'Correct how a keepAlive crawler should shut down',
-    detail:
-      'Open source. The docs said stop() exits gracefully, but it does not wait for requests already queued. I explained the gap and pointed to the right way to stop once the queue is empty. Merged by the maintainers.',
-  },
-  {
-    repo: 'Tu-Do',
-    number: 61,
-    href: `${tudoRepo}/pull/61`,
-    title: 'All seven client-testing fixes, including the theme bug',
-    detail:
-      'Moved the theme to one storage key, carried over old values, and added tests for how the saved choice is picked. Also pinned the sidebar actions and added task templates.',
-  },
-  {
-    repo: 'Tu-Do',
-    number: 4,
-    href: `${tudoRepo}/pull/4`,
-    title: 'The team’s AI workflow and its first 46 unit tests',
-    detail:
-      'Set up shared Claude Code rules and permissions (no pushes to main, no reading .env), the project docs, and Vitest with 46 unit tests as a baseline for test-first work.',
-  },
-  {
-    repo: 'Tu-Do',
-    number: 41,
-    href: `${tudoRepo}/pull/41`,
-    title: 'Open Review tasks dialog after a document upload',
-    detail:
-      'Turned the hard-coded mock-up into a dialog that takes real tasks and creates the saved ones with the contract, with the suggestion logic written test-first.',
-  },
-  {
-    repo: 'SkillMatch',
-    number: 48,
-    href: `${skillmatchRepo}/pull/48`,
-    title: 'The route that publishes a hosted workshop',
-    detail: 'Added the Express POST route behind the host-a-workshop form, and fixed an id mismatch on the way.',
-  },
-  {
-    repo: 'SkillMatch',
-    number: 70,
-    href: `${skillmatchRepo}/pull/70`,
-    title: 'Receipt prices that match the workshop',
-    detail:
-      'Fixed NaN errors in the receipt’s price calculation and made the attend route save the attendee’s details.',
-  },
-]
-
-// The first few are featured; the rest open with the button under the list.
-const featuredPullRequests = 3
-
 // "Beyond the code": two or three sentences in my own words, one per paragraph. The section stays hidden while empty.
 const beyondTheCode: string[] = []
 
 // The last row on a phone: a plain link that reads like the rows of a list.
 const foldRow =
   'flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-foreground/15 bg-transparent py-4 text-left text-lead text-foreground no-underline transition-colors active:bg-surface-hover min-[720px]:hidden'
-
-// An icon for each toolkit group, keyed by its id in skills.ts.
-const groupIcons: Record<(typeof toolkit.groups)[number]['id'], LucideIcon> = {
-  frontend: PanelsTopLeft,
-  backend: Layers,
-  databases: Database,
-  engineering: FlaskConical,
-}
 
 /** The single portrait beside the introduction. Stacked under 900px, it leads the page in a wide crop. */
 function Portrait() {
@@ -225,37 +154,6 @@ function Portrait() {
         />
       </picture>
     </figure>
-  )
-}
-
-/** A toolkit group's tools as small badges; tools with matching projects open them filtered. */
-function ToolBadges({ items }: { items: readonly string[] }) {
-  return (
-    <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-      {items.map((item) => (
-        <li key={item}>
-          {canFilterByStack(item) ? (
-            <Badge
-              asChild
-              variant="secondary"
-              className="h-8 cursor-pointer rounded-md border border-transparent px-2.5 text-meta font-normal text-foreground transition-colors hover:border-primary hover:text-primary"
-            >
-              <Link
-                to={`/projects?stack=${encodeURIComponent(item)}`}
-                aria-label={`${item}: show projects that use it`}
-                title={`Show projects using ${item}`}
-              >
-                {item}
-              </Link>
-            </Badge>
-          ) : (
-            <Badge variant="secondary" className="h-8 rounded-md px-2.5 text-meta font-normal text-foreground">
-              {item}
-            </Badge>
-          )}
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -302,7 +200,6 @@ function AchievementCard({ icon: Icon, value, label, detail, to }: (typeof achie
  * pull requests, the tools I use, how I think, and a little beyond the code.
  */
 function AboutPage() {
-  const [allPullRequests, setAllPullRequests] = useState(false)
   return (
     <>
       <PageHero
@@ -323,8 +220,9 @@ function AboutPage() {
       >
         <div className="mt-5 grid max-w-[56rem] gap-4 text-base leading-[1.65] text-text-body min-[1280px]:max-w-[648.09px] min-[1280px]:text-justify min-[1280px]:[text-align-last:justify] [&_p]:m-0">
           <p>
-            On Tu-Do, I built the review step that lets staff check each suggested deadline against the original
-            contract before adding it to the Chamber’s team calendar.
+            I helped build Tu-Do, a Tri-Cities Chamber sponsorship platform that keeps all payments and promises on one
+            calendar. My part was the review step, where staff check each suggested deadline against the sentence it
+            came from in the original contract before deciding what goes on the Chamber’s team calendar.
           </p>
           <p>
             I liked working through both sides of that problem: how the app found the date and what staff needed to see
@@ -418,134 +316,9 @@ function AboutPage() {
         </ul>
       </section>
 
-      <section
-        className="section-wrap pt-[clamp(88px,10vw,144px)]"
-        id="pull-requests"
-        aria-labelledby="pull-requests-title"
-      >
-        <SectionHeading
-          id="pull-requests-title"
-          number="03"
-          title="Selected contributions"
-          aside="Open-source and team repositories, so you can see my changes next to everyone else’s."
-          className="mb-0"
-        />
-        <ul className="m-0 list-none p-0">
-          {pullRequests.map(({ repo, number, href, title, detail }, index) => (
-            <li
-              key={href}
-              hidden={!allPullRequests && index >= featuredPullRequests}
-              className="grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] gap-y-1.5 border-b border-foreground/15 py-5 min-[760px]:grid-cols-[10rem_minmax(0,1fr)]"
-            >
-              <span className="pt-[3px] font-mono text-label text-muted-foreground">
-                {repo} #{number}
-              </span>
-              <div className="min-w-0">
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-baseline gap-1.5 font-display text-lead leading-snug font-semibold tracking-[-0.02em] text-foreground no-underline transition-colors hover:text-primary hover:underline hover:underline-offset-4 active:text-primary"
-                >
-                  {title}
-                  <ArrowUpRight size={15} aria-hidden="true" className="flex-none translate-y-[2px]" />
-                  <span className="sr-only"> (opens GitHub)</span>
-                </a>
-                <p className="mt-1.5 mb-0 max-w-[80ch] text-control leading-[1.6] text-text-body">{detail}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          aria-expanded={allPullRequests}
-          onClick={() => setAllPullRequests((all) => !all)}
-          className="mt-6 h-14 w-full cursor-pointer rounded-full border border-foreground/25 bg-transparent px-7 text-control text-foreground transition-colors hover:border-foreground active:bg-surface-hover motion-safe:active:scale-[0.98] min-[720px]:h-12 min-[720px]:w-auto"
-        >
-          {allPullRequests ? 'Show fewer pull requests' : `Show all ${pullRequests.length} pull requests`}
-        </button>
-        <p className="mt-5 mb-0">
-          <a
-            href={site.github}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-control text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary active:text-primary"
-          >
-            More activity on GitHub <ArrowUpRight size={15} aria-hidden="true" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </p>
-      </section>
+      <SelectedContributions />
 
-      <section className="section-wrap pt-[clamp(88px,10vw,144px)]" id="tools" aria-labelledby="tools-title">
-        <SectionHeading
-          id="tools-title"
-          number="04"
-          title="Technical toolkit"
-          aside="Every tool here is used in a project or a public repository."
-        />
-        <div className="grid gap-4">
-          <div className="grid gap-4 min-[620px]:grid-cols-2 min-[1100px]:grid-cols-4">
-            {toolkit.groups.map((group, index) => {
-              const { id, title, summary, items } = group
-              const Icon = groupIcons[id]
-              return (
-                <Reveal key={id} delay={index * 0.06}>
-                  <Card className="h-full gap-4 border-foreground/10 bg-surface py-[clamp(20px,2.2vw,26px)] shadow-none">
-                    <CardHeader className="flex items-start gap-3 px-[clamp(20px,2.2vw,26px)]">
-                      <span className="grid size-10 flex-none place-items-center rounded-lg bg-surface-hover text-primary">
-                        <Icon size={18} aria-hidden="true" />
-                      </span>
-                      <div className="grid min-w-0 gap-1">
-                        <CardTitle>
-                          <h3 className="m-0 text-lead tracking-[-0.02em]">{title}</h3>
-                        </CardTitle>
-                        <CardDescription className="text-meta leading-snug">{summary}</CardDescription>
-                      </div>
-                    </CardHeader>
-                    <Separator className="bg-foreground/10" />
-                    <CardContent className="grid gap-4 px-[clamp(20px,2.2vw,26px)]">
-                      <ToolBadges items={items} />
-                    </CardContent>
-                  </Card>
-                </Reveal>
-              )
-            })}
-          </div>
-          <details className="group rounded-xl border border-foreground/15 bg-surface">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 text-left transition-colors hover:bg-surface-hover active:bg-surface-hover [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0">
-                <span className="block font-display text-lead font-semibold tracking-[-0.02em] text-foreground">
-                  Additional technologies
-                </span>
-                <span className="mt-0.5 block text-meta leading-snug text-muted-foreground">
-                  More tools I have used in projects and public repositories.
-                </span>
-              </span>
-              <span className="flex flex-none items-center gap-2 font-mono text-label text-muted-foreground">
-                Show
-                <ChevronDown
-                  size={16}
-                  aria-hidden="true"
-                  className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                />
-              </span>
-            </summary>
-            <div className="grid gap-5 border-t border-foreground/15 p-5">
-              {toolkit.additional.map(({ title, items }) => (
-                <div key={title}>
-                  <h4 className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground">
-                    {title}
-                  </h4>
-                  <div className="mt-3">
-                    <ToolBadges items={items} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </details>
-        </div>
-      </section>
+      <TechnicalToolkit />
 
       <section
         className={cn(

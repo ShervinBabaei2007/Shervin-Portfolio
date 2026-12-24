@@ -101,10 +101,10 @@ function Hero() {
               </p>
               <p
                 style={rise(180)}
-                className="rise m-0 mt-6 w-full text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-text-body"
+                className="rise m-0 mt-6 w-full text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.55] text-pretty text-text-body [contain:inline-size] min-[1280px]:text-justify min-[1280px]:text-[clamp(0.906rem,1.4496vw,1.4345rem)] min-[1280px]:[text-align-last:justify]"
               >
-                I built the contract review step for a Tri-Cities Chamber of Commerce project and published Traceback, a
-                VS Code extension that helps developers understand Python and JavaScript errors.
+                I helped build Tu-Do, a sponsorship platform that keeps Tri-Cities Chamber payments and promises on one
+                calendar. I also shipped Traceback, a VS Code extension that explains Python and JavaScript errors.
               </p>
             </div>
           </div>

@@ -295,7 +295,7 @@ test('on a phone the About page leads with the photo and keeps the long lists sh
   await expect(hero.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume')
   await expect(hero.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', site.github)
   // Three pull requests show first; the button brings in the rest.
-  const pulls = page.locator('#pull-requests > ul > li')
+  const pulls = page.locator('#pull-requests [data-contribution]')
   await expect(pulls.nth(2)).toBeVisible()
   await expect(pulls.nth(3)).toBeHidden()
   await page.getByRole('button', { name: 'Show all 6 pull requests' }).click()
@@ -323,6 +323,7 @@ test('on a phone the About page leads with the photo and keeps the long lists sh
 
 test('the About page tells the story, lists the tools, and answers employer questions', async ({ page }) => {
   await page.goto('/')
+  await hydrated(page)
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about$/)
   await expect(page).toHaveTitle(/^About \|/)
@@ -340,7 +341,7 @@ test('the About page tells the story, lists the tools, and answers employer ques
     'How I think',
   ])
   await expect(page.locator('[data-github]')).toHaveCount(0)
-  await expect(page.locator('#pull-requests').getByRole('link', { name: /More activity on GitHub/ })).toHaveAttribute(
+  await expect(page.locator('#pull-requests').getByRole('link', { name: /View GitHub/ })).toHaveAttribute(
     'href',
     site.github,
   )
@@ -362,20 +363,35 @@ test('the About page tells the story, lists the tools, and answers employer ques
   // The home page tells the Discord bot story, so the About page does not repeat it.
   await expect(page.getByText(/Discord bot once went silent/)).toHaveCount(0)
   // Three pull requests lead, starting with the open-source one; the button brings in the rest.
-  const pulls = page.locator('#pull-requests > ul > li')
+  const pulls = page.locator('#pull-requests [data-contribution]')
   await expect(pulls).toHaveCount(6)
   await expect(pulls.first()).toContainText('Crawlee #4163')
+  await expect(pulls.first()).toContainText('Clarified when a crawler stops')
   await expect(pulls.first().getByRole('link')).toHaveAttribute('href', 'https://github.com/apify/crawlee/pull/4163')
   await expect(pulls.nth(3)).toBeHidden()
-  // Four priority groups lead; the rest of the tool list sits behind a disclosure.
+  // Four priority rows lead; the rest of the tool list sits behind a disclosure.
   const tools = page.locator('#tools')
-  await expect(tools.locator('h3')).toHaveText(['Frontend', 'Backend', 'Databases', 'Engineering'])
-  await expect(tools.locator('li').first()).toHaveText('React')
+  await expect(tools.locator('#toolkit-core dt')).toHaveText(['Frontend', 'Backend', 'Databases', 'Testing & delivery'])
+  await expect(tools.locator('#toolkit-core dd').first()).toHaveText('React')
+  const showMoreTools = tools.getByRole('button', { name: 'Show additional technologies' })
+  await expect(showMoreTools).toHaveAttribute('aria-expanded', 'false')
+  await expect(tools.locator('#toolkit-additional')).toBeHidden()
   await expect(tools.getByText('Claude Code', { exact: true })).toBeHidden()
-  await tools.locator('summary').click()
+  await showMoreTools.click()
+  await expect(tools.locator('#toolkit-additional')).toBeVisible()
   await expect(tools.getByText('Claude Code', { exact: true })).toBeVisible()
-  await expect(tools.locator('h4')).toHaveText(['Frontend', 'Backend and data', 'Delivery and AI'])
-  await expect(tools.locator('[data-slot="card"]').nth(1)).not.toContainText('Claude Code')
+  await expect(tools.locator('#toolkit-additional dt')).toHaveText([
+    'Languages',
+    'UI & design',
+    'APIs & data',
+    'Testing & infrastructure',
+    'AI & retrieval',
+  ])
+  await expect(tools.getByRole('button', { name: 'Hide additional technologies' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  await expect(tools.locator('#toolkit-core')).not.toContainText('Claude Code')
   await expect(page.locator('#connect')).toHaveCount(0)
   await hydrated(page)
   // One portrait, and the one in the red polo is not on the page.
@@ -1969,14 +1985,15 @@ test('a filtered project link can be shared, and Back from a project keeps the f
   await expect(count).toContainText('Showing 4 of 10 projects in team projects.')
 })
 
-test('toolkit badges on About open the matching filtered projects', async ({ page }) => {
+test('toolkit links on About open the matching filtered projects', async ({ page }) => {
   await page.goto('/about')
   await hydrated(page)
   const tools = page.locator('#tools')
   const react = tools.getByRole('link', { name: 'React: show projects that use it' })
   await expect(react).toHaveAttribute('href', '/projects?stack=React')
   // A tool used by fewer than two projects is listed but not linked to the stack filter.
-  await expect(tools.getByRole('link', { name: /Tailwind/ })).toHaveCount(0)
+  await expect(tools.getByRole('link', { name: /Tailwind CSS/ })).toHaveCount(0)
+  await expect(tools.getByRole('link', { name: /Playwright/ })).toHaveCount(0)
   await react.click()
   await expect(page).toHaveURL(/\/projects\?stack=React$/)
   await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toContainText(
@@ -2251,15 +2268,22 @@ test('about replaces the raw commit feed with selected contributions and one Git
   await expect(page.locator('[data-commit-panel]')).toHaveCount(0)
   const pullRequests = page.locator('#pull-requests')
   await expect(pullRequests.getByRole('heading', { level: 2 })).toHaveText('Selected contributions')
-  const githubLink = pullRequests.getByRole('link', { name: /More activity on GitHub/ })
+  const githubLink = pullRequests.getByRole('link', { name: /View GitHub/ })
   await expect(githubLink).toHaveAttribute('href', site.github)
   await expect(githubLink).toHaveAttribute('target', '_blank')
   // Three featured pull requests, with the rest behind "Show all".
-  const pulls = pullRequests.locator('ul > li')
+  const pulls = pullRequests.locator('[data-contribution]')
   await expect(pulls.nth(2)).toBeVisible()
   await expect(pulls.nth(3)).toBeHidden()
-  await pullRequests.getByRole('button', { name: /Show all/ }).click()
+  const toggle = pullRequests.getByRole('button', { name: /pull requests/ })
+  await expect(toggle).toHaveAccessibleName('Show all 6 pull requests')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
   await expect(pulls.nth(5)).toBeVisible()
+  await expect(toggle).toHaveAccessibleName('Show fewer pull requests')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await toggle.click()
+  await expect(pulls.nth(3)).toBeHidden()
 })
 
 test('a visitor who scrolls before the page hydrates stays where they scrolled', async ({ page }) => {

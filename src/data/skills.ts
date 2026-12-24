@@ -140,65 +140,52 @@ export const projectsUsing = (skill: string) => {
 }
 
 /**
- * The About page's toolkit: the four categories I lead with, then the rest behind a disclosure. C++ is the CPU
- * scheduling simulator on GitHub, which is not a case study, so it has no tile in `skillTabs`.
+ * The About page's toolkit: the groups I lead with, then the rest behind a disclosure. C++ is the CPU scheduling
+ * simulator on GitHub, which is not a case study, so it has no tile in `skillTabs`.
  */
 export const toolkit = {
   groups: [
     {
       id: 'frontend',
       title: 'Frontend',
-      summary: 'Interfaces people use, and how they were designed.',
-      items: ['React', 'TypeScript', 'Next.js', 'Tailwind'],
+      items: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS'],
     },
     {
       id: 'backend',
       title: 'Backend',
-      summary: 'APIs, realtime connections, and server logic.',
       items: ['Python', 'FastAPI', 'Node.js', 'Express'],
     },
     {
       id: 'databases',
       title: 'Databases',
-      summary: 'Where the data lives, and how it is stored.',
       items: ['PostgreSQL', 'MongoDB', 'Redis', 'SQLite'],
     },
     {
-      id: 'engineering',
-      title: 'Engineering',
-      summary: 'Testing, shipping and using AI with guardrails.',
+      id: 'testing',
+      title: 'Testing & delivery',
       items: ['Docker', 'GitHub Actions', 'Playwright', 'pytest'],
     },
   ],
   additional: [
     {
-      title: 'Frontend',
-      items: ['HTML5', 'CSS3', 'shadcn/ui', 'VS Code Extension API', 'Figma'],
+      title: 'Languages',
+      items: ['JavaScript', 'SQL', 'C++'],
     },
     {
-      title: 'Backend and data',
-      items: [
-        'JavaScript',
-        'SQL',
-        'Pydantic',
-        'SQLAlchemy',
-        'JWT & OAuth',
-        'Supabase',
-        'WebSockets',
-        'asyncio',
-        'REST APIs',
-      ],
+      title: 'UI & design',
+      items: ['HTML5', 'CSS3', 'shadcn/ui', 'Figma', 'VS Code Extension API'],
     },
     {
-      title: 'Delivery and AI',
+      title: 'APIs & data',
+      items: ['REST APIs', 'WebSockets', 'asyncio', 'Pydantic', 'SQLAlchemy', 'Supabase', 'JWT & OAuth'],
+    },
+    {
+      title: 'Testing & infrastructure',
+      items: ['Git & GitHub', 'Vitest', 'axe-core', 'Azure', 'Nginx', 'Vercel'],
+    },
+    {
+      title: 'AI & retrieval',
       items: [
-        'Git & GitHub',
-        'Vitest',
-        'axe-core',
-        'Azure',
-        'Nginx',
-        'Vercel',
-        'C++',
         /* Claude Code: Tu-Do's shared rules (PR #4). LM Studio: Discord AI Bridge. ChromaDB and RAG: Ollama RAG. OpenAI: GitScribe. */
         'Claude Code',
         'Ollama',

@@ -12,21 +12,37 @@ type SectionHeadingProps = {
   aside?: ReactNode
   /** Use the same display size as the Writing section on the home page. */
   large?: boolean
+  /** Draw the rule under the heading. Defaults to on. */
+  divider?: boolean
+  /** Colour the section number with the accent, as on the About page. */
+  accentNumber?: boolean
   className?: string
 }
 
 /** The small mono number, the heading and a rule under both, which open every home-page section. */
-function SectionHeading({ id, number, title, aside, large = false, className }: SectionHeadingProps) {
+function SectionHeading({
+  id,
+  number,
+  title,
+  aside,
+  large = false,
+  divider = true,
+  accentNumber = false,
+  className,
+}: SectionHeadingProps) {
   return (
     <Reveal>
       <div
         className={cn(
-          'mb-[clamp(32px,4vw,48px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-4 border-b border-foreground/15 pb-5',
+          'mb-[clamp(32px,4vw,48px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-4',
+          divider && 'border-b border-foreground/15 pb-5',
           className,
         )}
       >
         <div className="flex items-baseline gap-4">
-          <span className="font-mono text-label text-muted-foreground">{number}</span>
+          <span className={cn('font-mono text-label', accentNumber ? 'text-primary' : 'text-muted-foreground')}>
+            {number}
+          </span>
           <h2
             id={id}
             className={cn(
