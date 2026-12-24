@@ -11,6 +11,7 @@ export default tseslint.config(
       'dist-ssr',
       'dist-analyze',
       'node_modules',
+      'public',
       'src/components/ui/**',
       'test-results',
       'playwright-report',

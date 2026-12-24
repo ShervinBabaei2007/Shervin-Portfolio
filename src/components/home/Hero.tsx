@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import { ArrowUpRight, Download } from 'lucide-react'
-import { Link } from 'react-router'
-import { facts } from '@/data/facts'
 import { site } from '@/data/site'
 import { useUiStore } from '@/stores/ui'
 
@@ -14,35 +12,13 @@ const profiles = [
   { label: 'LinkedIn', href: site.linkedin },
 ]
 
-// Three linked achievements replace the dense metrics strip: each opens the work behind it.
-const achievements: { label: string; value: string; detail: string; to?: string; href?: string }[] = [
-  {
-    label: 'Published extension',
-    value: 'Traceback v1.2.0',
-    detail: 'VS Code Marketplace',
-    to: '/work/traceback',
-  },
-  {
-    label: 'Client project',
-    value: 'Tu-Do',
-    detail: 'Resolved all 7 issues reported in client testing',
-    href: 'https://github.com/Tinabcit/IDSP-3380-Group-6/pull/61',
-  },
-  {
-    label: 'Hackathon',
-    value: facts.hackathon.placement,
-    detail: `GitScribe · ${facts.hackathon.name}`,
-    to: '/work/gitscribe',
-  },
-]
-
 const quietLink =
   'inline-flex min-h-11 items-center gap-1.5 text-foreground underline decoration-foreground/35 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-current active:text-primary'
 
 // Staggered entrance: the delay for the .rise rule in tailwind.css.
 const rise = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
 
-/** The top of the home page: name, role, location, availability, one main action, then three linked achievements. */
+/** The top of the home page: name, role, location, availability, one main action, then the interactive harbour desk. */
 function Hero() {
   // In the UI store, so another page (How this site is built) can send a visitor here with inspect mode already on.
   const inspecting = useUiStore((state) => state.inspecting)
@@ -136,57 +112,16 @@ function Hero() {
           </div>
         </div>
 
-        {/* Three linked achievements instead of a metrics strip: each one opens the work behind it. */}
-        <div
-          data-theme="dark"
-          className="overflow-hidden rounded-xl bg-[var(--ink-panel)] p-[clamp(20px,2.6vw,32px)] text-foreground print:hidden"
-        >
-          <p className="m-0 font-mono text-label tracking-[0.06em] text-muted-foreground uppercase">
-            A few things I’ve built
-          </p>
-          <ul className="m-0 mt-3 grid list-none gap-0 p-0">
-            {achievements.map(({ label, value, detail, to, href }) => {
-              const body = (
-                <>
-                  <span className="min-w-0">
-                    <span className="block font-mono text-label text-primary uppercase">{label}</span>
-                    <span className="mt-1 block font-display text-[clamp(1.25rem,1.8vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] transition-colors group-hover:text-primary group-active:text-primary">
-                      {value}
-                    </span>
-                    <span className="mt-0.5 block text-meta leading-snug text-muted-foreground">{detail}</span>
-                  </span>
-                  <ArrowUpRight
-                    size={18}
-                    aria-hidden="true"
-                    className="flex-none text-muted-foreground transition-[color,translate] group-hover:text-primary motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-                  />
-                </>
-              )
-              return (
-                <li key={label} className="border-t border-foreground/15 first:border-t-0">
-                  {href ? (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 text-foreground no-underline"
-                    >
-                      {body}
-                      <span className="sr-only"> (opens GitHub in a new tab)</span>
-                    </a>
-                  ) : (
-                    <Link
-                      to={to ?? '/'}
-                      className="group flex min-h-[72px] items-center justify-between gap-4 py-4 text-foreground no-underline"
-                    >
-                      {body}
-                    </Link>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+        {/* The custom element draws locally at 8:5; still keeps the idle page from requesting animation frames. */}
+        <figure className="m-0 w-full min-w-0 print:hidden">
+          <div className="overflow-hidden rounded-xl border border-foreground/15 bg-surface">
+            <harbour-desk still="" className="block aspect-[8/5] w-full" />
+          </div>
+          <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-meta leading-snug text-muted-foreground">
+            <span className="font-mono text-label tracking-[0.06em] text-foreground uppercase">Vancouver harbour</span>
+            <span>Drag the cat or try the sun, computer, lights and cup.</span>
+          </figcaption>
+        </figure>
       </div>
 
       {inspecting && (

@@ -41,7 +41,7 @@ test('every case study links to its code and says what I would fix next, as the 
   }
 })
 
-test('hero states the role, location and availability, then leads to the work with three linked achievements', async ({
+test('hero states the role, location and availability, then leads to the work beside the harbour desk', async ({
   page,
 }) => {
   await page.goto('/')
@@ -68,18 +68,22 @@ test('hero states the role, location and availability, then leads to the work wi
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeVisible()
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.getByRole('banner').getByRole('link', { name: 'Download resume (PDF)' })).toBeVisible()
-  // Three linked achievements replace the dense metrics strip.
-  await expect(home).toContainText('A few things I’ve built')
-  await expect(home.locator('a[href="/work/traceback"]').first()).toBeVisible()
-  await expect(home.locator('a[href="https://github.com/Tinabcit/IDSP-3380-Group-6/pull/61"]').first()).toBeVisible()
-  await expect(home.locator('a[href="/work/gitscribe"]').first()).toBeVisible()
-  await expect(home.getByRole('link', { name: /Published extension/ })).toHaveAttribute('href', '/work/traceback')
-  const clientProject = home.getByRole('link', { name: /Resolved all 7 issues reported in client testing/ })
-  await expect(clientProject).toHaveAttribute('href', 'https://github.com/Tinabcit/IDSP-3380-Group-6/pull/61')
-  await expect(clientProject).toContainText('Tu-Do')
-  await expect(home.getByRole('link', { name: /Hackathon/ })).toHaveAttribute('href', '/work/gitscribe')
-  await expect(home).not.toContainText('automated tests')
-  await expect(home).not.toContainText('benchmark cases')
+  // The harbour desk replaces the dark achievements panel, filling its column at 8:5 from the local web component.
+  await expect(home).not.toContainText('A few things I’ve built')
+  const desk = home.locator('harbour-desk')
+  await expect(desk).toBeVisible()
+  await expect(desk).toHaveAttribute('still')
+  await expect.poll(() => desk.evaluate((element) => Boolean(element.shadowRoot?.querySelector('canvas')))).toBe(true)
+  const deskBox = (await desk.boundingBox())!
+  expect(deskBox.width / deskBox.height).toBeCloseTo(8 / 5, 2)
+  const canvas = desk.locator('canvas')
+  await expect(canvas).toHaveAttribute('tabindex', '0')
+  await expect(canvas).toHaveAccessibleName(/Vancouver harbour/)
+  // Tapping the sun changes the scene to night, proving the local script is wired up.
+  const day = await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL())
+  const canvasBox = (await canvas.boundingBox())!
+  await page.mouse.click(canvasBox.x + (canvasBox.width * 213) / 320, canvasBox.y + (canvasBox.height * 55) / 200)
+  await expect.poll(() => canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL())).not.toBe(day)
   // The hero fills the first screen, so selected work starts on the next one and appears after the call to action.
   const viewport = page.viewportSize()!
   const heroBox = (await home.boundingBox())!
