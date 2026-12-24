@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import Reveal from '@/components/shared/Reveal'
 import SectionHeading from '@/components/shared/SectionHeading'
-import WorkCard, { WorkTools } from '@/components/shared/WorkCard'
+import WorkCard, { WorkAccomplishments, WorkTools } from '@/components/shared/WorkCard'
 import { featuredProject, flagshipProjects, projects } from '@/data/projects'
 import { cn } from '@/lib/utils'
 
@@ -74,6 +74,7 @@ function FeaturedWork() {
             <span className="font-semibold text-foreground">My part:</span> {project.cardPart}
           </p>
         )}
+        <WorkAccomplishments project={project} className="mt-1" />
         <div className="border-t border-dashed border-border pt-4 font-mono min-[1240px]:pt-2 [&_ul]:text-label">
           <WorkTools project={project} />
         </div>

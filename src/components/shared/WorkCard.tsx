@@ -147,6 +147,31 @@ export function WorkStage({
   )
 }
 
+/**
+ * The card's result row: two or three checkable outcomes between "My part" and the tools. The label is quiet mono
+ * text, each number or short fact is set in heavier type, and the items wrap as one flowing list on narrow cards.
+ */
+export function WorkAccomplishments({ project, className }: { project: Project; className?: string }) {
+  const items = project.accomplishments
+  if (!items?.length) return null
+  return (
+    <div className={cn('border-t border-foreground/15 pt-3', className)}>
+      <p className="m-0 font-mono text-label text-primary">Accomplishments</p>
+      <ul
+        aria-label={`${project.name} accomplishments`}
+        className="mt-1.5 mb-0 grid list-none gap-1 p-0 text-control leading-snug text-text-body"
+      >
+        {items.map((item) => (
+          <li key={item.text} className="min-w-0">
+            {item.figure && <strong className="font-semibold text-foreground tabular-nums">{item.figure}</strong>}{' '}
+            {item.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /** The main tools as quiet text, so the only pill-shaped thing on a card is its main action. */
 export function WorkTools({ project, limit = 4 }: { project: Project; limit?: number }) {
   return (
@@ -231,34 +256,35 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, compact 
   if (compact) {
     return (
       <div className="group relative flex h-full min-w-0 flex-col gap-4 rounded-xl border border-foreground/15 bg-surface p-4 min-[620px]:p-5">
-        <div className="grid grid-cols-[84px_minmax(0,1fr)] items-start gap-4 min-[760px]:grid-cols-[104px_minmax(0,1fr)]">
-          <WorkStage project={project} index={index} className="w-full" />
-          <div className="flex min-w-0 flex-col">
-            <p
-              data-card-meta
-              className="m-0 mb-2 inline-flex items-center gap-2 self-start rounded-full border border-foreground/15 bg-canvas px-2.5 py-1 font-mono text-label whitespace-nowrap text-foreground"
-            >
-              <span
-                aria-hidden="true"
-                className={cn('size-1.5 flex-none rounded-full', categoryDot(project.category))}
-              />
+        <div className="flex min-w-0 flex-col gap-3">
+          <p
+            data-card-meta
+            className="m-0 inline-flex max-w-full items-center gap-2 self-start rounded-full border border-foreground/15 bg-canvas px-2.5 py-1 font-mono text-label whitespace-nowrap text-foreground max-[359px]:whitespace-normal"
+          >
+            <span aria-hidden="true" className={cn('size-1.5 flex-none rounded-full', categoryDot(project.category))} />
+            <span className="min-w-0">
               {project.category} · {cardDate(project.date)}
-            </p>
-            <Heading className="m-0 text-[clamp(1.375rem,2vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
-              <Link
-                to={`/work/${project.slug}`}
-                data-cursor="view"
-                className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring active:text-primary"
-              >
-                {project.name}
-              </Link>
-            </Heading>
-            <p className="m-0 mt-2 line-clamp-2 max-w-[54ch] text-control leading-normal text-pretty text-text-body">
-              {project.tagline}
-            </p>
-            {meta && <p className="m-0 mt-1.5 font-mono text-label text-muted-foreground">{meta}</p>}
-            <div className="mt-2.5">
-              <WorkTools project={project} />
+            </span>
+          </p>
+          <div className="grid grid-cols-[84px_minmax(0,1fr)] items-start gap-4 min-[760px]:grid-cols-[104px_minmax(0,1fr)]">
+            <WorkStage project={project} index={index} className="w-full" />
+            <div className="flex min-w-0 flex-col">
+              <Heading className="m-0 text-[clamp(1.375rem,2vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
+                <Link
+                  to={`/work/${project.slug}`}
+                  data-cursor="view"
+                  className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring active:text-primary"
+                >
+                  {project.name}
+                </Link>
+              </Heading>
+              <p className="m-0 mt-2 line-clamp-2 max-w-[54ch] text-control leading-normal text-pretty text-text-body">
+                {project.tagline}
+              </p>
+              {meta && <p className="m-0 mt-1.5 font-mono text-label text-muted-foreground">{meta}</p>}
+              <div className="mt-2.5">
+                <WorkTools project={project} />
+              </div>
             </div>
           </div>
         </div>
@@ -297,6 +323,7 @@ function WorkCard({ project, index, headingLevel = 'h3', brief = false, compact 
               {project.cardProof ?? project.result}
             </p>
           )}
+      <WorkAccomplishments project={project} className="mt-4" />
       <div className="mt-3">
         <WorkTools project={project} />
       </div>

@@ -32,8 +32,8 @@ export const site = {
     from: '' as string,
     term: '' as string,
     home: 'Vancouver',
-    roles: 'full-time developer roles',
-    area: 'relocation across Canada',
+    roles: 'full-time software engineering roles',
+    area: 'relocations',
   },
 }
 

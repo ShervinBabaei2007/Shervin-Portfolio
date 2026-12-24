@@ -65,7 +65,7 @@ function checkTextMode(mode, text, variant, variantFile) {
     resume.name,
     variant.label,
     resume.location,
-    'Open to relocation across Canada',
+    'Open to relocations',
     ...resume.links.map((item) => item.label),
   ]
   for (const item of headerItems) {

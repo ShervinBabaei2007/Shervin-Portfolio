@@ -16,7 +16,31 @@ import {
 } from './facts'
 
 /** A real screenshot of the project, shown on its case study. */
-export type Screenshot = { src: string; alt: string; caption: string }
+export type Screenshot = {
+  src: string
+  alt: string
+  caption: string
+  /** A narrower crop of the same screen, shown on phones so its text stays readable. */
+  narrowSrc?: string
+}
+
+/** One card-face result: an optional number or short fact set in heavier type, then the sentence that explains it. */
+export type Accomplishment = { figure?: string; text: string }
+
+/** One key engineering decision: the constraint, the choice, why, what it cost and what came of it. */
+export type Decision = {
+  title: string
+  /** The problem or constraint that forced a choice. */
+  problem: string
+  /** What I decided to build or do. */
+  decision: string
+  /** Why this approach, in plain language. */
+  why: string
+  /** What the approach costs or leaves out. */
+  tradeoff: string
+  /** What the choice produced, checked against a repo or benchmark. */
+  outcome: string
+}
 
 /** A drawn mock-up for projects with no real screenshots. It is labelled as an illustration on the page. */
 export type Illustration = { src: string; alt: string; caption: string }
@@ -104,6 +128,8 @@ export type Project = {
   cardPart?: string
   /** A shorter proof line for the picture cards on the home and Work pages, when `result` is too long for one line. */
   cardProof?: string
+  /** Two or three scannable results on the card face, between "My part" and the tools. */
+  accomplishments?: Accomplishment[]
   /** A dark stage behind the card picture, for screenshots that are dark themselves. */
   cardStage?: 'ink'
   /** The 16:9 wordmark cover shown on the project's home and Projects page cards. */
@@ -173,7 +199,11 @@ export type Project = {
     points: { label: string; text: string }[]
   }
   /** What the automated tests check, each line backed by a named test in the repository, and a note on where they run. */
-  testsProve?: { points: string[]; note?: string }
+  testsProve?: { summary?: string; points: string[]; note?: string }
+  /** The main screenshot shown right under the introduction, before the long sections. */
+  previewShot?: Screenshot
+  /** Two to four engineering decisions, each with its constraint, choice, trade-off and outcome. */
+  decisions?: Decision[]
   /** One pull request worth reading, for team projects. Checked against the repository. */
   keyPr?: { number: number; title: string; href: string; note: string }
   screenshots?: Screenshot[]
@@ -270,6 +300,53 @@ const allProjects: Project[] = [
     cardProof: '186-case benchmark · 174/186 detection accuracy · v1.2.0 on the VS Code Marketplace',
     cardPart:
       'I designed the deterministic pipeline and benchmark, built the web app and VS Code extension, and shipped v1.2.0.',
+    accomplishments: [
+      { figure: '93.5%', text: 'detection accuracy across 186 benchmark cases' },
+      { figure: '180', text: 'automated tests in CI' },
+      { figure: 'v1.2.0', text: 'published on the VS Code Marketplace' },
+    ],
+    previewShot: {
+      src: '/projects/traceback-demo.webp',
+      alt: 'The Traceback interactive demo: a list of example Python and JavaScript errors on the left, with the Python ZeroDivisionError log on the right above what the deterministic pipeline found: exception type ZeroDivisionError, category runtime, severity Medium and fingerprint 83bc4e389b744153.',
+      caption: 'The interactive demo: paste an error, see what the deterministic pipeline found',
+    },
+    decisions: [
+      {
+        title: 'Keep detection deterministic and let the model only explain',
+        problem:
+          'A local model can be slow, down, or return invalid JSON, and an explanation should never decide whether two errors are the same.',
+        decision:
+          'Parse, categorize and fingerprint with rules, and send only the explanation step to the model. When the model is down or invalid, return a labelled baseline answer.',
+        why: 'The same error gets the same fingerprint on every machine, and a broken model still leaves the user with a usable analysis.',
+        tradeoff:
+          'Regex parsers cover common Python, JavaScript and Node traces, not every runtime. Four documented cross-group fingerprint collisions remain.',
+        outcome:
+          '174 of 186 detection decisions correct (93.5%), 0 false positives, 0.06 ms median pipeline latency, and 40 of 40 schema-valid responses in the live-model run.',
+      },
+      {
+        title: 'Group duplicates with one stable fingerprint',
+        problem:
+          'The same error shows different file paths and line numbers on different machines, so naive grouping splits duplicates.',
+        decision:
+          'Hash the language, exception type, normalized message and top-frame file basename and function name with SHA-256, then keep the first 16 hex characters.',
+        why: 'A short, inspectable key that stays stable when the file path or line number changes.',
+        tradeoff:
+          'The top frame only keeps the key simple but not collision-free: chain structure and caret position are not inputs.',
+        outcome:
+          'All 6 duplicate groups were grouped correctly in the benchmark. A ZeroDivisionError from Linux and Windows shares one fingerprint, while a TypeError stays separate.',
+      },
+      {
+        title: 'Run slow local inference as a background job',
+        problem: 'A local model can take 15 to 60 seconds to answer, far too long for a blocking request.',
+        decision:
+          'Run analysis as an asynchronous job with polling, a hard timeout, Pydantic validation on every response and bounded JSON repair.',
+        why: 'Requests never block, and bad model output becomes a labelled fallback instead of an error.',
+        tradeoff:
+          'Background jobs add moving parts, and the VS Code extension needs the local backend running for a live analysis.',
+        outcome:
+          '180 automated tests (76 backend, 49 frontend, 55 extension) run in CI; the extension ships on the Marketplace as v1.2.0.',
+      },
+    ],
     signal: {
       problem:
         'Beginners hit raw stack traces they cannot explain, and cloud AI tools ask them to upload code and logs.',
@@ -380,6 +457,7 @@ const allProjects: Project[] = [
       },
     ],
     testsProve: {
+      summary: `${tracebackTestsLine} run in CI: 76 backend, 49 frontend and 55 extension tests.`,
       points: [
         'A dead local AI server still returns a clean baseline analysis instead of an error',
         'Non-JSON, unparseable and schema-invalid model responses fall back to the baseline',
@@ -473,7 +551,10 @@ const allProjects: Project[] = [
             parsed.language or "unknown",
             (parsed.exception_type or "<no-exception>").lower(),
             normalize_message(parsed.message),
-            frame_signature(top.file if top else None, top.function if top else None),
+            frame_signature(
+                top.file if top else None,
+                top.function if top else None,
+            ),
         ]
     )
     digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()
@@ -601,13 +682,62 @@ const allProjects: Project[] = [
       'Developer on a six-person team: set up its testing workflow, resolved all seven client-reported issues, and delivered a sponsorship tracker to the Tri-Cities Chamber of Commerce',
     cardProof: 'Developer, six-person team · fixed all seven client-reported issues · handed over December 2026',
     cardPart: 'I built the step where staff check each suggested task before it reaches the calendar.',
+    accomplishments: [
+      { figure: '35', text: 'of the team’s 75 merged pull requests were mine' },
+      { figure: '7 / 7', text: 'client-reported issues resolved' },
+      { figure: '6-person', text: 'client team for the Tri-Cities Chamber of Commerce' },
+    ],
+    previewShot: {
+      src: '/projects/tu-do-review.webp',
+      narrowSrc: '/projects/tu-do-review-card-narrow.webp',
+      alt: 'Tu-Do’s Review tasks dialog: choose which tasks to keep. “Get logo files from the partner”, due December 7, 2026, is expanded to show the contract sentence it came from; two other suggested tasks are shown as not yet saved.',
+      caption: 'Review tasks: staff check each suggestion against the sentence it came from',
+    },
+    decisions: [
+      {
+        title: 'Put every unpaid contract payment on the calendar, in sync both ways',
+        problem:
+          'Payments and promises lived across contracts, spreadsheets and email, so a due date or a sponsor promise could be missed.',
+        decision:
+          'Saving a contract creates one calendar task per unpaid payment. Ticking either the task or the payment updates the other, and deleting the contract removes its tasks.',
+        why: 'Staff already check one calendar each morning, so payments and promises belong there instead of in a second reminders list.',
+        tradeoff:
+          'Data stays in the browser, so staff on different computers do not share a calendar yet. The types use ids so the store can move to a database later.',
+        outcome:
+          'Unit tests on the planner store pin each case: payments and tasks stay in sync, and deleting a contract removes its tasks.',
+      },
+      {
+        title: 'Review suggested tasks before they reach the calendar',
+        problem:
+          'A contract reader can misread an agreement or suggest tasks staff do not want, and a wrong date on the calendar is worse than no suggestion.',
+        decision:
+          'After upload, the Review tasks dialog shows each suggestion with the sentence it came from. Staff keep, edit or dismiss each one, and only saved tasks are created with the contract.',
+        why: 'Staff stay in control and can check every task against the signed agreement in one step.',
+        tradeoff:
+          'Review adds a step before saving. The reader itself is teammate work, so my part is the review step, the save flow and the tests around it.',
+        outcome:
+          'Pull request #41 connected upload to the review dialog; the four-screen walkthrough shows one task kept while two other suggestions never reach the calendar.',
+      },
+      {
+        title: 'Make the team workflow and tests part of the delivery',
+        problem:
+          'Six people worked on the client app, and unit tests passed while staff still hit bugs such as the theme switching between light and dark.',
+        decision:
+          'Set up the Git workflow, pull-request template, rules against pushing to main or reading .env files, and the first 46 Vitest tests. Fixed all seven client-reported items in one pull request with regression tests.',
+        why: 'A shared workflow keeps a six-person team moving, and tests protect the fixes that came out of real client testing.',
+        tradeoff:
+          'Early process work takes time away from features, and the theme fix had to migrate an existing storage key so staff kept their choice.',
+        outcome:
+          'Authored 35 of the team’s 75 merged pull requests, resolved all 7 client-reported issues and handed the app to the Chamber in December 2026.',
+      },
+    ],
     signal: {
       problem:
         'Chamber staff tracked sponsor payments and promises by hand across contracts, spreadsheets and email, so details could be missed.',
       ownership: `On a team of three developers: set up the team’s Git workflow and first unit tests, and wrote ${tudoPrsLine}, including the staff review step for uploaded contracts.`,
       decision:
         'Make every unpaid contract payment a task on the calendar, kept in sync both ways with the payment, instead of a separate reminders list.',
-      evidence: `${tudoPrsLine}, among them #41 and #61, the store tests that keep contracts and tasks in sync, and a demo that needs no account.`,
+      evidence: `${tudoPrsLine}, all 7 client-reported issues fixed in #61, the store tests that keep contracts and tasks in sync, and a walkthrough that needs no account.`,
     },
     audience: 'Sponsorship staff and interns at the Tri-Cities Chamber of Commerce',
     overviewTitle: 'The problem',
@@ -768,11 +898,17 @@ const allProjects: Project[] = [
       language: 'ts',
       caption:
         'The fix for the theme that switched at random. Two keys each worked on their own; this reads the old one once, moves its value to the shared key and deletes it, so the Settings page and the theme menu always agree.',
-      code: `/** The key the old Settings page used. Read once so people keep their choice, then removed. */
+      code: `/** The key the old Settings page used. Read once so people keep their
+ * choice, then removed. */
 export const LEGACY_THEME_STORAGE_KEY = 'theme';
 
-export function pickSavedTheme(current: string | null, legacy: string | null): ThemeChoice {
-  if (current === 'default' || current === 'light' || current === 'dark') return current;
+export function pickSavedTheme(
+  current: string | null,
+  legacy: string | null,
+): ThemeChoice {
+  if (current === 'default' || current === 'light' || current === 'dark') {
+    return current;
+  }
   return parseThemeChoice(legacy);
 }
 
@@ -842,7 +978,55 @@ export function readThemeChoice(): ThemeChoice {
       'Shows where outlets agree and where their numbers differ, with evidence for every claim and a page that monitors the pipeline',
     cardProof: 'Shows where outlets agree and differ · safe web fetches · private workspaces',
     outcome: `Built solo, with ${signaldeskTotalTests} automated tests and a dashboard of its own pipeline health.`,
-    cardPart: 'I built all of it, from the pipeline that groups and compares reports to the React dashboard.',
+    cardPart: 'I designed and built the whole product alone, from the backend and data model to deployment.',
+    accomplishments: [
+      { text: 'Built the end-to-end news comparison pipeline, from feed ingestion to claim matching' },
+      { text: 'Built the React dashboard for stories, claims and pipeline health' },
+      { figure: '332', text: 'automated tests with fakes for the network and model' },
+    ],
+    previewShot: {
+      src: '/projects/signaldesk-story.webp',
+      alt: 'SignalDesk story page for “What happened overnight with the Microsoft global outage?”, 12 reports from 9 outlets, with a story brief listing what everyone agrees on and where outlets differ, and a claim-by-claim list below.',
+      caption: 'One story, compared: what outlets agree on and where their figures differ',
+    },
+    decisions: [
+      {
+        title: 'Compare claims by wording so the app works with no API keys',
+        problem:
+          'Outlets describe one event in different words and with conflicting figures, and paid AI services would make the core feature fragile and costly.',
+        decision:
+          'Match claims across outlets by normalized wording with numbers removed, group stories by shared headline words with a 48-hour gap limit, and mark a figure disputed only when two or more outlets differ by more than 5%. AI and embeddings are optional and fall back to rules.',
+        why: 'The app runs with no keys or paid services, works offline, and every brief can be traced back to source sentences.',
+        tradeoff:
+          'Wording matching misses two outlets saying the same thing in different words. Matching by meaning would need an embedding for every sentence.',
+        outcome:
+          'The live demo and public repository work without API keys; 332 automated tests use fakes for the network and model so they run in CI.',
+      },
+      {
+        title: 'Show disagreement instead of a verdict, and withhold thin scores',
+        problem:
+          'Readers want to see where outlets differ, but a score built on too little evidence would mislead them.',
+        decision:
+          'Show each outlet’s figure beside the claim, never declare an outlet right or wrong, and withhold a source score when the evidence is thin.',
+        why: 'A comparison tool is only useful if the user can see what supports each claim and what does not.',
+        tradeoff:
+          'Fewer scores and conclusions: a claim only one outlet makes stays separate rather than looking like a dispute.',
+        outcome:
+          'Tests pin that a source score is withheld on thin evidence; the story brief keeps single-outlet figures apart from agreed and disputed claims.',
+      },
+      {
+        title: 'Check every visitor-supplied feed URL and pin the connection',
+        problem:
+          'Visitors can add their own feed URLs. A hostile DNS server could answer one address for the safety check and a private address for the real connection.',
+        decision:
+          'Validate every URL and redirect hop, refuse non-public addresses, then connect to the exact address that was checked while keeping the hostname for the Host header and TLS.',
+        why: 'Checking a name once is not enough; the connection must go to the address the guard approved.',
+        tradeoff:
+          'Redirects are followed by hand with a body size cap, and the guard needs tests with a fake resolver that changes its answer.',
+        outcome:
+          'Fixed in commit 0437a86. Tests cover a private address refusal and a resolver that switches answers; netguard.py is shown on this page.',
+      },
+    ],
     signal: {
       problem:
         'Reports of one event arrive from many outlets in different words, so readers cannot easily see what outlets agree on or where figures differ.',
@@ -850,7 +1034,8 @@ export function readThemeChoice(): ThemeChoice {
         'The whole product: FastAPI backend, React dashboard, database models, CI, and the Docker and Vercel setup.',
       decision:
         'Show disagreement between outlets instead of a verdict, and withhold a source score when the evidence is thin.',
-      evidence: 'A live app, a public repository with CI, and the netguard.py source shown below.',
+      evidence:
+        'Runs with no API keys and falls back to rules when optional AI or embeddings are missing. A live app, a public repository with CI, and the netguard.py source shown below.',
     },
     overview: [
       'SignalDesk is a website that reads dozens of news feeds and does the comparing for you. It puts the reports about one event into a single story, then shows what the outlets agree on and where they give different figures.',
@@ -962,6 +1147,7 @@ export function readThemeChoice(): ThemeChoice {
       ],
     },
     testsProve: {
+      summary: `${signaldeskTotalTests} automated tests: ${signaldeskTestsLine}, with fakes for the network and model.`,
       points: [
         'A source score is withheld when the evidence is thin',
         'One visitor’s workspace feeds stay invisible to another',
@@ -1009,7 +1195,8 @@ export function readThemeChoice(): ThemeChoice {
       caption:
         'Strangers can add feed URLs, so the server checks every address before it fetches: a name that resolves to a private address is refused, and so is any redirect to one. The request then goes to the exact address that was checked, so a DNS answer that changes between the check and the connection cannot reach a private host.',
       code: `def resolve_public(url: str) -> str:
-    """Check \`url\` like :func:\`check_url\` and return one of the public addresses it resolved to."""
+    """Check \`url\` like :func:\`check_url\` and return one of the public
+    addresses it resolved to."""
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise UnsafeURL("Only public http(s) URLs are allowed")
@@ -1020,27 +1207,48 @@ export function readThemeChoice(): ThemeChoice {
     if port not in ALLOWED_PORTS:
         raise UnsafeURL("That port is not allowed")
     try:
-        infos = socket.getaddrinfo(parsed.hostname, port or 443, proto=socket.IPPROTO_TCP)
+        infos = socket.getaddrinfo(
+            parsed.hostname, port or 443, proto=socket.IPPROTO_TCP
+        )
     except OSError:
         raise UnsafeURL("That host could not be resolved") from None
-    # Take each resolved IP from the sockaddr tuple, stripping any IPv6 zone id ("%eth0").
+    # Take each resolved IP from the sockaddr tuple, stripping any IPv6
+    # zone id ("%eth0").
     addresses = {info[4][0].split("%")[0] for info in infos}
-    if not addresses or not all(ipaddress.ip_address(a).is_global for a in addresses):
+    if not addresses or not all(
+        ipaddress.ip_address(a).is_global for a in addresses
+    ):
         raise UnsafeURL("That address is not public")
     return sorted(addresses)[0]
 
 
-def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_bytes: int = 3_000_000) -> httpx.Response:
-    """GET \`url\`, validating the URL and every redirect hop, and reading at most \`max_bytes\`."""
-    # trust_env=False: a proxy from the environment would look the name up again itself.
-    with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False) as client:
-        # The first request plus up to MAX_REDIRECTS hops, each re-checked before it is requested.
+def fetch(
+    url: str,
+    *,
+    headers: dict | None = None,
+    timeout: float = 12.0,
+    max_bytes: int = 3_000_000,
+) -> httpx.Response:
+    """GET \`url\`, validating the URL and every redirect hop, and reading
+    at most \`max_bytes\`."""
+    # trust_env=False: a proxy from the environment would look the name up
+    # again itself.
+    with httpx.Client(
+        timeout=timeout, follow_redirects=False, trust_env=False
+    ) as client:
+        # The first request plus up to MAX_REDIRECTS hops, each re-checked
+        # before it is requested.
         for _ in range(MAX_REDIRECTS + 1):
             target, host_header = _pinned(url, resolve_public(url))
-            request = client.build_request("GET", target, headers={**(headers or {}), "Host": host_header},
-                                           extensions={"sni_hostname": urlparse(url).hostname})
+            request = client.build_request(
+                "GET",
+                target,
+                headers={**(headers or {}), "Host": host_header},
+                extensions={"sni_hostname": urlparse(url).hostname},
+            )
             resp = client.send(request, stream=True)
-            # ... then follow redirects (each one goes back through resolve_public) and cap the body size`,
+            # ... then follow redirects (each one goes back through
+            # resolve_public) and cap the body size`,
     },
   },
   {
@@ -1092,13 +1300,60 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     outcome:
       'Shipped registration, reviews and workshop publishing on the live team marketplace. Later, in my fork, I made the attend route atomic and added the backend’s first tests.',
     cardPart: 'I built registration, reviews and workshop publishing, and the Express routes behind them.',
+    accomplishments: [
+      { figure: '28 of 64', text: 'merged pull requests on a three-person team' },
+      { figure: '8 requests, 1 seat', text: 'atomic attend fix in my fork: exactly one booking' },
+      { text: 'Added the backend’s first tests' },
+    ],
+    previewShot: {
+      src: '/projects/skillmatch-workshop-details.webp',
+      alt: 'Workshop Info for Design Fundamentals Workshop: a Nearly Full badge, 2.6 stars from 38 reviews, the host, date, time and location, a $45 ticket price, 38 of 40 seats taken with an attendee list, and reviews.',
+      caption: 'A workshop with 38 of 40 seats taken, marked Nearly Full',
+    },
+    decisions: [
+      {
+        title: 'Keep capacity in the API, not only in the disabled button',
+        problem:
+          'The Attend button switched off when a workshop was full, but the attend route only checked whether the user was already attending. Two people could take the last seat at the same moment.',
+        decision:
+          'Months later, in my fork, I replaced the read-then-write route with one conditional findOneAndUpdate that checks the host, duplicate attendance and seat count together before pushing the user.',
+        why: 'A disabled button is a hint, not a rule. One database update leaves no gap between reading the seat count and writing the attendee.',
+        tradeoff:
+          'The fix is in my fork, not the team repository, and the review route still has the same kind of gap. The query also needs a type conversion because seats is stored as a string.',
+        outcome:
+          'A test fires eight concurrent requests at a one-seat workshop: exactly one gets 200 and seven get 409. The same change fixed a host check that compared an ObjectId to a string.',
+      },
+      {
+        title: 'Build hosting a workshop as one guided flow',
+        problem:
+          'Hosting needs several fields, a preview and a confirmation, and losing the form when you go back makes it frustrating to use.',
+        decision:
+          'Build form, preview and confirmation as one sequence that posts to MongoDB, with form state restored when the host goes back to edit.',
+        why: 'Hosts can check how the workshop will look before publishing, and do not lose their work if they change their mind.',
+        tradeoff:
+          'More client state to keep in sync with the form than separate pages, and the flow lives in one route.',
+        outcome:
+          'The host flow shipped end to end, alongside registration and reviews: 28 of the team’s 64 merged pull requests are mine.',
+      },
+      {
+        title: 'Take shared first-load work off the critical path',
+        problem:
+          'The first visit waited on shared React and UI code, and a quiet MongoDB Atlas database could be slow on the first request of the day.',
+        decision:
+          'Preload key routes, split React and UI libraries into separately cached chunks, and ping Atlas every five minutes.',
+        why: 'Repeat visits can reuse cached chunks, and a warm database connection avoids a cold first request.',
+        tradeoff: 'Chunk splitting adds build configuration, and the keepalive adds a small scheduled request.',
+        outcome:
+          'Key routes preload, libraries sit in separate cached chunks, and the keepalive runs every five minutes. No before-and-after timing is claimed.',
+      },
+    ],
     signal: {
       problem:
         'Students needed a simple way to find and join short workshops, and instructors needed a way to publish and manage them.',
       ownership: 'Registration, reviews, and workshop publishing, with their Express routes behind JWT middleware.',
       decision:
         'Treat workshop capacity as a server rule, not only a disabled button. In my fork, I made the attend route atomic and added a test that fires eight requests at one seat.',
-      evidence: `PR #70 (linked here), the attend route source, and ${mergedPrsLine} and ${commitsLine} in the team repository.`,
+      evidence: `PR #70 (linked here), the attend route source, the 8-request test in my fork, and ${mergedPrsLine} and ${commitsLine} in the team repository.`,
     },
     overview: [
       'SkillMatch is a website for short workshops. Instructors can post a class, and students can find one, sign up, and leave a review afterwards.',
@@ -1238,9 +1493,11 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       });
     }
 
-    // One conditional update, so two people can never both take the last seat: the user is only added if they
-    // are not the host, not already attending, and the attendee count is still below the seat count. Seats is
-    // stored as a string; a missing or non-numeric value means no limit, as before.
+    // One conditional update, so two people can never both take the last
+    // seat: the user is only added if they are not the host, not already
+    // attending, and the attendee count is still below the seat count.
+    // Seats is stored as a string; a missing or non-numeric value means no
+    // limit, as before.
     const userId = req.user._id;
     const workshop = await Workshop.findOneAndUpdate(
       {
@@ -1250,7 +1507,14 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
         $expr: {
           $lt: [
             { $size: '$attendees' },
-            { $convert: { input: '$seats', to: 'int', onError: Number.MAX_SAFE_INTEGER, onNull: Number.MAX_SAFE_INTEGER } },
+            {
+              $convert: {
+                input: '$seats',
+                to: 'int',
+                onError: Number.MAX_SAFE_INTEGER,
+                onNull: Number.MAX_SAFE_INTEGER,
+              },
+            },
           ],
         },
       },
@@ -1263,7 +1527,9 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
     const existing = await Workshop.findById(workshopId);
     if (!existing) return res.status(404).json({ error: 'Not found' });
     if (existing.hostedBy?.equals(userId))
-      return res.status(403).json({ error: 'You cannot attend your own workshop' });
+      return res.status(403).json({
+        error: 'You cannot attend your own workshop',
+      });
     if (existing.attendees.some((id) => id.equals(userId)))
       return res.status(400).json({ error: 'Already attending' });
     return res.status(409).json({ error: 'This workshop is full' });
@@ -1320,7 +1586,55 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       'A networking and job-search platform with explainable matching, row-level security on every table, and checks that keep AI-written text from inventing facts',
     cardProof: 'Explainable matching · database access rules · AI text checked for invented facts',
     outcome: `Built solo over ${facts.networkGrowth.commits} commits, with 1,564 unit tests, including one that checks pending invitations never count as connections.`,
-    cardPart: 'I built all of it, including the rule that only accepted invitations count, pinned by unit tests.',
+    cardPart: 'I built the whole product: Next.js front end, Supabase schema, job crawler and test suites.',
+    accomplishments: [
+      { figure: '1,564', text: 'unit tests plus 305 database tests' },
+      { text: 'Row-level security on every Supabase table' },
+      { text: 'AI drafts refused if they name anything missing from the record' },
+    ],
+    previewShot: {
+      src: '/projects/nga-overview.webp',
+      alt: 'Network Growth Assistant overview: a connection total of 396 out of 500, a 45% progress ring, pipeline tiles including 5 pending invitations not counted until accepted, activity counts and progress per discipline.',
+      caption: 'The overview: only accepted invitations count toward the goal',
+    },
+    decisions: [
+      {
+        title: 'Count a connection only after the invitation is accepted',
+        problem:
+          'Networking tools inflate progress by counting pending invitations as connections and sending messages on the user’s behalf.',
+        decision:
+          'Count only accepted invitations, show pending invitations in a separate colour, and never log into LinkedIn or send a message for the user.',
+        why: 'Progress should reflect real relationships, and the person using the app stays in control of every message.',
+        tradeoff:
+          'The numbers look smaller and the app does less automatically; the user sends each invitation and follow-up.',
+        outcome:
+          'A unit test fails if a pending, declined or withdrawn invitation counts as a connection; the suite has 1,564 unit tests.',
+      },
+      {
+        title: 'Make scores and quotes explainable and verifiable',
+        problem:
+          'AI-generated matches, summaries and quotes can invent facts, which is risky when the user acts on them.',
+        decision:
+          'Compute scores and rankings with visible rules. Discover checks each fact against the public source page and drops quotes it cannot find; follow-up drafts come from fixed templates, and the AI only writes text.',
+        why: 'Every result can be checked by the user, and a drafted message cannot contain a name that is not in the record.',
+        tradeoff:
+          'A short verified list feels less impressive than a long loose one, and fixed templates are less varied than model-written prose.',
+        outcome:
+          'Tests pin that a drafted message is refused unless every name appears in the record; 305 pgTAP tests cover the database rules.',
+      },
+      {
+        title: 'Keep security and counting rules in one place',
+        problem:
+          'Outside fetches, ownership checks and counting rules spread through the app are easy to get wrong or forget.',
+        decision:
+          'Use one safe fetch function that refuses private addresses and pins each connection to the checked address, and put row-level security scoped to the owner on every Supabase table.',
+        why: 'The database enforces ownership even if a screen or route misses a check, and one fetch helper is easier to test and audit.',
+        tradeoff:
+          'Row-level security and 305 pgTAP tests add setup work, and the repository has no hosted CI yet, so tests run locally before merging.',
+        outcome:
+          'Every table has row-level security and the app has one path for outside requests; the French UI has a build check that its keys match the English file.',
+      },
+    ],
     signal: {
       problem:
         'Networking and job-search tools inflate progress, count pending invitations as connections, and send messages you did not write.',
@@ -1329,7 +1643,7 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       decision:
         'Count a connection only after the invitation is accepted, and show pending invitations apart so progress cannot be inflated.',
       evidence:
-        'A unit test that fails if a pending invitation counts as a connection, a live app, and a public repository.',
+        '1,564 unit tests and 305 pgTAP database tests, including one that fails if a pending invitation counts as a connection; all 265 commits are mine.',
     },
     overview: [
       'Network Growth Assistant helps you grow a professional network and run a job search in one place. Its main rule: a connection counts only once the other person accepts your invitation. Pending invitations are shown in a separate colour, so the progress bar never flatters you.',
@@ -1481,18 +1795,34 @@ def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_b
       caption:
         'The four follow-up messages the app suggests after someone accepts an invitation, and when each is due. The messages come from fixed templates, not from an AI, so they can never include a made-up fact.',
       code: `/**
- * The follow-up touches after someone accepts an invitation, and a draft message for each. Drafts are built
- * from a template using only what the record holds (the person's name and, if known, their school and field),
- * never claim a conversation that did not happen, and are copied by the user, who sends them. Nothing here
- * calls an AI service, so a draft cannot contain an invented fact.
+ * The follow-up touches after someone accepts an invitation, and a
+ * draft message for each. Drafts are built from a template using only
+ * what the record holds (the person's name and, if known, their school
+ * and field), never claim a conversation that did not happen, and are
+ * copied by the user, who sends them. Nothing here calls an AI service,
+ * so a draft cannot contain an invented fact.
  */
 
-export const FOLLOW_UP_KINDS = ["thank_you", "coffee_chat", "check_in_30", "check_in_90"] as const;
+export const FOLLOW_UP_KINDS = [
+  "thank_you",
+  "coffee_chat",
+  "check_in_30",
+  "check_in_90",
+] as const;
 export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
 
-export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: string }> = {
-  thank_you: { title: "Thank them for connecting", when: "the day they accept" },
-  coffee_chat: { title: "Ask for a short chat", when: "a week after" },
+export const FOLLOW_UP_LABELS: Record<
+  FollowUpKind,
+  { title: string; when: string }
+> = {
+  thank_you: {
+    title: "Thank them for connecting",
+    when: "the day they accept",
+  },
+  coffee_chat: {
+    title: "Ask for a short chat",
+    when: "a week after",
+  },
   check_in_30: { title: "Check in", when: "30 days after" },
   check_in_90: { title: "Catch up", when: "90 days after" },
 };`,
@@ -1540,6 +1870,33 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
     highlight: hackathonLine,
     result: hackathonLine,
     cardStage: 'ink',
+    previewShot: {
+      src: '/projects/gitscribe-sign-in.webp',
+      alt: 'GitScribe sign-in card with a Continue with GitHub button on a dark background.',
+      caption: 'The sign-in screen I built: Continue with GitHub goes straight to GitHub',
+    },
+    decisions: [
+      {
+        title: 'Skip the provider chooser in a 24-hour build',
+        problem: 'Auth0’s default sign-in makes a visitor choose a provider first, and the team had 24 hours to ship.',
+        decision:
+          'Pass the GitHub connection option so “Continue with GitHub” goes straight to GitHub, and use managed Auth0 instead of writing OAuth.',
+        why: 'Auth0 handled tokens, refresh and sessions safely within the time limit, and one less screen gets visitors into the app faster.',
+        tradeoff: 'A third-party dependency and less control over the redirect and the look of the sign-in step.',
+        outcome: 'A working live demo and a top 6 of 36 placement at Hack the Break 2026.',
+      },
+      {
+        title: 'Ship the front door first',
+        problem: 'The comparison feature is only useful if visitors get past sign-in and into the app.',
+        decision:
+          'Build the sign-in card, navigation bar and profile layout from the team’s Figma designs, and leave the FastAPI backend and OpenAI generation to teammates.',
+        why: 'A 24-hour sprint needs parallel work, and the entry path is where visitors meet the product.',
+        tradeoff:
+          'My ownership is front-end and auth entry only; the backend comparison and model calls are teammate work.',
+        outcome:
+          'Sign-in, navigation and the profile UI shipped; known follow-ups (hotlinked logo, inline styles, loading state) are listed on this page.',
+      },
+    ],
     signal: {
       ownership: 'Sign-in, navigation, profile UI, and the Auth0-to-GitHub entry path.',
       decision:
@@ -1689,6 +2046,36 @@ export const FOLLOW_UP_LABELS: Record<FollowUpKind, { title: string; when: strin
       file: '~/thinkboard',
       lines: ['$ open mern-thinkboard-plum.vercel.app', '# refuses extra requests after 50 a minute'],
     },
+    previewShot: {
+      src: '/projects/thinkboard-screen-1.webp',
+      alt: 'ThinkBoard dark notes dashboard with existing notes and a New Note action.',
+      caption: 'The notes dashboard',
+    },
+    decisions: [
+      {
+        title: 'Rate-limit before the route runs',
+        problem:
+          'One busy visitor could use up the Upstash free-tier budget or overload the notes API for everyone else.',
+        decision:
+          'Add Express middleware with Upstash Redis sliding-window limiting: 50 requests per visitor per 60 seconds, then HTTP 429. The interface shows a dedicated slow-down screen.',
+        why: 'One reusable check protects every route and turns a burst into a clear screen instead of a generic error.',
+        tradeoff:
+          'The app depends on Redis for limiting, and local development skips the check when Upstash credentials are not set.',
+        outcome:
+          'The API returns 429 after the limit, the UI has a slow-down screen, and the lab on this site reproduces the behaviour at a smaller scale.',
+      },
+      {
+        title: 'Key the limiter by visitor, not one shared key',
+        problem:
+          'The first version used one fixed key, so a single visitor could spend everyone else’s 50-request budget.',
+        decision:
+          'Key each window by client IP (the first x-forwarded-for entry on Vercel, otherwise the socket address), and return a 400 naming a missing note field instead of a generic 500.',
+        why: 'A rate limiter is only as fair as its key, and a named field error is easier to fix than a server error.',
+        tradeoff: 'One Redis key per visitor, and visitors behind one office address still share a budget.',
+        outcome:
+          'Commit 7a84117 adds the per-visitor key and tests that need no database or Redis account; the lab shows both modes side by side.',
+      },
+    ],
     signal: {
       problem:
         'A notes API needs a limit so one busy visitor cannot use up the request budget or overload the app for everyone else.',
@@ -1803,15 +2190,18 @@ const rateLimit = enabled
   : null;
 
 // middleware/rateLimiter.js
-// The visitor's address. On Vercel the platform overwrites x-forwarded-for, so its first entry is the client;
-// anywhere else the header could be sent by the client itself, so the socket address is used instead.
+// The visitor's address. On Vercel the platform overwrites
+// x-forwarded-for, so its first entry is the client; anywhere else the
+// header could be sent by the client itself, so the socket address is
+// used instead.
 export function clientIp(req) {
   const forwarded = process.env.VERCEL && req.headers["x-forwarded-for"];
   if (forwarded) return forwarded.split(",")[0].trim();
   return req.ip || req.socket?.remoteAddress || "unknown";
 }
 
-// Each visitor gets their own window: one shared key let a single visitor use up everyone's requests.
+// Each visitor gets their own window: one shared key let a single
+// visitor use up everyone's requests.
 export function createRateLimiter(limiter) {
   return async (req, res, next) => {
     if (!limiter) return next(); // Upstash not configured, skip rate limiting
@@ -1883,6 +2273,34 @@ export default createRateLimiter(ratelimit);`,
     team: 'BCIT course project with one teammate, who set up the Azure VM, Nginx and HTTPS.',
     highlight: 'Google OAuth with passport.js, live on Azure',
     result: 'Sign in with Google, and live on Azure',
+    previewShot: {
+      src: '/projects/linklocker-sign-in.webp',
+      alt: 'The live LinkLocker page with a Sign in with Google link and the text Sign in to create short links.',
+      caption: 'The live sign-in page: link creation sits behind Google sign-in',
+    },
+    decisions: [
+      {
+        title: 'Put Google sign-in and link creation behind a real deployed server',
+        problem: 'The course milestone asked for an app in production with HTTPS, not just a localhost demo.',
+        decision:
+          'Build the shortener and Express routes with MongoDB and passport.js Google OAuth. My teammate set up the Azure VM, Nginx and HTTPS; I registered the production callback and protected link creation.',
+        why: 'The OAuth callback and secure cookies must match the deployed HTTPS address, so sign-in only works in production when the pieces agree.',
+        tradeoff:
+          'Everything runs on one Azure VM with Nginx and PM2, so there is no redundancy if the VM goes down. Google sign-in is still in testing mode.',
+        outcome:
+          'The shortener is live at its own HTTPS address, with Google sign-in and link creation working in production. Milestone C is not finished.',
+      },
+      {
+        title: 'Validate the address and retry short codes in the database',
+        problem: 'Users can paste something that is not a web address, and random short codes can collide.',
+        decision:
+          'Accept only http and https URLs, generate a 6-byte random base64url code, retry up to three times on a duplicate-key error, and limit each person to 20 links every 15 minutes.',
+        why: 'Bad input gets a clear 400, rare collisions stay invisible to the user, and the rate limit keeps one person from creating links endlessly.',
+        tradeoff: 'The retry loop is simple but bounded, and the rate limit lives in the single app process.',
+        outcome:
+          'The route returns 201 with the code and path, 400 for an invalid URL and 503 if storage is unavailable; the source is linked on this page.',
+      },
+    ],
     preview: {
       file: '~/linklocker',
       lines: ['$ open linklocker.northcentralus.cloudapp.azure.com', '# sign in with Google · live on Azure'],
@@ -1963,11 +2381,17 @@ app.post("/api/links", requireAuth, async (req, res) => {
     const code = crypto.randomBytes(6).toString("base64url");
 
     try {
-      await Link.create({ code, url: parsedDestination.toString(), owner: req.user._id });
+      await Link.create({
+        code,
+        url: parsedDestination.toString(),
+        owner: req.user._id,
+      });
       return res.status(201).json({ code, path: \`/l/\${code}\` });
     } catch (error) {
       if (error.code !== 11000 || attempt === 2) {
-        return res.status(503).json({ error: "Link storage is temporarily unavailable." });
+        return res.status(503).json({
+          error: "Link storage is temporarily unavailable.",
+        });
       }
     }
   }
@@ -2098,6 +2522,30 @@ app.post("/api/links", requireAuth, async (req, res) => {
     learned:
       'Async code only stays async if every slow call respects it. One blocking request can freeze the whole bot.',
     next: 'Add a timeout to the model request (today a hung model server holds a thread forever), and split replies longer than Discord’s 2,000-character message limit.',
+    decisions: [
+      {
+        title: 'Move the blocking model call off the event loop',
+        problem:
+          'A blocking requests.post call inside an async handler froze the bot for everyone while the local model generated a reply, and heartbeats stalled.',
+        decision: 'Wrap the request with await asyncio.to_thread(...) instead of rewriting the client to aiohttp.',
+        why: 'One line fixed the freeze in code I already understood, and the event loop keeps serving messages while the model thinks.',
+        tradeoff:
+          'One worker thread per in-flight request, a started request cannot be cancelled, and there is no timeout yet.',
+        outcome:
+          'The bot keeps answering other people while a reply is generated; connection and HTTP errors become plain messages in the channel.',
+      },
+      {
+        title: 'Keep the model local and the output safe',
+        problem: 'I wanted a chat AI with no cloud API, without stray mentions or leaked secrets.',
+        decision:
+          'Call LM Studio’s OpenAI-compatible endpoint for a local Qwen 3.5 9B model from the !.ask command, keep the token in a private settings file, and disable @everyone mentions.',
+        why: 'Local inference avoids a cloud account, and explicit mention settings make the bot safer in a shared server.',
+        tradeoff:
+          'Answers need LM Studio running on my machine, and replies longer than 2,000 characters are not split yet.',
+        outcome:
+          'The command answers from the local model and explains failures in chat; both current limits are listed under Known limitations.',
+      },
+    ],
     architecture: [
       { label: 'Discord', detail: '!.ask command' },
       { label: 'discord.py', detail: 'Event loop stays free' },
@@ -2401,7 +2849,8 @@ Question:
       language: 'js',
       caption:
         'How everyone sees votes instantly. When one person votes, the server passes a short message to everybody else who has the page open.',
-      code: `// when our client votes, we will send it to all other clients (like a radio (broadcasting it) to them)
+      code: `// when our client votes, we will send it to all other clients
+// (like a radio (broadcasting it) to them)
 wss.on("connection", (ws) => {
   ws.on("message", (message) => {
     // sending to everyone except the sender
@@ -2541,21 +2990,22 @@ wss.on("connection", (ws) => {
         if state.current_winner == other_player:
             return {
                 "position": None,
-                "score": 1 * (state.num_empty_squares() + 1)
-                if other_player == max_player
-                else -1 * (state.num_empty_squares() + 1),
+                "score": (
+                    1 * (state.num_empty_squares() + 1)
+                    if other_player == max_player
+                    else -1 * (state.num_empty_squares() + 1)
+                ),
             }
 
         elif not state.empty_squares():  # no empty squares
             return {"position": None, "score": 0}
 
         if player == max_player:
-            best = {"position": None, "score": -math.inf}  # each score should maximize
+            # each score should maximize
+            best = {"position": None, "score": -math.inf}
         else:
-            best = {
-                "position": None,
-                "score": math.inf,
-            }  # each score should be minimize
+            # each score should be minimize
+            best = {"position": None, "score": math.inf}
 
         for possible_move in state.available_moves():
             # step 1 - make a move and try that spot
@@ -2570,7 +3020,8 @@ wss.on("connection", (ws) => {
             state.board[possible_move] = " "
             state.current_winner = None
 
-            sim_score["position"] = possible_move  # otherwise this will get messed up
+            # otherwise this will get messed up
+            sim_score["position"] = possible_move
 
             # step 4 - update the dictionaries if necessary
             if player == max_player:
@@ -2711,7 +3162,11 @@ wss.on("connection", (ws) => {
             reward = random.choice(self.rare_items)
             self.inventory.append(reward)
             self.rare_pity = 0  # resets pity back to 0
-            print(Fore.MAGENTA + Style.BRIGHT + f"  ✦ Pity reward: {reward['name']} ✦")
+            print(
+                Fore.MAGENTA
+                + Style.BRIGHT
+                + f"  ✦ Pity reward: {reward['name']} ✦"
+            )
 
     def check_boss_pity(self):
         if self.boss_pity >= 10:  # 10 boss skills required
@@ -2874,15 +3329,15 @@ $ cat playerSave.json
       caption:
         'Showing only the applications with a chosen status. The question mark in the search keeps whatever you type from being treated as an instruction to the database.',
       code: `def filter_by_status():
-    status = input("Status (Applied, Interview, Rejected, Offer, Accepted): ").strip()
+    status = input(
+        "Status (Applied, Interview, Rejected, Offer, Accepted): "
+    ).strip()
 
     connection = sqlite3.connect(DB_NAME)
     cursor = connection.cursor()
 
     cursor.execute(
-        """
-        SELECT * FROM applications WHERE status = ?
-    """,
+        "SELECT * FROM applications WHERE status = ?",
         (status,),
     )
 
@@ -2895,7 +3350,8 @@ $ cat playerSave.json
 
     for row in rows:
         print(
-            f"{row[0]} | {row[1]} | {row[2]} | {row[3]} | {row[4]} | {row[5]} | {row[6]}"
+            f"{row[0]} | {row[1]} | {row[2]} | {row[3]} | "
+            f"{row[4]} | {row[5]} | {row[6]}"
         )`,
     },
     github: 'https://github.com/ShervinBabaei2007/Job-Application-Tracker',
@@ -2968,6 +3424,31 @@ Status (Applied, Interview, Rejected, Offer, Accepted): Interview
     highlight: 'Undo/redo and session restore, no framework',
     result: 'Undo, redo, and your board is still there after a refresh',
     cardProof: 'Undo/redo · board saved in the browser · no framework',
+    previewShot: {
+      src: '/projects/jinterest-board.webp',
+      alt: 'The Jinterest mood board with five image cards of different sizes and a toolbar with undo, redo, and help.',
+      caption: 'A seeded mood board with undo and redo in the toolbar',
+    },
+    decisions: [
+      {
+        title: 'Use whole-board snapshots for undo and redo',
+        problem: 'The app needed reliable undo and redo without a framework handling state for it.',
+        decision:
+          'Before every change, save a JSON snapshot of the whole board. Undo moves the current board to a redo stack and restores the last snapshot; redo reverses it.',
+        why: 'Whole snapshots are simple to reason about and never drift out of sync with the cards on screen.',
+        tradeoff: 'Memory grows with every step because each snapshot copies the whole board.',
+        outcome: 'Undo, redo and keyboard shortcuts work, and the board returns to its last state after a refresh.',
+      },
+      {
+        title: 'Use one delegated event handler and save the board locally',
+        problem: 'A listener on every button and card is hard to keep in sync, and a refresh would lose the layout.',
+        decision:
+          'Handle card events with one delegated listener, keep only one card in edit mode at a time, and save order, size, image URLs, pop-out state and positions to localStorage.',
+        why: 'Every event flows through one place, so screen state and saved state stay together.',
+        tradeoff: 'The single handler grows as features are added, and there is no image upload yet.',
+        outcome: 'A refresh restores the exact board, built with plain HTML, CSS and JavaScript.',
+      },
+    ],
     preview: {
       file: '~/jinterest',
       lines: ['$ git clone github.com/ShervinBabaei2007/Jinterest', '# undo, redo, built without a framework'],

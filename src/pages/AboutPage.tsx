@@ -179,7 +179,7 @@ function AchievementCard({ icon: Icon, value, label, detail, to }: (typeof achie
       <span className="font-display text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums transition-colors group-hover:text-primary">
         {value}
       </span>
-      <span className="mt-2 text-body font-semibold tracking-[-0.01em]">{label}</span>
+      <h3 className="m-0 mt-2 text-body font-semibold tracking-[-0.01em] text-foreground">{label}</h3>
       <span className="text-control leading-normal text-muted-foreground group-hover:text-text-body">{detail}</span>
     </>
   )

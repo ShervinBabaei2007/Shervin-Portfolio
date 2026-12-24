@@ -42,14 +42,11 @@ function ContactPage() {
           command="mail shervin"
           title={
             <>
-              Have an interesting <span className="text-primary">problem?</span>
+              Hiring, or have a <span className="text-primary">problem worth solving?</span>
             </>
           }
-          lead={
-            <span className="min-[1280px]:block min-[1280px]:max-w-[900px] min-[1280px]:text-justify min-[1280px]:text-[1.5rem] min-[1280px]:[text-wrap:wrap] min-[1280px]:[text-align-last:justify]">
-              {`${availabilityLine()} Graduating ${site.graduation}. Tell me about the role or what you're building next.`}
-            </span>
-          }
+          alignLeadToTitle
+          lead={`Tell me about the role, or the problem you want solved. ${availabilityLine()} I build full-stack web applications and developer tools with React, TypeScript, Node.js and PostgreSQL. I like hard problems. Graduating ${site.graduation}.`}
         />
       </div>
       <section className="section-wrap pt-[clamp(32px,4vw,48px)] pb-[clamp(88px,10vw,144px)]" aria-label="Contact form">

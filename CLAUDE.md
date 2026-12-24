@@ -2,7 +2,7 @@
 
 Personal portfolio for Shervin Babaei (https://shervin-babaei.me). A Vite + React 19 + TypeScript app that is prerendered to static HTML at build time and hydrated in the browser. Hosted on Vercel. There is no database: content lives in typed TS modules and generated JSON snapshots.
 
-Stack: React Router 8 (data mode), Zustand 5, Tailwind CSS 4, shadcn/ui (new-york, zinc) + Radix, cmdk, Sonner, Lenis (wheel smoothing) and GSAP (scroll reveals; see `src/lib/motion.ts`). Fonts: Geist for UI, Bricolage Grotesque for headings, Source Sans 3 for long articles and JetBrains Mono for code (self-hosted in `src/assets/fonts`, trimmed to the weights in use by `python -I scripts/fonts.py`; loaded by `src/fonts.css`). Playwright + axe for tests, ESLint (jsx-a11y, react-hooks), Prettier (no semicolons, single quotes, width 120, Tailwind class sorting). Dev machine is Ubuntu.
+Stack: React Router 8 (data mode), Zustand 5, Tailwind CSS 4, shadcn/ui (new-york, zinc) + Radix, cmdk, Sonner, Lenis (wheel smoothing) and GSAP (scroll reveals; see `src/lib/motion.ts`). Fonts: Geist for UI, Bricolage Grotesque for headings, Source Serif 4 for long articles and JetBrains Mono for code (self-hosted in `src/assets/fonts`, trimmed to the weights in use by `python -I scripts/fonts.py`; loaded by `src/fonts.css`). Playwright + axe for tests, ESLint (jsx-a11y, react-hooks), Prettier (no semicolons, single quotes, width 120, Tailwind class sorting). Dev machine is Ubuntu.
 
 ## Commands
 

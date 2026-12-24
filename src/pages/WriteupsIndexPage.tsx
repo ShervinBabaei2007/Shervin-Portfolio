@@ -80,9 +80,9 @@ function WriteupCard({ note }: { note: Note }) {
             {note.featured && <span className={featuredAccent}>Featured</span>}
           </span>
         </span>
-        <span className="font-display text-card-title font-semibold tracking-[-0.025em] text-balance">
+        <h3 className="m-0 font-display text-card-title font-semibold tracking-[-0.025em] text-balance text-foreground">
           {note.title}
-        </span>
+        </h3>
         <span className="text-control leading-normal text-text-body">{preview(note.summary)}</span>
         <span className="flex flex-wrap gap-x-2 font-mono text-label text-muted-foreground">
           {note.subjects.map((subject) => (

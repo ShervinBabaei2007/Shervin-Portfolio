@@ -166,26 +166,24 @@ function VerificationPipeline() {
             key={snapshot.id}
             className="group overflow-hidden rounded-xl border border-foreground/15 bg-card transition-colors open:border-primary/30 hover:border-foreground/30"
           >
-            <summary className="flex cursor-pointer list-none flex-col gap-4 bg-surface px-5 py-5 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[720px]:px-6 [&::-webkit-details-marker]:hidden">
-              <span className="flex flex-wrap items-start justify-between gap-3">
-                <span className="grid min-w-0 gap-1.5">
-                  <span className="font-mono text-label tracking-wide text-primary uppercase">
-                    Snapshot {snapshotIndex + 1} of {benchmarkSnapshots.length}
-                  </span>
-                  <span className="font-display text-[1.3rem] leading-tight font-semibold tracking-[-0.02em] text-foreground">
-                    {snapshot.title}
-                  </span>
+            <summary className="grid cursor-pointer list-none gap-x-3 gap-y-4 bg-surface px-5 py-5 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[720px]:grid-cols-[minmax(0,1fr)_auto] min-[720px]:px-6 [&::-webkit-details-marker]:hidden">
+              <h4 className="m-0 grid min-w-0 gap-1.5 font-normal">
+                <span className="font-mono text-label tracking-wide text-primary uppercase">
+                  Snapshot {snapshotIndex + 1} of {benchmarkSnapshots.length}
                 </span>
-                <span className="flex flex-none items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-card px-3 py-1.5 font-mono text-label text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
-                    Open snapshot <ChevronDown size={14} aria-hidden="true" />
-                  </span>
-                  <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-label text-primary group-open:inline-flex">
-                    Close snapshot <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
-                  </span>
+                <span className="font-display text-[1.3rem] leading-tight font-semibold tracking-[-0.02em] text-foreground">
+                  {snapshot.title}
+                </span>
+              </h4>
+              <span className="flex flex-none flex-wrap items-center justify-start gap-2 min-[720px]:justify-end">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-card px-3 py-1.5 font-mono text-label text-foreground transition-colors group-open:hidden group-hover:border-primary/40 group-hover:text-primary">
+                  Open snapshot <ChevronDown size={14} aria-hidden="true" />
+                </span>
+                <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-mono text-label text-primary group-open:inline-flex">
+                  Close snapshot <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
                 </span>
               </span>
-              <span className="flex flex-wrap items-center gap-2">
+              <span className="col-span-full flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-3 py-1 font-mono text-label text-muted-foreground">
                   <CalendarDays size={13} aria-hidden="true" className="text-primary" />
                   Recorded {formatRunDate(snapshot.runDate)}
@@ -195,7 +193,7 @@ function VerificationPipeline() {
                   Commit <span className="text-foreground">{snapshot.commit.slice(0, 7)}</span>
                 </span>
               </span>
-              <span className="grid gap-1">
+              <span className="col-span-full grid gap-1">
                 <span className="font-mono text-label tracking-wide text-primary uppercase">In short</span>
                 <span className="block text-control leading-[1.65] text-foreground">{snapshot.summary}</span>
               </span>
