@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { cn } from '@/lib/utils'
 
-export type ContentsItem = { id: string; label: string }
+export type ContentsItem = { id: string; label: string; group?: string }
 
 /**
  * "On this page": jump links to the sections of a writeup or case study, with the section you are reading
@@ -13,7 +13,7 @@ export type ContentsItem = { id: string; label: string }
  * In the rail on wide screens the list is always open. Below 1024px the rail sits above the text, so the list folds
  * behind one "On this page" button and the article starts on the first screen; picking a section folds it again.
  */
-function TableOfContents({ items }: { items: ContentsItem[] }) {
+function TableOfContents({ items, className }: { items: ContentsItem[]; className?: string }) {
   const active = useActiveSection(
     items.map((item) => item.id),
     true,
@@ -23,7 +23,7 @@ function TableOfContents({ items }: { items: ContentsItem[] }) {
   // Short pages with fewer than three sections get no contents list.
   if (items.length < 3) return null
   return (
-    <nav aria-label="On this page" className="border-t border-foreground/15 pt-4 print:hidden">
+    <nav aria-label="On this page" className={cn('border-t border-foreground/15 pt-4 print:hidden', className)}>
       <p className="m-0 mb-2 font-mono text-label text-muted-foreground max-lg:hidden">On this page</p>
       <button
         type="button"
@@ -44,8 +44,10 @@ function TableOfContents({ items }: { items: ContentsItem[] }) {
       <ol id={listId} className={cn('m-0 grid list-none gap-0.5 p-0 max-lg:mt-2', !open && 'max-lg:hidden')}>
         {items.map((item, index) => {
           const current = active === item.id
+          const newGroup = item.group !== undefined && item.group !== items[index - 1]?.group
           return (
-            <li key={item.id}>
+            <li key={item.id} className={cn(newGroup && index > 0 && 'mt-4')}>
+              {newGroup && <p className="m-0 mb-1 px-2 font-mono text-label text-muted-foreground">{item.group}</p>}
               <a
                 href={`#${item.id}`}
                 aria-current={current ? 'location' : undefined}

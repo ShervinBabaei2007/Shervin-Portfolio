@@ -5,7 +5,7 @@ const accent = 'var(--color-illustration)'
 const dotGrid = {
   backgroundColor: 'var(--color-surface-hover)',
   backgroundImage:
-    'radial-gradient(circle, color-mix(in srgb, var(--color-foreground) 14%, transparent) 1px, transparent 1px)',
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23857d70' fill-opacity='.4'/%3E%3C/svg%3E\")",
   backgroundSize: '9px 9px',
 } as const
 

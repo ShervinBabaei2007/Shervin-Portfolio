@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ChevronDown, ClipboardList, FileCheck2, GitBranch, ShieldCheck } from 'lucide-react'
 import AgentShowcase from '@/components/ai-workflow/AgentShowcase'
@@ -15,6 +15,7 @@ import SectionHeading from '@/components/shared/SectionHeading'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { correctionCases } from '@/data/ai-workflow/case-studies'
 import { useActiveSection } from '@/hooks/useActiveSection'
+import { useScrollActiveChip } from '@/hooks/useScrollActiveChip'
 import { cn } from '@/lib/utils'
 
 const phases = [
@@ -100,6 +101,9 @@ function AIWorkflow() {
   useEffect(() => {
     if (activeSection) setActiveId(activeSection)
   }, [activeSection])
+  // On a phone the tab strip scrolls sideways to keep the active chip in view.
+  const tabsRef = useRef<HTMLUListElement>(null)
+  useScrollActiveChip(tabsRef, activeId)
 
   return (
     <div data-cursor-snap>
@@ -115,17 +119,21 @@ function AIWorkflow() {
         }
       />
 
-      {/* Section tabs: an "On this page" label and underlined links, sticky on wide screens. */}
+      {/* Section tabs: on phones a swipeable row of chips that glides to keep the section being read in view, and
+          on wider screens underlined links. Sticky on every screen so long sections stay reachable. */}
       <nav
         aria-label="AI workflow sections"
-        className="z-10 border-b border-foreground/15 bg-surface min-[1440px]:sticky min-[1440px]:top-[var(--header-height)]"
+        className="sticky top-[var(--header-height)] z-10 border-b border-foreground/15 bg-background/95 backdrop-blur"
       >
         <div className="section-wrap flex items-center gap-5">
           <span className="hidden shrink-0 items-center self-stretch font-mono text-label font-semibold tracking-[0.08em] text-muted-foreground uppercase min-[900px]:inline-flex">
             On this page
           </span>
           <span aria-hidden="true" className="hidden h-8 w-px shrink-0 bg-foreground/20 min-[900px]:block" />
-          <ul className="m-0 -mx-[var(--gutter)] scrollbar-none flex min-w-0 flex-1 list-none items-center gap-x-6 overflow-x-auto p-0 px-[var(--gutter)] min-[900px]:mx-0 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:px-0 min-[1200px]:justify-between">
+          <ul
+            ref={tabsRef}
+            className="m-0 -mx-[var(--gutter)] scrollbar-none flex min-w-0 flex-1 list-none items-center gap-2 overflow-x-auto overscroll-x-contain p-0 px-[var(--gutter)] py-2 min-[900px]:mx-0 min-[900px]:flex-wrap min-[900px]:gap-x-6 min-[900px]:gap-y-0 min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-0 min-[1200px]:justify-between"
+          >
             {pageLinks.map(([href, label]) => {
               const id = href.slice(1)
               const active = activeId === id
@@ -133,12 +141,17 @@ function AIWorkflow() {
                 <li key={href} className="min-w-0 shrink-0">
                   <a
                     href={href}
+                    data-section={id}
                     aria-current={active ? 'location' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-14 items-center text-control font-medium whitespace-nowrap no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:text-primary',
+                      'relative inline-flex min-h-11 items-center rounded-full border px-3.5 text-label leading-none font-medium whitespace-nowrap no-underline transition-[background-color,border-color,color,box-shadow,scale] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:active:scale-[0.97]',
                       active
-                        ? 'text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:content-[""]'
-                        : 'text-foreground hover:text-primary',
+                        ? 'border-primary-fill bg-primary-fill text-primary-foreground shadow-[0_8px_18px_-10px_color-mix(in_srgb,var(--color-primary-fill)_85%,transparent)]'
+                        : 'border-foreground/15 bg-surface text-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:bg-primary/10',
+                      'min-[900px]:min-h-14 min-[900px]:rounded-none min-[900px]:border-0 min-[900px]:bg-transparent min-[900px]:px-0 min-[900px]:text-control min-[900px]:shadow-none min-[900px]:active:scale-100',
+                      active
+                        ? 'min-[900px]:text-primary min-[900px]:after:absolute min-[900px]:after:inset-x-0 min-[900px]:after:bottom-0 min-[900px]:after:h-0.5 min-[900px]:after:rounded-full min-[900px]:after:bg-primary min-[900px]:after:content-[""]'
+                        : 'min-[900px]:text-foreground min-[900px]:hover:border-0 min-[900px]:hover:bg-transparent min-[900px]:hover:text-primary min-[900px]:active:bg-transparent',
                     )}
                   >
                     {label}

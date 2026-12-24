@@ -117,7 +117,7 @@ test('on a phone the hero leads with availability, stacks its actions, and keeps
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const home = page.locator('#home')
-  await expect(home.getByText('Seeking full-time · May 2027 grad')).toBeVisible()
+  await expect(home.getByText('Seeking full-time · May 2027')).toBeVisible()
   await expect(home.getByText(/Seeking full-time roles · Graduating May 2027/)).toBeHidden()
   const work = await home.getByRole('link', { name: /View selected work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Resume (PDF)', exact: true }).boundingBox()
@@ -435,14 +435,10 @@ test('on a touch phone the desktop-only features are gone and long pages start w
   await page.goto('/writeups/fetching-links-you-dont-trust')
   await hydrated(page)
   const toc = page.getByRole('navigation', { name: 'On this page' })
-  const toggle = toc.getByRole('button', { name: /On this page/ })
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(toc.getByRole('link').first()).toBeHidden()
-  await expect(page.getByRole('region', { name: 'About this writeup' })).toBeHidden()
-  await toggle.tap()
   await expect(toc.getByRole('link').first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'About this writeup' })).toBeHidden()
   await toc.getByRole('link').nth(1).tap()
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page).toHaveURL(/#.+/)
   await context.close()
 })
 
@@ -700,6 +696,24 @@ test('the phone menu opens on tap, navigates, and returns focus to its button', 
   await expect(button).toBeFocused()
 })
 
+test('closing the phone menu keeps the page where the reader was', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await hydrated(page)
+  await page.evaluate(() => window.scrollTo({ top: 1600, behavior: 'instant' }))
+  const before = await page.evaluate(() => window.scrollY)
+  expect(before).toBeGreaterThan(1000)
+  // Click through the DOM so the test runner does not scroll the sticky header into view before opening.
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('button[aria-label="Open menu"]')?.click())
+  const nav = page.getByRole('navigation', { name: 'Mobile navigation' })
+  await expect(nav).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(nav).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused()
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => window.scrollY)).toBe(before)
+})
+
 test('on a phone a tab bar reaches the main pages and the menu holds only the rest', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/writeups')
@@ -707,6 +721,15 @@ test('on a phone a tab bar reaches the main pages and the menu holds only the re
   const tabs = page.getByRole('navigation', { name: 'Pages' })
   await expect(tabs.getByRole('link')).toHaveText(['Home', 'Projects', 'AI', 'Writing', 'About'])
   await expect(tabs.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page')
+  const box = await tabs.boundingBox()
+  const viewport = await page.evaluate(() => ({
+    width: document.body.clientWidth,
+    height: window.innerHeight,
+  }))
+  expect(box?.x).toBe(0)
+  expect(box?.width).toBe(viewport.width)
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(viewport.height)
+  await expect(tabs).toHaveCSS('border-radius', '0px')
   await page.getByRole('button', { name: 'Open menu' }).click()
   const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
   await expect(menu.getByRole('link')).toHaveCount(4)
@@ -2052,31 +2075,37 @@ test('on a phone the projects page filters and keeps every project card inside t
   expect(box.y + box.height).toBeLessThanOrEqual(844)
 })
 
-test('on a phone a case study opens its first section, folds the rest, and a link to one opens it', async ({
+test('on a phone a case study keeps the story open, folds only the reference blocks, and has an act nav', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/work/skillmatch')
   await hydrated(page)
-  const first = page.getByRole('button', { name: 'What it is' })
-  await expect(first).toHaveAttribute('aria-expanded', 'true')
+  // The narrative sections are open from the start, with no tap needed.
   await expect(page.locator('#what-body')).toBeVisible()
-  const built = page.getByRole('button', { name: 'What I built' })
-  await expect(built).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.locator('#built-body')).toBeHidden()
-  await built.click()
-  await expect(built).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('#built-body')).toBeVisible()
-  await page.goto('/work/skillmatch#outcome')
+  await expect(page.locator('#outcome-body')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'What I built' })).toHaveCount(0)
+  // Only the heavy reference sections fold behind a button.
+  const code = page.getByRole('button', { name: 'The code' })
+  await expect(code).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#code-body')).toBeHidden()
+  await code.click()
+  await expect(code).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#code-body')).toBeVisible()
+  // The sticky act nav jumps to each part of the page.
+  const nav = page.getByRole('navigation', { name: 'On this page' })
+  await expect(nav.getByRole('link')).toHaveText(['Overview', 'Build', 'Proof'])
+  await nav.getByRole('link', { name: 'Proof' }).click()
+  await expect(page).toHaveURL(/#code$/)
+  // A direct link to a folded section opens it.
+  await page.goto('/work/skillmatch#code')
   await hydrated(page)
-  await expect(page.getByRole('button', { name: 'Outcome, limits and lessons' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  )
+  await expect(page.getByRole('button', { name: 'The code' })).toHaveAttribute('aria-expanded', 'true')
   // On a wide screen the sections are always open and keep their plain headings.
   await page.setViewportSize({ width: 1280, height: 900 })
-  await expect(page.locator('#built-body')).toBeVisible()
-  await expect(built).toBeHidden()
+  await expect(page.locator('#code-body')).toBeVisible()
+  await expect(code).toBeHidden()
 })
 
 test('writeups are listed newest first, grouped by month, with subject filters and no cumulative minutes', async ({
@@ -2166,6 +2195,31 @@ test('writeups have a table of contents that jumps to a heading', async ({ page 
   await expect(page).toHaveURL(/#.+/)
   await expect(page.locator(page.url().slice(page.url().indexOf('#')))).toBeInViewport()
   await expect(page.getByRole('button', { name: /Copy link/ })).toBeVisible()
+})
+
+test('on a phone the writeup contents nav scrolls sideways to keep the section being read in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/writeups/fetching-links-you-dont-trust')
+  await hydrated(page)
+  await page.waitForLoadState('networkidle')
+  const nav = page.getByRole('navigation', { name: 'On this page' })
+  const list = nav.locator('ol')
+  const target = page.locator('#note-body h2').last()
+  await target.evaluate((element) =>
+    window.scrollBy(0, element.getBoundingClientRect().top - window.innerHeight * 0.33),
+  )
+  const current = nav.locator('[aria-current="location"]')
+  await expect(current).toHaveCount(1)
+  await expect.poll(() => list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  await expect
+    .poll(async () => {
+      const chip = (await current.boundingBox())!
+      const row = (await list.boundingBox())!
+      return chip.x >= row.x - 1 && chip.x + chip.width <= row.x + row.width + 1
+    })
+    .toBe(true)
 })
 
 test('on a phone the footer band stacks status, one big action and the contact links', async ({ page }) => {

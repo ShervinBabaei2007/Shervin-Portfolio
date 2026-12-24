@@ -6,7 +6,7 @@ import { useUiStore } from '@/stores/ui'
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
 const availability = 'Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada'
-const availabilityMobile = 'Seeking full-time · May 2027 grad'
+const availabilityMobile = 'Seeking full-time · May 2027'
 
 const profiles = [
   { label: 'GitHub', href: site.github },
@@ -49,7 +49,7 @@ function Hero() {
           <p
             data-calm
             style={rise(0)}
-            className="rise m-0 mb-5 flex w-fit max-w-full items-center gap-2.5 rounded-full bg-surface-hover px-3.5 py-2 text-meta leading-snug text-foreground"
+            className="rise m-0 mb-5 flex w-fit max-w-full items-center gap-2.5 rounded-full bg-surface-hover px-3.5 py-2 text-meta leading-snug whitespace-nowrap text-foreground max-[620px]:gap-2 max-[620px]:px-3 max-[620px]:py-1.5 max-[620px]:text-label"
           >
             <span
               aria-hidden="true"

@@ -22,6 +22,18 @@ export type CaseStudySection = {
   label: string
 }
 
+/** The three acts a case study reads as, so the reader always knows which question is being answered. */
+export type CaseStudyGroup = {
+  id: 'orientation' | 'build' | 'proof'
+  /** Shown above the group in the contents list and at the start of the group on the page. */
+  label: string
+  /** The short version for the phone nav. */
+  shortLabel: string
+  /** The question this group of sections answers. */
+  question: string
+  sections: CaseStudySection[]
+}
+
 /**
  * The sections a case study has, in reading order. A project only gets the sections it has content for, so this
  * is the one place that decides which exist: the table of contents and the page body both read this list, and the
@@ -62,3 +74,38 @@ export function caseStudySections(project: Project): CaseStudySection[] {
   ]
   return sections.filter((section) => section.show).map(({ id, label }) => ({ id, label }))
 }
+
+/** The sections grouped into the three acts of a case study; a group with no sections for this project is left out. */
+export function caseStudyGroups(project: Project): CaseStudyGroup[] {
+  const sections = caseStudySections(project)
+  const find = (id: SectionId) => sections.find((section) => section.id === id)
+  const pick = (ids: SectionId[]) =>
+    ids.map((id) => find(id)).filter((section): section is CaseStudySection => Boolean(section))
+  const groups: CaseStudyGroup[] = [
+    {
+      id: 'orientation',
+      label: 'Orientation',
+      shortLabel: 'Overview',
+      question: 'What is it, and who is it for?',
+      sections: pick(['what', 'why', 'example', 'walkthrough']),
+    },
+    {
+      id: 'build',
+      label: 'How it works and what I built',
+      shortLabel: 'Build',
+      question: 'How does it work, and what did I build?',
+      sections: pick(['works', 'built', 'feedback']),
+    },
+    {
+      id: 'proof',
+      label: 'Proof and reflection',
+      shortLabel: 'Proof',
+      question: 'What shows it works, and what would I change?',
+      sections: pick(['code', 'run', 'tests', 'benchmarks', 'media', 'outcome']),
+    },
+  ]
+  return groups.filter((group) => group.sections.length > 0)
+}
+
+/** On a phone the reference-heavy sections fold behind one button; the story sections stay open. */
+export const foldedOnPhone: ReadonlySet<SectionId> = new Set(['code', 'run', 'tests', 'benchmarks', 'media'])

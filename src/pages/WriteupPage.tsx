@@ -5,6 +5,7 @@ import ArticleLayout from '@/components/shared/ArticleLayout'
 import PageBreadcrumb from '@/components/shared/PageBreadcrumb'
 import NoteBody from '@/components/shared/NoteBody'
 import CopyLinkButton from '@/components/shared/CopyLinkButton'
+import MobileContentsNav from '@/components/shared/MobileContentsNav'
 import TableOfContents from '@/components/shared/TableOfContents'
 import WriteupAside from '@/components/shared/WriteupAside'
 import { findNote, formatDate, notes } from '../data/notes'
@@ -96,11 +97,12 @@ function WriteupPage() {
         </div>
       </div>
       <div className="section-wrap pb-[clamp(56px,7vw,96px)]">
+        <MobileContentsNav items={contents} />
         <ArticleLayout
-          className="mt-0"
+          className="mt-0 max-lg:gap-0"
           rail={
             <>
-              <TableOfContents items={contents} />
+              <TableOfContents items={contents} className="max-lg:hidden" />
               {project && <WriteupAside project={project} />}
             </>
           }

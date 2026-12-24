@@ -408,9 +408,12 @@ test.describe('the rail beside writeups and case studies', () => {
 
     await page.setViewportSize({ width: 1440, height: 640 })
     await page.waitForTimeout(200)
-    const position = await page.evaluate(
-      () => getComputedStyle(document.querySelector('nav[aria-label="On this page"]')!.parentElement!).position,
-    )
+    const position = await page.evaluate(() => {
+      const nav = [...document.querySelectorAll('nav[aria-label="On this page"]')].find(
+        (element) => getComputedStyle(element).display !== 'none',
+      )!
+      return getComputedStyle(nav.parentElement!).position
+    })
     expect(position).toBe('static')
   })
 
@@ -433,11 +436,8 @@ test.describe('the rail beside writeups and case studies', () => {
       await page.setViewportSize({ width, height: 900 })
       for (const path of [writeup, '/work/skillmatch', '/work/gitscribe']) {
         await page.goto(path)
-        // On a phone a case study's folded sections list the page themselves, so it has no contents list.
-        const expected = width < 720 && path.startsWith('/work/') ? 0 : 1
-        await expect(page.getByRole('navigation', { name: 'On this page' }), `${path} at ${width}`).toHaveCount(
-          expected,
-        )
+        // On a phone a case study uses a sticky act nav, and its rail contents list is hidden so there is still one.
+        await expect(page.getByRole('navigation', { name: 'On this page' }), `${path} at ${width}`).toHaveCount(1)
       }
     }
   })

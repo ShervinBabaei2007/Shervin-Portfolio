@@ -166,6 +166,36 @@ test('skills expand and copy, and the agent filter hides optional agents', async
   ).toBe(5)
 })
 
+test('on a phone the AI Workflow section nav stays under the header and glides to the section being read', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/ai-workflow')
+  await hydrated(page)
+  await page.waitForLoadState('networkidle')
+  const nav = page.getByRole('navigation', { name: 'AI workflow sections' })
+  const list = nav.locator('ul')
+  const target = page.locator('#explorer')
+  await target.evaluate((element) =>
+    window.scrollBy(0, element.getBoundingClientRect().top - window.innerHeight * 0.33),
+  )
+  const current = nav.locator('[aria-current="location"]')
+  await expect(current).toHaveText('Technical documentation')
+  // The row scrolls sideways on its own to bring the current chip into view.
+  await expect.poll(() => list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  await expect
+    .poll(async () => {
+      const chip = (await current.boundingBox())!
+      const row = (await list.boundingBox())!
+      return chip.x >= row.x - 1 && chip.x + chip.width <= row.x + row.width + 1
+    })
+    .toBe(true)
+  // The nav stays pinned below the header while the page moves.
+  const navTop = await nav.evaluate((element) => element.getBoundingClientRect().top)
+  expect(navTop).toBeGreaterThanOrEqual(63)
+  expect(navTop).toBeLessThanOrEqual(65)
+})
+
 test('the AI Workflow page passes axe in light and dark themes on desktop and phone', async ({ browser }) => {
   for (const scheme of ['light', 'dark'] as const) {
     for (const viewport of [

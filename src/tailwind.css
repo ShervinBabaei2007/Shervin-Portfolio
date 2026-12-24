@@ -63,8 +63,8 @@
 
 @media (max-width: 959px) {
   :root {
-    /* The floating tab bar sits 10px above the safe area and is 64px tall, with room to clear it. */
-    --tab-bar-height: calc(92px + env(safe-area-inset-bottom));
+    /* The full-width tab bar is flush with the bottom edge: 64px row, padding and border, plus the safe area. */
+    --tab-bar-height: calc(77px + env(safe-area-inset-bottom));
   }
 }
 
@@ -476,10 +476,16 @@
 }
 
 .site-tab-bar {
-  background: color-mix(in srgb, var(--color-canvas) 96%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 7%, color-mix(in srgb, var(--color-canvas) 95%, transparent));
   box-shadow:
-    0 18px 40px -18px rgb(27 26 24 / 0.35),
-    0 0 0 1px color-mix(in srgb, var(--color-foreground) 6%, transparent) inset;
+    0 20px 44px -20px color-mix(in srgb, var(--color-primary) 28%, rgb(27 26 24 / 0.35)),
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 14%, transparent) inset;
+}
+
+.site-tab-indicator {
+  box-shadow:
+    0 10px 22px -10px color-mix(in srgb, var(--color-primary) 70%, transparent),
+    0 1px 0 rgb(255 255 255 / 0.2) inset;
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -489,11 +495,9 @@
   }
 }
 
-/* The footer is an ink panel with a faint warm glow behind its heading, so the black band has some depth. */
+/* The footer is a flat ink band, solid in both themes. */
 .site-footer {
-  background:
-    radial-gradient(55% 75% at 78% 0%, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 72%),
-    var(--ink-panel);
+  background: var(--ink-panel);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

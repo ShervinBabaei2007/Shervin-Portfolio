@@ -19,8 +19,9 @@ import RateLimiterDemo from '@/components/shared/RateLimiterDemo'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import ScreenshotGallery from '@/components/shared/ScreenshotGallery'
 import TerminalBlock from '@/components/shared/TerminalBlock'
+import { useActiveSection } from '@/hooks/useActiveSection'
 import { useCopy } from '@/hooks/useCopy'
-import { caseStudySections, type SectionId } from '@/lib/caseStudySections'
+import { caseStudyGroups, caseStudySections, foldedOnPhone, type SectionId } from '@/lib/caseStudySections'
 import { screenshotShape } from '@/lib/images'
 import { cn } from '@/lib/utils'
 import { afterVisitsLoad, useVisitsStore } from '@/stores/visits'
@@ -29,10 +30,10 @@ import { findProject, projects, type Contribution, type Project, type ProofLink 
 import { site } from '../data/site'
 
 const h2Class = 'm-0 text-h2 tracking-[-0.03em]'
-// Below 720px each section folds behind its own button, which carries the heading instead.
-const sectionH2 = cn(h2Class, 'max-[719px]:hidden')
+// Only the reference-heavy sections fold on a phone, behind a button that carries the heading instead.
+const sectionH2 = h2Class
 const h3Class = 'm-0 text-h3 tracking-[-0.02em]'
-const bodyClass = 'mt-4 mb-0 font-prose text-prose text-text-body'
+const bodyClass = 'mt-4 mb-0 max-w-[var(--measure)] font-prose text-prose text-text-body'
 const factDt = 'font-mono text-label text-muted-foreground'
 const factDd = 'mt-2 mb-0 font-prose text-control leading-normal text-foreground'
 // The one primary header action.
@@ -93,14 +94,14 @@ function WalkthroughSteps({ project, wide }: { project: Project; wide: boolean }
   return (
     <ol
       className={cn(
-        'mt-6 mb-0 grid list-none gap-x-[clamp(20px,2.4vw,32px)] gap-y-8 p-0 min-[620px]:grid-cols-2',
+        'mt-5 mb-0 grid list-none gap-x-[clamp(20px,2.4vw,32px)] gap-y-5 p-0 min-[620px]:mt-6 min-[620px]:grid-cols-2 min-[620px]:gap-y-8',
         wide && 'min-[1100px]:grid-cols-3',
       )}
     >
       {project.walkthrough?.map(({ step, shot }, index) => {
         const image = shot === undefined ? undefined : project.screenshots?.[shot]
         return (
-          <li key={step} className="flex min-w-0 flex-col gap-3">
+          <li key={step} className="flex min-w-0 flex-col gap-2.5 min-[620px]:gap-3">
             {image && (
               // The step says what the picture shows, and the full description is in the screens below. Phone shots
               // show the top of the screen so they stay readable; every other picture is fitted whole.
@@ -152,20 +153,26 @@ function CaseStudyPage() {
   // Listed under "Recently viewed" in the search palette.
   useEffect(() => afterVisitsLoad(() => viewProject(project.slug)), [project.slug, viewProject])
   const sections = caseStudySections(project)
-  const firstSectionId = sections[0]?.id
-  // The sections open on a phone. The first one starts open so the page begins with content; a link to another opens it.
-  const [open, setOpen] = useState<string[]>(() => (firstSectionId ? [firstSectionId] : []))
+  const groups = caseStudyGroups(project)
+  // The folded sections on a phone; a direct link to one opens it.
+  const [open, setOpen] = useState<string[]>([])
   useEffect(() => {
     const openLinked = () => {
       const id = window.location.hash.slice(1)
       setOpen((ids) => (id && !ids.includes(id) ? [...ids, id] : ids))
     }
-    setOpen(firstSectionId ? [firstSectionId] : [])
+    setOpen([])
     openLinked()
     window.addEventListener('hashchange', openLinked)
     return () => window.removeEventListener('hashchange', openLinked)
-  }, [project.slug, firstSectionId])
+  }, [project.slug])
   const toggle = (id: string) => setOpen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+  // The phone nav highlights the act that holds the section being read.
+  const activeSection = useActiveSection(
+    sections.map((section) => section.id),
+    true,
+  )
+  const activeGroup = groups.find((group) => group.sections.some((section) => section.id === activeSection))?.id
 
   const index = projects.indexOf(project)
   // No wrap-around: the first project has no previous one and the last has no next one, so those slots go back to the work list.
@@ -189,6 +196,24 @@ function CaseStudyPage() {
   ]
   // Behind a sign-in, the account-free walkthrough comes before the external link.
   const walkthroughFirst = Boolean(project.walkthrough && project.access?.kind === 'account')
+  // A short line on each folded phone row so the reader knows what is inside before tapping.
+  const foldedHints: Partial<Record<SectionId, string>> = {
+    code: project.snippet?.file,
+    run: project.terminal?.title,
+    tests: project.testsProve
+      ? `${project.testsProve.points.length} ${project.testsProve.points.length === 1 ? 'check' : 'checks'}`
+      : undefined,
+    benchmarks: project.benchmarks
+      ? `${project.benchmarks.groups.length} measured ${project.benchmarks.groups.length === 1 ? 'group' : 'groups'}`
+      : undefined,
+    media: project.video
+      ? project.screenshots
+        ? `Video and ${project.screenshots.length} screens`
+        : 'Recorded demo'
+      : project.screenshots
+        ? `${project.screenshots.length} ${project.screenshots.length === 1 ? 'screen' : 'screens'}`
+        : 'Illustration',
+  }
   // One primary action: the account-free walkthrough when the app needs a sign-in, otherwise the live app, otherwise
   // the code. Everything else is a plain link beside it.
   const liveLabel = project.access?.cta ?? (project.access?.kind === 'account' ? project.access.note : 'Live project')
@@ -317,11 +342,11 @@ function CaseStudyPage() {
           className="mt-5 rounded-lg bg-[var(--ink-panel)] p-[clamp(18px,2.4vw,28px)] text-foreground"
         >
           <p className="m-0 font-mono text-label text-muted-foreground">How a request flows</p>
-          <ol className="mt-4 mb-0 grid list-none grid-cols-1 gap-3 p-0 min-[520px]:grid-cols-2 min-[1200px]:grid-cols-4">
+          <ol className="mt-4 mb-0 grid list-none grid-cols-1 gap-3 p-0 max-[519px]:gap-0 min-[520px]:grid-cols-2 min-[1200px]:grid-cols-4">
             {project.architecture.map((node, i) => (
               <li
                 key={node.label}
-                className="grid content-start gap-1 rounded-md border border-foreground/20 px-4 py-3.5"
+                className="grid content-start gap-1 rounded-md border border-foreground/20 px-4 py-3.5 max-[519px]:rounded-none max-[519px]:border-0 max-[519px]:border-l-2 max-[519px]:border-foreground/20 max-[519px]:py-2.5 max-[519px]:pl-3.5"
               >
                 <span className="font-mono text-label text-primary">{number(i)}</span>
                 <b className="font-display text-base font-semibold">{node.label}</b>
@@ -571,7 +596,7 @@ function CaseStudyPage() {
     <article aria-labelledby="case-study-title">
       {/* The top of the page: the title, the actions, a big look at the app, then the short answers. */}
       <div className="relative section-wrap pt-[clamp(20px,3vw,40px)] pb-[clamp(40px,5vw,64px)]">
-        <div className="relative">
+        <div className="relative flex flex-col">
           {/* Copying the link is a utility, so it sits small beside the breadcrumb rather than among the actions. */}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <PageBreadcrumb
@@ -587,14 +612,14 @@ function CaseStudyPage() {
               onClick={() => void copy(`${site.url}/work/${project.slug}`)}
             >
               {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
-              {copyLabel}
+              <span className="max-[620px]:sr-only">{copyLabel}</span>
             </button>
             <span className="sr-only" role="status">
               {copied ? 'Link copied to clipboard.' : ''}
             </span>
           </div>
 
-          <header className="mt-[clamp(28px,4vw,48px)]">
+          <header className="order-1 mt-[clamp(24px,4vw,48px)] max-[719px]:mt-6">
             <div data-calm>
               <p className="rise m-0 font-mono text-label text-primary">
                 {project.kicker ?? defaultKicker(project.role)} · {project.date}
@@ -617,7 +642,7 @@ function CaseStudyPage() {
             {/* One filled action, then the plain links. */}
             <div
               data-calm
-              className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 max-[620px]:flex-col max-[620px]:items-stretch max-[620px]:gap-y-3"
+              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 max-[620px]:flex-col max-[620px]:items-stretch max-[620px]:gap-y-1 min-[621px]:mt-7"
             >
               {primary && (
                 <a
@@ -629,18 +654,10 @@ function CaseStudyPage() {
                 </a>
               )}
               {secondary.length > 0 && (
-                <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0 max-[620px]:grid max-[620px]:w-full max-[620px]:grid-cols-2 max-[620px]:gap-2">
+                <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-0 p-0 max-[620px]:gap-x-4">
                   {secondary.map((item) => (
-                    <li key={item.label} className="flex flex-wrap items-center gap-x-2 max-[620px]:min-w-0">
-                      <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={cn(
-                          secondaryLink,
-                          'max-[620px]:w-full max-[620px]:justify-center max-[620px]:rounded-full max-[620px]:border max-[620px]:border-foreground/20 max-[620px]:px-3 max-[620px]:py-2 max-[620px]:text-center max-[620px]:text-label max-[620px]:leading-tight max-[620px]:whitespace-normal max-[620px]:no-underline',
-                        )}
-                      >
+                    <li key={item.label} className="flex items-center gap-x-2">
+                      <a href={item.href} target="_blank" rel="noreferrer" className={secondaryLink}>
                         {item.label} {item.icon}
                       </a>
                     </li>
@@ -652,7 +669,10 @@ function CaseStudyPage() {
 
           {/* One worked example up front, before the large illustration and the long sections. */}
           {project.example && (
-            <div data-example className="mt-[clamp(28px,3.5vw,44px)] border-t border-foreground/15 pt-6">
+            <div
+              data-example
+              className="order-2 mt-[clamp(24px,3.5vw,44px)] border-t border-foreground/15 pt-6 max-[719px]:order-3 max-[719px]:mt-7"
+            >
               <h2 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
                 {project.example.title}
               </h2>
@@ -687,8 +707,11 @@ function CaseStudyPage() {
             // The same screenshot is in the gallery below with its description, so the picture copy is decoration.
             // Centred and drawn whole: no edge of the screen is cut off. The brand line sits below the picture so it
             // never covers the artwork and stays readable on every cover.
-            <figure className="m-0 mt-[clamp(36px,4.5vw,56px)]" data-case-hero>
-              <div className="grid place-items-center rounded-md bg-stage-1 p-[clamp(16px,5%,64px)]">
+            <figure
+              className="order-3 m-0 mt-[clamp(36px,4.5vw,56px)] max-[719px]:order-4 max-[719px]:mt-7"
+              data-case-hero
+            >
+              <div className="grid place-items-center rounded-md bg-stage-1 p-[clamp(12px,5%,64px)]">
                 <div className="w-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]">
                   <div aria-hidden="true">
                     <ResponsiveImage
@@ -711,8 +734,10 @@ function CaseStudyPage() {
 
           {/* The short answers for a skimming reader, in columns with a rule above each. */}
           {glance.length > 1 && (
-            <>
-              <p className="mt-[clamp(32px,4vw,48px)] mb-1 font-mono text-label text-muted-foreground">At a glance</p>
+            <div className="order-4 max-[719px]:order-2">
+              <p className="mt-[clamp(32px,4vw,48px)] mb-1 font-mono text-label text-muted-foreground max-[719px]:mt-6">
+                At a glance
+              </p>
               <dl
                 className={cn(
                   'mt-0 mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
@@ -722,13 +747,13 @@ function CaseStudyPage() {
                 aria-label="At a glance"
               >
                 {glance.map(([label, value]) => (
-                  <div key={label} className="min-w-0 border-t border-foreground/25 py-[18px]">
+                  <div key={label} className="min-w-0 border-t border-foreground/25 py-3 min-[720px]:py-[18px]">
                     <dt className={factDt}>{label}</dt>
                     <dd className={factDd}>{value}</dd>
                   </div>
                 ))}
               </dl>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -750,60 +775,121 @@ function CaseStudyPage() {
         )}
         {project.demo === 'rate-limiter' && <RateLimiterDemo />}
 
+        {/* On a phone the three acts are a sticky jump row; the story stays open and only reference blocks fold. */}
+        <nav aria-label="On this page" className="sticky top-[var(--header-height)] z-10 mt-4 min-[720px]:hidden">
+          <ol className="m-0 flex list-none gap-1.5 border-y border-foreground/15 bg-background/95 py-2 backdrop-blur">
+            {groups.map((group) => {
+              const current = activeGroup === group.id
+              return (
+                <li key={group.id} className="min-w-0 flex-1">
+                  <a
+                    href={`#${group.sections[0].id}`}
+                    aria-current={current ? 'location' : undefined}
+                    className={cn(
+                      'flex min-h-11 items-center justify-center rounded-full px-2 text-center text-label no-underline transition-colors',
+                      current
+                        ? 'bg-foreground font-medium text-background'
+                        : 'bg-surface-hover text-muted-foreground active:text-foreground',
+                    )}
+                  >
+                    {group.shortLabel}
+                  </a>
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
+
         <ArticleLayout
-          className="mt-[clamp(24px,3vw,40px)] max-[719px]:gap-0"
+          className="mt-[clamp(20px,3vw,40px)] max-[719px]:mt-4 max-[719px]:gap-0"
           railSide="left"
           rail={
-            // On a phone the folded sections already list the page, so the contents list would only repeat them.
             <div className="max-[719px]:hidden">
-              <TableOfContents items={sections.map(({ id, label }) => ({ id, label }))} />
+              <TableOfContents
+                items={groups.flatMap((group) =>
+                  group.sections.map(({ id, label }) => ({ id, label, group: group.label })),
+                )}
+              />
             </div>
           }
         >
-          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(56px,7vw,88px)] max-[719px]:gap-3">
-            {sections.map(({ id, label }) => {
-              const expanded = open.includes(id)
-              return (
-                <section
-                  key={id}
-                  id={id}
-                  className={cn(
-                    'scroll-mt-24 max-[719px]:overflow-hidden max-[719px]:rounded-2xl max-[719px]:border max-[719px]:bg-surface max-[719px]:transition-colors',
-                    expanded ? 'max-[719px]:border-primary/30' : 'max-[719px]:border-foreground/15',
-                  )}
-                >
-                  <h2 className="m-0 text-[1.375rem] leading-[1.2] tracking-[-0.03em] min-[720px]:hidden">
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      aria-controls={`${id}-body`}
-                      onClick={() => toggle(id)}
-                      className="flex min-h-[68px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent px-4 py-3 text-left text-foreground transition-colors active:bg-surface-hover"
+          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(48px,6vw,76px)] max-[719px]:gap-12">
+            {groups.map((group, groupIndex) => (
+              <div key={group.id} className="grid grid-cols-[minmax(0,1fr)] gap-6 max-[719px]:gap-7">
+                <div className="border-t border-foreground/20 pt-4">
+                  <p className="m-0 font-mono text-label text-primary">
+                    Act {String(groupIndex + 1).padStart(2, '0')} · {group.label}
+                  </p>
+                  <p className="mt-1.5 mb-0 font-display text-[clamp(1.25rem,1.7vw,1.5rem)] leading-snug font-semibold tracking-[-0.02em] text-foreground">
+                    {group.question}
+                  </p>
+                </div>
+                {group.sections.map(({ id, label }) => {
+                  const folded = foldedOnPhone.has(id)
+                  const expanded = !folded || open.includes(id)
+                  const hint = foldedHints[id]
+                  return (
+                    <section
+                      key={id}
+                      id={id}
+                      className={cn(
+                        'scroll-mt-24',
+                        folded &&
+                          'max-[719px]:overflow-hidden max-[719px]:rounded-2xl max-[719px]:border max-[719px]:bg-surface max-[719px]:transition-colors',
+                        folded && (expanded ? 'max-[719px]:border-primary/30' : 'max-[719px]:border-foreground/15'),
+                        folded && 'max-[719px]:[&>div>h2]:hidden',
+                      )}
                     >
-                      {label}
-                      <span
-                        aria-hidden="true"
+                      {folded && (
+                        <h2 className="m-0 text-[1.375rem] leading-[1.2] tracking-[-0.03em] min-[720px]:hidden">
+                          <button
+                            type="button"
+                            aria-expanded={expanded}
+                            aria-controls={`${id}-body`}
+                            onClick={() => toggle(id)}
+                            className="flex min-h-[68px] w-full cursor-pointer items-center justify-between gap-4 bg-transparent px-4 py-3 text-left text-foreground transition-colors active:bg-surface-hover"
+                          >
+                            <span className="grid gap-0.5">
+                              <span>{label}</span>
+                              {hint && (
+                                <span className="font-mono text-label font-normal tracking-normal text-muted-foreground">
+                                  {hint}
+                                </span>
+                              )}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'grid size-10 flex-none place-items-center rounded-full transition-colors',
+                                expanded ? 'bg-primary-fill text-primary-foreground' : 'bg-surface-hover',
+                              )}
+                            >
+                              <Plus
+                                size={18}
+                                className={cn(
+                                  'transition-transform motion-reduce:transition-none',
+                                  expanded && 'rotate-45',
+                                )}
+                              />
+                            </span>
+                          </button>
+                        </h2>
+                      )}
+                      <div
+                        id={`${id}-body`}
                         className={cn(
-                          'grid size-10 flex-none place-items-center rounded-full transition-colors',
-                          expanded ? 'bg-primary-fill text-primary-foreground' : 'bg-surface-hover',
+                          'max-[719px]:[&>p]:max-w-[var(--measure)]',
+                          folded && 'max-[719px]:px-4 max-[719px]:pb-6',
+                          !expanded && 'max-[719px]:hidden',
                         )}
                       >
-                        <Plus
-                          size={18}
-                          className={cn('transition-transform motion-reduce:transition-none', expanded && 'rotate-45')}
-                        />
-                      </span>
-                    </button>
-                  </h2>
-                  <div
-                    id={`${id}-body`}
-                    className={cn('max-[719px]:px-4 max-[719px]:pb-6', !expanded && 'max-[719px]:hidden')}
-                  >
-                    {views[id]()}
-                  </div>
-                </section>
-              )
-            })}
+                        {views[id]()}
+                      </div>
+                    </section>
+                  )
+                })}
+              </div>
+            ))}
             {(relatedNotes.length > 0 || aiWorkflowCard) && (
               <div className="grid gap-3 max-[719px]:mt-10">
                 {relatedNotes.map((note) => (

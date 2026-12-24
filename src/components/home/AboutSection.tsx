@@ -41,19 +41,21 @@ function AboutSection() {
                   see to trust it. I also care about giving honest progress updates and code a teammate can pick up.
                 </p>
               </div>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <Link
                   to="/about"
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]"
                 >
                   More about me <span aria-hidden="true">→</span>
                 </Link>
-                <Link to="/resume" className={textLink}>
-                  Read my resume
-                </Link>
-                <Link to="/how-its-built" className={textLink}>
-                  How this site is built
-                </Link>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-[400px]:gap-x-6">
+                  <Link to="/resume" className={textLink}>
+                    Read my resume
+                  </Link>
+                  <Link to="/how-its-built" className={textLink}>
+                    How this site is built
+                  </Link>
+                </div>
               </div>
             </div>
           </Reveal>

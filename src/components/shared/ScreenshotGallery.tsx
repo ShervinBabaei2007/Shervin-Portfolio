@@ -69,7 +69,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
           'm-0 grid gap-4',
           layout === 'strip' && 'grid-cols-3 max-[620px]:gap-2',
           layout === 'stack' && 'grid-cols-1',
-          layout === 'grid' && 'grid-cols-1 gap-x-6 gap-y-8 min-[620px]:grid-cols-2',
+          layout === 'grid' && 'grid-cols-2 gap-x-3 gap-y-5 min-[620px]:gap-x-6 min-[620px]:gap-y-8',
         )}
       >
         {shots.map((item, i) => (
@@ -106,7 +106,9 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
                 <ZoomIn size={16} />
               </span>
             </button>
-            <figcaption className="pt-2 text-sm text-muted-foreground">{item.caption}</figcaption>
+            <figcaption className="pt-1.5 text-xs leading-snug text-muted-foreground min-[620px]:pt-2 min-[620px]:text-sm">
+              {item.caption}
+            </figcaption>
           </figure>
         ))}
       </div>

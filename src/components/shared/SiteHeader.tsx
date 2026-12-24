@@ -330,7 +330,7 @@ function SiteHeader() {
                     current: currentFor(link),
                   }))}
                   socials={socials}
-                  onClosed={() => menuButton.current?.focus()}
+                  onClosed={() => menuButton.current?.focus({ preventScroll: true })}
                 />
               </Suspense>
             </LazyBoundary>
@@ -341,13 +341,13 @@ function SiteHeader() {
       {/* Outside the header: its backdrop blur would otherwise make the header the box this bar is fixed to. */}
       <nav
         aria-label="Pages"
-        className="site-tab-bar fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[30rem] rounded-[26px] border border-foreground/10 p-1.5 min-[960px]:hidden print:hidden"
+        className="site-tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-primary/20 px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] min-[960px]:hidden print:hidden"
       >
         <div className="relative grid h-16 grid-cols-5">
           <span
             aria-hidden="true"
             className={cn(
-              'pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-[20px] bg-surface shadow-[0_1px_4px_rgb(27_26_24/0.1)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
+              'site-tab-indicator pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-[20px] bg-primary-fill transition-[transform,opacity] duration-500 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
               activeTab < 0 && 'opacity-0',
             )}
             style={{ transform: `translateX(${Math.max(activeTab, 0) * 100}%)` }}
@@ -357,7 +357,7 @@ function SiteHeader() {
               key={to}
               to={to}
               aria-current={tabCurrent(to)}
-              className="group relative z-10 flex flex-col items-center justify-center gap-1 rounded-[20px] text-label leading-none text-nav-text no-underline transition-[color,transform] duration-200 active:scale-[0.94] active:text-foreground aria-[current]:font-medium aria-[current]:text-primary"
+              className="group relative z-10 flex flex-col items-center justify-center gap-1 rounded-[20px] text-label leading-none text-muted-foreground no-underline transition-[color,transform] duration-200 hover:text-foreground active:scale-[0.94] active:text-foreground aria-[current]:font-semibold aria-[current]:text-primary-foreground aria-[current]:hover:text-primary-foreground"
             >
               <Icon
                 aria-hidden="true"

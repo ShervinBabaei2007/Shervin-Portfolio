@@ -50,6 +50,8 @@ type WorkCardProps = {
   headingLevel?: 'h2' | 'h3'
   /** Leave out the "My part" or proof line and the code link, for a narrow card that is just the essentials. */
   brief?: boolean
+  /** A shorter row for the secondary project lists, with a small picture beside the text. */
+  compact?: boolean
   /** Who built it under the name, as on the Work page. */
   meta?: string
 }
@@ -153,7 +155,15 @@ export function WorkTools({ project, limit = 4 }: { project: Project; limit?: nu
 }
 
 /** A card's actions: the case study, any walkthrough or lab link, the live app and the code (unless `noCode`). */
-export function WorkLinks({ project, noCode = false }: { project: Project; noCode?: boolean }) {
+export function WorkLinks({
+  project,
+  noCode = false,
+  compact = false,
+}: {
+  project: Project
+  noCode?: boolean
+  compact?: boolean
+}) {
   const source = noCode ? undefined : (project.github ?? project.teamRepo)
   const liveLabel = project.access?.cta ?? (project.access?.kind === 'account' ? project.access.note : 'Live app')
   const liveName =
@@ -165,7 +175,10 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
       <Link
         to={`/work/${project.slug}`}
         aria-label={`${project.name} case study`}
-        className="relative z-[3] inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98] max-[620px]:h-12 max-[620px]:w-full"
+        className={cn(
+          'relative z-[3] inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-control text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98]',
+          !compact && 'max-[620px]:h-12 max-[620px]:w-full',
+        )}
       >
         Case study <ArrowRight size={16} aria-hidden="true" />
       </Link>
@@ -206,8 +219,42 @@ export function WorkLinks({ project, noCode = false }: { project: Project; noCod
  * The name is the link to the case study, stretched over the whole card, so the card still opens as one target; the
  * live and code links sit above that stretched area so they can be clicked on their own.
  */
-function WorkCard({ project, index, headingLevel = 'h3', brief = false, meta }: WorkCardProps) {
+function WorkCard({ project, index, headingLevel = 'h3', brief = false, compact = false, meta }: WorkCardProps) {
   const Heading = headingLevel
+  if (compact) {
+    return (
+      <div className="group relative flex h-full min-w-0 flex-col gap-4 rounded-xl border border-foreground/15 bg-surface p-4 min-[620px]:p-5">
+        <div className="grid grid-cols-[84px_minmax(0,1fr)] items-start gap-4 min-[760px]:grid-cols-[104px_minmax(0,1fr)]">
+          <WorkStage project={project} index={index} className="w-full" />
+          <div className="flex min-w-0 flex-col">
+            <p
+              data-card-meta
+              className="m-0 mb-2 inline-flex self-start rounded-full border border-foreground/15 bg-canvas px-2.5 py-1 font-mono text-label whitespace-nowrap text-foreground"
+            >
+              {project.category} · {cardDate(project.date)}
+            </p>
+            <Heading className="m-0 text-[clamp(1.375rem,2vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
+              <Link
+                to={`/work/${project.slug}`}
+                data-cursor="view"
+                className="text-foreground no-underline transition-colors group-hover:text-primary after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus-ring active:text-primary"
+              >
+                {project.name}
+              </Link>
+            </Heading>
+            <p className="m-0 mt-2 line-clamp-2 max-w-[54ch] text-control leading-normal text-pretty text-text-body">
+              {project.tagline}
+            </p>
+            {meta && <p className="m-0 mt-1.5 font-mono text-label text-muted-foreground">{meta}</p>}
+            <div className="mt-2.5">
+              <WorkTools project={project} />
+            </div>
+          </div>
+        </div>
+        <WorkLinks project={project} noCode={brief} compact />
+      </div>
+    )
+  }
   const text = (
     <div className="flex flex-col">
       <p

@@ -80,9 +80,22 @@ function byline(project: Project) {
 }
 
 /** A grid of project cards, each in the same order: cover, category and date, name, role, summary, tools, links. */
-function ProjectGrid({ items, headingLevel }: { items: Project[]; headingLevel?: 'h2' | 'h3' }) {
+function ProjectGrid({
+  items,
+  headingLevel,
+  compact = false,
+}: {
+  items: Project[]
+  headingLevel?: 'h2' | 'h3'
+  compact?: boolean
+}) {
   return (
-    <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] gap-y-[clamp(44px,4.5vw,64px)] p-0 min-[760px]:grid-cols-2">
+    <ul
+      className={cn(
+        'm-0 grid list-none grid-cols-1 gap-x-[clamp(20px,2.4vw,32px)] p-0 min-[760px]:grid-cols-2',
+        compact ? 'mt-4 gap-y-3' : 'mt-6 gap-y-[clamp(44px,4.5vw,64px)]',
+      )}
+    >
       {items.map((project) => (
         <li key={project.slug} data-project-card className="min-w-0">
           <WorkCard
@@ -90,6 +103,7 @@ function ProjectGrid({ items, headingLevel }: { items: Project[]; headingLevel?:
             index={projects.indexOf(project)}
             headingLevel={headingLevel}
             meta={byline(project)}
+            compact={compact}
           />
         </li>
       ))}
@@ -156,39 +170,41 @@ function ProjectsPage() {
         <div className="flex flex-col gap-4 border-y border-foreground/15 py-4">
           <div className="flex flex-col gap-2.5 min-[720px]:flex-row min-[720px]:flex-wrap min-[720px]:items-center min-[720px]:gap-x-3 min-[720px]:gap-y-2">
             <span className="font-mono text-label text-muted-foreground">Filter</span>
-            <div
-              role="group"
-              aria-label="Filter projects"
-              className="-mx-[var(--gutter)] scrollbar-none flex gap-2 overflow-x-auto px-[var(--gutter)] py-1 min-[720px]:mx-0 min-[720px]:flex-wrap min-[720px]:overflow-visible min-[720px]:px-0 min-[720px]:py-0"
-            >
-              {filterDefs.map(({ id, label, match }) => {
-                const count = projects.filter(match).length
-                const pressed = filter === id
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={pressed}
-                    onClick={() => apply(id, stacks)}
-                    className={cn(
-                      'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors active:opacity-75',
-                      pressed
-                        ? 'border-foreground bg-foreground font-medium text-background'
-                        : 'border-foreground/25 bg-transparent text-foreground hover:border-foreground',
-                    )}
-                  >
-                    {label}{' '}
-                    <span
+            <div className="relative min-w-0">
+              <div
+                role="group"
+                aria-label="Filter projects"
+                className="-mx-[var(--gutter)] scrollbar-none flex gap-2 overflow-x-auto px-[var(--gutter)] py-1 min-[720px]:mx-0 min-[720px]:flex-wrap min-[720px]:overflow-visible min-[720px]:px-0 min-[720px]:py-0"
+              >
+                {filterDefs.map(({ id, label, match }) => {
+                  const count = projects.filter(match).length
+                  const pressed = filter === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={pressed}
+                      onClick={() => apply(id, stacks)}
                       className={cn(
-                        'font-mono text-label tabular-nums',
-                        pressed ? 'text-background/80' : 'text-muted-foreground',
+                        'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-control transition-colors active:opacity-75',
+                        pressed
+                          ? 'border-foreground bg-foreground font-medium text-background'
+                          : 'border-foreground/25 bg-transparent text-foreground hover:border-foreground',
                       )}
                     >
-                      {count}
-                    </span>
-                  </button>
-                )
-              })}
+                      {label}{' '}
+                      <span
+                        className={cn(
+                          'font-mono text-label tabular-nums',
+                          pressed ? 'text-background/80' : 'text-muted-foreground',
+                        )}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <Menu.Root>
@@ -316,7 +332,7 @@ function ProjectsPage() {
             >
               More projects · {more.length}
             </h2>
-            <ProjectGrid items={more} />
+            <ProjectGrid items={more} compact />
           </section>
         )}
 
@@ -329,7 +345,7 @@ function ProjectsPage() {
               Earlier projects · {earlier.length}
             </h2>
             <p className="mt-2 mb-0 text-control text-text-body">Course and practice projects, kept for the record.</p>
-            <ProjectGrid items={earlier} />
+            <ProjectGrid items={earlier} compact />
           </section>
         )}
 
