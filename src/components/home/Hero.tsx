@@ -6,7 +6,7 @@ import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
-const availability = 'Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada'
+const availability = 'Seeking full-time roles · Graduating May 2027 · Open to relocations'
 const availabilityMobile = 'Seeking full-time · May 2027'
 
 const profiles = [

@@ -54,17 +54,17 @@ function FailureCaseStudies({ cases = correctionCases }: { cases?: CorrectionCas
       {cases.map((item, index) => (
         <li key={item.id}>
           <details className="group overflow-hidden rounded-xl border border-foreground/15 bg-surface transition-colors open:bg-card hover:border-foreground/30 hover:bg-surface-hover open:hover:border-foreground/15 open:hover:bg-card">
-            <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-start justify-between gap-3 p-4 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[560px]:gap-4 min-[560px]:p-5 [&::-webkit-details-marker]:hidden">
-              <span className="flex w-full min-w-0 items-start gap-3 min-[560px]:w-auto min-[560px]:flex-1">
-                <span className="mt-0.5 font-mono text-label text-primary">{String(index + 1).padStart(2, '0')}</span>
-                <span className="min-w-0">
-                  <span className="block font-display text-[clamp(1.2rem,1.8vw,1.45rem)] leading-[1.2] font-semibold tracking-[-0.02em]">
-                    {item.title}
-                  </span>
-                  <span className="mt-1.5 block text-control leading-[1.6] text-text-body">{item.summary}</span>
-                </span>
+            <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 p-4 transition-colors group-open:bg-card hover:bg-surface-hover group-open:hover:bg-card min-[560px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[560px]:gap-x-4 min-[560px]:p-5 [&::-webkit-details-marker]:hidden">
+              <span className="row-start-1 mt-0.5 font-mono text-label text-primary">
+                {String(index + 1).padStart(2, '0')}
               </span>
-              <span className="ml-auto flex flex-none items-center gap-2">
+              <h3 className="col-start-2 row-start-1 m-0 min-w-0 font-display text-[clamp(1.2rem,1.8vw,1.45rem)] leading-[1.2] font-semibold tracking-[-0.02em]">
+                {item.title}
+              </h3>
+              <span className="col-start-2 row-start-2 block min-w-0 text-control leading-[1.6] text-text-body">
+                {item.summary}
+              </span>
+              <span className="col-span-2 col-start-1 row-start-3 mt-1.5 flex flex-none items-center gap-2 justify-self-end min-[560px]:col-span-1 min-[560px]:col-start-3 min-[560px]:row-span-2 min-[560px]:row-start-1 min-[560px]:mt-0">
                 <Badge variant="secondary" className="font-mono text-label">
                   {item.project}
                 </Badge>

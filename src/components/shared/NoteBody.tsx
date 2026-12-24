@@ -47,10 +47,12 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                 ))}
               </ul>
             )
-          case 'timeline':
+          case 'timeline': {
+            // A timeline before the first h2 has no parent section, so its title is the section heading.
+            const Heading = blocks.slice(0, index).some((block) => block.type === 'h2') ? 'h3' : 'h2'
             return (
               <div key={index} data-timeline className="mt-7">
-                {block.title && <h3 className="m-0 text-h3 tracking-[-0.02em]">{block.title}</h3>}
+                {block.title && <Heading className="m-0 text-h3 tracking-[-0.02em]">{block.title}</Heading>}
                 <ol className="m-0 mt-3 grid list-none gap-0 border-b border-foreground/15 p-0">
                   {block.steps.map((step, stepIndex) => (
                     <li
@@ -71,6 +73,7 @@ function NoteBody({ blocks }: { blocks: NoteBlock[] }) {
                 </ol>
               </div>
             )
+          }
           case 'compare':
             return (
               <div key={index} data-compare className="mt-7">

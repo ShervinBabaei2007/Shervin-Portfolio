@@ -67,6 +67,15 @@
   --color-code-text: #1b1a18;
   --color-code-muted: #5c574f;
   --color-code-accent: #8f3415;
+  /* Syntax colours for the dark code panels; all clear 4.5:1 on the ink panel. */
+  --color-code-comment: #a59e91;
+  --color-code-keyword: #e8906d;
+  --color-code-string: #b9d99a;
+  --color-code-number: #e8b04b;
+  --color-code-function: #7dd3c7;
+  --color-code-type: #d8b4fe;
+  --color-code-property: #d8d2c5;
+  --color-code-punctuation: #bfb8aa;
 
   /* Picture-card stages: three close paper tones that alternate down a grid */
   --color-stage-1: #e3ded4;

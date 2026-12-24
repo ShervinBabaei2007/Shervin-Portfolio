@@ -8,7 +8,11 @@ import type { Screenshot } from '@/data/projects'
 import { shotFrame } from '@/lib/surfaces'
 import { cn } from '@/lib/utils'
 
-type ScreenshotGalleryProps = { shots: Screenshot[]; projectName: string; layout?: 'stack' | 'strip' | 'grid' }
+type ScreenshotGalleryProps = {
+  shots: Screenshot[]
+  projectName: string
+  layout?: 'stack' | 'strip' | 'grid' | 'feature'
+}
 
 /**
  * The screenshots as thumbnails; clicking one opens a viewer on this page (nothing navigates away).
@@ -69,6 +73,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
           'm-0 grid gap-4',
           layout === 'strip' && 'grid-cols-3 max-[620px]:gap-2',
           layout === 'stack' && 'grid-cols-1',
+          layout === 'feature' && 'grid-cols-1',
           layout === 'grid' && 'grid-cols-2 gap-x-3 gap-y-5 min-[620px]:gap-x-6 min-[620px]:gap-y-8',
         )}
       >
@@ -83,22 +88,37 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
                 layout === 'stack' &&
                   'min-h-[180px] max-[620px]:min-h-[220px] [&_img]:h-[clamp(190px,27svh,270px)] [&_img]:w-full [&_img]:object-contain max-[620px]:[&_img]:h-[280px]',
                 layout === 'grid' && shotFrame,
+                layout === 'feature' && cn(shotFrame, 'min-h-0 w-full'),
               )}
               onClick={() => openAt(i)}
               aria-label={`Enlarge screenshot: ${item.caption}`}
               aria-haspopup="dialog"
             >
-              <ResponsiveImage
-                src={item.src}
-                alt={item.alt}
-                sizes={
-                  layout === 'strip'
-                    ? '(max-width: 900px) 30vw, 380px'
-                    : layout === 'grid'
-                      ? '(min-width: 1024px) 420px, (min-width: 620px) 46vw, 92vw'
-                      : '(max-width: 900px) 92vw, 380px'
-                }
-              />
+              {layout === 'feature' && item.narrowSrc ? (
+                <>
+                  <div className="max-[620px]:hidden">
+                    <ResponsiveImage src={item.src} alt={item.alt} sizes="(min-width: 1024px) 960px, 92vw" priority />
+                  </div>
+                  <div className="hidden max-[620px]:block">
+                    <ResponsiveImage src={item.narrowSrc} alt={item.alt} sizes="92vw" priority />
+                  </div>
+                </>
+              ) : (
+                <ResponsiveImage
+                  src={item.src}
+                  alt={item.alt}
+                  priority={layout === 'feature'}
+                  sizes={
+                    layout === 'feature'
+                      ? '(min-width: 1024px) 960px, 92vw'
+                      : layout === 'strip'
+                        ? '(max-width: 900px) 30vw, 380px'
+                        : layout === 'grid'
+                          ? '(min-width: 1024px) 420px, (min-width: 620px) 46vw, 92vw'
+                          : '(max-width: 900px) 92vw, 380px'
+                  }
+                />
+              )}
               <span
                 className="pointer-events-none absolute right-2 bottom-2 grid size-8 place-items-center rounded-full border bg-background/90 text-foreground shadow-sm transition-colors group-hover/shot:border-primary group-hover/shot:text-primary"
                 aria-hidden="true"
@@ -122,7 +142,7 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
             {shot.alt}. Use the arrow keys or the list to see the others. Plus and minus zoom in and out, and zero
             resets.
           </DialogDescription>
-          <div className="grid max-h-[92vh] min-h-0 md:grid-cols-[minmax(0,1fr)_13rem]">
+          <div className={cn('grid max-h-[92vh] min-h-0', shots.length > 1 && 'md:grid-cols-[minmax(0,1fr)_13rem]')}>
             <div className="flex min-h-0 flex-col">
               <div className="relative h-[62vh] min-h-[40vh] flex-1 bg-muted md:h-[68vh]">
                 {/* Keyed by picture so each screenshot gets a fresh zoom state; 5x is the maximum zoom. */}
@@ -228,27 +248,29 @@ function ScreenshotGallery({ shots, projectName, layout = 'stack' }: ScreenshotG
                 </div>
               </div>
             </div>
-            <ul
-              className="m-0 flex list-none gap-2 overflow-auto border-t bg-card p-3 md:grid md:content-start md:border-t-0 md:border-l"
-              aria-label="All screenshots"
-            >
-              {shots.map((item, i) => (
-                <li key={item.src} className="shrink-0 max-md:w-24">
-                  <button
-                    type="button"
-                    className={cn(
-                      'grid h-28 w-full place-items-center overflow-hidden rounded-md border bg-background p-1 transition-colors active:border-primary/60 md:h-32',
-                      i === index ? 'border-primary ring-2 ring-primary/40' : 'hover:border-primary/60',
-                    )}
-                    onClick={() => showAt(i)}
-                    aria-label={`Show screenshot ${i + 1}: ${item.caption}`}
-                    aria-current={i === index ? 'true' : undefined}
-                  >
-                    <ResponsiveImage src={item.src} alt="" sizes="160px" className="size-full object-contain" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {shots.length > 1 && (
+              <ul
+                className="m-0 flex list-none gap-2 overflow-auto border-t bg-card p-3 md:grid md:content-start md:border-t-0 md:border-l"
+                aria-label="All screenshots"
+              >
+                {shots.map((item, i) => (
+                  <li key={item.src} className="shrink-0 max-md:w-24">
+                    <button
+                      type="button"
+                      className={cn(
+                        'grid h-28 w-full place-items-center overflow-hidden rounded-md border bg-background p-1 transition-colors active:border-primary/60 md:h-32',
+                        i === index ? 'border-primary ring-2 ring-primary/40' : 'hover:border-primary/60',
+                      )}
+                      onClick={() => showAt(i)}
+                      aria-label={`Show screenshot ${i + 1}: ${item.caption}`}
+                      aria-current={i === index ? 'true' : undefined}
+                    >
+                      <ResponsiveImage src={item.src} alt="" sizes="160px" className="size-full object-contain" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </DialogContent>
       </Dialog>

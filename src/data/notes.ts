@@ -89,12 +89,12 @@ const entries: Note[] = [
         type: 'code',
         language: 'js',
         file: 'backend/routes/workshopRoutes.js',
-        code: `const workshop = await Workshop.findById(req.params.id);   // 1. read
+        code: `const workshop = await Workshop.findById(req.params.id); // 1. read
 if (workshop.attendees.includes(req.user._id))
   return res.status(400).json({ error: 'Already attending' });
 
-workshop.attendees.push(req.user._id);                        // 2. change in memory
-await workshop.save();                                        // 3. write`,
+workshop.attendees.push(req.user._id); // 2. change in memory
+await workshop.save(); // 3. write`,
       },
       {
         type: 'p',
@@ -126,8 +126,8 @@ await workshop.save();                                        // 3. write`,
         code: `const workshop = await Workshop.findOneAndUpdate(
   {
     _id: req.params.id,
-    hostedBy: { $ne: req.user._id },      // can't attend your own workshop
-    attendees: { $ne: req.user._id },     // not already attending
+    hostedBy: { $ne: req.user._id }, // can't attend your own workshop
+    attendees: { $ne: req.user._id }, // not already attending
     // seats is stored as a String, so convert it before comparing
     $expr: { $lt: [{ $size: '$attendees' }, { $toInt: '$seats' }] },
   },
@@ -136,7 +136,9 @@ await workshop.save();                                        // 3. write`,
 );
 
 if (!workshop) {
-  return res.status(409).json({ error: 'Workshop is full or you are already attending' });
+  return res.status(409).json({
+    error: 'Workshop is full or you are already attending',
+  });
 }
 res.json(workshop);`,
         caption: 'If any condition fails, nothing is written and the route returns 409 Conflict.',
@@ -352,12 +354,25 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
   } catch {
     throw new UnsafeUrlError("not a valid URL");
   }
-  if (url.protocol !== "https:" && url.protocol !== "http:") throw new UnsafeUrlError("only http and https are allowed");
-  if (url.username || url.password) throw new UnsafeUrlError("credentials in the URL");
-  if (url.port && url.port !== (url.protocol === "https:" ? "443" : "80")) throw new UnsafeUrlError("non-standard port");
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new UnsafeUrlError("only http and https are allowed");
+  }
+  if (url.username || url.password) {
+    throw new UnsafeUrlError("credentials in the URL");
+  }
+  if (url.port && url.port !== (url.protocol === "https:" ? "443" : "80")) {
+    throw new UnsafeUrlError("non-standard port");
+  }
   const host = url.hostname.replace(/^\\[|\\]$/g, "").toLowerCase();
   if (isIP(host)) throw new UnsafeUrlError("IP address hosts aren't allowed");
-  if (!host.includes(".") || METADATA_HOSTS.has(host) || /\\.(local|localhost|internal|lan|home|corp)$/.test(host) || host === "localhost") throw new UnsafeUrlError("not a public hostname");
+  if (
+    !host.includes(".") ||
+    METADATA_HOSTS.has(host) ||
+    /\\.(local|localhost|internal|lan|home|corp)$/.test(host) ||
+    host === "localhost"
+  ) {
+    throw new UnsafeUrlError("not a public hostname");
+  }
   return url;
 }`,
       },
@@ -380,9 +395,15 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
         language: 'ts',
         file: 'src/lib/net/safe-fetch.ts (inside the connection setup)',
         code: `// Every lookup for this request returns only the address we checked.
-        lookup: ((_host: string, options: { all?: boolean }, cb: (...args: unknown[]) => void) =>
-          options?.all ? cb(null, [{ address: address.address, family: address.family }]) : cb(null, address.address, address.family)) as unknown as LookupFunction,
-        servername: url.hostname,`,
+lookup: ((
+  _host: string,
+  options: { all?: boolean },
+  cb: (...args: unknown[]) => void,
+) =>
+  options?.all
+    ? cb(null, [{ address: address.address, family: address.family }])
+    : cb(null, address.address, address.family)) as unknown as LookupFunction,
+servername: url.hostname,`,
       },
       {
         type: 'p',
@@ -393,22 +414,32 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
         type: 'code',
         language: 'ts',
         file: 'src/lib/net/safe-fetch.ts',
-        code: `  for (let hop = 0; hop <= maxRedirects; hop++) {
-    const host = url.hostname.replace(/^\\[|\\]$/g, "");
-    const addresses = await resolvePublic(host, resolve);
-    const left = deadline - Date.now();
-    if (left <= 0) throw new Error("timed out");
-    const res = await transport(url, addresses[0], { timeoutMs, deadlineMs: left, maxBytes: opts.maxBytes ?? 64 * 1024, headers });
-    const location = res.headers.location;
-    if (res.status >= 300 && res.status < 400 && location && opts.followRedirects !== false) {
-      // Every hop is checked again before it's followed.
-      url = assertFetchableUrl(new URL(location, url));
-      redirects.push(url.toString());
-      continue;
-    }
-    return { ...res, url: url.toString(), redirects };
+        code: `for (let hop = 0; hop <= maxRedirects; hop++) {
+  const host = url.hostname.replace(/^\\[|\\]$/g, "");
+  const addresses = await resolvePublic(host, resolve);
+  const left = deadline - Date.now();
+  if (left <= 0) throw new Error("timed out");
+  const res = await transport(url, addresses[0], {
+    timeoutMs,
+    deadlineMs: left,
+    maxBytes: opts.maxBytes ?? 64 * 1024,
+    headers,
+  });
+  const location = res.headers.location;
+  if (
+    res.status >= 300 &&
+    res.status < 400 &&
+    location &&
+    opts.followRedirects !== false
+  ) {
+    // Every hop is checked again before it's followed.
+    url = assertFetchableUrl(new URL(location, url));
+    redirects.push(url.toString());
+    continue;
   }
-  throw new UnsafeUrlError("too many redirects");`,
+  return { ...res, url: url.toString(), redirects };
+}
+throw new UnsafeUrlError("too many redirects");`,
       },
       {
         type: 'p',
@@ -486,9 +517,27 @@ response = await asyncio.to_thread(requests.post, API_URL, json=payload)`,
         type: 'code',
         language: 'ts',
         file: 'src/lib/discovery/grounding.ts (three of the rules)',
-        code: `  { pattern: /\\bmutual (connection|friend|contact)s?\\b|\\b(2nd|3rd|second|third)[- ]degree\\b|\\bwe have .* in common\\b/i, reason: "claims a mutual connection or degree" },
-  { pattern: /\\b(refer(ral)?|refer me|hire me|send (me )?a job)\\b/i, reason: "asks for a referral or job" },
-  { pattern: /https?:\\/\\/|www\\.|@\\w/i, reason: "contains a link or handle" },`,
+        code: `  {
+    pattern: new RegExp(
+      [
+        /\\bmutual (connection|friend|contact)s?\\b/,
+        /\\b(2nd|3rd|second|third)[- ]degree\\b/,
+        /\\bwe have .* in common\\b/,
+      ]
+        .map((part) => part.source)
+        .join("|"),
+      "i",
+    ),
+    reason: "claims a mutual connection or degree",
+  },
+  {
+    pattern: /\\b(refer(ral)?|refer me|hire me|send (me )?a job)\\b/i,
+    reason: "asks for a referral or job",
+  },
+  {
+    pattern: /https?:\\/\\/|www\\.|@\\w/i,
+    reason: "contains a link or handle",
+  },`,
       },
       {
         type: 'p',
@@ -611,7 +660,8 @@ const linkCreationLimiter = rateLimit({
         code: `cookie: {
   httpOnly: true,
   sameSite: "lax",
-  // Secure cookies require HTTPS (nginx terminates TLS and "trust proxy" is set).
+  // Secure cookies require HTTPS (nginx terminates TLS and
+  // "trust proxy" is set).
   secure: process.env.NODE_ENV === "production",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 },`,
@@ -735,7 +785,8 @@ const linkCreationLimiter = rateLimit({
         type: 'code',
         language: 'ts',
         file: 'app/(app)/settings/page.tsx (before the fix)',
-        code: `// On load: read its own key, defaulting to light, and apply it to the whole page.
+        code: `// On load: read its own key, defaulting to light, and apply it to the
+// whole page.
 const savedTheme = localStorage.getItem("theme") || "light";
 document.documentElement.classList.toggle("dark", savedTheme === "dark");
 
@@ -768,8 +819,13 @@ localStorage.setItem("theme", newTheme);`,
         type: 'code',
         language: 'ts',
         file: 'lib/theme.ts',
-        code: `export function pickSavedTheme(current: string | null, legacy: string | null): ThemeChoice {
-  if (current === 'default' || current === 'light' || current === 'dark') return current;
+        code: `export function pickSavedTheme(
+  current: string | null,
+  legacy: string | null,
+): ThemeChoice {
+  if (current === 'default' || current === 'light' || current === 'dark') {
+    return current;
+  }
   return parseThemeChoice(legacy);
 }
 
@@ -858,10 +914,14 @@ if (!errors.phone && !PHONE_PATTERN.test(values.phone.trim())) {
         code: `export function validateEventForm(values: EventFormValues) {
   const errors: Partial<Record<keyof EventFormValues, string>> = {};
   if (!values.title.trim()) errors.title = "Field Required";
-  if (cleanSponsors(values.sponsors).length === 0) errors.sponsors = "Field Required";
+  if (cleanSponsors(values.sponsors).length === 0) {
+    errors.sponsors = "Field Required";
+  }
   if (!values.date.trim()) errors.date = "Field Required";
   else if (!isValidISODate(values.date)) errors.date = "Pick a valid date.";
-  if (values.isSignature && !values.category.trim()) errors.category = "Field Required";
+  if (values.isSignature && !values.category.trim()) {
+    errors.category = "Field Required";
+  }
   if (!values.address.trim()) errors.address = "Field Required";
   return errors;
 }`,
@@ -936,10 +996,23 @@ if (!errors.phone && !PHONE_PATTERN.test(values.phone.trim())) {
   date: ISODate;
 }
 
-export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): CalendarSearchResult[] {
+export function calendarSearchResults(
+  tasks: Task[],
+  events: ChamberEvent[],
+): CalendarSearchResult[] {
   const results: CalendarSearchResult[] = [
-    ...events.map((e) => ({ kind: "event" as const, id: e.id, title: e.name, date: e.startDate })),
-    ...tasks.map((t) => ({ kind: "task" as const, id: t.id, title: t.title, date: t.dueDate })),
+    ...events.map((e) => ({
+      kind: "event" as const,
+      id: e.id,
+      title: e.name,
+      date: e.startDate,
+    })),
+    ...tasks.map((t) => ({
+      kind: "task" as const,
+      id: t.id,
+      title: t.title,
+      date: t.dueDate,
+    })),
   ];
   return results.sort((a, b) => a.date.localeCompare(b.date));
 }`,
@@ -1081,9 +1154,13 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
     try:
         analysis = AIAnalysis.model_validate(parsed)
     except ValidationError as exc:
-        logger.warning("AI response failed schema validation: %s", exc.errors()[0]["msg"])
+        logger.warning(
+            "AI response failed schema validation: %s",
+            exc.errors()[0]["msg"],
+        )
         return _baseline_with_reason(
-            "AI response failed schema validation; deterministic baseline shown.",
+            "AI response failed schema validation; "
+            "deterministic baseline shown.",
             exception_type,
             category,
             message,
@@ -1203,7 +1280,8 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
         language: 'python',
         file: 'backend/app/netguard.py',
         code: `def resolve_public(url: str) -> str:
-    """Check \`url\` like :func:\`check_url\` and return one of the public addresses it resolved to."""
+    """Check \`url\` like :func:\`check_url\` and return one of the public
+    addresses it resolved to."""
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise UnsafeURL("Only public http(s) URLs are allowed")
@@ -1214,27 +1292,48 @@ export function calendarSearchResults(tasks: Task[], events: ChamberEvent[]): Ca
     if port not in ALLOWED_PORTS:
         raise UnsafeURL("That port is not allowed")
     try:
-        infos = socket.getaddrinfo(parsed.hostname, port or 443, proto=socket.IPPROTO_TCP)
+        infos = socket.getaddrinfo(
+            parsed.hostname, port or 443, proto=socket.IPPROTO_TCP
+        )
     except OSError:
         raise UnsafeURL("That host could not be resolved") from None
-    # Take each resolved IP from the sockaddr tuple, stripping any IPv6 zone id ("%eth0").
+    # Take each resolved IP from the sockaddr tuple, stripping any IPv6
+    # zone id ("%eth0").
     addresses = {info[4][0].split("%")[0] for info in infos}
-    if not addresses or not all(ipaddress.ip_address(a).is_global for a in addresses):
+    if not addresses or not all(
+        ipaddress.ip_address(a).is_global for a in addresses
+    ):
         raise UnsafeURL("That address is not public")
     return sorted(addresses)[0]
 
 
-def fetch(url: str, *, headers: dict | None = None, timeout: float = 12.0, max_bytes: int = 3_000_000) -> httpx.Response:
-    """GET \`url\`, validating the URL and every redirect hop, and reading at most \`max_bytes\`."""
-    # trust_env=False: a proxy from the environment would look the name up again itself.
-    with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False) as client:
-        # The first request plus up to MAX_REDIRECTS hops, each re-checked before it is requested.
+def fetch(
+    url: str,
+    *,
+    headers: dict | None = None,
+    timeout: float = 12.0,
+    max_bytes: int = 3_000_000,
+) -> httpx.Response:
+    """GET \`url\`, validating the URL and every redirect hop, and reading
+    at most \`max_bytes\`."""
+    # trust_env=False: a proxy from the environment would look the name up
+    # again itself.
+    with httpx.Client(
+        timeout=timeout, follow_redirects=False, trust_env=False
+    ) as client:
+        # The first request plus up to MAX_REDIRECTS hops, each re-checked
+        # before it is requested.
         for _ in range(MAX_REDIRECTS + 1):
             target, host_header = _pinned(url, resolve_public(url))
-            request = client.build_request("GET", target, headers={**(headers or {}), "Host": host_header},
-                                           extensions={"sni_hostname": urlparse(url).hostname})
+            request = client.build_request(
+                "GET",
+                target,
+                headers={**(headers or {}), "Host": host_header},
+                extensions={"sni_hostname": urlparse(url).hostname},
+            )
             resp = client.send(request, stream=True)
-            # ... then follow redirects (each one goes back through resolve_public) and cap the body size`,
+            # ... then follow redirects (each one goes back through
+            # resolve_public) and cap the body size`,
         caption:
           'The checked address is used for the connection. The hostname stays in the Host header and the TLS certificate check.',
       },

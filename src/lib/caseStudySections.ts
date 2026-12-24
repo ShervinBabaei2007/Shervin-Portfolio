@@ -6,11 +6,12 @@ export type SectionId =
   | 'why'
   | 'example'
   | 'walkthrough'
+  | 'decisions'
   | 'works'
   | 'built'
-  | 'feedback'
   | 'code'
   | 'run'
+  | 'feedback'
   | 'tests'
   | 'benchmarks'
   | 'media'
@@ -52,12 +53,13 @@ export function caseStudySections(project: Project): CaseStudySection[] {
       label: project.walkthroughLabel ?? 'See it without an account',
       show: Boolean(project.walkthrough) && project.access?.kind !== 'account',
     },
-    { id: 'works', label: 'How it works', show: true },
+    { id: 'decisions', label: 'Key engineering decisions', show: Boolean(project.decisions?.length) },
+    { id: 'works', label: 'Architecture and implementation', show: true },
     { id: 'built', label: 'What I built', show: true },
-    { id: 'feedback', label: 'After testing', show: Boolean(project.feedback) },
     { id: 'code', label: 'The code', show: Boolean(project.snippet) },
     { id: 'run', label: 'See it run', show: Boolean(project.terminal) },
-    { id: 'tests', label: 'What the tests prove', show: Boolean(project.testsProve) },
+    { id: 'feedback', label: 'After testing', show: Boolean(project.feedback) },
+    { id: 'tests', label: 'Testing and results', show: Boolean(project.testsProve) },
     { id: 'benchmarks', label: project.benchmarks?.title ?? 'Benchmarks', show: Boolean(project.benchmarks) },
     {
       id: 'media',
@@ -86,22 +88,22 @@ export function caseStudyGroups(project: Project): CaseStudyGroup[] {
       id: 'orientation',
       label: 'Orientation',
       shortLabel: 'Overview',
-      question: 'What is it, and who is it for?',
+      question: 'What is it, who is it for, and what problem does it solve?',
       sections: pick(['what', 'why', 'example', 'walkthrough']),
     },
     {
       id: 'build',
-      label: 'How it works and what I built',
+      label: 'Decisions and implementation',
       shortLabel: 'Build',
-      question: 'How does it work, and what did I build?',
-      sections: pick(['works', 'built', 'feedback']),
+      question: 'What did I decide, how does it work, and what did I build?',
+      sections: pick(['decisions', 'works', 'built', 'code', 'run']),
     },
     {
       id: 'proof',
       label: 'Proof and reflection',
       shortLabel: 'Proof',
       question: 'What shows it works, and what would I change?',
-      sections: pick(['code', 'run', 'tests', 'benchmarks', 'media', 'outcome']),
+      sections: pick(['feedback', 'tests', 'benchmarks', 'media', 'outcome']),
     },
   ]
   return groups.filter((group) => group.sections.length > 0)

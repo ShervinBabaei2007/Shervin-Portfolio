@@ -77,9 +77,9 @@ function SiteFooter() {
           >
             <h2
               id="contact-title"
-              className="m-0 text-[clamp(1.5rem,7vw,6.75rem)] leading-[1.02] font-[650] tracking-[-0.045em] text-balance min-[900px]:text-[clamp(3.5rem,7.5vw,6.75rem)] min-[900px]:leading-[1] min-[900px]:text-nowrap"
+              className="m-0 text-[clamp(1.5rem,7vw,6.75rem)] leading-[1.02] font-[650] tracking-[-0.045em] text-balance min-[900px]:text-[clamp(3.25rem,5.5vw,4.75rem)] min-[900px]:whitespace-nowrap"
             >
-              Have an interesting <span className="text-primary">problem?</span>
+              Hiring, or have a <span className="text-primary">problem worth solving?</span>
             </h2>
             <div className="grid grid-cols-1 gap-x-[clamp(40px,6vw,96px)] gap-y-10 min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] min-[900px]:items-start">
               <div className="flex min-w-0 flex-col items-start gap-[clamp(20px,2.4vw,28px)] min-[900px]:pt-4">
@@ -95,7 +95,7 @@ function SiteFooter() {
                     to="/contact"
                     className="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-foreground px-6 text-control font-medium text-background no-underline transition-colors hover:bg-primary-fill hover:text-primary-foreground active:bg-primary-fill-active active:text-primary-foreground motion-safe:active:scale-[0.98] max-[620px]:h-14 max-[620px]:w-full max-[620px]:font-semibold"
                   >
-                    Send a message{' '}
+                    Let’s talk{' '}
                     <span aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-1">
                       →
                     </span>

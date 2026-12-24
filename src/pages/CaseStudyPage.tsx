@@ -15,6 +15,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { data, Link, useParams, type LoaderFunctionArgs } from 'react-router'
 import PageBreadcrumb from '@/components/shared/PageBreadcrumb'
 import CodeBlock from '@/components/shared/CodeBlock'
+import Disclosure from '@/components/shared/Disclosure'
 import RateLimiterDemo from '@/components/shared/RateLimiterDemo'
 import ResponsiveImage from '@/components/shared/ResponsiveImage'
 import ScreenshotGallery from '@/components/shared/ScreenshotGallery'
@@ -31,10 +32,10 @@ import { findProject, projects, type Contribution, type Project, type ProofLink 
 import { site } from '../data/site'
 
 const h2Class = 'm-0 text-h2 tracking-[-0.03em]'
-// Only the reference-heavy sections fold on a phone, behind a button that carries the heading instead.
-const sectionH2 = h2Class
-const h3Class = 'm-0 text-h3 tracking-[-0.02em]'
-const bodyClass = 'mt-4 mb-0 max-w-[var(--measure)] font-prose text-prose text-text-body'
+// A section sits under its act heading, so it is an h3; its cards and sub-headings are h4.
+const sectionH3 = 'm-0 text-h3 tracking-[-0.02em]'
+const h4Class = 'm-0 text-[1.125rem] leading-snug tracking-[-0.015em]'
+const bodyClass = 'mt-[1.375rem] mb-0 font-prose text-prose text-text-body'
 const factDt = 'font-mono text-label text-muted-foreground'
 const factDd = 'mt-2 mb-0 font-prose text-control leading-normal text-foreground'
 // The one primary header action.
@@ -258,8 +259,12 @@ function CaseStudyPage() {
   const secondary = [liveLink, ...codeLinks, ...extraLinks].filter(
     (link): link is HeaderLink => Boolean(link) && link !== primary,
   )
-  // A wide screenshot makes a good opening picture; a phone shot does not.
+  // The product preview leads with the screen that shows the core workflow; a project with only a wordmark keeps the
+  // wide opening picture and its brand line.
   const heroShot = project.screenshots?.find((shot) => screenshotShape(shot.src) === 'wide')
+  const previewShot =
+    project.previewShot ??
+    project.screenshots?.find((shot) => shot.src !== project.cover?.src && screenshotShape(shot.src) === 'wide')
   // The two projects the AI workflow page analyses get a direct route there beside their writeups.
   const aiWorkflowCard =
     project.slug === 'traceback'
@@ -285,7 +290,7 @@ function CaseStudyPage() {
   const views: Record<SectionId, () => ReactNode> = {
     what: () => (
       <>
-        <h2 className={sectionH2}>{project.overviewTitle ?? 'What it is'}</h2>
+        <h3 className={sectionH3}>{project.overviewTitle ?? 'What it is'}</h3>
         {overview.map((paragraph) => (
           <p key={paragraph} className={bodyClass}>
             {paragraph}
@@ -295,14 +300,14 @@ function CaseStudyPage() {
     ),
     why: () => (
       <>
-        <h2 className={sectionH2}>Why I built it</h2>
+        <h3 className={sectionH3}>Why I built it</h3>
         <p className={bodyClass}>{project.why}</p>
       </>
     ),
     example: () =>
       project.evidence && (
         <>
-          <h2 className={sectionH2}>{project.evidence.title}</h2>
+          <h3 className={sectionH3}>{project.evidence.title}</h3>
           {intro && <p className={bodyClass}>{intro.text}</p>}
           {/* Drawn no wider than the file itself, so the text in the crop stays sharp; phones get the narrower crop. */}
           <figure className="m-0 mt-6 rounded-md bg-stage-1 px-[clamp(16px,5%,48px)] py-[clamp(20px,4vw,40px)]">
@@ -328,7 +333,7 @@ function CaseStudyPage() {
           </figure>
           {boxes.map(({ label, text }) => (
             <div key={label} className="mt-4 rounded-md border border-foreground/15 bg-surface px-5 py-4">
-              <h3 className="m-0 text-body font-semibold tracking-normal">{label}</h3>
+              <h4 className="m-0 text-body font-semibold tracking-normal">{label}</h4>
               <p className="mt-1.5 mb-0 font-prose text-body leading-[1.65] text-text-body">{text}</p>
             </div>
           ))}
@@ -336,14 +341,50 @@ function CaseStudyPage() {
       ),
     walkthrough: () => (
       <>
-        <h2 className={sectionH2}>{project.walkthroughLabel ?? 'See it without an account'}</h2>
+        <h3 className={sectionH3}>{project.walkthroughLabel ?? 'See it without an account'}</h3>
         <p className={bodyClass}>{walkthroughIntro(project)}</p>
         <WalkthroughSteps project={project} wide={false} />
       </>
     ),
+    decisions: () =>
+      project.decisions && (
+        <>
+          <h3 className={sectionH3}>Key engineering decisions</h3>
+          <p className={bodyClass}>The choices that shaped how it works, what each one cost, and what came of it.</p>
+          <ol className="mt-6 mb-0 grid list-none gap-5 p-0">
+            {project.decisions.map((item, index) => (
+              <li
+                key={item.title}
+                className="min-w-0 rounded-lg border border-foreground/15 bg-surface p-[clamp(18px,2.2vw,26px)]"
+              >
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-label text-primary tabular-nums">{number(index)}</span>
+                  <h4 className={h4Class}>{item.title}</h4>
+                </div>
+                <dl className="mt-4 mb-0 grid gap-x-6 gap-y-3 border-t border-foreground/15 pt-4 min-[620px]:grid-cols-2">
+                  {(
+                    [
+                      ['Problem', item.problem],
+                      ['What I chose', item.decision],
+                      ['Why', item.why],
+                      ['Trade-off', item.tradeoff],
+                      ['Outcome', item.outcome],
+                    ] as const
+                  ).map(([label, text], fieldIndex) => (
+                    <div key={label} className={cn(fieldIndex === 4 && 'min-[620px]:col-span-2')}>
+                      <dt className={factDt}>{label}</dt>
+                      <dd className="mt-2 mb-0 font-prose text-prose text-text-body">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </>
+      ),
     works: () => (
       <>
-        <h2 className={sectionH2}>How it works</h2>
+        <h3 className={sectionH3}>Architecture and implementation</h3>
         <div
           data-theme="dark"
           className="mt-5 rounded-lg bg-[var(--ink-panel)] p-[clamp(18px,2.4vw,28px)] text-foreground"
@@ -366,7 +407,7 @@ function CaseStudyPage() {
     ),
     built: () => (
       <>
-        <h2 className={sectionH2}>What I built</h2>
+        <h3 className={sectionH3}>What I built</h3>
         {/* Who else worked on it, unless the kicker's "Built solo" already says all there is. */}
         {!/^built (solo|on my own)\.$/i.test(project.team) && <p className={bodyClass}>{project.team}</p>}
         <NumberedRows rows={project.mine} />
@@ -389,7 +430,7 @@ function CaseStudyPage() {
           </p>
         )}
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground">Built with</h3>
+          <h4 className="m-0 font-mono text-label font-normal tracking-normal text-muted-foreground">Built with</h4>
           <ul className="m-0 flex list-none flex-wrap p-0 text-control text-foreground [&>li:not(:last-child)]:after:px-1.5 [&>li:not(:last-child)]:after:text-muted-foreground [&>li:not(:last-child)]:after:content-['·']">
             {project.mainStack.map((tool) => (
               <li key={tool}>{tool}</li>
@@ -401,7 +442,7 @@ function CaseStudyPage() {
     feedback: () =>
       project.feedback && (
         <>
-          <h2 className={sectionH2}>After testing</h2>
+          <h3 className={sectionH3}>After testing</h3>
           <dl className="mt-4 mb-0 grid gap-4">
             {(
               [
@@ -412,7 +453,7 @@ function CaseStudyPage() {
             ).map(([label, text]) => (
               <div key={label} className="border-t border-foreground/15 pt-3">
                 <dt className={factDt}>{label}</dt>
-                <dd className="mt-1.5 mb-0 font-prose text-prose text-text-body">{text}</dd>
+                <dd className="mt-2 mb-0 font-prose text-prose text-text-body">{text}</dd>
               </div>
             ))}
           </dl>
@@ -422,7 +463,7 @@ function CaseStudyPage() {
     code: () =>
       project.snippet && (
         <>
-          <h2 className={sectionH2}>The code</h2>
+          <h3 className={sectionH3}>The code</h3>
           <p className={bodyClass}>{project.snippet.caption}</p>
           <CodeBlock snippet={project.snippet} showCaption={false} showLink className="mt-5" />
         </>
@@ -430,15 +471,21 @@ function CaseStudyPage() {
     run: () =>
       project.terminal && (
         <>
-          <h2 className={sectionH2}>See it run</h2>
+          <h3 className={sectionH3}>See it run</h3>
           <TerminalBlock title={project.terminal.title} transcript={project.terminal.transcript} />
         </>
       ),
     tests: () =>
       project.testsProve && (
         <>
-          <h2 className={sectionH2}>What the tests prove</h2>
-          <ul className="mt-4 mb-0 grid list-none gap-2.5 p-0">
+          <h3 className={sectionH3}>Testing and results</h3>
+          {project.testsProve.summary && (
+            <p className="mt-4 mb-0 font-display text-lead font-semibold tracking-[-0.02em] text-foreground">
+              {project.testsProve.summary}
+            </p>
+          )}
+          <p className="mt-4 mb-0 font-mono text-label text-muted-foreground">What the tests prove</p>
+          <ul className="mt-3.5 mb-0 grid list-none gap-3.5 p-0">
             {project.testsProve.points.map((point) => (
               <li key={point} className="flex gap-3 font-prose text-prose text-foreground">
                 <Check className="mt-1 flex-none text-success" size={16} aria-hidden="true" />
@@ -456,7 +503,7 @@ function CaseStudyPage() {
     benchmarks: () =>
       project.benchmarks && (
         <>
-          <h2 className={sectionH2}>{project.benchmarks.title}</h2>
+          <h3 className={sectionH3}>{project.benchmarks.title}</h3>
           <p className={bodyClass}>{project.benchmarks.intro}</p>
           <div className="mt-6 grid grid-cols-1 gap-4 min-[820px]:grid-cols-2">
             {project.benchmarks.groups.map((group) => (
@@ -465,7 +512,7 @@ function CaseStudyPage() {
                 className="flex min-w-0 flex-col rounded-lg border border-foreground/15 bg-surface p-[clamp(18px,2.2vw,26px)]"
               >
                 <p className="m-0 font-mono text-label text-primary">{group.kicker}</p>
-                <h3 className="mt-1.5 mb-0 text-h3 tracking-[-0.02em]">{group.title}</h3>
+                <h4 className={cn('mt-1.5', h4Class)}>{group.title}</h4>
                 <dl className="mt-5 mb-0 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-foreground/15 pt-4">
                   {group.metrics.map((metric) => (
                     <div key={metric.label} className="min-w-0">
@@ -483,38 +530,41 @@ function CaseStudyPage() {
                     </div>
                   ))}
                 </dl>
-                <ul className="mt-6 mb-0 grid list-none gap-3 border-t border-foreground/15 p-0 pt-4">
-                  {group.bars.map((bar) => (
-                    <li key={bar.label}>
-                      <div className="flex items-baseline justify-between gap-3 text-meta">
-                        <span className="text-foreground">{bar.label}</span>
-                        <span className="font-mono text-label text-muted-foreground tabular-nums">
-                          {bar.passed} / {bar.total}
-                        </span>
-                      </div>
-                      <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/10">
-                        <div
-                          className="h-full rounded-full bg-primary-fill"
-                          style={{ width: `${bar.total ? Math.round((bar.passed / bar.total) * 100) : 0}%` }}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                {group.note && (
-                  <p className="mt-5 mb-0 font-prose text-meta leading-[1.6] text-muted-foreground">{group.note}</p>
-                )}
+                <Disclosure className="mt-5" summary="All cases and method" hint={`${group.bars.length} checks`}>
+                  <ul className="m-0 grid list-none gap-3 p-0">
+                    {group.bars.map((bar) => (
+                      <li key={bar.label}>
+                        <div className="flex items-baseline justify-between gap-3 text-meta">
+                          <span className="text-foreground">{bar.label}</span>
+                          <span className="font-mono text-label text-muted-foreground tabular-nums">
+                            {bar.passed} / {bar.total}
+                          </span>
+                        </div>
+                        <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/10">
+                          <div
+                            className="h-full rounded-full bg-primary-fill"
+                            style={{ width: `${bar.total ? Math.round((bar.passed / bar.total) * 100) : 0}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  {group.note && (
+                    <p className="mt-4 mb-0 font-prose text-meta leading-[1.6] text-muted-foreground">{group.note}</p>
+                  )}
+                </Disclosure>
               </div>
             ))}
           </div>
           <p className="mt-5 mb-0 rounded-md border border-foreground/15 bg-surface px-5 py-4 font-prose text-meta leading-[1.65] text-text-body">
+            <span className="mb-1 block font-mono text-label text-primary">What these numbers do not prove</span>
             {project.benchmarks.caveat}
           </p>
         </>
       ),
     media: () => (
       <>
-        <h2 className={sectionH2}>
+        <h3 className={sectionH3}>
           {project.video
             ? project.screenshots
               ? 'Video and screens'
@@ -522,7 +572,7 @@ function CaseStudyPage() {
             : project.screenshots
               ? 'Screens'
               : 'Illustration'}
-        </h2>
+        </h3>
         {project.video && (
           <figure className="m-0 mt-5">
             <video
@@ -566,7 +616,7 @@ function CaseStudyPage() {
     ),
     outcome: () => (
       <div className="grid grid-cols-1 gap-x-[clamp(24px,4vw,48px)] gap-y-8 min-[760px]:grid-cols-2">
-        <h2 className="sr-only max-[719px]:hidden">Outcome, limits and lessons</h2>
+        <h3 className="sr-only">Outcome, limits and lessons</h3>
         {(
           [
             ['Outcome', project.outcome ?? project.result.replace(/\.?$/, '.')],
@@ -576,14 +626,14 @@ function CaseStudyPage() {
           ] as const
         ).map(([title, text]) => (
           <div key={title} className="border-t border-foreground/25 pt-5">
-            <h3 className={h3Class}>{title}</h3>
-            <p className="mt-3 mb-0 font-prose text-prose text-text-body">{text}</p>
+            <h4 className={h4Class}>{title}</h4>
+            <p className="mt-4 mb-0 font-prose text-prose text-text-body">{text}</p>
           </div>
         ))}
         {project.limits && project.limits.length > 0 && (
           <div className="border-t border-foreground/25 pt-5 min-[760px]:col-span-2">
-            <h3 className={h3Class}>Known limitations</h3>
-            <ul className="mt-3 mb-0 grid list-none gap-2 p-0 font-prose text-prose text-text-body">
+            <h4 className={h4Class}>Known limitations</h4>
+            <ul className="mt-4 mb-0 grid list-none gap-2.5 p-0 font-prose text-prose text-text-body">
               {project.limits.map((limit) => (
                 <li key={limit} className="flex gap-2.5">
                   <span aria-hidden="true" className="text-primary">
@@ -600,7 +650,10 @@ function CaseStudyPage() {
   }
 
   return (
-    <article aria-labelledby="case-study-title">
+    <article
+      aria-labelledby="case-study-title"
+      style={{ '--type-prose': 'clamp(1.0625rem, 0.96rem + 0.52vw, 1.375rem)' } as CSSProperties}
+    >
       {/* The top of the page: the title, the actions, a big look at the app, then the short answers. */}
       <div className="relative section-wrap pt-[clamp(20px,3vw,40px)] pb-[clamp(40px,5vw,64px)]">
         <div className="relative flex flex-col">
@@ -626,7 +679,7 @@ function CaseStudyPage() {
             </span>
           </div>
 
-          <header className="order-1 mt-[clamp(24px,4vw,48px)] max-[719px]:mt-6">
+          <header className="mt-[clamp(24px,4vw,48px)] max-[719px]:mt-6">
             <div data-calm>
               <p className="rise m-0 font-mono text-label text-primary">
                 {project.kicker ?? defaultKicker(project.role)} · {project.date}
@@ -674,17 +727,76 @@ function CaseStudyPage() {
             </div>
           </header>
 
-          {/* One worked example up front, before the large illustration and the long sections. */}
+          {/* The product itself, straight after the introduction: a real screen that opens larger on click. */}
+          {previewShot ? (
+            <div className="mt-[clamp(28px,3.5vw,44px)]" data-case-hero data-product-preview>
+              <div className="mx-auto w-full max-w-[1000px] rounded-md bg-stage-1 p-[clamp(10px,2.4vw,24px)]">
+                <ScreenshotGallery shots={[previewShot]} projectName={project.name} layout="feature" />
+              </div>
+              {project.catchphrase && (
+                <p className="mx-auto mt-4 mb-0 max-w-[44ch] px-4 text-center font-display text-[clamp(1.0625rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-foreground">
+                  {project.catchphrase}
+                </p>
+              )}
+            </div>
+          ) : (
+            heroShot && (
+              // A project with only a wordmark opens on its wide cover, with the brand line below it.
+              <figure className="m-0 mt-[clamp(28px,3.5vw,44px)]" data-case-hero>
+                <div className="grid place-items-center rounded-md bg-stage-1 p-[clamp(12px,5%,64px)]">
+                  <div className="w-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]">
+                    <div aria-hidden="true">
+                      <ResponsiveImage
+                        src={heroShot.src}
+                        alt=""
+                        sizes="(max-width: 1100px) 90vw, 1060px"
+                        priority
+                        className="block h-auto w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+                {project.catchphrase && (
+                  <p className="mx-auto mt-4 mb-0 max-w-[44ch] px-4 text-center font-display text-[clamp(1.0625rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-foreground">
+                    {project.catchphrase}
+                  </p>
+                )}
+              </figure>
+            )
+          )}
+
+          {/* The short answers for a skimming reader, in columns with a rule above each. */}
+          {glance.length > 1 && (
+            <div className="mt-[clamp(32px,4vw,48px)]">
+              <h2 className="m-0 mb-1 font-mono text-label font-normal tracking-normal text-muted-foreground">
+                At a glance
+              </h2>
+              <dl
+                className={cn(
+                  'mt-0 mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
+                  glance.length === 4 && 'min-[1100px]:grid-cols-4',
+                  glance.length === 3 && 'min-[1100px]:grid-cols-3',
+                )}
+                aria-label="At a glance"
+              >
+                {glance.map(([label, value]) => (
+                  <div key={label} className="min-w-0 border-t border-foreground/25 py-3 min-[720px]:py-[18px]">
+                    <dt className={factDt}>{label}</dt>
+                    <dd className={factDd}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {/* One worked example up front, before the long sections. */}
           {project.example && (
-            <div
-              data-example
-              className="order-2 mt-[clamp(24px,3.5vw,44px)] border-t border-foreground/15 pt-6 max-[719px]:order-3 max-[719px]:mt-7"
-            >
+            <div data-example className="mt-[clamp(28px,4vw,48px)] border-t border-foreground/15 pt-6">
               <h2 className="m-0 text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.15] tracking-[-0.025em]">
                 {project.example.title}
               </h2>
               {project.example.intro && (
-                <p className="mt-2 mb-0 max-w-[68ch] font-prose text-prose text-text-body">{project.example.intro}</p>
+                <p className="mt-2 mb-0 font-prose text-prose text-text-body">{project.example.intro}</p>
               )}
               <ol className="m-0 mt-4 grid list-none gap-0 border-b border-foreground/15 p-0">
                 {project.example.steps.map((step, stepIndex) => (
@@ -709,59 +821,6 @@ function CaseStudyPage() {
               )}
             </div>
           )}
-
-          {heroShot && (
-            // The same screenshot is in the gallery below with its description, so the picture copy is decoration.
-            // Centred and drawn whole: no edge of the screen is cut off. The brand line sits below the picture so it
-            // never covers the artwork and stays readable on every cover.
-            <figure
-              className="order-3 m-0 mt-[clamp(36px,4.5vw,56px)] max-[719px]:order-4 max-[719px]:mt-7"
-              data-case-hero
-            >
-              <div className="grid place-items-center rounded-md bg-stage-1 p-[clamp(12px,5%,64px)]">
-                <div className="w-full overflow-hidden rounded-md shadow-[0_30px_60px_-30px_rgb(27_26_24/0.45)]">
-                  <div aria-hidden="true">
-                    <ResponsiveImage
-                      src={heroShot.src}
-                      alt=""
-                      sizes="(max-width: 1100px) 90vw, 1060px"
-                      priority
-                      className="block h-auto w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-              {project.catchphrase && (
-                <p className="mx-auto mt-4 mb-0 max-w-[44ch] px-4 text-center font-display text-[clamp(1.0625rem,1.8vw,1.5rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-foreground">
-                  {project.catchphrase}
-                </p>
-              )}
-            </figure>
-          )}
-
-          {/* The short answers for a skimming reader, in columns with a rule above each. */}
-          {glance.length > 1 && (
-            <div className="order-4 max-[719px]:order-2">
-              <p className="mt-[clamp(32px,4vw,48px)] mb-1 font-mono text-label text-muted-foreground max-[719px]:mt-6">
-                At a glance
-              </p>
-              <dl
-                className={cn(
-                  'mt-0 mb-0 grid grid-cols-1 gap-x-[clamp(24px,4vw,56px)] min-[760px]:grid-cols-2',
-                  glance.length === 4 && 'min-[1100px]:grid-cols-4',
-                  glance.length === 3 && 'min-[1100px]:grid-cols-3',
-                )}
-                aria-label="At a glance"
-              >
-                {glance.map(([label, value]) => (
-                  <div key={label} className="min-w-0 border-t border-foreground/25 py-3 min-[720px]:py-[18px]">
-                    <dt className={factDt}>{label}</dt>
-                    <dd className={factDd}>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
         </div>
       </div>
 
@@ -770,13 +829,13 @@ function CaseStudyPage() {
         {walkthroughFirst && (
           <section
             id="walkthrough"
-            className="mb-[clamp(48px,6vw,80px)] scroll-mt-24"
+            className="mb-[clamp(48px,6vw,80px)] scroll-mt-[9rem] min-[720px]:scroll-mt-24"
             aria-labelledby="walkthrough-title"
           >
             <h2 id="walkthrough-title" className={h2Class}>
               {project.walkthroughLabel ?? 'See it without an account'}
             </h2>
-            <p className="mt-3 mb-0 max-w-[62ch] font-prose text-prose text-text-body">{walkthroughIntro(project)}</p>
+            <p className="mt-3 mb-0 font-prose text-prose text-text-body">{walkthroughIntro(project)}</p>
             <WalkthroughSteps project={project} wide />
           </section>
         )}
@@ -820,16 +879,16 @@ function CaseStudyPage() {
             </div>
           }
         >
-          <div className="grid max-w-[46rem] grid-cols-[minmax(0,1fr)] gap-[clamp(48px,6vw,76px)] max-[719px]:gap-12">
+          <div className="grid max-w-[48.5rem] grid-cols-[minmax(0,1fr)] gap-[clamp(48px,6vw,76px)] max-[719px]:gap-12">
             {groups.map((group, groupIndex) => (
               <div key={group.id} className="grid grid-cols-[minmax(0,1fr)] gap-6 max-[719px]:gap-7">
                 <div className="border-t border-foreground/20 pt-4">
                   <p className="m-0 font-mono text-label text-primary">
                     Act {String(groupIndex + 1).padStart(2, '0')} · {group.label}
                   </p>
-                  <p className="mt-1.5 mb-0 font-display text-[clamp(1.25rem,1.7vw,1.5rem)] leading-snug font-semibold tracking-[-0.02em] text-foreground">
+                  <h2 className="mt-1.5 mb-0 font-display text-h2 leading-snug font-semibold tracking-[-0.045em] text-foreground">
                     {group.question}
-                  </p>
+                  </h2>
                 </div>
                 {group.sections.map(({ id, label }) => {
                   const folded = foldedOnPhone.has(id)
@@ -840,15 +899,15 @@ function CaseStudyPage() {
                       key={id}
                       id={id}
                       className={cn(
-                        'scroll-mt-24',
+                        'scroll-mt-[9rem] min-[720px]:scroll-mt-24',
                         folded &&
                           'max-[719px]:overflow-hidden max-[719px]:rounded-2xl max-[719px]:border max-[719px]:bg-surface max-[719px]:transition-colors',
                         folded && (expanded ? 'max-[719px]:border-primary/30' : 'max-[719px]:border-foreground/15'),
-                        folded && 'max-[719px]:[&>div>h2]:hidden',
+                        folded && 'max-[719px]:[&>div>h3]:hidden',
                       )}
                     >
                       {folded && (
-                        <h2 className="m-0 text-[1.375rem] leading-[1.2] tracking-[-0.03em] min-[720px]:hidden">
+                        <h3 className="m-0 text-[1.375rem] leading-[1.2] tracking-[-0.03em] min-[720px]:hidden">
                           <button
                             type="button"
                             aria-expanded={expanded}
@@ -880,15 +939,11 @@ function CaseStudyPage() {
                               />
                             </span>
                           </button>
-                        </h2>
+                        </h3>
                       )}
                       <div
                         id={`${id}-body`}
-                        className={cn(
-                          'max-[719px]:[&>p]:max-w-[var(--measure)]',
-                          folded && 'max-[719px]:px-4 max-[719px]:pb-6',
-                          !expanded && 'max-[719px]:hidden',
-                        )}
+                        className={cn(folded && 'max-[719px]:px-4 max-[719px]:pb-6', !expanded && 'max-[719px]:hidden')}
                       >
                         {views[id]()}
                       </div>

@@ -52,7 +52,7 @@ test('hero states the role, location and availability, then leads to the work be
   await expect(role).toContainText('Full-stack developer')
   await expect(role).toContainText('Vancouver')
   const home = page.locator('#home')
-  await expect(home).toContainText('Seeking full-time roles · Graduating May 2027 · Open to relocation across Canada')
+  await expect(home).toContainText('Seeking full-time roles · Graduating May 2027 · Open to relocations')
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#work')
   await expect(home).not.toContainText('shervinb22')
@@ -1014,7 +1014,7 @@ test('a slow page change shows a progress bar, and a fast one does not', async (
   // The Contact page's code takes 1.5 s: the bar appears while we wait, and goes once the page is shown.
   await page
     .locator('#contact')
-    .getByRole('link', { name: /Send a message/ })
+    .getByRole('link', { name: /Let.s talk/ })
     .click()
   release()
   await expect(bar).toBeVisible({ timeout: 1200 })
@@ -1062,7 +1062,7 @@ test.describe('typography', () => {
             // The resume sheet copies the PDF, which is set in Arial.
             const fonts = element.closest('.resume-sheet')
               ? ['Arial']
-              : ['Geist Variable', 'Bricolage Grotesque Variable', 'Source Sans 3 Variable', 'JetBrains Mono Variable']
+              : ['Geist Variable', 'Bricolage Grotesque Variable', 'Source Serif 4 Variable', 'JetBrains Mono Variable']
             if (!fonts.includes(family)) problems.push(`font ${family} "${text.slice(0, 30)}"`)
           }
           const loaded = (
@@ -1070,7 +1070,7 @@ test.describe('typography', () => {
               [
                 'Geist Variable',
                 'Bricolage Grotesque Variable',
-                'Source Sans 3 Variable',
+                'Source Serif 4 Variable',
                 'JetBrains Mono Variable',
               ].map((font) => document.fonts.load(`16px "${font}"`)),
             )
@@ -1191,8 +1191,8 @@ test.describe('the end of a page', () => {
       await page.goto(path)
       await expect(page.getByRole('link', { name: /Get in touch/ }), path).toHaveCount(0)
       const band = page.locator('#contact')
-      await expect(band.getByRole('heading', { name: /Have an interesting problem/ }), path).toBeVisible()
-      await band.getByRole('link', { name: /Send a message/ }).click()
+      await expect(band.getByRole('heading', { name: /Hiring, or have a problem worth solving/ }), path).toBeVisible()
+      await band.getByRole('link', { name: /Let.s talk/ }).click()
       await expect(page).toHaveURL(/\/contact$/)
     }
   })
@@ -1369,12 +1369,12 @@ test('fonts: the four Latin variable fonts ship and the three core ones are prel
     expect(html).toMatch(font)
   const css = await (await request.get(html.match(/\/assets\/index-[\w-]+\.css/)![0])).text()
   expect(css.match(/\.woff2/g)).toHaveLength(4)
-  expect(css).toContain('source-sans-3-latin-wght')
+  expect(css).toContain('source-serif-4-latin-opsz-wght')
 })
 
 test('large screenshots offer a small copy and reserve their space', async ({ page }) => {
   await page.goto('/work/thinkboard')
-  const image = page.getByRole('img', { name: /ThinkBoard dark notes dashboard/ })
+  const image = page.locator('#media').getByRole('img', { name: /ThinkBoard dark notes dashboard/ })
   await expect(image).toHaveAttribute('srcset', /thinkboard-screen-1-480\.webp\?v=2 480w/)
   await expect(image).toHaveAttribute('width', '1000')
   await expect(image).toHaveAttribute('height', /\d+/)
@@ -1513,6 +1513,7 @@ test('every case study lists a table-of-contents entry for each of its sections,
       'why',
       'example',
       'walkthrough',
+      'decisions',
       'works',
       'built',
       'feedback',
@@ -1571,7 +1572,7 @@ test('a page whose code fails to load shows a reload prompt, not a blank site', 
   await page.waitForLoadState('networkidle')
   await page
     .locator('#contact')
-    .getByRole('link', { name: /Send a message/ })
+    .getByRole('link', { name: /Let.s talk/ })
     .click()
   await expect(page.getByRole('heading', { name: "This page didn't load." })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Reload the page' })).toBeVisible()
@@ -1597,14 +1598,14 @@ test('a slow page keeps the current page on screen, then shows the new one', asy
   await hydrated(page)
   await page
     .locator('#contact')
-    .getByRole('link', { name: /Send a message/ })
+    .getByRole('link', { name: /Let.s talk/ })
     .click()
   release()
   await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible()
   await expect(page.locator('[aria-label="Loading page"]')).toHaveCount(0)
 
   await expect(page).toHaveURL(/\/contact$/, { timeout: 5000 })
-  await expect(page.getByRole('heading', { level: 1, name: /Have an interesting problem/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /Hiring, or have a problem worth solving/ })).toBeVisible()
 })
 
 test('if the current page’s code cannot load, the prerendered page stays readable', async ({ page }) => {
@@ -1642,7 +1643,7 @@ test('Ctrl+K opens the search palette and jumps to a project', async ({ page }) 
 
 test('screenshots are served as AVIF to browsers that support it', async ({ page }) => {
   await page.goto('/work/thinkboard')
-  const source = page.locator('picture source[type="image/avif"]').first()
+  const source = page.locator('#media picture source[type="image/avif"]').first()
   await expect(source).toHaveAttribute('srcset', /thinkboard-wordmark(-480)?\.avif\?v=2/)
   const avif = await page.request.get('/projects/thinkboard-wordmark.avif')
   expect(avif.status()).toBe(200)
@@ -1710,6 +1711,7 @@ test('clicking a screenshot opens a viewer on the same page with every screensho
   await page.goto('/work/skillmatch')
   await page.waitForLoadState('networkidle')
   await page
+    .locator('#media')
     .getByRole('button', { name: /Enlarge screenshot/ })
     .first()
     .click()
@@ -2167,7 +2169,7 @@ test('on a phone a case study keeps the story open, folds only the reference blo
   const nav = page.getByRole('navigation', { name: 'On this page' })
   await expect(nav.getByRole('link')).toHaveText(['Overview', 'Build', 'Proof'])
   await nav.getByRole('link', { name: 'Proof' }).click()
-  await expect(page).toHaveURL(/#code$/)
+  await expect(page).toHaveURL(/#media$/)
   // A direct link to a folded section opens it.
   await page.goto('/work/skillmatch#code')
   await hydrated(page)
@@ -2217,10 +2219,10 @@ test('the Contact page has every way to reach me and the form', async ({ page })
   await page.goto('/')
   await page
     .locator('#contact')
-    .getByRole('link', { name: /Send a message/ })
+    .getByRole('link', { name: /Let.s talk/ })
     .click()
   await expect(page).toHaveURL(/\/contact$/)
-  await expect(page.getByRole('heading', { level: 1, name: /Have an interesting problem/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /Hiring, or have a problem worth solving/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Connect professionally/ })).toHaveAttribute('href', /linkedin/)
   await expect(page.getByRole('heading', { name: 'Or send a message' })).toBeVisible()
   // The Contact page is already the question, so its footer is only the bottom row.
@@ -2297,8 +2299,8 @@ test('on a phone the footer band stacks status, one big action and the contact l
   await page.goto('/about')
   await hydrated(page)
   const band = page.locator('#contact')
-  await expect(band.getByText('Graduating May 2027 · Open to relocation across Canada')).toBeVisible()
-  await expect(band.getByRole('link', { name: /Send a message/ })).toHaveAttribute('href', '/contact')
+  await expect(band.getByText('Graduating May 2027 · Open to relocations')).toBeVisible()
+  await expect(band.getByRole('link', { name: /Let.s talk/ })).toHaveAttribute('href', '/contact')
   const links = band.getByRole('list', { name: 'Profiles and resume' })
   await expect(links.getByRole('listitem')).toHaveCount(3)
   await expect(links.getByRole('link', { name: /Resume/ })).toHaveAttribute('href', '/Shervin-Babaei-Resume.pdf')
@@ -2491,7 +2493,7 @@ test('with a mouse the custom cursor follows the pointer, reacts to what it is o
   await page.mouse.move(8, 8)
   await page
     .locator('#contact')
-    .getByRole('link', { name: /Send a message/ })
+    .getByRole('link', { name: /Let.s talk/ })
     .hover()
   await expect(layer).toHaveAttribute('data-theme', 'dark')
   await link.hover()
@@ -2798,7 +2800,7 @@ test('the resume leads with a summary and education, then experience, projects a
   await expect(skills).toContainText('GitHub Actions')
   await expect(skills).not.toContainText(/pgTAP|axe/)
   const main = page.locator('main')
-  await expect(main.locator('header')).toContainText('Vancouver, BC | Open to relocation across Canada')
+  await expect(main.locator('header')).toContainText('Vancouver, BC | Open to relocations')
   await expect(main.locator('header')).not.toContainText('Available May 2027')
   await expect(main.locator('.resume-sheet')).not.toContainText('·')
   await expect(main).toContainText('Developer, BCIT industry client project')
@@ -2816,13 +2818,13 @@ test('the resume leads with a summary and education, then experience, projects a
 
 test('availability says where I live and where I would work, and a start date only adds to it', async ({ page }) => {
   expect(availabilityLine()).toBe(
-    'Based in Vancouver. Seeking full-time developer roles. Open to relocation across Canada.',
+    'Based in Vancouver. Seeking full-time software engineering roles. Open to relocations.',
   )
   // No start date is shown until one is confirmed in site.ts.
   expect(site.availability.from).toBe('')
   const later = availabilityLine({ ...site.availability, from: 'June 2027' })
   expect(later).toBe(
-    'Based in Vancouver. Seeking full-time developer roles. Open to relocation across Canada. Available from June 2027.',
+    'Based in Vancouver. Seeking full-time software engineering roles. Open to relocations. Available from June 2027.',
   )
   await page.goto('/contact')
   const lead = page.locator('main').getByText(availabilityLine(), { exact: false }).first()

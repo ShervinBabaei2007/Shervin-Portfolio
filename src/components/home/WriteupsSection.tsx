@@ -76,9 +76,9 @@ function WriteupsSection() {
                     <span className="text-primary">{card.label}</span>
                     <span className="text-muted-foreground">{card.meta}</span>
                   </span>
-                  <span className="mt-5 block font-display text-[clamp(1.5rem,2.4vw,1.9rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance transition-colors group-hover:text-primary">
+                  <h3 className="m-0 mt-5 font-display text-[clamp(1.5rem,2.4vw,1.9rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-foreground transition-colors group-hover:text-primary">
                     {card.title}
-                  </span>
+                  </h3>
                   <span className="mt-3 block text-control leading-[1.55] text-text-body">{card.text}</span>
                   <span className="mt-auto flex justify-end pt-7 text-foreground" aria-hidden="true">
                     <ArrowRight

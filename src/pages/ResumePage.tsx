@@ -209,9 +209,7 @@ function ResumePage() {
               {resume.name}
             </p>
             <p className="mt-1 text-lead font-bold print:mt-[2pt] print:text-[12pt]">{active.label}</p>
-            <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">
-              {resume.location} | Open to relocation across Canada
-            </p>
+            <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">{resume.location} | Open to relocations</p>
             <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] print:mt-[2pt] print:gap-x-[7pt] print:text-[9.5pt]">
               {contactLinks.map((item, index) => (
                 <Fragment key={item.href}>
