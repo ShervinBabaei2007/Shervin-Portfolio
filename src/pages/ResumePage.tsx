@@ -160,7 +160,7 @@ function ResumePage() {
             Resume versions
           </p>
           <p className="m-0 text-meta text-muted-foreground">
-            All three are one page. Full-Stack Developer is the default.
+            All three are one page. Full-Stack Software Developer is the default.
           </p>
         </div>
         <div className="mt-3 grid gap-2.5 min-[720px]:grid-cols-3 min-[720px]:gap-3">

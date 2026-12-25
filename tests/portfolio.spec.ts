@@ -591,7 +591,7 @@ test('every resume version prints on one US Letter page and hides the screen-onl
     const pages = pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []
     expect(pages.length, variant.label).toBe(1)
     await expect(page.getByRole('link', { name: 'Download PDF' })).toBeHidden()
-    await expect(page.getByRole('button', { name: /Full-Stack Developer/ })).toBeHidden()
+    await expect(page.getByRole('button', { name: /Full-Stack Software Developer/ })).toBeHidden()
   }
 })
 
@@ -604,8 +604,11 @@ test('recruiters can preview and download full-stack, backend and frontend resum
   const sheet = page.locator('[data-resume-variant]')
   // The full-stack version is the default in the portfolio.
   await expect(sheet).toHaveAttribute('data-resume-variant', 'fullstack')
-  await expect(page.locator('main header')).toContainText('Full-Stack Developer')
-  await expect(page.getByRole('button', { name: /Full-Stack Developer/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('main header')).toContainText('Full-Stack Software Developer')
+  await expect(page.getByRole('button', { name: /Full-Stack Software Developer/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
     'href',
     '/Shervin-Babaei-Full-Stack-Developer.pdf',
@@ -629,11 +632,11 @@ test('recruiters can preview and download full-stack, backend and frontend resum
   const alias = await request.get('/Shervin-Babaei-Resume.pdf')
   expect(alias.ok()).toBe(true)
   // Backend changes the preview, the download link and the URL.
-  await page.getByRole('button', { name: /Backend Developer/ }).click()
+  await page.getByRole('button', { name: /Backend Software Developer/ }).click()
   await expect(sheet).toHaveAttribute('data-resume-variant', 'backend')
   await expect(page).toHaveURL(/\/resume\?variant=backend$/)
-  await expect(page.locator('main header')).toContainText('Backend Developer')
-  await expect(page.getByRole('button', { name: /Backend Developer/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('main header')).toContainText('Backend Software Developer')
+  await expect(page.getByRole('button', { name: /Backend Software Developer/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
     'href',
     '/Shervin-Babaei-Backend-Developer.pdf',
@@ -643,12 +646,15 @@ test('recruiters can preview and download full-stack, backend and frontend resum
     await expect(link).toHaveAttribute('download', 'Shervin-Babaei-Backend-Developer.pdf')
   }
   await expect(sheet).toContainText('SkillMatch')
-  await expect(sheet).toContainText('findOneAndUpdate')
+  await expect(sheet).toContainText('atomic MongoDB operation')
   // Frontend changes the emphasis and download.
-  await page.getByRole('button', { name: /Frontend Developer/ }).click()
+  await page.getByRole('button', { name: /Frontend Software Developer/ }).click()
   await expect(sheet).toHaveAttribute('data-resume-variant', 'frontend')
-  await expect(page.locator('main header')).toContainText('Frontend Developer')
-  await expect(page.getByRole('button', { name: /Frontend Developer/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('main header')).toContainText('Frontend Software Developer')
+  await expect(page.getByRole('button', { name: /Frontend Software Developer/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
     'href',
     '/Shervin-Babaei-Frontend-Developer.pdf',
@@ -662,7 +668,7 @@ test('recruiters can preview and download full-stack, backend and frontend resum
   await page.goto('/resume?variant=backend')
   await hydrated(page)
   await expect(page.locator('[data-resume-variant]')).toHaveAttribute('data-resume-variant', 'backend')
-  await expect(page.locator('main header')).toContainText('Backend Developer')
+  await expect(page.locator('main header')).toContainText('Backend Software Developer')
   await expect(headerResume.first()).toHaveAttribute('href', '/Shervin-Babaei-Backend-Developer.pdf')
   await page.reload()
   await hydrated(page)
@@ -767,7 +773,7 @@ test('the resume links save the PDF rather than open it, from the search palette
   await page.getByRole('option', { name: /Download resume/ }).click()
   expect((await download).suggestedFilename()).toBe('Shervin-Babaei-Resume.pdf')
   await expect(page.getByText('Downloading resume')).toBeVisible()
-  await expect(page.getByText('Full-Stack Developer · Shervin-Babaei-Resume.pdf')).toBeVisible()
+  await expect(page.getByText('Full-Stack Software Developer · Shervin-Babaei-Resume.pdf')).toBeVisible()
 })
 
 test('downloading the selected resume version confirms it with a toast', async ({ page }) => {
@@ -779,7 +785,7 @@ test('downloading the selected resume version confirms it with a toast', async (
   await page.getByRole('link', { name: 'Download PDF' }).click()
   await download
   await expect(page.getByText('Downloading resume')).toBeVisible()
-  await expect(page.getByText('Backend Developer · Shervin-Babaei-Backend-Developer.pdf')).toBeVisible()
+  await expect(page.getByText('Backend Software Developer · Shervin-Babaei-Backend-Developer.pdf')).toBeVisible()
 })
 
 test('toasts still appear even though the toast container loads after idle', async ({ page, context }) => {
