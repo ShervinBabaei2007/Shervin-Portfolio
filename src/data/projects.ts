@@ -568,6 +568,13 @@ const allProjects: Project[] = [
     github: tracebackRepo,
     live: 'https://shervinbabaei2007.github.io/Traceback/#/demo',
     access: { kind: 'open', cta: 'Explore sample errors', note: 'No install: pre-generated demo analyses' },
+    video: {
+      src: '/projects/traceback-promo.mp4',
+      poster: '/projects/traceback-wordmark.webp',
+      caption:
+        'The narrated Traceback promo: a 25-line Python script and a 25-line JavaScript script with one bug each. Traceback explains the error, the code is fixed, and a big check mark confirms it. Plus how fingerprints and the safety checks work.',
+      captions: '/projects/traceback-promo.vtt',
+    },
     screenshots: [
       {
         src: '/projects/traceback-wordmark.webp',
@@ -1122,6 +1129,13 @@ export function readThemeChoice(): ThemeChoice {
     github: 'https://github.com/ShervinBabaei2007/SignalDesk',
     live: 'https://signaldesk-lemon.vercel.app',
     access: { kind: 'guest', cta: 'Try the demo', note: 'No sign-up needed: choose “Browse read-only”' },
+    video: {
+      src: '/projects/signaldesk-promo.mp4',
+      poster: '/projects/signaldesk-wordmark.webp',
+      caption:
+        'The narrated SignalDesk promo in plain words: how reports group into one story, what counts as agreed, disputed or single, the real demo screens, and what p50 and p95 mean for pipeline health.',
+      captions: '/projects/signaldesk-promo.vtt',
+    },
     cardShot: {
       src: '/projects/signaldesk-brief.webp',
       narrowSrc: '/projects/signaldesk-differ.webp',

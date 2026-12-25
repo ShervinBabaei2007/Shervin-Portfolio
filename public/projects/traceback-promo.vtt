@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:06.630
+Traceback turns Python and JavaScript errors into plain English, right on your computer.
+
+00:00:07.930 --> 00:00:10.674
+An error log says where your program stopped.
+
+00:00:11.024 --> 00:00:13.769
+It rarely says why, or how to fix it.
+
+00:00:15.069 --> 00:00:19.268
+Here is a 25-line Python budget script with one wrong key.
+
+00:00:19.618 --> 00:00:24.504
+It asks for a column called total, but the CSV column is called amount.
+
+00:00:24.855 --> 00:00:26.547
+Python raises KeyError.
+
+00:00:27.847 --> 00:00:30.472
+We put this script in the Traceback demo.
+
+00:00:30.822 --> 00:00:39.007
+Before any AI runs, it extracts KeyError, category validation, severity Medium, and a stable fingerprint.
+
+00:00:39.356 --> 00:00:43.950
+Then it explains what happened, where, why, and how to fix it.
+
+00:00:44.301 --> 00:00:52.596
+The practice section shows the exact change: total becomes amount, with before and after code side by side.
+
+00:00:53.896 --> 00:00:55.969
+Back in the file, we change one key.
+
+00:00:56.319 --> 00:00:57.485
+The script runs.
+
+00:00:57.835 --> 00:01:01.527
+Traceback found the line, and the fix took one change.
+
+00:01:02.826 --> 00:01:12.279
+Now JavaScript: a 25-line dashboard script expects a weekly list from the API, but the API never sent that field.
+
+00:01:12.629 --> 00:01:16.714
+Calling map on undefined throws a TypeError.
+
+00:01:18.014 --> 00:01:27.548
+In the demo, the JavaScript example runs the same steps: TypeError, category type, severity Medium, and a new fingerprint.
+
+00:01:27.898 --> 00:01:34.357
+The value before map is undefined, because the API has no weekly field.
+
+00:01:34.706 --> 00:01:40.106
+It points to line 14 and line 13, where the list came from.
+
+00:01:40.457 --> 00:01:43.392
+The fix defaults the list to an empty array.
+
+00:01:44.691 --> 00:01:47.311
+Back in the file, one line adds that default.
+
+00:01:47.661 --> 00:01:49.026
+The dashboard renders.
+
+00:01:49.377 --> 00:01:53.069
+Traceback found the line, and the fix took one change.
+
+00:01:54.369 --> 00:01:59.335
+Under the hood, rules parse the error, set its category, and build a fingerprint.
+
+00:01:59.685 --> 00:02:02.215
+A local AI model only explains it.
+
+00:02:02.565 --> 00:02:06.417
+If the model is offline, a labelled backup answer works.
+
+00:02:07.717 --> 00:02:12.242
+The fingerprint hashes the language, error type, message, and top frame.
+
+00:02:12.592 --> 00:02:16.199
+The same error on Linux or Windows gets the same fingerprint.
+
+00:02:16.549 --> 00:02:18.312
+A different error gets a new one.
+
+00:02:19.612 --> 00:02:23.740
+Every explanation answers six questions: What happened?
+
+00:02:24.090 --> 00:02:24.612
+Where?
+
+00:02:24.963 --> 00:02:25.613
+Why?
+
+00:02:25.963 --> 00:02:26.810
+How do I fix it?
+
+00:02:27.159 --> 00:02:28.251
+What should I learn?
+
+00:02:28.601 --> 00:02:29.731
+How do I prevent it?
+
+00:02:30.081 --> 00:02:32.904
+Every AI reply is checked before you see it.
+
+00:02:34.204 --> 00:02:42.168
+The committed benchmark gets 174 of 186 detection decisions right, with no false positives.
+
+00:02:42.518 --> 00:02:51.272
+180 automated tests run in CI, and version 1.2.0 is on the VS Code Marketplace.
+
+00:02:52.572 --> 00:02:54.679
+Stop guessing what your errors mean.
+
+00:02:55.029 --> 00:02:58.511
+Try the live demo now, and read the case study.

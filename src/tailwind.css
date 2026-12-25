@@ -428,6 +428,13 @@
   html.custom-cursor[data-cursor-text]:not([data-native-cursor]) * {
     cursor: text;
   }
+
+  /* A fullscreen video sits in the top layer, above the custom cursor layer. Give the native cursor back there, so the
+     pointer never disappears in fullscreen. */
+  html.custom-cursor :fullscreen,
+  html.custom-cursor :fullscreen * {
+    cursor: default;
+  }
 }
 
 /* A click sends a pulse out from the cursor's ring; a shadow keeps the ring's shape, circle or outlined pill. */

@@ -21,6 +21,7 @@
     "repos": "node scripts/repos-snapshot.mjs",
     "rank": "node scripts/rank-projects.mjs",
     "record": "node scripts/record-demo.mjs",
+    "video": "bash scripts/video/run.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
