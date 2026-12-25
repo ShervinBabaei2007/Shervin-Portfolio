@@ -26,6 +26,7 @@ function check(condition, message) {
 }
 
 const normalize = (text) => text.replace(/\s+/g, ' ').trim()
+const sentenceCount = (text) => (text.match(/[.!?](?=\s|$)/g) ?? []).length
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const occurrences = (text, needle) =>
   needle ? (normalize(text).match(new RegExp(escapeRegExp(normalize(needle)), 'g')) ?? []).length : 0
@@ -39,7 +40,14 @@ function infoField(info, name) {
 function checkTextMode(mode, text, variant, variantFile) {
   const flat = normalize(text)
   const label = `${variantFile} (${mode})`
-  const headings = ['PROFESSIONAL SUMMARY', 'EDUCATION', 'EXPERIENCE', 'SELECTED PROJECTS', 'TECHNICAL SKILLS']
+  const headings = [
+    'PROFESSIONAL SUMMARY',
+    'TECHNICAL SKILLS',
+    'EXPERIENCE',
+    'SELECTED PROJECTS',
+    'EDUCATION',
+    'OPEN SOURCE',
+  ]
   let previous = -1
   for (const heading of headings) {
     const index = flat.indexOf(heading)
@@ -50,12 +58,12 @@ function checkTextMode(mode, text, variant, variantFile) {
   const education = resume.education
   const educationLines = [education.school, education.programLine, education.gpaLine, education.award]
   const educationIndex = flat.indexOf('EDUCATION')
-  const experienceIndex = flat.indexOf('EXPERIENCE')
+  const educationEnd = flat.indexOf('OPEN SOURCE')
   let previousEducation = educationIndex
   for (const line of educationLines) {
     const index = flat.indexOf(normalize(line))
     check(
-      index > previousEducation && index < experienceIndex,
+      index > previousEducation && index < educationEnd,
       `${label}: education line missing or out of order: ${line}`,
     )
     previousEducation = index
@@ -64,8 +72,7 @@ function checkTextMode(mode, text, variant, variantFile) {
   const headerItems = [
     resume.name,
     variant.label,
-    resume.location,
-    'Open to relocations',
+    ...resume.availability.split(' | '),
     ...resume.links.map((item) => item.label),
   ]
   for (const item of headerItems) {
@@ -124,6 +131,14 @@ function checkTextMode(mode, text, variant, variantFile) {
     previousProjectIndex = lastBulletIndex
   }
 
+  const openSourceStart = flat.indexOf('OPEN SOURCE')
+  const openSource = resume.openSource
+  for (const item of [openSource.name, openSource.action, openSource.link.label, openSource.description]) {
+    const index = flat.indexOf(normalize(item), openSourceStart)
+    check(index > openSourceStart, `${label}: open source item missing or out of order: ${item}`)
+  }
+  check(occurrences(text, openSource.description) === 1, `${label}: open source item duplicated`)
+
   for (const [skillLabel, skillValue] of variant.skills) {
     const line = `${skillLabel}: ${skillValue}`
     check(flat.includes(normalize(line)), `${label}: skills line missing: ${skillLabel}`)
@@ -148,11 +163,11 @@ for (const variant of resumeVariants) {
   check(bytes.length > 0 && bytes.subarray(0, 5).toString('latin1') === '%PDF-', `${variantFile} is not a PDF`)
   const summaryWords = variant.summary.trim().split(/\s+/).length
   check(summaryWords >= 35 && summaryWords <= 50, `${variantFile}: summary is ${summaryWords} words, not 35–50`)
-  const roleWord = variant.label.split(' ')[0].toLowerCase()
-  check(
-    variant.summary.toLowerCase().startsWith(`${roleWord} developer`),
-    `${variantFile}: summary should open with the target role`,
-  )
+  check(sentenceCount(variant.summary) <= 3, `${variantFile}: summary has more than 3 sentences`)
+  for (const bullet of [...variant.experience.bullets, ...variant.projects.flatMap((project) => project.bullets)]) {
+    check(sentenceCount(bullet) <= 2, `${variantFile}: bullet has more than 2 sentences: ${bullet.slice(0, 60)}…`)
+  }
+  check(/^Developed\b/.test(variant.summary), `${variantFile}: summary should open with "Developed"`)
 
   const info = run('pdfinfo', [file])
   check(infoField(info, 'Pages') === '1', `${variantFile}: expected exactly one page`)
@@ -183,6 +198,8 @@ for (const variant of resumeVariants) {
   }
 
   const defaultText = run('pdftotext', [file, '-'])
+  const wordCount = defaultText.trim().split(/\s+/).length
+  check(wordCount >= 380 && wordCount <= 420, `${variantFile}: expected 380-420 words, found ${wordCount}`)
   const layoutText = run('pdftotext', ['-layout', file, '-'])
   const rawText = run('pdftotext', ['-raw', file, '-'])
   const bboxText = run('pdftotext', ['-bbox', file, '-'])
@@ -210,6 +227,7 @@ for (const variant of resumeVariants) {
   )
   const expectedUrls = [
     ...resume.links.map((item) => item.href),
+    resume.openSource.link.href,
     ...variant.experience.links.map((item) => item.href),
     ...variant.projects.flatMap((project) => project.links?.map((item) => item.href) ?? []),
   ]
@@ -238,7 +256,7 @@ for (const variant of resumeVariants) {
   check(minY >= 12 && maxY <= pageHeight - 18, `${variantFile}: text is outside the top or bottom margin`)
 
   report.push(
-    `${variantFile}: ${Math.round(maxY * 10) / 10} pt lowest text, ` +
+    `${variantFile}: ${wordCount} words, ${Math.round(maxY * 10) / 10} pt lowest text, ` +
       `${fontLines.length} embedded font(s), ${urls.size} link(s), ${words.length} text boxes`,
   )
 }

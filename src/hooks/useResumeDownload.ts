@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router'
-import { resumeVariants } from '@/data/resume'
+import { resumeVariantOptions } from '@/data/resumeOptions'
 import { site } from '@/data/site'
 import { toast } from '@/lib/toast'
 import { useUiStore } from '@/stores/ui'
@@ -17,14 +17,14 @@ export function useResumeDownload() {
   const { pathname } = useLocation()
   const variantId = useUiStore((state) => state.resumeVariant)
   if (pathname !== '/resume') {
-    const fallback = resumeVariants[0]
+    const fallback = resumeVariantOptions.fullstack
     return {
       href: site.resume.href,
       filename: site.resume.filename,
       onDownload: () => announceResumeDownload(fallback.label, site.resume.filename),
     }
   }
-  const variant = resumeVariants.find((item) => item.id === variantId) ?? resumeVariants[0]
+  const variant = resumeVariantOptions[variantId] ?? resumeVariantOptions.fullstack
   return {
     href: variant.href,
     filename: variant.filename,

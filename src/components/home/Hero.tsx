@@ -1,13 +1,29 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import { ArrowUpRight, Download } from 'lucide-react'
 import { useResumeDownload } from '@/hooks/useResumeDownload'
-import { site } from '@/data/site'
+import { heroAvailabilityLine, heroAvailabilityShortLine, site } from '@/data/site'
 import { useUiStore } from '@/stores/ui'
 
 const InspectOverlay = lazy(() => import('@/components/home/InspectOverlay'))
 
-const availability = 'Seeking full-time roles · Graduating May 2027 · Open to relocations'
-const availabilityMobile = 'Seeking full-time · May 2027'
+const availability = heroAvailabilityLine()
+const availabilityMobile = heroAvailabilityShortLine()
+
+let harbourDeskRequested = false
+
+/** Loads the harbour desk web component only on the page that shows it. */
+function loadHarbourDesk() {
+  if (harbourDeskRequested || customElements.get('harbour-desk')) return
+  harbourDeskRequested = true
+  const script = document.createElement('script')
+  script.src = '/harbour-desk.js'
+  script.async = true
+  script.addEventListener('error', () => {
+    harbourDeskRequested = false
+    script.remove()
+  })
+  document.head.append(script)
+}
 
 const profiles = [
   { label: 'GitHub', href: site.github },
@@ -43,6 +59,10 @@ function Hero() {
 
   // Leaving the home page ends inspect mode, so it is off when the visitor comes back.
   useEffect(() => () => setInspecting(false), [setInspecting])
+
+  useEffect(() => {
+    loadHarbourDesk()
+  }, [])
 
   return (
     <section className="relative print:mb-0" id="home" aria-labelledby="hero-title">

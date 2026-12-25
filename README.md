@@ -17,7 +17,7 @@ I'm a full-stack developer based in Vancouver, BC, and a Diploma in Full-Stack W
 - **Resume:** a one-page resume you can read online or download as a PDF.
 - **Contact:** the quickest way to reach me.
 
-I'm open to full-time full-stack developer roles in Vancouver and Toronto starting in May 2027.
+Based in Vancouver and open to relocations. Seeking full-time new-grad software engineering roles, full-stack or backend. Legally authorized to work in Canada without sponsorship.
 
 ## How it's built
 

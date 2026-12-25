@@ -24,22 +24,53 @@ export const site = {
   graduation: 'May 2027',
 
   /**
-   * Exact availability is what recruiters filter on. Leave `from` empty until a start date is confirmed; when it
-   * is, fill in the first month (for example 'June 2027') and, if it applies, `term`. The role and location wording
-   * stays the same either way; the start date is added after it.
+   * The hiring facts shown on the site, resume and README. Leave `from` empty until a start date is confirmed; when
+   * it is, fill in the first month (for example 'June 2027') and, if it applies, `term`. The role, level, location,
+   * relocation and authorization wording stays the same either way.
    */
   availability: {
     from: '' as string,
     term: '' as string,
     home: 'Vancouver',
-    roles: 'full-time software engineering roles',
+    employment: 'full-time',
+    level: 'new-grad',
+    focus: 'software engineering roles, full-stack or backend',
     area: 'relocations',
+    workAuthorization: 'Legally authorized to work in Canada without sponsorship',
   },
 }
 
 /** The one-line availability sentence shown on the site. */
 export function availabilityLine(availability = site.availability): string {
-  const { from, term, home, roles, area } = availability
+  const { from, term, home, employment, level, focus, area, workAuthorization } = availability
   const start = from ? ` Available from ${from}${term ? ` for ${term}` : ''}.` : ''
-  return `Based in ${home}. Seeking ${roles}. Open to ${area}.${start}`
+  return `Based in ${home}. Seeking ${employment} ${level} ${focus}. Open to ${area}. ${workAuthorization}.${start}`
+}
+
+/** The compact status line above the home-page name. */
+export function heroAvailabilityLine(availability = site.availability): string {
+  const { from, term, employment, level, area } = availability
+  const timing = from ? `Available ${from}${term ? ` for ${term}` : ''}` : `Graduating ${site.graduation}`
+  return `Seeking ${employment} ${level} roles · ${timing} · Open to ${area}`
+}
+
+/** The phone-width status line; the month is graduation, not an available-from date. */
+export function heroAvailabilityShortLine(availability = site.availability): string {
+  const { from, term, employment, level } = availability
+  const timing = from ? `Available ${from}${term ? ` for ${term}` : ''}` : `Graduating ${site.graduation}`
+  return `${employment} ${level} · ${timing}`
+}
+
+/** The compact status line in the footer contact band. */
+export function footerAvailabilityLine(availability = site.availability): string {
+  const { from, term, area } = availability
+  const timing = from ? `Available ${from}${term ? ` for ${term}` : ''}` : `Graduating ${site.graduation}`
+  return `${timing} · Open to ${area}`
+}
+
+/** The one-line location, relocation and authorization row at the top of the resume. */
+export function resumeAvailabilityLine(availability = site.availability): string {
+  const { from, term, area, workAuthorization } = availability
+  const start = from ? [`Available ${from}${term ? ` for ${term}` : ''}`] : []
+  return [site.location, `Open to ${area}`, ...start, workAuthorization].join(' | ')
 }

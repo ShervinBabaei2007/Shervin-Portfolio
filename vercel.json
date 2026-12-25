@@ -10,7 +10,12 @@
     },
     { "source": "/notes", "destination": "/writeups", "permanent": true },
     { "source": "/notes/:slug", "destination": "/writeups/:slug", "permanent": true },
-    { "source": "/work/mini-rpg-battle", "destination": "/work/warriors-path", "permanent": true }
+    { "source": "/work/mini-rpg-battle", "destination": "/projects", "statusCode": 301 },
+    { "source": "/work/ollama-rag", "destination": "/projects", "statusCode": 301 },
+    { "source": "/work/jicnic", "destination": "/projects", "statusCode": 301 },
+    { "source": "/work/tic-tac-toe-minimax", "destination": "/projects", "statusCode": 301 },
+    { "source": "/work/warriors-path", "destination": "/projects", "statusCode": 301 },
+    { "source": "/work/job-application-tracker", "destination": "/projects", "statusCode": 301 }
   ],
   "headers": [
     {

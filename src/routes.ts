@@ -86,6 +86,3 @@ export async function resolveLazyRoutes(pathname: string) {
     }),
   )
 }
-
-/** Downloads every page chunk. Used in the browser when idle, so later navigations never wait on the network. */
-export const preloadAllPages = () => Promise.all(Object.values(pageLoaders).map((load) => load()))

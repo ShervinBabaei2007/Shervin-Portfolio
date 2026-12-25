@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
 import { create } from 'zustand'
-import type { ResumeVariantId } from '@/data/resume'
+import type { ResumeVariantId } from '@/data/resumeOptions'
 
 export type Scheme = 'light' | 'dark'
 export type Preference = Scheme | 'system'

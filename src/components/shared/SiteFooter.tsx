@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { toast } from '@/lib/toast'
 import { useCopy } from '@/hooks/useCopy'
 import { useResumeDownload } from '@/hooks/useResumeDownload'
-import { site } from '@/data/site'
+import { footerAvailabilityLine, site } from '@/data/site'
 import { cn } from '@/lib/utils'
 
 // The site's pages, listed in the footer row. Phones reach them from the tab bar and menu instead.
@@ -17,7 +17,7 @@ const footerLinks = [
   { to: '/how-its-built', label: "How it's built" },
 ]
 
-const available = `Graduating ${site.graduation} · Open to ${site.availability.area}`
+const available = footerAvailabilityLine()
 
 const profileRow =
   'group flex min-h-[60px] items-center justify-between gap-4 border-b border-foreground/15 py-4 text-control text-foreground no-underline transition-colors hover:text-primary active:text-primary'

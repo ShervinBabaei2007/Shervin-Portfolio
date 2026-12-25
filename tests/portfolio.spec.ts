@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { availabilityLine, site } from '../src/data/site'
+import {
+  availabilityLine,
+  footerAvailabilityLine,
+  heroAvailabilityLine,
+  heroAvailabilityShortLine,
+  resumeAvailabilityLine,
+  site,
+} from '../src/data/site'
 import { resumeVariants } from '../src/data/resume'
 import { notes } from '../src/data/notes'
 import {
@@ -52,7 +59,7 @@ test('hero states the role, location and availability, then leads to the work be
   await expect(role).toContainText('Full-stack developer')
   await expect(role).toContainText('Vancouver')
   const home = page.locator('#home')
-  await expect(home).toContainText('Seeking full-time roles · Graduating May 2027 · Open to relocations')
+  await expect(home).toContainText('Seeking full-time new-grad roles · Graduating May 2027 · Open to relocations')
   await expect(home).not.toContainText(/co-op|internship/i)
   await expect(home.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '#work')
   await expect(home).not.toContainText('shervinb22')
@@ -117,8 +124,8 @@ test('on a phone the hero leads with availability, stacks its actions, and keeps
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const home = page.locator('#home')
-  await expect(home.getByText('Seeking full-time · May 2027')).toBeVisible()
-  await expect(home.getByText(/Seeking full-time roles · Graduating May 2027/)).toBeHidden()
+  await expect(home.getByText('full-time new-grad · Graduating May 2027')).toBeVisible()
+  await expect(home.getByText(/Seeking full-time new-grad roles · Graduating May 2027/)).toBeHidden()
   const work = await home.getByRole('link', { name: /View selected work/ }).boundingBox()
   const resume = await home.getByRole('link', { name: 'Resume (PDF)', exact: true }).boundingBox()
   expect(resume!.y).toBeGreaterThan(work!.y + work!.height - 1)
@@ -989,8 +996,7 @@ test.describe('copy buttons', () => {
 })
 
 test('a slow page change shows a progress bar, and a fast one does not', async ({ page }) => {
-  // The Contact page's code is held until 1.5 s after the Contact link is clicked. A fixed delay from page load would
-  // race the background prefetch, which can finish before the click when the steps above are slow.
+  // The Contact page's code is held until 1.5 s after the Contact link is clicked.
   let release = () => {}
   const clicked = new Promise<void>((resolve) => (release = resolve))
   await page.route(/\/assets\/ContactPage-[\w-]+\.js$/, async (route) => {
@@ -999,7 +1005,6 @@ test('a slow page change shows a progress bar, and a fast one does not', async (
     await route.continue()
   })
   await page.goto('/writeups')
-  // No waiting for the network to go quiet: the delayed contact chunk is already being fetched and would finish first.
   await expect(page.getByRole('heading', { level: 1, name: 'Writing' })).toBeVisible()
   await hydrated(page)
   const bar = page.locator('[data-nav-progress]')
@@ -1585,7 +1590,7 @@ test('a page whose code fails to load shows a reload prompt, not a blank site', 
 })
 
 test('a slow page keeps the current page on screen, then shows the new one', async ({ page }) => {
-  // The Contact page’s code is held until 1.5 s after the click, so the background prefetch cannot finish first.
+  // The Contact page’s code is held until 1.5 s after the click.
   let release = () => {}
   const clicked = new Promise<void>((resolve) => (release = resolve))
   await page.route(/\/assets\/ContactPage-[\w-]+\.js$/, async (route) => {
@@ -2625,9 +2630,7 @@ test('the search box has a name, and an exact project name ranks first', async (
   await expect(page.getByRole('option').first()).toHaveText(/^\s*SignalDesk/)
 })
 
-test('the resume header shows clickable phone, email, GitHub, Portfolio and LinkedIn labels, as on the PDF', async ({
-  page,
-}) => {
+test('the resume header shows clickable phone, email and plain-text profile URLs, as on the PDF', async ({ page }) => {
   await page.goto('/resume')
   const header = page.locator('main header')
   await expect(header.getByRole('link', { name: '604-499-5673', exact: true })).toHaveAttribute(
@@ -2638,28 +2641,25 @@ test('the resume header shows clickable phone, email, GitHub, Portfolio and Link
     'href',
     'mailto:shervinb22@gmail.com',
   )
-  await expect(header.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'github.com/ShervinBabaei2007', exact: true })).toHaveAttribute(
     'href',
     'https://github.com/ShervinBabaei2007',
   )
-  await expect(header.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'shervin-babaei.me', exact: true })).toHaveAttribute(
     'href',
     'https://shervin-babaei.me',
   )
-  await expect(header.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'linkedin.com/in/shervin-babaei', exact: true })).toHaveAttribute(
     'href',
     'https://www.linkedin.com/in/shervin-babaei/',
   )
   await expect(header.getByRole('link')).toHaveText([
     '604-499-5673',
     'shervinb22@gmail.com',
-    'GitHub',
-    'Portfolio',
-    'LinkedIn',
+    'github.com/ShervinBabaei2007',
+    'shervin-babaei.me',
+    'linkedin.com/in/shervin-babaei',
   ])
-  await expect(header).not.toContainText('shervin-babaei.me')
-  await expect(header).not.toContainText('github.com/')
-  await expect(header).not.toContainText('linkedin.com/')
 })
 
 test('all three resume version cards show the same hover effect and orange cursor outline', async ({ page }) => {
@@ -2770,6 +2770,38 @@ test('a writeup you have opened is marked Read on the writeup lists', async ({ p
   await expect(page.locator('[data-read-tag]')).toHaveCount(1)
 })
 
+test('pages load only their own route code, and only the home page loads the harbour desk', async ({
+  page,
+  context,
+}) => {
+  const homeScripts: string[] = []
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') homeScripts.push(new URL(request.url()).pathname)
+  })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  // Give the idle callback time to run; monitoring is allowed, other pages' code is not.
+  await page.waitForTimeout(1200)
+  expect(homeScripts).toContain('/harbour-desk.js')
+  const otherRouteChunks =
+    /\/assets\/(AIWorkflow|CaseStudyPage|ProjectsPage|ResumePage|AboutPage|WriteupsIndexPage|LabPage|ContactPage|BuiltPage)-[\w-]+\.js$/
+  expect(homeScripts.filter((path) => otherRouteChunks.test(path))).toEqual([])
+
+  const other = await context.newPage()
+  const otherScripts: string[] = []
+  other.on('request', (request) => {
+    if (request.resourceType() === 'script') otherScripts.push(new URL(request.url()).pathname)
+  })
+  await other.goto('/about')
+  await other.waitForLoadState('networkidle')
+  await other.waitForTimeout(500)
+  expect(otherScripts).not.toContain('/harbour-desk.js')
+  expect(otherScripts.filter((path) => otherRouteChunks.test(path))).toContainEqual(
+    expect.stringMatching(/\/assets\/AboutPage-[\w-]+\.js$/),
+  )
+  await other.close()
+})
+
 test('How this site is built can open the home page in inspect mode', async ({ page }) => {
   await page.goto('/how-its-built')
   await hydrated(page)
@@ -2780,51 +2812,82 @@ test('How this site is built can open the home page in inspect mode', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Inspect mode' })).toHaveCount(0)
 })
 
-test('the resume leads with a summary and education, then experience, projects and skills, and reads cleanly as text', async ({
+test('the resume leads with a summary and skills, then experience, projects, education and open source, and reads cleanly as text', async ({
   page,
 }) => {
   await page.goto('/resume')
-  // A new grad: a short summary and education first, then the experience, projects and skills.
   await expect(page.locator('main h2')).toHaveText([
     'Professional Summary',
-    'Education',
+    'Technical Skills',
     'Experience',
     'Selected Projects',
-    'Technical Skills',
+    'Education',
+    'Open Source Contributions',
   ])
   await expect(page.getByRole('region', { name: 'Professional Summary' })).toContainText(
-    'Full-stack developer building web applications and developer tools with React, TypeScript, Node.js, Python and PostgreSQL.',
+    'Developed web applications for an industry client and independent software projects using React, TypeScript, Next.js, Node.js, Python, FastAPI and PostgreSQL.',
   )
   const skills = page.getByRole('region', { name: 'Technical Skills' })
+  await expect(skills).toContainText('Frontend: React, Next.js, Tailwind CSS')
+  await expect(skills).toContainText(
+    'Engineering & Testing: REST APIs, Database Design, pytest, Git, Vitest, Playwright, Docker, GitHub Actions (CI/CD)',
+  )
   await expect(skills).toContainText('Backend: Node.js')
-  await expect(skills).toContainText('GitHub Actions')
+  await expect(skills).toContainText('GitHub Actions (CI/CD)')
   await expect(skills).not.toContainText(/pgTAP|axe/)
   const main = page.locator('main')
-  await expect(main.locator('header')).toContainText('Vancouver, BC | Open to relocations')
+  await expect(main.locator('header')).toContainText(
+    'Vancouver, BC | Open to relocation | Authorized to work in Canada without sponsorship',
+  )
+  await expect(main.locator('header')).toContainText('github.com/ShervinBabaei2007')
+  await expect(main.locator('header')).toContainText('shervin-babaei.me')
+  await expect(main.locator('header')).toContainText('linkedin.com/in/shervin-babaei')
   await expect(main.locator('header')).not.toContainText('Available May 2027')
   await expect(main.locator('.resume-sheet')).not.toContainText('·')
-  await expect(main).toContainText('Developer, BCIT industry client project')
+  await expect(main).toContainText('Software Developer, BCIT Industry Client Project')
   await expect(main).toContainText('authored 35 of 75 merged pull requests')
+  await expect(main).toContainText('Sponsorship Platform — Tri-Cities Chamber of Commerce')
   await expect(main).toContainText('British Columbia Institute of Technology (BCIT)')
   await expect(main).toContainText('Diploma in Full-Stack Web Development | Expected May 2027')
   await expect(main).toContainText('Academic Average: 91%')
-  await expect(main).toContainText('Hack the Break 2026 — Top 6 of 36 teams')
+  await expect(main).toContainText('Hack the Break 2026: Top 6 of 36 teams')
   await expect(main).not.toContainText('Teammates built the contract-reading prototype')
-  await expect(main).toContainText('server-side request forgery (SSRF)')
+  await expect(main).toContainText('SSRF protection for redirects and DNS rebinding')
   await expect(main).toContainText('composite foreign keys')
-  await expect(main).not.toContainText('PR #4163')
-  await expect(main).not.toContainText(/co-op|internship|CI\/CD/i)
+  await expect(main).toContainText('Open Source Contributions')
+  await expect(main).toContainText(
+    'Crawlee (Apify) | Merged PR #4163: Corrected lifecycle documentation describing keepAlive and stop() behaviour.',
+  )
+  await expect(main).not.toContainText(/co-op|internship/i)
 })
 
 test('availability says where I live and where I would work, and a start date only adds to it', async ({ page }) => {
   expect(availabilityLine()).toBe(
-    'Based in Vancouver. Seeking full-time software engineering roles. Open to relocations.',
+    'Based in Vancouver. Seeking full-time new-grad software engineering roles, full-stack or backend. Open to relocations. Legally authorized to work in Canada without sponsorship.',
   )
-  // No start date is shown until one is confirmed in site.ts.
+  expect(heroAvailabilityLine()).toBe('Seeking full-time new-grad roles · Graduating May 2027 · Open to relocations')
+  expect(heroAvailabilityShortLine()).toBe('full-time new-grad · Graduating May 2027')
+  expect(footerAvailabilityLine()).toBe('Graduating May 2027 · Open to relocations')
+  expect(resumeAvailabilityLine()).toBe(
+    'Vancouver, BC | Open to relocations | Legally authorized to work in Canada without sponsorship',
+  )
+  // No start date is shown until one is confirmed in site.ts; a confirmed date replaces graduation as the timing.
   expect(site.availability.from).toBe('')
   const later = availabilityLine({ ...site.availability, from: 'June 2027' })
   expect(later).toBe(
-    'Based in Vancouver. Seeking full-time software engineering roles. Open to relocations. Available from June 2027.',
+    'Based in Vancouver. Seeking full-time new-grad software engineering roles, full-stack or backend. Open to relocations. Legally authorized to work in Canada without sponsorship. Available from June 2027.',
+  )
+  expect(heroAvailabilityLine({ ...site.availability, from: 'June 2027' })).toBe(
+    'Seeking full-time new-grad roles · Available June 2027 · Open to relocations',
+  )
+  expect(heroAvailabilityShortLine({ ...site.availability, from: 'June 2027' })).toBe(
+    'full-time new-grad · Available June 2027',
+  )
+  expect(footerAvailabilityLine({ ...site.availability, from: 'June 2027' })).toBe(
+    'Available June 2027 · Open to relocations',
+  )
+  expect(resumeAvailabilityLine({ ...site.availability, from: 'June 2027' })).toBe(
+    'Vancouver, BC | Open to relocations | Available June 2027 | Legally authorized to work in Canada without sponsorship',
   )
   await page.goto('/contact')
   const lead = page.locator('main').getByText(availabilityLine(), { exact: false }).first()

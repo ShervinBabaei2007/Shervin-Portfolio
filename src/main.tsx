@@ -5,19 +5,17 @@ import { RouterProvider } from 'react-router/dom'
 import RootErrorBoundary from './components/shared/RootErrorBoundary'
 import { reloadOnceAfterChunkFailure } from './lib/reloadOnce'
 import { startMonitoring } from './lib/monitoring'
-import { preloadAllPages, resolveLazyRoutes, routes } from './routes'
+import { resolveLazyRoutes, routes } from './routes'
 import './fonts.css'
 import './tailwind.css'
 
 // The element index.html (and every prerendered page) renders the app into.
 const container = document.getElementById('root')!
 
-// Once the page is interactive, fetch the other page chunks in the background
-// so clicking through the site never waits on the network.
-function warmOtherPages() {
+// Start optional monitoring after the page is interactive. Each page loads only
+// its own route chunk up front; other pages load when the visitor navigates to them.
+function startAfterInteractive() {
   const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1500))
-  // A chunk that fails here is retried when someone navigates to that page.
-  idle(() => void preloadAllPages().catch(() => {}))
   idle(() => void startMonitoring().catch(() => {}))
 }
 
@@ -43,7 +41,7 @@ resolveLazyRoutes(window.location.pathname).then(
     // comment, which is a child node but not an element, so render fresh.
     if (container.firstElementChild) ReactDOM.hydrateRoot(container, app)
     else ReactDOM.createRoot(container).render(app)
-    warmOtherPages()
+    startAfterInteractive()
   },
   (error) => {
     // A reload usually fixes a deploy mismatch; if it cannot, the static HTML stays readable.

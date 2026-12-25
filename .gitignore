@@ -10,8 +10,18 @@ playwright-report/
 dist-ssr/
 CHANGES.md
 CHANGES-2.md
-README.md
+.audit/
 !scripts/video/README.md
+# Local working notes and source images (kept on disk, not part of the public repo)
+/FINAL_PORTFOLIO_VISUALREFINEMENT.md
+/IMPLEMENTATION_PROGRESS.md
+/PORTFOLIO_TYPOGRAPHY_VISUAL.md
+/PORTFOLIO_UPGRADE.md
+/PORTFOLIO_WRITING_AUDIT.md
+/RESUME_OPTIMIZATION.md
+/Shervin-Portfolio-DeepSeek.md
+/image.png
+/Sunlit software developer portrait.png
 __pycache__/
 .recording/
 featuresToImplement
@@ -30,3 +40,6 @@ scripts/video/.cache/
 scripts/video/.scratch/
 scripts/video/media/
 resume-review/
+
+# Local copies of working documents
+/docs/Shervin-Babaei-Resume-Original.pdf

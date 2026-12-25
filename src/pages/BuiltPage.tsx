@@ -60,7 +60,7 @@ const sections: { title: string; icon: LucideIcon; body: string; link?: { href: 
   {
     title: 'Performance',
     icon: Gauge,
-    body: 'Pages are split into separate chunks, and the prerendered HTML preloads exactly the chunk it needs. Heavier pieces wait for idle or first use, screenshots reserve their space, and phones get smaller copies. Checked 22 Dec 2026 on the production build: the entry chunk measured 129.6 KB gzip against the 135 KB budget in npm run check:bundle.',
+    body: 'Pages are split into separate chunks, and the prerendered HTML preloads exactly the chunk it needs. Only the code for the current page loads up front; other pages load when you visit them, monitoring waits for idle, and the home-only harbour desk loads only there. Screenshots reserve their space, and phones get smaller copies. Checked 25 Dec 2026 on the production build: the entry chunk measured 130.1 KB gzip against the 135 KB budget in npm run check:bundle.',
   },
   {
     title: 'Honest content',

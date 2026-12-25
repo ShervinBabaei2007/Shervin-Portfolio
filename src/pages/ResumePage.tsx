@@ -26,15 +26,15 @@ const link = cn(
   tapTarget,
 )
 const headerLink = cn(link, 'inline-flex min-h-6 items-center print:min-h-0')
-const section = 'mt-7 print:mt-[3pt]'
+const section = 'mt-7 print:mt-[9pt]'
 // The light rule after the heading runs to the right edge, as in the PDF.
 const sectionHeading = cn(
   accent,
-  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-control leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[3pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
+  "mb-2.5 flex items-center gap-3.5 font-[family-name:inherit] text-control leading-[normal] font-bold tracking-normal uppercase after:flex-1 after:border-t after:border-[var(--resume-rule)] after:content-[''] print:mb-[8pt] print:break-after-avoid print:gap-[10pt] print:text-[11pt]",
 )
 // Plain strings, not cn: tailwind-merge would drop the leading-* when a text-* size follows it.
-const body = 'text-control leading-[1.5] print:text-[10.5pt] print:leading-[1.1]'
-const small = 'text-meta leading-[1.5] print:text-[10pt] print:leading-[1.1]'
+const body = 'text-control leading-[1.5] print:text-[10pt] print:leading-[1.25]'
+const small = 'text-meta leading-[1.5] print:text-[9.5pt] print:leading-[1.25]'
 const rowSplit = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5'
 const rowDate = `${small} whitespace-nowrap`
 const contactLinks = resume.links.filter((item) => item.href.startsWith('mailto:') || item.href.startsWith('tel:'))
@@ -68,17 +68,32 @@ function LinkList({ links }: { links: ResumeLink[] }) {
   )
 }
 
+/** Keeps compound words intact across line breaks so PDF extraction does not drop their hyphens. */
+function BulletText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\S*-\S*)/g).map((part, index) => (
+        <span key={index} className={part.includes('-') ? 'whitespace-nowrap' : undefined}>
+          {part}
+        </span>
+      ))}
+    </>
+  )
+}
+
 /** Bullets under a project or experience entry. */
 function Bullets({ bullets }: { bullets: string[] }) {
   return (
-    <ul className="mt-1.5 list-none pl-1 print:mt-[2pt] print:pl-[1pt]">
+    <ul className="mt-1.5 list-none pl-1 print:mt-[3pt] print:pl-[1pt]">
       {bullets.map((bullet) => (
-        <li key={bullet} className={cn(body, 'my-1 flex gap-2 print:my-[0.25pt] print:gap-[6pt]')}>
-          {/* A real text bullet, so the PDF text layer keeps the list marker for parsers. */}
+        <li key={bullet} className={cn(body, 'my-1 flex gap-2 print:my-[2pt] print:gap-[6pt]')}>
+          {/* Plain ASCII dash bullets stay readable in legacy ATS parsers that misread Unicode bullet glyphs. */}
           <span aria-hidden="true" className={cn(accent, 'select-none')}>
-            •
+            -
           </span>{' '}
-          <span>{bullet}</span>
+          <span>
+            <BulletText text={bullet} />
+          </span>
         </li>
       ))}
     </ul>
@@ -196,7 +211,7 @@ function ResumePage() {
         </div>
       </section>
 
-      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.2]">
+      <div className="resume-sheet mt-6 rounded-md border border-foreground/15 px-12 pt-9 pb-11 max-[620px]:px-[18px] max-[620px]:pt-[22px] max-[620px]:pb-[26px] print:m-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.25]">
         <div data-resume-variant={active.id}>
           <header className="text-center">
             <p
@@ -209,7 +224,7 @@ function ResumePage() {
               {resume.name}
             </p>
             <p className="mt-1 text-lead font-bold print:mt-[2pt] print:text-[12pt]">{active.label}</p>
-            <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">{resume.location} | Open to relocations</p>
+            <p className="mt-1.5 text-meta print:mt-[3pt] print:text-[10pt]">{resume.availability}</p>
             <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] print:mt-[2pt] print:gap-x-[7pt] print:text-[9.5pt]">
               {contactLinks.map((item, index) => (
                 <Fragment key={item.href}>
@@ -244,21 +259,23 @@ function ResumePage() {
             <h2 id="resume-summary" className={sectionHeading}>
               Professional Summary
             </h2>
-            <p className={body}>{active.summary}</p>
+            <p className={body}>
+              <BulletText text={active.summary} />
+            </p>
           </section>
 
-          {/* Graduating in May 2027: education first says new grad before the experience and projects show the work.
-              Each line is one text run, so PDF parsers keep the program, average and award before Experience. */}
-          <section className={section} aria-labelledby="resume-education">
-            <h2 id="resume-education" className={sectionHeading}>
-              Education
+          <section className={section} aria-labelledby="resume-skills">
+            <h2 id="resume-skills" className={sectionHeading}>
+              Technical Skills
             </h2>
-            <p className="text-body leading-[1.5] font-bold print:text-[12pt] print:leading-[1.1]">
-              {resume.education.school}
-            </p>
-            <p className={cn(body, 'mt-0.5 print:mt-[1pt]')}>{resume.education.programLine}</p>
-            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>{resume.education.gpaLine}</p>
-            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>{resume.education.award}</p>
+            <dl className="grid gap-1 print:gap-[2.5pt]">
+              {active.skills.map(([label, value]) => (
+                // One line of running text per row, not two columns, so a resume parser keeps each label with its skills.
+                <div key={label} className={body}>
+                  <dt className="inline font-bold">{label}:</dt> <dd className="inline">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section className={section} aria-labelledby="resume-experience">
@@ -268,7 +285,7 @@ function ResumePage() {
             <div>
               <div className={rowSplit}>
                 <p className="min-w-0">
-                  <strong className="mr-3 text-lead font-bold print:mr-[9pt] print:text-[13pt]">
+                  <strong className="mr-3 text-lead font-bold print:mr-[9pt] print:text-[12pt]">
                     {active.experience.name}
                   </strong>
                   <span className={small}>| {active.experience.detail}</span>
@@ -292,12 +309,12 @@ function ResumePage() {
               Selected Projects
             </h2>
             {active.projects.map((project, index) => (
-              <div className={cn(index > 0 && 'mt-5 print:mt-[3pt]', 'print:break-inside-avoid')} key={project.name}>
+              <div className={cn(index > 0 && 'mt-5 print:mt-[6pt]', 'print:break-inside-avoid')} key={project.name}>
                 {/* Title and date share the first row; role, tools and links share the second, so a long title can
                     never push the date down and the links always stay together on the right. */}
                 <div className={rowSplit}>
                   <p className="min-w-0">
-                    <strong className="mr-3 text-lead font-bold print:mr-[9pt] print:text-[13pt]">
+                    <strong className="mr-3 text-lead font-bold print:mr-[9pt] print:text-[12pt]">
                       {project.name}
                     </strong>
                     {project.detail && <span className={small}>| {project.detail}</span>}
@@ -317,18 +334,30 @@ function ResumePage() {
             ))}
           </section>
 
-          <section className={section} aria-labelledby="resume-skills">
-            <h2 id="resume-skills" className={sectionHeading}>
-              Technical Skills
+          <section className={section} aria-labelledby="resume-education">
+            <h2 id="resume-education" className={sectionHeading}>
+              Education
             </h2>
-            <dl className="grid gap-1 print:gap-[2pt]">
-              {active.skills.map(([label, value]) => (
-                // One line of running text per row, not two columns, so a resume parser keeps each label with its skills.
-                <div key={label} className={body}>
-                  <dt className="inline font-bold">{label}:</dt> <dd className="inline">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="text-body leading-[1.5] font-bold print:text-[12pt] print:leading-[1.1]">
+              {resume.education.school}
+            </p>
+            <p className={cn(body, 'mt-0.5 print:mt-[1pt]')}>{resume.education.programLine}</p>
+            <p className={cn(small, 'mt-0.5 print:mt-[1pt]')}>
+              {resume.education.gpaLine} | {resume.education.award}
+            </p>
+          </section>
+
+          <section className={section} aria-labelledby="resume-open-source">
+            <h2 id="resume-open-source" className={sectionHeading}>
+              Open Source Contributions
+            </h2>
+            <p className={body}>
+              <strong className="font-bold">{resume.openSource.name}</strong> | {resume.openSource.action}{' '}
+              <a className={link} href={resume.openSource.link.href} target="_blank" rel="noreferrer">
+                {resume.openSource.link.label}
+              </a>
+              : {resume.openSource.description}.
+            </p>
           </section>
         </div>
       </div>

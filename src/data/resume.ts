@@ -1,5 +1,8 @@
 import { site } from './site'
 import { facts } from './facts'
+import { resumeVariantOptions, type ResumeVariantId } from './resumeOptions'
+
+export type { ResumeVariantId } from './resumeOptions'
 
 /** A labelled link on the resume, shown by its label and kept clickable in the PDF. */
 export type ResumeLink = { label: string; href: string }
@@ -27,8 +30,6 @@ export type ResumeRole = {
   bullets: string[]
 }
 
-export type ResumeVariantId = 'fullstack' | 'backend' | 'frontend'
-
 export type ResumeVariant = {
   id: ResumeVariantId
   label: string
@@ -49,6 +50,7 @@ const tracebackMarketplace = 'https://marketplace.visualstudio.com/items?itemNam
 const signaldeskRepo = 'https://github.com/ShervinBabaei2007/SignalDesk'
 const networkGrowthRepo = 'https://github.com/ShervinBabaei2007/Network-Growth-Assistance'
 const skillmatchRepo = 'https://github.com/ShervinBabaei2007/SkillMatch'
+const crawleePr = 'https://github.com/apify/crawlee/pull/4163'
 
 const caseStudy = (slug: string): ResumeLink => ({ label: 'Case study', href: `${site.url}/work/${slug}` })
 
@@ -61,21 +63,27 @@ const caseStudy = (slug: string): ResumeLink => ({ label: 'Case study', href: `$
  */
 export const resume = {
   name: site.name,
-  location: site.location,
+  availability: 'Vancouver, BC | Open to relocation | Authorized to work in Canada without sponsorship',
   /** The default full-stack PDF keeps the same file name that every link on the site already uses. */
   defaultFilename: site.resume.filename,
   links: [
     { label: phone, href: phoneHref },
     { label: site.email, href: `mailto:${site.email}` },
-    { label: 'GitHub', href: site.github },
-    { label: 'Portfolio', href: site.url },
-    { label: 'LinkedIn', href: site.linkedin },
+    { label: 'github.com/ShervinBabaei2007', href: site.github },
+    { label: 'shervin-babaei.me', href: site.url },
+    { label: 'linkedin.com/in/shervin-babaei', href: site.linkedin },
   ] satisfies ResumeLink[],
+  openSource: {
+    name: 'Crawlee (Apify)',
+    action: 'Merged',
+    link: { label: 'PR #4163', href: crawleePr },
+    description: 'Corrected lifecycle documentation describing keepAlive and stop() behaviour',
+  },
   education: {
     school: 'British Columbia Institute of Technology (BCIT)',
     programLine: `${site.program} | Expected ${site.graduation}`,
     gpaLine: `Academic Average: ${facts.gpa}`,
-    award: `${facts.hackathon.name} — ${facts.hackathon.placement} teams`,
+    award: `${facts.hackathon.name}: ${facts.hackathon.placement} teams`,
   },
 }
 
@@ -91,204 +99,205 @@ const skillmatchLinks = [{ label: 'Code', href: skillmatchRepo }, caseStudy('ski
 
 export const resumeVariants: ResumeVariant[] = [
   {
-    id: 'fullstack',
-    label: 'Full-Stack Developer',
+    ...resumeVariantOptions.fullstack,
     note: 'Best all-round version; use this unless a role asks for backend or frontend focus.',
-    filename: 'Shervin-Babaei-Full-Stack-Developer.pdf',
-    href: '/Shervin-Babaei-Full-Stack-Developer.pdf',
     summary:
-      'Full-stack developer building web applications and developer tools with React, TypeScript, Node.js, Python and PostgreSQL. Worked as a developer on a six-person client project for the Tri-Cities Chamber of Commerce, published a VS Code debugging extension, and built a FastAPI news comparison platform. Graduating from BCIT in May 2027.',
+      'Developed web applications for an industry client and independent software projects using React, TypeScript, Next.js, Node.js, Python, FastAPI and PostgreSQL. Published a VS Code extension and contributed to open source. Experienced in REST APIs, database design, testing, CI/CD and cross-functional collaboration.',
     experience: {
       name: 'Tu-Do',
-      detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
+      detail: 'Sponsorship Platform — Tri-Cities Chamber of Commerce',
       links: tudoLinks,
-      date: 'Sep – Dec 2026',
-      role: 'Developer, BCIT industry client project',
+      date: 'Sep 2026 – Dec 2026',
+      role: 'Software Developer, BCIT Industry Client Project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
-        'Set up the Git workflow, pull request template and first Vitest unit tests for a six-person BCIT client team, and authored 35 of 75 merged pull requests.',
-        'Connected agreement upload to a Next.js and TypeScript Review tasks dialog where Chamber staff keep, edit or dismiss suggested sponsorship tasks before saving them to the calendar.',
-        'Resolved all seven client-reported issues in one pull request and wrote Vitest regression tests that keep every contract payment and its calendar task in sync.',
+        'Automated contract-to-task workflows with staff review, edits and approval before scheduling.',
+        'Established Git workflows and automated testing for a six-person team; authored 35 of 75 merged pull requests.',
+        'Resolved seven client-reported issues with regression tests for payment sync and preferences.',
       ],
     },
     projects: [
       {
         name: 'Traceback',
-        detail: 'Local-first debugging assistant',
+        detail: 'Local-First Debugging Assistant',
         links: tracebackLinks,
         date: 'Dec 2026',
         stack: 'Python, FastAPI, React, TypeScript, SQLite',
-        role: 'Solo Developer',
+        role: 'Independent Developer',
         bullets: [
-          'Built a local-first debugging assistant that parses Python and JavaScript stack traces, groups duplicate errors by fingerprint, and explains them with a local model without sending code off the machine.',
-          'Implemented a FastAPI and SQLite backend with deterministic parsers, background analysis jobs and model responses validated with Pydantic, with a labelled baseline fallback for invalid output.',
-          'Published Traceback v1.2.0 on the VS Code Marketplace. The parser detected 135 of 147 expected errors with zero false positives across 186 test cases.',
+          'Built a debugging assistant parsing Python and JavaScript stack traces, deduplicating errors and explaining them with a local LLM using background jobs, Pydantic validation and fallbacks.',
+          'Published v1.2.0 on the VS Code Marketplace; 93.5% benchmark accuracy (174/186), zero false positives.',
         ],
       },
       {
         name: 'SignalDesk',
-        detail: 'News coverage comparison dashboard',
+        detail: 'News Coverage Comparison Platform',
         links: signaldeskLinks,
         date: 'Nov 2026',
-        stack: 'Python, FastAPI, React, TypeScript, PostgreSQL, Docker',
-        role: 'Solo Developer',
+        stack: 'Python, FastAPI, React, TypeScript, PostgreSQL',
+        role: 'Independent Developer',
         bullets: [
-          'Built a FastAPI and React dashboard that ingests RSS feeds, groups reports into stories, compares claims across outlets and shows supporting evidence so readers can compare coverage.',
-          'Implemented PostgreSQL storage, private workspaces, pipeline health tracking and a server-side request forgery (SSRF) guard for feed URLs, redirects and DNS rebinding, with Docker and GitHub Actions CI.',
+          'Developed an RSS platform with cross-source claim comparison and discrepancy detection.',
+          'Built PostgreSQL storage, private workspaces and SSRF protection for redirects and DNS rebinding; added Docker/CI.',
         ],
       },
       {
         name: 'Network Growth Assistant',
-        detail: 'Networking and job-search tracker',
+        detail: 'Networking Platform',
         links: networkGrowthLinks,
         date: 'Oct 2026 – Present',
         stack: 'Next.js, React, TypeScript, PostgreSQL, Supabase',
-        role: 'Solo Developer',
+        role: 'Independent Developer',
         bullets: [
-          'Built a Next.js, React and Supabase workspace for networking and job tracking, where a connection counts only after an invitation is accepted and pending invitations never inflate progress.',
-          'Designed a PostgreSQL schema with composite foreign keys and row-level security on every table, and wrote a safe-fetch helper that refuses private addresses before fetching outside URLs.',
+          'Developed a job-search app with regression tests for invitation and connection rules.',
+          'Designed a PostgreSQL schema with composite foreign keys, row-level security and pgTAP tests.',
         ],
       },
     ],
     skills: [
-      ['Languages', 'TypeScript, JavaScript, Python, SQL'],
-      ['Frontend', 'React, Next.js, HTML5, CSS3, Tailwind CSS, shadcn/ui'],
-      ['Backend', 'Node.js, Express, FastAPI, REST APIs, Pydantic, SQLAlchemy'],
-      ['Databases', 'PostgreSQL, MongoDB, SQLite, Redis, Supabase'],
-      ['Testing & DevOps', 'Vitest, pytest, Playwright, GitHub Actions, Docker, Git, Vercel'],
+      ['Languages', 'TypeScript, JavaScript, Python, SQL, C++'],
+      ['Frontend', 'React, Next.js, Tailwind CSS, shadcn/ui, HTML5, CSS3, Vite, Figma, VS Code Extension API'],
+      ['Backend', 'Node.js, Express, FastAPI, SQLAlchemy, Pydantic, Supabase, WebSockets, JWT/OAuth'],
+      ['Databases', 'PostgreSQL, MongoDB, SQLite, Redis'],
+      [
+        'Engineering & Testing',
+        'REST APIs, Database Design, pytest, Git, Vitest, Playwright, Docker, GitHub Actions (CI/CD)',
+      ],
     ],
   },
   {
-    id: 'backend',
-    label: 'Backend Developer',
+    ...resumeVariantOptions.backend,
     note: 'APIs, databases, concurrency and reliability',
-    filename: 'Shervin-Babaei-Backend-Developer.pdf',
-    href: '/Shervin-Babaei-Backend-Developer.pdf',
     summary:
-      'Backend developer building REST APIs, data pipelines and database-backed applications with Python, FastAPI, Node.js and PostgreSQL. Built a debugging platform, worked on a six-person client project, and fixed a workshop booking race in a personal fork. Graduating from BCIT in May 2027.',
+      'Developed REST APIs, data pipelines and database-backed applications using Python, FastAPI, Node.js and PostgreSQL. Experienced in database design, authentication, API security, concurrency, testing and CI/CD. Contributed to an industry client project and published a VS Code extension.',
     experience: {
       name: 'Tu-Do',
-      detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
+      detail: 'Sponsorship Platform — Tri-Cities Chamber of Commerce',
       links: tudoLinks,
-      date: 'Sep – Dec 2026',
-      role: 'Developer, BCIT industry client project',
-      stack: 'Next.js, React, TypeScript, Vitest',
+      date: 'Sep 2026 – Dec 2026',
+      role: 'Software Developer, BCIT Industry Client Project',
+      stack: 'Next.js, TypeScript, React, Vitest',
       bullets: [
-        'Set up the Git workflow, pull request template and first Vitest unit tests for a six-person BCIT client team, and authored 35 of 75 merged pull requests.',
-        'Connected contract upload to a Review tasks workflow so only approved suggestions are saved, and linked each unpaid contract payment to a calendar task kept in sync both ways.',
-        'Resolved all seven client-reported issues in one pull request and added Vitest store tests that pin payment-task synchronization and saved theme preferences.',
+        'Built workflows that save approved sponsorship tasks and sync unpaid payments to calendars.',
+        'Established Git workflows and automated testing for a six-person team; authored 35 of 75 merged pull requests.',
+        'Resolved seven client-reported issues with tests for payment sync, state and storage migration.',
       ],
     },
     projects: [
       {
         name: 'Traceback',
-        detail: 'Local-first debugging assistant',
+        detail: 'Local-First Debugging Assistant',
         links: tracebackLinks,
         date: 'Dec 2026',
-        stack: 'Python, FastAPI, SQLAlchemy, SQLite, React, TypeScript',
-        role: 'Solo Developer',
+        stack: 'Python, FastAPI, SQLAlchemy, SQLite',
+        role: 'Independent Developer',
         bullets: [
-          'Built a local-first debugging assistant whose FastAPI, SQLAlchemy and SQLite backend parses Python and JavaScript stack traces and groups duplicate errors by SHA-256 fingerprint.',
-          'Implemented background analysis jobs with timeouts, Pydantic response validation and a labelled baseline fallback, with tests covering invalid model output and prompt injection.',
-          'Published Traceback v1.2.0 on the VS Code Marketplace. The parser detected 135 of 147 expected errors with zero false positives across 186 test cases.',
+          'Built a FastAPI backend that parses and deduplicates Python/JavaScript traces with SHA-256.',
+          'Added background jobs, timeouts, Pydantic validation, fallbacks and prompt-injection tests.',
+          'Published v1.2.0 on the VS Code Marketplace; 93.5% benchmark accuracy (174/186), zero false positives.',
         ],
       },
       {
         name: 'SkillMatch',
-        detail: 'Workshop marketplace',
+        detail: 'Workshop Marketplace',
         links: skillmatchLinks,
-        date: 'Apr – May 2026',
+        date: 'Apr 2026 – May 2026',
         stack: 'Node.js, Express, MongoDB, React',
         role: 'Team Developer',
         bullets: [
-          'Fixed a last-seat overbooking race in a personal fork of the team’s Express workshop marketplace with one atomic MongoDB findOneAndUpdate, so only one of eight concurrent requests claims the seat.',
-          'Built JWT-protected Express routes for workshop hosting, attendance and reviews, and contributed 28 of 64 merged pull requests on the three-person team.',
+          'Built JWT-protected REST APIs for workshops; authored 28 of 64 merged pull requests in a three-person team.',
+          'Fixed a booking race in a fork with an atomic MongoDB operation; one of eight concurrent requests got the final seat.',
         ],
       },
       {
         name: 'SignalDesk',
-        detail: 'News coverage comparison dashboard',
+        detail: 'News Coverage Comparison Platform',
         links: signaldeskLinks,
         date: 'Nov 2026',
-        stack: 'Python, FastAPI, PostgreSQL, Docker, React, TypeScript',
-        role: 'Solo Developer',
+        stack: 'Python, FastAPI, PostgreSQL',
+        role: 'Independent Developer',
         bullets: [
-          'Built a FastAPI pipeline that ingests RSS feeds, clusters reports into stories, compares claims across outlets and tracks feed failures, response times and pipeline health.',
-          'Added PostgreSQL persistence, Docker and GitHub Actions CI, plus a server-side request forgery (SSRF) guard that validates redirects and pins each outbound connection to the address it checked, closing a DNS rebinding gap.',
+          'Developed an RSS ingestion pipeline with cross-source claim comparison, feed monitoring and SSRF protection through destination-address and redirect validation.',
+          'Containerized the app with Docker and added testing and GitHub Actions CI.',
         ],
       },
     ],
     skills: [
-      ['Languages', 'Python, TypeScript, JavaScript, SQL'],
-      ['Backend', 'FastAPI, Node.js, Express, REST APIs, JWT, Pydantic, SQLAlchemy'],
+      ['Languages', 'Python, TypeScript, JavaScript, SQL, C++'],
+      ['Backend', 'FastAPI, SQLAlchemy, Pydantic, Node.js, Express, REST APIs, Redis, WebSockets, JWT/OAuth'],
       ['Databases', 'PostgreSQL, MongoDB, SQLite, Redis, Supabase'],
-      ['Testing & DevOps', 'pytest, Vitest, Docker, GitHub Actions, Playwright, Git, Vercel'],
+      [
+        'Engineering & Testing',
+        'Database Design, Authentication, Authorization, Concurrency, API Security, pytest, Git, CI/CD',
+      ],
     ],
   },
   {
-    id: 'frontend',
-    label: 'Frontend Developer',
+    ...resumeVariantOptions.frontend,
     note: 'React, Next.js, accessibility and UX',
-    filename: 'Shervin-Babaei-Frontend-Developer.pdf',
-    href: '/Shervin-Babaei-Frontend-Developer.pdf',
     summary:
-      'Frontend developer building accessible, responsive web interfaces with React, Next.js, TypeScript and Tailwind CSS. Built a sponsorship review workflow on a six-person client team, a React debugging interface, and a news comparison dashboard with frontend tests. Graduating from BCIT in May 2027.',
+      'Developed responsive, accessible web applications using React, Next.js, TypeScript and Tailwind CSS. Experienced in component-based development, API integration, accessibility testing, internationalization and automated frontend testing. Collaborated with developers and designers to deliver software for an industry client.',
     experience: {
       name: 'Tu-Do',
-      detail: 'Sponsorship tracker for the Tri-Cities Chamber of Commerce',
+      detail: 'Sponsorship Platform — Tri-Cities Chamber of Commerce',
       links: tudoLinks,
-      date: 'Sep – Dec 2026',
-      role: 'Developer, BCIT industry client project',
+      date: 'Sep 2026 – Dec 2026',
+      role: 'Software Developer, BCIT Industry Client Project',
       stack: 'Next.js, React, TypeScript, Vitest',
       bullets: [
-        'Connected agreement upload to a Next.js and TypeScript Review tasks dialog where Chamber staff keep, edit or dismiss suggested sponsorship tasks before saving them to the calendar.',
-        'Applied usability testing and client feedback on a six-person BCIT team, resolved all seven reported issues, and fixed a light/dark theme conflict caused by mismatched storage keys.',
-        'Authored 35 of 75 merged pull requests and wrote Vitest tests for saved theme preferences and contract payment synchronization.',
+        'Developed an interactive sponsorship review workflow for staff edits and approval.',
+        'Translated client requirements and usability feedback into workflows with designers and developers.',
+        'Authored 35 of 75 merged pull requests, fixed seven client-reported issues, added tests for theme and payment sync.',
       ],
     },
     projects: [
       {
         name: 'Traceback',
-        detail: 'Local-first debugging assistant',
+        detail: 'Local-First Debugging Assistant',
         links: tracebackLinks,
         date: 'Dec 2026',
         stack: 'React, TypeScript, Vite, Tailwind CSS, shadcn/ui',
-        role: 'Solo Developer',
+        role: 'Independent Developer',
         bullets: [
-          'Built the React and TypeScript web app and VS Code extension sidebar for a local-first debugging assistant, plus a backend-free demo that replays analyses from the real backend pipeline.',
-          'Designed a six-question analysis flow with beginner and advanced modes and guided practice hints, and tested input validation, server errors and file-upload guards with Vitest and React Testing Library.',
-        ],
-      },
-      {
-        name: 'SignalDesk',
-        detail: 'News coverage comparison dashboard',
-        links: signaldeskLinks,
-        date: 'Nov 2026',
-        stack: 'React, TypeScript, Tailwind CSS, shadcn/ui, FastAPI',
-        role: 'Solo Developer',
-        bullets: [
-          'Built the React 19, TypeScript, Tailwind CSS and shadcn/ui dashboard with story briefs, side-by-side claim comparisons, outlet profiles and pipeline health views.',
-          'Wrote frontend tests with fakes for network and model calls, including checks that thin evidence withholds a source score and one visitor’s workspace stays hidden from another.',
+          'Developed a React app, VS Code sidebar and browser demo for a local-first debugger.',
+          'Designed guided debugging workflows with beginner and advanced modes, progressive hints and exercises.',
+          'Implemented frontend tests with Vitest and React Testing Library for inputs, errors and uploads.',
         ],
       },
       {
         name: 'Network Growth Assistant',
-        detail: 'Networking and job-search tracker',
+        detail: 'Networking Platform',
         links: networkGrowthLinks,
         date: 'Oct 2026 – Present',
         stack: 'Next.js, React, TypeScript, Tailwind CSS, shadcn/ui',
-        role: 'Solo Developer',
+        role: 'Independent Developer',
         bullets: [
-          'Built the Next.js 16 App Router interface with React 19, Tailwind CSS 4 and shadcn/ui, including light and dark themes and responsive lists that switch to cards on phones.',
-          'Added axe-core accessibility checks to the Playwright end-to-end suite and translated every signed-in page into Canadian French with a build check for key parity.',
+          'Developed responsive interfaces with Next.js App Router, persistent themes and mobile-adaptive layouts.',
+          'Implemented English and Canadian French localization and Playwright/axe-core accessibility checks.',
+        ],
+      },
+      {
+        name: 'SignalDesk',
+        detail: 'News Coverage Comparison Dashboard',
+        links: signaldeskLinks,
+        date: 'Nov 2026',
+        stack: 'React, TypeScript, Tailwind CSS, shadcn/ui, FastAPI',
+        role: 'Independent Developer',
+        bullets: [
+          'Developed data-driven dashboards for news summaries, claim comparisons and pipeline health.',
+          'Added tests for API responses, insufficient-evidence states and private workspaces using simulated dependencies.',
         ],
       },
     ],
     skills: [
-      ['Languages', 'TypeScript, JavaScript, HTML5, CSS3, SQL'],
-      ['Frontend', 'React, Next.js, Tailwind CSS, shadcn/ui, Responsive Design, Accessibility'],
-      ['Testing & Tools', 'Vitest, Playwright, axe-core, React Testing Library, GitHub Actions, Git, Vite, Vercel'],
-      ['Backend', 'Node.js, Express, FastAPI, REST APIs, PostgreSQL, Supabase'],
+      ['Languages', 'TypeScript, JavaScript, SQL, HTML5, CSS3'],
+      ['Frontend', 'React, Next.js, Tailwind CSS, shadcn/ui, VS Code Extension API'],
+      [
+        'Engineering & Testing',
+        'Architecture, State Management, Responsive Design, Accessibility, Vitest, Playwright, axe-core',
+      ],
+      ['Tools', 'Git, GitHub Actions (CI/CD), Docker, Vercel, Vite, Figma, React Testing Library'],
+      ['Backend & Integration', 'REST APIs, Node.js, FastAPI, PostgreSQL, Supabase, SQLAlchemy, Pydantic'],
     ],
   },
 ]

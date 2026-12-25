@@ -60,7 +60,7 @@ const faqs: Faq[] = [
   {
     id: 'next',
     question: 'What are you looking for in a first role?',
-    lead: 'A full-time developer role, ideally full-stack or backend, on a team that reviews code.',
+    lead: 'A full-time new-grad software engineering role, ideally full-stack or backend, on a team that reviews code.',
     body: (
       <p>
         I want to own features from the start, have my code reviewed by engineers with more experience than me, and
